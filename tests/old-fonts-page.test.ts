@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { SITE_FILES } from '../src/i18n/server.js';
-import { LIMITS } from '../src/routes/old-fonts-page.js';
+import { LIMITS, oldFontsLangs } from '../src/routes/old-fonts-page.js';
 import { createTestDb, startTestServer } from './helpers.js';
 
 /* /old-fonts, the page that rescues books typed in old Indian fonts (src/routes/old-fonts-page.ts). How the books are
@@ -71,6 +71,39 @@ test("/old-fonts: its menu and foot say what the site's say", () => {
   const keys = Object.keys(own).filter((k) => k.startsWith('oldfonts.nav.'));
   assert.ok(keys.length > 10);
   for (const k of keys) { const name = k.slice('oldfonts.nav.'.length), s = twin[name] ?? `site.link.${name}`; assert.equal(own[k], site[s], `${k} says what ${s} says`); }
+});
+
+test('/old-fonts: one address for each language, and every one of them says where the others are', async () => {
+  const server = await startTestServer(await createTestDb());
+  try {
+    const langs = oldFontsLangs(), get = async (p: string, accept?: string) => (await fetch(server.base + p, { headers: accept ? { 'accept-language': accept } : {} })).text();
+    assert.ok(['en', 'hi', 'mr'].every((l) => langs.includes(l)));
+    const map = await get('/sitemap.xml');
+    for (const l of langs) {
+      const html = await get(`/old-fonts/${l}`), canon = l === 'en' ? '/old-fonts' : `/old-fonts/${l}`;
+      assert.match(html, new RegExp(`<html lang="${l}"${l === 'ar' ? ' dir="rtl"' : ''}`), l);
+      assert.match(html, new RegExp(`rel="canonical" href="[^"]*${canon}"`), l);
+      for (const other of langs) assert.match(html, new RegExp(`rel="alternate" hreflang="${other}" href="[^"]*/old-fonts${other === 'en' ? '' : `/${other}`}"`), `${l} names ${other}`);
+      assert.equal(html.match(/aria-current="page"/g)?.length, ['hi', 'mr', 'en'].includes(l) ? 2 : 1, `${l} is marked where it is listed`);
+      assert.equal(dataOf(html).lang, l);
+      assert.match(map, new RegExp(`<loc>[^<]*${canon}</loc>`), l);
+    }
+    // the bare address speaks the visitor's language, and tells search that page's own address
+    assert.match(await get('/old-fonts', 'mr-IN,mr;q=0.9,en;q=0.8'), /<html lang="mr"[\s\S]*rel="canonical" href="[^"]*\/old-fonts\/mr"/);
+    assert.equal((await fetch(`${server.base}/old-fonts/xx`)).status, 404);
+  } finally {
+    await server.close();
+  }
+});
+
+test('/old-fonts: no translation changes a number, a placeholder, or the names people search for', () => {
+  const { strings } = SITE_FILES.find((s) => s.feature === 'oldfonts')!;
+  const numbers = (s: string) => [...s.matchAll(/\d+[.,]\d+/g)].map((m) => m[0].replace(',', '.')).sort();
+  for (const [lang, pack] of Object.entries(strings)) {
+    for (const k of ['oldfonts.ask.good.p', 'oldfonts.footline', 'oldfonts.app.credit']) assert.deepEqual(numbers(pack[k]!), numbers(strings.en![k]!), `${lang} ${k}`);
+    for (const word of ['Shree-Lipi', 'Kruti Dev', 'DV-TTSurekh', 'PDF', '.docx']) assert.ok(pack['oldfonts.ask.fonts.p']!.includes(word), `${lang} names ${word}`);
+    assert.ok(pack['oldfonts.app.missing']!.includes('[…]'), lang);
+  }
 });
 
 test('/old-fonts: the front server hands it to the app, and the old worker leaves it alone', () => {

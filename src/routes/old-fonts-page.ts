@@ -85,8 +85,11 @@ function pageHtml(config: Config, lang: string): string {
           ${mark}
           <span><span class="word">beuk</span><span class="sub">beuk.studio</span></span>${more}
         </a>`;
-  const pick = (list: string[]) => list.filter((l) => langs.includes(l)).map((l) =>
-    `<a href="/old-fonts/${l}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="page"' : ''}>${escText(NAMES[l] ?? l)}</a>`).join('\n          ');
+  // with one language there is nothing to choose, and no menu for it
+  const pick = (list: string[], cls: string) => (langs.length < 2 ? '' : `<nav class="${cls}" aria-label="${a('oldfonts.langs')}">
+          ${list.filter((l) => langs.includes(l)).map((l) =>
+    `<a href="/old-fonts/${l}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="page"' : ''}>${escText(NAMES[l] ?? l)}</a>`).join('\n          ')}
+        </nav>`);
   // Data, not code: script-src leaves it alone. "<" is written so that no word in it can end the element.
   const data = JSON.stringify({
     lang, words: appWords(lang), reader: assetHref('/assets/legacyrescue.js').replace('/assets/legacyrescue.js', '/old-fonts/reader.js'), sample: assetHref('/old-fonts/sample.js'),
@@ -131,9 +134,7 @@ function pageHtml(config: Config, lang: string): string {
 
     <main id="top">
       <section class="wrap ask" id="ask">
-        <nav class="langs" aria-label="${a('oldfonts.langs')}">
-          ${pick(FIRST)}
-        </nav>
+        ${pick(FIRST, 'langs')}
         <h1>${w('oldfonts.h1')}</h1>
         <p class="lede">${w('oldfonts.lede')}</p>
         <div class="choose">
@@ -168,9 +169,7 @@ function pageHtml(config: Config, lang: string): string {
             ${SITE_FOOT.map(([href, key]) => `<a href="${href}">${label(key)}</a>`).join('\n            ')}
           </nav>
         </div>
-        <nav class="langs all" aria-label="${a('oldfonts.langs')}">
-          ${pick([...FIRST, ...langs.filter((l) => !FIRST.includes(l))])}
-        </nav>
+        ${pick([...FIRST, ...langs.filter((l) => !FIRST.includes(l))], 'langs all')}
         <p class="footline">${w('oldfonts.footline')}</p>
       </div>
     </footer>

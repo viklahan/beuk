@@ -469,6 +469,8 @@ function bring() {
       const fonts = await Promise.all(held.fonts.map(async (f) => ({ name: f.name.replace(/\.\w+$/, ''), data: new Uint8Array(await f.arrayBuffer()) })));
       await kept((s) => s.put({ file: held.file, fonts }, 'book'));
       localStorage.setItem(KEPT.line, JSON.stringify({ name: held.file.name, at: Date.now() }));
+      // the studio opens in the language of this page, unless this browser already has one chosen there
+      if (DATA.lang !== 'en' && !localStorage.getItem('beuk.uiLang.v1')) localStorage.setItem('beuk.uiLang.v1', DATA.lang);
       location.assign(go.href);
     } catch {
       // no room, or a private window that keeps nothing
