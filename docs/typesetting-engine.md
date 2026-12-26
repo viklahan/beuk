@@ -44,9 +44,10 @@ Letters that reach out of their line (Nastaliq, Kashmiri, some vowel signs) are 
 notes' lines are set as far apart as the browser says their ink is high (`readNoteInk`), and `edges.mjs` gives the ink
 that Chromium cuts off at a page's edge, and shows on the page beside it, back to its own page: by opening the page's cut
 for its own text, so that no letter is in the file twice and copied text stays right. It opens nothing where the running
-head stands. That runs with the engine off too, and only for books in such scripts. Still cut: a paragraph with an
-opacity of its own at a page's edge, and marks that stand wholly above the first line of the book's first page (no page
-before it has them).
+head stands. A letter that starts or ends a line and reaches out at the side (the bar of a gaf) gets the same, by the
+outlines in the file's own fonts. That runs with the engine off too, and only for books in such scripts. Known limits,
+still cut: a paragraph with an opacity of its own at a page's edge, and marks that stand wholly above the first line of
+the book's first page (no page before it has them).
 
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 

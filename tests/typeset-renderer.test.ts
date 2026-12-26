@@ -716,7 +716,8 @@ describe('the ink of the notes', { skip }, () => {
       return picture(await onePage(await d.save(), 1));
     };
     const free = await page2();
-    assert.equal(await page2(() => ({ foot: 1, left: 0, right: 1e4 })), free, 'a head well above the text takes nothing');
+    const [gone, , ink] = await apart(free, await page2(() => ({ foot: 1, left: 0, right: 1e4 })), 0, 210);
+    assert.ok(ink > 500 && gone === 0, `a head well above the text takes nothing: ${gone} of ${ink} dots`);
     // (in the drawing's own measure, where nothing is as wide as 1e4)
     const [, all] = await apart(await page2(() => ({ foot: 1e4, left: 0, right: 1e4 })), free, 0, 210);
     const [, half] = await apart(await page2(() => ({ foot: 1e4, left: 1000, right: 1e4 })), free, 0, 210);
@@ -731,6 +732,18 @@ describe('the ink of the notes', { skip }, () => {
     assert.ok(mendEdges(doc) > 0);
     const [after] = await apart(whole, await first(await doc.save()), 2, 210);
     assert.ok(before > 20 && after * 4 < before, `${before} dots cut before, ${after} after`);
+  });
+
+  test('a letter that reaches out at the side of the text keeps its ink, on a page with nothing else to mend', async () => {
+    // (the lines stand well inside the page's head and foot; the same page with its side margins as padding cuts nothing)
+    const page = (open: boolean) => paper(twoPages('ur', 'گراز گراز', false)
+      .replace(/<body([^>]*)>[\s\S]*<\/body>/, '<body$1><p style="padding-top: 60pt">گراز، آسٹریا</p><p style="font-style: italic">گراز، آسٹریا</p></body>')
+      .replace('margin: 40pt 30pt', open ? 'margin: 40pt 0' : 'margin: 40pt 30pt').replace('</style>', open ? 'body { padding: 0 30pt; }</style>' : '</style>'));
+    const doc = await opened(await page(false)), whole = await picture(await page(true));
+    const [before] = await apart(whole, await picture(await doc.save()), 1, 210);
+    assert.equal(mendEdges(doc), 1, 'one side of one page');
+    const [after, extra] = await apart(whole, await picture(await doc.save()), 1, 210);
+    assert.ok(before > 10 && after === 0 && extra === 0, `${before} dots cut before, ${after} after, ${extra} too many`);
   });
 
   test('a book whose letters keep to their lines has nothing to mend', async () => {

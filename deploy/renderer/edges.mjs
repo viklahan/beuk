@@ -16,8 +16,10 @@
 // area, a Nastaliq letter's dots, is only in the other page's drawing: it
 // goes back into its own word, where the word's own text (/ActualText)
 // covers it. So no letter is drawn twice, and a reader copies each once
-// and in its place. A page beside no such glyph is not touched, so a book
-// whose letters keep to their lines comes out as printed.
+// and in its place. A letter that begins or ends a line and reaches out
+// sideways (the bar of a gaf) gets the same: the outlines in the file's
+// fonts say where. A page with nothing of all this is not touched, so a
+// book whose letters keep to their lines comes out as printed.
 
 import { deflateSync, inflateSync } from 'node:zlib';
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
@@ -158,15 +160,16 @@ export function marksFor(page, other, side) {
 
 /** The drawing with the runs of the pages beside it taken out (`drop`:
  *  the sides they stand on), its own marks put in (`add`, marksFor) and
- *  its cut opened for its own text from `top` to `bottom`, but not over
- *  the running head (`head`, headBox). Everything else stays cut to the
- *  area. */
-export function mended(page, drop, add, top, bottom, head = null) {
+ *  its cut opened for its own text to `to` (`top`, `bottom`, `left` and
+ *  `right`; as the area where not given), but not over the running head
+ *  (`head`, headBox). Everything else stays cut to the area. */
+export function mended(page, drop, add, to, head = null) {
   const { area, lines } = page, out = lines.slice();
   for (const [i, marks] of add) out[i] = marks + out[i];
-  const open = top < area.top || bottom > area.bottom;
+  const { top = area.top, bottom = area.bottom, left: l = area.x, right: r = area.x + area.w } = to;
+  const open = top < area.top || bottom > area.bottom || l < area.x || r > area.x + area.w;
   if (open) {
-    const l = area.x, r = area.x + area.w, points = [[l, bottom], [l, top]];
+    const points = [[l, bottom], [l, top]];
     if (head && head.foot > top && head.right > l && head.left < r) {
       const a = Math.max(l, head.left), b = Math.min(r, head.right), y = Math.min(area.top, head.foot);
       points.push([a, top], [a, y], [b, y], [b, top]);
@@ -281,6 +284,50 @@ function widthsOf(p) {
   };
 }
 
+/** The outlines' boxes in the file's fonts: for a page and the name of a
+ *  font there, a glyph's [left, foot, right, top] in ems from its own
+ *  place; null
+ *  for one that draws nothing or a font that does not say. */
+function boxesOf(doc) {
+  const known = new Map();
+  const read = (stream) => {
+    const f = Buffer.from(inflateSync(stream.contents)), tables = {};
+    for (let k = 0; k < f.readUInt16BE(4); k++) tables[f.toString('latin1', 12 + 16 * k, 16 + 16 * k)] = f.readUInt32BE(20 + 16 * k);
+    const { head, loca, glyf, maxp } = tables, em = f.readUInt16BE(head + 18), long = f.readInt16BE(head + 50), count = f.readUInt16BE(maxp + 4);
+    const at = (g) => (long ? f.readUInt32BE(loca + 4 * g) : 2 * f.readUInt16BE(loca + 2 * g));
+    return (g) => (g < count && at(g + 1) > at(g) ? [2, 4, 6, 8].map((k) => f.readInt16BE(glyf + at(g) + k) / em) : null);
+  };
+  return (p, name) => {
+    try {
+      const ref = fontOf(p, name).lookup(N('FontDescriptor'), PDFDict).get(N('FontFile2'));
+      if (!known.has(ref)) { known.set(ref, () => null); known.set(ref, read(doc.context.lookup(ref))); }
+      return known.get(ref);
+    } catch { return () => null; }
+  };
+}
+/** How far the page's letters reach out at its sides: `left` and `right`
+ *  where one that stands in the area draws beyond it. */
+function sidesOf(page, boxes) {
+  const { area } = page, end = area.x + area.w, to = {};
+  for (const r of page.runs) {
+    if (r.side !== 0) continue;
+    const { tm, glyphs } = glyphsOf(page.lines, r, page.widths(r.font)), t = TM.exec(tm), box = boxes(r.font);
+    if (!t) continue;
+    for (const g of glyphs) {
+      // (a slant made by the browser leans what is high to the right, what is under the line to the left)
+      const slant = Number(t[3]), x = (Number(t[5]) + g.x + slant * g.y) * r.m[0] + r.m[4], w = g.width * r.m[0];
+      // (what stands outside itself was not meant to be seen)
+      if (x < area.x - 1 || x + w > end + 1 || (x > area.x + r.size && x + w < end - r.size)) continue;
+      const b = box(parseInt(g.code, 16));
+      if (!b) continue;
+      const left = x + (b[0] + slant * Math.min(0, b[1])) * r.size, right = x + (b[2] + slant * Math.max(0, b[3])) * r.size;
+      if (left < area.x - 0.5) to.left = Math.min(to.left ?? area.x, left - 2);
+      if (right > end + 0.5) to.right = Math.max(to.right ?? end, right + 2);
+    }
+  }
+  return to;
+}
+
 /** Give every page of the book its own ink back. `doc`: the printed book,
  *  before or after other things were stamped on it. `heads`: the room the
  *  head takes that is still to be stamped on page k (stampedHead): no ink
@@ -292,6 +339,7 @@ export function mendEdges(doc, heads = () => null) {
   const edge = (p, y) => (y - p.sheet[5]) / p.sheet[3];
   const meet = (a, b) => !!a && !!b && a.sheet[0] === b.sheet[0] && a.base[0] === b.base[0] && Math.abs(edge(a, a.area.bottom) - edge(b, b.area.top)) <= 1;
   const strays = (k, side) => !!held[k] && held[k].runs.some((r) => r.side === side) && (side > 0 ? meet(held[k], held[k + 1]) : meet(held[k - 1], held[k]));
+  const boxes = boxesOf(doc);
   const mendAt = held.map((page, k) => {
     if (!page) return null;
     const drop = [1, -1].filter((side) => strays(k, side));
@@ -299,15 +347,17 @@ export function mendEdges(doc, heads = () => null) {
     // the book's first line and its last have no page beside them to tell of their ink: by what their font says
     if (!k) up = page.runs.some((r) => r.side === 0 && r.y - reachOf(pages[k], r.font).up * r.size < page.area.top);
     if (k === held.length - 1) down = page.runs.some((r) => r.side === 0 && r.y + reachOf(pages[k], r.font).down * r.size > page.area.bottom);
-    return drop.length || up || down ? { drop, up, down } : null;
+    const to = sidesOf(page, (name) => boxes(pages[k], name));
+    const sides = Object.keys(to).length;
+    if (up) to.top = page.area.top - 2000;
+    if (down) to.bottom = page.area.bottom + 2000;
+    return drop.length || up || down || sides ? { drop, to, edges: up + down + sides } : null;
   });
   let edges = 0, lost = 0;
   mendAt.forEach((at, k) => {
     if (!at) return;
     const page = held[k], { area } = page;
-    const top = at.up ? area.top - 2000 : area.top;
-    const bottom = at.down ? area.bottom + 2000 : area.bottom;
-    edges += at.up + at.down;
+    edges += at.edges;
     const add = new Map();
     for (const side of [-1, 1]) {
       if (!strays(k + side, -side)) continue;
@@ -315,7 +365,7 @@ export function mendEdges(doc, heads = () => null) {
       lost += marks.lost;
       for (const [i, m] of marks.add) add.set(i, (add.get(i) ?? '') + m);
     }
-    doc.context.assign(page.ref, PDFRawStream.of(page.dict, new Uint8Array(deflateSync(Buffer.from(mended(page, at.drop, add, top, bottom, heads(k) ?? headBox(page, area.top)), 'latin1'), { level: 3 }))));
+    doc.context.assign(page.ref, PDFRawStream.of(page.dict, new Uint8Array(deflateSync(Buffer.from(mended(page, at.drop, add, at.to, heads(k) ?? headBox(page, area.top)), 'latin1'), { level: 3 }))));
   });
   if (lost) console.log('edges: ' + lost + ' mark(s) without a word of their own, not drawn');
   return edges;
