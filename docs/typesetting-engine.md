@@ -42,8 +42,12 @@ debugging protocol: the document cannot see it, call it or replace what it uses.
 
 Letters that reach out of their line (Nastaliq, Kashmiri, some vowel signs) are given the room their ink needs. The
 notes' lines are set as far apart as the browser says their ink is high (`readNoteInk`), and `edges.mjs` gives the ink
-that Chromium cuts off at a page's edge, and shows on the page beside it, back to its own page. That runs with the engine
-off too, and only for books in such scripts.
+that Chromium cuts off at a page's edge, and shows on the page beside it, back to its own page: by opening the page's cut
+for its own text, so that no letter is in the file twice and copied text stays right. It opens nothing where the running
+head stands. A letter that starts or ends a line and reaches out at the side (the bar of a gaf) gets the same, by the
+outlines in the file's own fonts. That runs with the engine off too, and only for books in such scripts. Known limits,
+still cut: a paragraph with an opacity of its own at a page's edge, and marks that stand wholly above the first line of
+the book's first page (no page before it has them).
 
 Whatever fails costs one chapter where it can and never the book: the rest is today's output.
 
@@ -98,6 +102,8 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - A line that reads as a title though the book does not mark it as one ("NOTE 3", a line in capitals or small capitals, a
   single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
   stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.
+- A page that cannot be filled (an ornament or a table that takes the lines above it along) is left as little short as may
+  be: a line of depth costs more than two lines of a paragraph alone, up to nine lines, and a quarter of that past them.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 
 Ragged text (Large Print, picture books, ragged themes) keeps its rag and is not hyphenated; it gets better breaks and
@@ -108,7 +114,9 @@ level. A long table is divided between rows with its head printed again.
 
 `vendor/hyphenation` holds the TeX patterns whose licences allow it, each with its notice. For the others (Czech and
 Serbian patterns are GPL, Romanian ones state no licence) the engine asks the browser where it would divide each word
-and uses that, so nothing is lost against the browser's own setting. Indic (Ol Chiki and Meetei Mayek among them), Arabic
+and uses that, so nothing is lost against the browser's own setting. The words of the whole book are asked about in one
+go, and once more for the places the browser hides on so narrow a line: it never divides after the first letter of what
+is left of a word. Indic (Ol Chiki and Meetei Mayek among them), Arabic
 and Hebrew books are set; where letters join, only the word spaces give. Scripts written without spaces between words
 (Chinese, Japanese, Thai and others) are not set: `off; reason=script:…`.
 

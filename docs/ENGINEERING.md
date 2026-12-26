@@ -1529,6 +1529,14 @@ EB Garamond, which sets tighter than DejaVu Serif.) What changed:
   no other text changes its face. A PDF carries only the letters used.
   Japanese gets the letter forms of mainland China, and bold is made by
   Chromium from the one weight (which the PDF holds as a Type 3 font).
+  Noto Sans Symbols, Noto Music and Noto Sans Math (one weight each, 1.1 MB
+  together) are there for signs no other installed face has: alchemical,
+  astronomical, musical and mathematical ones. `deploy/renderer/signs.conf`
+  holds them back in the same way. Both rules keep every face in a paragraph
+  that has none of the new signs. In a paragraph that has one, other signs
+  may be drawn in its face: Chromium takes a face for the first sign that
+  still lacks one, and draws with it all it can (measured on Chromium 159;
+  before, a sign without a face left those after it as boxes too).
 - **Measured, not assumed** (`press` on every pdfx result): the colour
   in force at every text-showing operator of the converted file
   (`press.text`), the pages that still carry text against the renderer's
@@ -2707,6 +2715,35 @@ reader starts there; a Contents link in the reader bar leads back from every pag
   `tests/share-look-closure.test.ts` (the look's sections equal the standalone page's with the section ids taken
   out). The reader pages' pins (`tests/fixtures/reader-open-page.html`, `site-pages-identity.json`, 8 reader pages)
   were re-recorded after a proof that each new page is the old one plus exactly these additions.
+
+## Print: page numbers in the Contents (BEUK:tocnumbers)
+
+V, 2026-12-26: every entry of a printed book's Contents page has a page number, in every book that prints page numbers.
+There is no switch. With Page numbers set to none, the print file is byte for byte what it was. The EPUB, the HTML and
+the Word file have no numbers, and the Index of First Lines has none either.
+
+- **Which number.** `counter(page)` of the page the section starts on: the first page of the file is 1 and blank pages
+  count, whether or not that page prints its number (a chapter opening, a title page). Print uses the same figures in
+  every language, so the Contents does too. A chapter that opens on a full-page picture starts on the picture's page,
+  where its Contents link leads.
+- **The studio leaves the room.** `printTocNoOf` hands `sectionHtml` an `opts.tocNo`, and each entry ends with
+  `<span class="toc-no" data-for="ps-k"></span>`. `printContentsCss` keeps an empty slot out of the layout, so a print
+  file nobody fills in (the browser's own Print) looks as it always did. A filled one leaves its title the same room for
+  any number up to four figures, so numbers can go in without moving a line. A long title wraps, and its number stands on
+  its last line.
+- **The renderer writes the numbers** (`deploy/renderer/contents.mjs`, `printBook` in server.mjs). Chromium cannot:
+  `target-counter` prints nothing there. A book the engine sets, or one with blank pages, knows its starts before its last
+  print, so this costs no print when the engine's count is right. A book the browser lays out in a single pass is printed
+  twice.
+- **A number is checked in the file it is printed in.** The finished PDF's own named places must give every section
+  listed the page its number says. If they do not, the book is printed again from what they said, and after that it is
+  printed with dots alone, as before. The same happens when a listed section is not in the file, or there is no time to
+  print a second time.
+- **What is said.** The answer's `x-beuk-contents` header (`entries=28; numbered=28`, or `numbered=0; reason=` `time`,
+  `moved` or `unknown`) goes into the job's result as `contents`, and a PDF without its numbers says so in the same
+  report as the engine's (`ft.contents`).
+- **The Print Interior View** writes its own pages' numbers into its Contents page (`pivContentsNumbers`).
+- Tests: `tests/print-contents.test.ts` (the finished PDF, read back), `studio/test/toc-numbers.test.ts`.
 
 ## Studio: Contents links in every output (BEUK:toclinks)
 
@@ -5955,8 +5992,8 @@ verse block's own rules: a "left" poem ranges right.
 - *The Index of First Lines* is a generated back-matter page, section type
   `firstlines` (`firstLineEntries`): each poem in the book by its first line, in
   the alphabetical order of the book's language, linked to its page. A book with
-  no poem to list has no such page. Print shows no page numbers in it, as in
-  its Contents. A poem stands in the Contents by its title, an untitled one by
+  no poem to list has no such page. Print shows no page numbers in it (its
+  Contents has them, BEUK:tocnumbers). A poem stands in the Contents by its title, an untitled one by
   its first line.
 - *Insights* leave poems out of every measure made of sentences and give each
   poem's facts instead: stanzas, lines, the longest line, and the lines that turn

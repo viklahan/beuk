@@ -55,6 +55,7 @@ import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFNull, rg
 const SECTION_OPEN_RE = /<section class="print-sec[^"]*" id="(ps-\d+)"[^>]*>/g;
 const CONFIG_RE = /<meta name="beuk-footnotes" content="([^"]*)"\s*\/?>/;
 const FN_BLOCK_RE = /<div class="endnotes fn-page"/;
+const CALL_RE = /<a class="noteref\b([^>]*)>(?:(?!<\/a>)[\s\S])*<\/a>/g;
 const NOTE_RE = /<p class="endnote" id="([^"]+)"[^>]*><a class="note-back" href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>([\s\S]*?)<\/p>/g;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -139,6 +140,63 @@ export function sectionNotes(secHtml) {
     notes.push({ id: m[1], ref: m[2], num: m[3].replace(/<[^>]*>/g, '').trim(), body: '<span class="fn-num">' + m[3] + '</span>' + m[4] });
   }
   return notes;
+}
+
+/** The document with a name of its own for every note at the foot of the page. A
+ *  manuscript can give two notes of a chapter one number ("[^7]:" twice); both
+ *  then carry one id, and only the first reference to it has a name, so the
+ *  second note could be looked for only where the first is called. The first
+ *  reference means the first note, the second the second, and so on, as the
+ *  studio reads a mark that stands twice; references left over mean the last
+ *  note, and notes left over stand with the last reference. The words and the
+ *  numbers stay as given; a document without such notes comes back as it was. */
+export function ownNoteNames(html) {
+  let out = '';
+  let pos = 0;
+  for (const s of sectionSlices(html)) {
+    const at = s.html.search(FN_BLOCK_RE);
+    const notes = at < 0 ? [] : sectionNotes(s.html);
+    const twice = new Set(notes.map((n) => n.id).filter((id, i, all) => all.indexOf(id) !== i));
+    if (!twice.size) continue;
+    let text = s.html.slice(0, at);
+    let list = s.html.slice(at);
+    for (const id of twice) {
+      const same = notes.filter((n) => n.id === id);
+      const fresh = (name) => { while (s.html.includes('id="' + name + '"')) name += 'n'; return name; };
+      const names = same.map((n, k) => (k ? { id: fresh(id + '-n' + (k + 1)), ref: fresh(n.ref + '-n' + (k + 1)) } : n));
+      const calls = [...text.matchAll(CALL_RE)].filter((m) => m[1].includes(' href="#' + id + '"'));
+      let done = '';
+      let from = 0;
+      calls.forEach((m, k) => {
+        const n = names[Math.min(k, names.length - 1)];
+        done += text.slice(from, m.index);
+        from = m.index + m[0].length;
+        done += k ? m[0].replace(/ id="[^"]*"/, '').replace(' href="#' + id + '"', (k < names.length ? ' id="' + n.ref + '"' : '') + ' href="#' + n.id + '"') : m[0];
+        if (k === calls.length - 1) done += names.slice(calls.length).map((x) => '<a class="noteref" id="' + x.ref + '"></a>').join('');
+      });
+      text = done + text.slice(from);
+      let k = 0;
+      list = list.replace(NOTE_RE, (p, was) => {
+        if (was !== id) return p;
+        const n = names[k];
+        const own = p.replace(' id="' + id + '"', ' id="' + n.id + '"').replace(' href="#' + same[k].ref + '"', ' href="#' + n.ref + '"');
+        k += 1;
+        return own;
+      });
+    }
+    out += html.slice(pos, s.at) + text + list;
+    pos = s.end;
+  }
+  return pos ? out + html.slice(pos) : html;
+}
+
+/** The section's notes that its text calls, in the order it calls them, as
+ *  their numbers in `notes`. One nothing calls is not among them: it stays in
+ *  the list at the section's end. */
+export function calledNotes(secHtml, notes) {
+  const end = secHtml.search(FN_BLOCK_RE);
+  const at = notes.map((n) => secHtml.indexOf(' id="' + n.ref + '"'));
+  return notes.map((_, i) => i).filter((i) => at[i] >= 0 && at[i] < end).sort((a, b) => at[a] - at[b] || a - b);
 }
 
 /* ---------------- a small HTML tree, with source offsets ---------------- */

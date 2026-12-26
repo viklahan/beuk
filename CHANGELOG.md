@@ -4,6 +4,13 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — The Contents page of a printed book has page numbers
+
+Each line of the Contents page in your print-ready PDF now ends with the page it leads to. The numbers are the ones the
+book itself uses, and Beuk checks each one against the finished PDF. If it cannot be sure of them, the page prints with its
+dots alone, and the PDF's report tells you. You will also see them in the Print Interior View. A book with page numbers
+turned off has none in its Contents. The print file you download, and your browser's own Print, still show the dots alone.
+
 ## 2026-12-26 — Carelessly typed headings still make chapters
 
 In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:

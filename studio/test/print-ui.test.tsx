@@ -348,6 +348,9 @@ describe("1.0's print section, print view and print-ready panel in the studio", 
       expect(lines({ inspection, typeset: { set: 8, off: null, left: [], undivided: 'cs' } })).toEqual([t('ft.count', { n: 312 }), t('ft.undivided')]);
       expect(lines({ inspection, typeset: { set: 0, off: 'script:Hebrew', left: [] } })).toEqual([t('ft.count', { n: 312 }), t('ft.off', { why: t('ft.why.lang') })]);
       expect(lines({ inspection, typeset: { set: 0, off: 'error', left: [] } })[1]).toBe(t('ft.off', { why: t('ft.why.failed') }));
+      // BEUK:tocnumbers: a Contents page left without its page numbers is said; one that has them is not
+      expect(lines({ inspection, contents: { entries: 28, numbered: 28, reason: null } })).toEqual([t('ft.count', { n: 312 })]);
+      expect(lines({ inspection, contents: { entries: 28, numbered: 0, reason: 'time' } })).toEqual([t('ft.count', { n: 312 }), t('ft.contents')]);
       expect(lines(null)).toEqual([]);
     });
   });

@@ -238,7 +238,7 @@ exit 0
         res.end('<html>definitely not a pdf</html>');
       } else {
         // a book with page-bottom notes: one section kept its notes at its end
-        res.writeHead(200, { 'content-type': 'application/pdf', 'x-beuk-footnotes': 'placed=3; kept=2; passes=9; fallback=ps-4:long:2', 'x-beuk-typeset': 'set=6; left=ps-3:columns,ps-9:print-pages; paragraphs=80; kept=1; lines=900' });
+        res.writeHead(200, { 'content-type': 'application/pdf', 'x-beuk-footnotes': 'placed=3; kept=2; passes=9; fallback=ps-4:long:2', 'x-beuk-typeset': 'set=6; left=ps-3:columns,ps-9:print-pages; paragraphs=80; kept=1; lines=900', 'x-beuk-contents': 'entries=12; numbered=0; reason=time' });
         res.end(FAKE_RENDERED_PDF);
       }
     });
@@ -389,6 +389,7 @@ test('pdfx job on a print interior renders HTML to PDF first, then archives the 
   assert.deepEqual(result.footnotes, { placed: 3, kept: 2, passes: 9, fallbacks: [{ section: 'ps-4', reason: 'long', notes: 2 }] });
   // and so does the typesetting engine's: what it set, what it left and why; no PDF of this book came before
   assert.deepEqual(result.typeset, { set: 6, off: null, left: [{ section: 'ps-3', reason: 'columns' }, { section: 'ps-9', reason: 'print-pages' }], stats: { paragraphs: 80, kept: 1, lines: 900 } });
+  assert.deepEqual(result.contents, { entries: 12, numbered: 0, reason: 'time' });
   assert.equal(result.previousPageCount, null);
   // Store-ready tie-in: the converted file's own facts ride the result.
   // The stub "conversion" is a bare PDF with no pages, no fonts and no
