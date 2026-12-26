@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { File as NodeFile } from 'node:buffer';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BRING_DAY, BRING_DB, BRING_KEY, BRING_STORE, bringOffer, bringReset, bringTake, bringWaiting, type Brought } from '../src/import/bring';
 import { studioDoor, takeDoorReturn } from '../src/cloud/doors';
 import { tourBlocked } from '../src/tour/tour';
 
 /* A book kept in the browser by /old-fonts (client/old-fonts/old-fonts.js) and offered by the studio (src/import/bring.ts).
-   The whole way in a real browser is tests/old-fonts-browser.test.ts. */
+   That the page writes what the studio reads: tests/old-fonts-page.test.ts and, in a browser, tests/old-fonts-browser.test.ts. */
 
 // (Node's own File: jsdom's is lost in the test's database, which copies with Node's structuredClone)
 const file = () => new NodeFile(['book'], 'katha.pdf', { type: 'application/pdf' });
@@ -107,10 +105,5 @@ describe('a book brought from /old-fonts', () => {
       expect(location.search).toBe('');
       expect(takeDoorReturn()).toBeNull();
     }
-  });
-
-  it('the page writes what the studio reads', () => {
-    const js = readFileSync(path.resolve(import.meta.dirname, '../../client/old-fonts/old-fonts.js'), 'utf8');
-    for (const s of [`'${BRING_DB}'`, `'${BRING_STORE}'`, `'${BRING_KEY}'`, "'/studio?signup&then=bring'"]) expect(js).toContain(s);
   });
 });

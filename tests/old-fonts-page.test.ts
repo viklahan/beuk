@@ -118,3 +118,10 @@ test("/old-fonts: the script puts a stranger's words on the page as text, and ca
   // the only things it loads: the reader and the sample, both named by the server
   assert.deepEqual([...js.matchAll(/\bimport\(([^)]*)\)|new Worker\(([^)]*)\)/g)].map((m) => m[1] ?? m[2]).sort(), ['DATA.reader', 'DATA.sample']);
 });
+
+test('/old-fonts: the page keeps a book where the studio looks for it, for as long as the studio does', () => {
+  const page = read('client', 'old-fonts', 'old-fonts.js'), studio = read('studio', 'src', 'import', 'bring.ts');
+  const m = /BRING_DB = '([^']+)', BRING_STORE = '([^']+)', BRING_KEY = '([^']+)'/.exec(studio)!, day = /BRING_DAY = ([\d_]+)/.exec(studio)![1]!;
+  assert.ok(page.includes(`{ db: '${m[1]}', store: '${m[2]}', line: '${m[3]}', day: ${day} }`));
+  assert.ok(page.includes("'/studio?signup&then=bring'"));
+});
