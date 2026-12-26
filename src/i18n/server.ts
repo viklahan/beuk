@@ -227,7 +227,7 @@ const COOKIE_MAX_AGE_MS = 365 * 86_400_000;
 
 /** Right-to-left scripts, by primary subtag: the book languages the studio marks rtl (LANG_PACKS in
  *  client/index.html; tests/site-strings.test.ts holds the two equal). */
-export const RTL_LANGS: readonly string[] = ['ar', 'fa', 'he', 'ur'];
+export const RTL_LANGS: readonly string[] = ['ar', 'fa', 'he', 'ur', 'ks', 'sd'];
 
 export interface PageLang {
   lang: string;

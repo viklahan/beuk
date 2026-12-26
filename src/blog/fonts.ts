@@ -34,6 +34,8 @@ export const POST_FONTS: Record<string, { sheet: FontSheet; generic: FontGeneric
   'Pinyon Script': { sheet: 'display', generic: 'cursive' },
   Amiri: { sheet: 'scripts', generic: 'serif' },
   'Noto Nastaliq Urdu': { sheet: 'scripts', generic: 'serif' },
+  'Noto Sans Meetei Mayek': { sheet: 'scripts', generic: 'sans-serif' },
+  'Noto Sans Ol Chiki': { sheet: 'scripts', generic: 'sans-serif' },
   'Noto Serif Bengali': { sheet: 'scripts', generic: 'serif' },
   'Noto Serif Devanagari': { sheet: 'scripts', generic: 'serif' },
   'Noto Serif Gujarati': { sheet: 'scripts', generic: 'serif' },

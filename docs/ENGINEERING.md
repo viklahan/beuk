@@ -5632,7 +5632,7 @@ The same Compose file runs locally — only `.env` differs.
   sample book's imprint), and says nothing about being free or open
   source. It says a 21-day free trial comes with the account, and that
   your own words stay downloadable after it. Its counts (11 store presets, 24 trim
-  sizes, 45 book languages) are checked against the studio's own tables
+  sizes, 54 book languages) are checked against the studio's own tables
   by `tests/site.test.ts`. Its fonts are self-hosted
   (`client/assets/fonts/fonts-site.css`: Karla, Literata and IBM Plex
   Mono, the same OFL files as the studio), and its picture is a WebP in
@@ -6349,6 +6349,15 @@ Table 3. Tonnage by port, 1921
   line after the first row that is not a row is set as an ordinary block
   after the table, in order. Every row line belongs to the one table. A
   fence with no row at all sets its lines as paragraphs.
+- **Column widths in print** (`printTablesHtml`): the stylesheet lets a cell break any word, so a column's least width is one
+  letter. The print interior reckons how Chromium will share the page among the columns and, only where a word would break,
+  holds columns to their longest word (`min-width` in ems on the first row, header words then breakable), choosing the set
+  that breaks the fewest words and never adding up to more than the text area. Widths are reckoned from the letters
+  (`printTextEm`), not measured, so the print HTML does not depend on the machine's fonts. The EPUB is not touched: its page
+  has no known width. Word's own column widths (`w:tblGrid`) are not kept.
+- **Captions in print** (`printKeepHtml`): the paragraph right above a table (all bold or italic, or a numbered caption), or a
+  numbered caption right above a formula, gets `class="keep-next"` and `break-after: avoid`. It is read from the text; Word's
+  "keep with next" is not stored. `deploy/renderer/footnotes.mjs` has its own list of such classes.
 - **Header**: only `::: table header` makes the first row the header row.
 - **Markup**, on every surface (preview, print, EPUB):
   `div.tbl > table > caption / thead th[scope=col] / tbody td`. Three
@@ -7192,6 +7201,37 @@ page writes `h3` to `h6`. The rules that size `h4` to `h6` are written
 into an exported stylesheet only for a book that holds such a heading.
 A PDF marks no levels: its reader finds headings by type size and hands
 each on at one depth. Tests: `studio/test/heading-levels-as-given.test.ts`.
+
+### Chapter labels in the languages of India (BEUK:indicheads) and the language guess (BEUK:langevidence)
+
+`parseManuscript` reads "प्रकरण २", "অধ্যায় ২: …", "परिशिष्ट ब" and named pages ("प्रस्तावना", "संदर्भसूची") as it reads
+"Chapter 2", "Appendix B" and "Preface". The words are data in `client/index.html` (`INDIC_CHAPTER`, `INDIC_PART`,
+`INDIC_APPENDIX`, `INDIC_PAGES`, `INDIC_COUNT`, `INDIC_ORDER`), not interface strings. They are ordinary words too
+(प्रकरण is a case, भूमिका a role), so two steps decide:
+
+- `indicRead(line)`: the whole line is the label, or the label, a mark and a short title. Anything else is prose.
+- `indicLines(lines)`: where it stands. The numbers must count up; a plain line stands apart; a named page stands before
+  the first chapter or after the last; one lone label among unlabelled headings is a title. باب counts only in a text
+  with Urdu, Kashmiri or Sindhi letters: Arabic and Persian books are read as before.
+
+A text with no letter of these scripts never reaches this code. There is no rule for "any word and a number": it
+cannot tell a chapter from a diary's "Day 1", and the word would be lost. French, German and other labels are still
+known to the PDF reader only (`labelRe`).
+
+`detectLanguageInText` names a language only on words or letters of its own, and only when it is in `LANG_PACKS`; for
+a language it recognises and Beuk has no pack for, the answer is null ("no clear language signal"). `langFitsText` sets
+aside a Word file's declared Latin-script language over a text most of whose letters are not Latin.
+
+### Formulas on import (BEUK:formulas)
+
+A formula in a Word file (OMML), an EPUB or a web page (MathML) comes in as text on one line: `(a + b)/(2c)`, `<sup>` and
+`<sub>`, `√(1 − x)`, `[1, 0; 0, 1]`. `irFormulaRuns(el)` writes it for both. `irDocxFormulas(buf)` puts the runs into the Word
+package before Mammoth and every other reader sees it, and touches nothing else in the package; `irFormulaDom(root)` does
+the same to a page. OpenDocument and RTF formulas are not read.
+
+The tally asks `irFormulaText`: the same line, and after it every letter of the formula's own (`irFormulaLeaves`, read apart
+from `irFormulaRuns`) that the line does not hold. A formula that is lost therefore counts as missing. TeX kept beside
+a formula (`<annotation>`), a phantom and MathML's signs without a shape are counted as set aside.
 
 ### The book's title, subtitle and author on import (BEUK:importmeta)
 
