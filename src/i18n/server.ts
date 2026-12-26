@@ -8,6 +8,7 @@ import help from './site/help.json' with { type: 'json' };
 import invite from './site/invite.json' with { type: 'json' };
 import legal from './site/legal.json' with { type: 'json' };
 import oauth from './site/oauth.json' with { type: 'json' };
+import oldfonts from './site/oldfonts.json' with { type: 'json' };
 import reader from './site/reader.json' with { type: 'json' };
 import school from './site/school.json' with { type: 'json' };
 import site from './site/site.json' with { type: 'json' };
@@ -100,7 +101,10 @@ export interface SiteFile {
 }
 
 /** Every file, in one list: a new page family adds its import above and its file here. */
-export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog, grade] as SiteFile[];
+export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog, grade, oldfonts] as SiteFile[];
+
+/** Features whose pages carry the language in their address (/old-fonts/hi: src/routes/old-fonts-page.ts). */
+export const LANG_IN_ADDRESS: readonly string[] = ['oldfonts'];
 
 /** The loaded strings: one pack per language (every feature's keys merged),
  *  the plural extras, and which languages each feature carries in full. */
@@ -137,10 +141,11 @@ export class SiteStrings {
     return out ?? ['en'];
   }
 
-  /** Every language any feature carries in full (the languages ?lang= may make sticky). */
+  /** Every language any feature carries in full (the languages ?lang= may make sticky), but for the features whose
+   *  pages have an address for each language: they need no cookie, so their languages start none. */
   allLangs(): string[] {
     const all = new Set<string>();
-    for (const s of this.complete.values()) for (const l of s) all.add(l);
+    for (const [feature, s] of this.complete) if (!LANG_IN_ADDRESS.includes(feature)) for (const l of s) all.add(l);
     return [...all];
   }
 
