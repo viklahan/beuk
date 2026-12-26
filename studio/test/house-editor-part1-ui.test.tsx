@@ -6,6 +6,7 @@ import { resetAgoraState, setActiveAgoraBook, type AgoraBookDetails } from '../s
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { importToDevice } from '../src/book/store';
 import { ALWAYS_KEY } from '../src/houseEditor/store';
+import * as cutting from '../src/houseEditor/suggestCut';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { fixtures } from './fixtures';
 
@@ -99,7 +100,7 @@ describe('Part 1 room UI', () => {
     const why = flags()[0]!.querySelector<HTMLDetailsElement>('.ared-why');
     expect(why).not.toBeNull();
     expect(why!.open).toBe(false);
-    expect(why!.textContent).toContain('Rule: filter/1');
+    expect(why!.textContent).toContain('Her check: Filter word (version 1)');
 
     // Leave 3 separate "saw" passages one by one, tagging the first with a reason
     for (let i = 0; i < 3; i++) {
@@ -126,7 +127,7 @@ describe('Part 1 room UI', () => {
   });
 
   it('"In all my books, on this device" survives a reload and can be taken back', async () => {
-    const text = 'Mara saw the lamp flicker.\n\nTomas heard the bell.';
+    const text = 'Mara saw that the lamp was low.\n\nTomas noticed that the bell was cracked.';
     const view = await openBook([{ content: text }]);
     await ask();
     const sawCard = flags().find((f) => f.textContent!.includes('lamp'))!;
@@ -155,7 +156,7 @@ describe('Part 1 room UI', () => {
   it('"Suggest the cut" records a suggestion and leaves chapter text unchanged; Counts shows Scenes and Who is where', async () => {
     await openBook([
       {
-        content: 'Mara saw that her hand was not steady.\n\n“Hold fast,” said Tomas.\n\n***\n\nShe heard the sea.',
+        content: 'Mara saw that her hand was not steady.\n\n“Hold fast,” said Tomas.\n\n***\n\nShe heard the sea. She felt the cold on her neck.',
         sceneCards: [{ at: 0, title: 'The jetty', tags: ['chase', 'harbour'] }],
       },
       {
@@ -185,6 +186,25 @@ describe('Part 1 room UI', () => {
     expect(whereTable).not.toBeNull();
     expect(whereTable.textContent).toContain('Mara');
     expect(whereTable.textContent).toContain('Tomas');
+  });
+
+  it('Put away names what was put away in words, never by the id it is kept under', async () => {
+    const para = 'Mara carried the lantern across the frozen courtyard while the watchman counted barrels beneath the crooked granary window and muttered about thieves, smugglers and the missing harbour money.';
+    await openBook([{ content: para + "\n\n" + para }]);
+    await ask();
+    const doubled = flags().find((f) => f.getAttribute('data-kind') === 'doubled')!;
+    fireEvent.click(button(doubled, 'Never in this book')!);
+    await waitFor(() => expect(document.getElementById('houseAway')).not.toBeNull());
+    expect(document.getElementById('houseAway')!.textContent).not.toMatch(/\bdoubled\b/);
+  });
+
+  it('a cut asked for after the words changed says so', async () => {
+    await openBook([{ content: 'Mara saw that her hand was not steady.' }]);
+    await ask();
+    const spy = vi.spyOn(cutting, 'suggestCut').mockReturnValue(null);
+    fireEvent.click(button(flags()[0]!, 'Suggest the cut')!);
+    await waitFor(() => expect(flags()[0]!.textContent).toContain('These words have changed since she read them.'));
+    spy.mockRestore();
   });
 
   it('a read-only Agora member sees none of the writing controls', async () => {

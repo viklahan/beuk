@@ -4,6 +4,24 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Aris reads for more, and nags less
+
+Aris, Beuk's own editor, now asks about more than repeats and secrets. Tell her who is hurt, who has died or left, and what
+has been lost or given away, and she asks when a broken wrist lifts a trunk, when someone who is gone speaks, or when the
+lost key is back in a pocket. She also asks when two people meet for the second time as strangers, when a chapter's date
+runs backwards, when a paragraph stands twice, and when a note to yourself is still in the text. Voice notes tell her how a
+character talks. As before, she reads on your device, needs no key, and sends your writing nowhere.
+
+She is also quieter. One "she saw" in a page is how people write, so she speaks up only when they gather, or when she can
+offer the cut. Then "Suggest the cut" puts it in your chapter as a suggestion, and nothing changes until you accept it.
+"The shore of the lake" is where your story happens, not a habit, so she no longer counts it as one.
+
+What you put away stays put away, even after you edit the chapter. You can say why, or put a habit away in all your books on
+this device. Every question she asks has a "Why this?" that names the check behind it.
+
+In a book that is not in English she still looks only for phrases that come back and sentences that begin the same way. The
+new words on her page are drafts in the other fourteen languages, not yet read by a native speaker.
+
 ## 2026-12-26 — Nine more Indian languages for your book
 
 You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in

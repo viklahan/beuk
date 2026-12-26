@@ -169,6 +169,14 @@ describe('1.5 filter cut & Suggest-mode recording', () => {
     });
   });
 
+  it('offers nothing when the capital before the name is not part of it', () => {
+    for (const raw of ['Perhaps Nora saw that he was lying.', 'Only Nora saw that he was lying.', 'After Nora saw that the man was dead she wept.', 'Because Nora realised that he was ill she stayed.', 'Yesterday Nora noticed that the lock had been forced.'])
+      expect(cutOf(raw), raw).toBeNull();
+    expect(cutOf('Mr. Vale saw that her hand was not steady.')).toMatchObject({ replacement: 'Her hand was not steady.' });
+    const named = read(input(['Agnes Vane saw that her hand was not steady. Perhaps Agnes saw that her hand was not steady.']));
+    expect(of(named.flags, 'filter').map((f) => !!f.cut)).toEqual([true, false]);
+  });
+
   it('offers nothing for other shapes, demonstrative "that", speech, or sentences with markup', () => {
     expect(cutOf('Mara saw the lantern.')).toBeNull();
     expect(cutOf('Mara saw that door.')).toBeNull();
@@ -211,6 +219,10 @@ describe('1.5 filter cut & Suggest-mode recording', () => {
       deleted: 'Mara saw that her hand was not steady.',
       note: 'Aris · filter/1 · 2026-12-24',
     });
+
+    // Asked again (the room was closed in between), the waiting suggestion is shown, not a second one
+    expect(suggestCut(ydoc, 'sec1', fl.cut!, 'Aris', 'again')?.id).toBe(res!.id);
+    expect(readRawRevisions(secMap)).toHaveLength(1);
   });
 });
 
@@ -488,6 +500,20 @@ describe('1.16 described again & 1.17 who is where', () => {
       { key: 'c1', name: 'Agnes Vane', counts: [1, 1, 0], total: 2 },
       { key: 'c3', name: 'Mara Kent', counts: [0, 0, 1], total: 1 },
     ]);
+  });
+});
+
+describe('a dismissal is final', () => {
+  it('a passage left alone stays put away after the chapter is edited above it', () => {
+    const para = 'Agnes carried the lantern across the frozen courtyard while the watchman counted barrels beneath the crooked granary window and muttered about thieves, smugglers and the missing harbour money.';
+    const night = 'Night had fallen over the quay. Agnes waited by the wall. It was noon and the crates were hot.';
+    const book = (top: string) => [`${top}${para}\n\n${para}`, `${top}${night}`];
+    const before = read(input(book(''))).flags.filter((f) => f.kind === 'doubled' || f.kind === 'clock');
+    expect(before.map((f) => f.kind).sort()).toEqual(['clock', 'doubled']);
+    const away = before.map((f, i) => ({ id: 'd' + i, kind: f.kind, key: f.key, sec: f.sec, quote: f.quote }));
+    const after = read(input(book('The bell rang twice.\n\n'))).flags.filter((f) => f.kind === 'doubled' || f.kind === 'clock');
+    expect(after).toHaveLength(2);
+    expect(pick(after, away)).toEqual([]);
   });
 });
 

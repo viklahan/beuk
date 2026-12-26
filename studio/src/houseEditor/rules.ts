@@ -53,7 +53,8 @@ export type Flag = Span & {
   kind: Kind;
   /** The section the passage stands in. */
   sec: string;
-  /** What "not in this book" silences: the phrase, the verb, the speaker, or the secret and the character. */
+  /** What "not in this book" silences: the phrase, the verb, the speaker, the mark, the secret and the character, or the
+   *  whole check. Never an offset: a dismissal must hold after the chapter is edited. */
   key: string;
   /** The words the flag is tied to: a dismissal holds while they stand. */
   quote: string;
@@ -134,7 +135,20 @@ const sentenceAt = (p: Paragraph, at: number): Span => p.sentences.find((x) => a
 export const NEAR = 5000; // words
 const LONGEST = 8;
 const LEAD = /^(?:the|a|an|his|her|their|my|our|your|its|this|that|these|those)$/;
-const SAID = /^(?:said|says|asked|replied|answered|cried|whispered|muttered|murmured|shouted|called|continued|added|returned)$/;
+/** Words a quoted phrase may not open or close on: "the wrong way" keeps its "way", "of the beacon" loses its "of". */
+const OPENS_BADLY = /^(?:of|and|or|but|nor|than|that|which|who)$/;
+const CLOSES_BADLY = /^(?:the|an?|his|her|their|my|our|your|its|this|that|these|those|of|to|in|on|at|by|for|with|from|into|onto|and|or|but|nor|as|than|if|when|which|who|was|were|is|are|be|been|had|has|have|would|could|he|she|they|it|i|we|you|not|so|then)$/;
+const AT = /^(?:in|on|at|to|from|by|with|for|into|onto|near|under|over|behind|beside|across|towards?)$/;
+/** What the story is about, said again because it is there again: where ("the shore of the lake"), who ("the lady with the
+ *  black hood", "her brother in law"), a pair ("the king and queen"), an hour. */
+const NAMED = [
+  /^(?:the )?\p{L}+ of (?:the )?\p{L}+$/u,
+  /^(?:the )?\p{L}+ (?:with|in) the \p{L}+ \p{L}+$/u,
+  /^(?:\p{L}+ )?\p{L}+ in law$/u,
+  /^(?:the |his |her )?\p{L}+ and (?:the |his |her )?\p{L}+$/u,
+  /\bo'clock\b/,
+];
+const SAID = /^(?:said|says|asked|replied|answered|cried|whispered|muttered|murmured|shouted|called|continued|added|returned|repeated)$/;
 
 type Word = Span & { low: string; r: number; run: number; out: boolean };
 
@@ -163,7 +177,7 @@ function stream(reads: Read[], names: Set<string>): Word[] {
   return out;
 }
 
-function repeats(rs: Read[], words: Word[], stop: Set<string>): Flag[] {
+function repeats(rs: Read[], words: Word[], stop: Set<string>, english: boolean): Flag[] {
   const keyAt = (i: number, n: number): string | null => {
     const a = words[i]!, b = words[i + n - 1];
     if (!b || a.run !== b.run) return null;
@@ -200,17 +214,27 @@ function repeats(rs: Read[], words: Word[], stop: Set<string>): Flag[] {
       const content = ws.filter(carries).length;
       if (content < 2 || SAID.test(ws[0]!) || SAID.test(ws[n - 1]!)) continue;
       if (LEAD.test(ws[0]!) && ws.slice(1).every(carries)) continue; // "the tide table": what a thing is called
-      let keep = n;
-      while (keep > 3 && !carries(ws[keep - 1]!)) keep--;
-      const shown = ws.slice(0, keep).join(' ');
+      let keep = n, skip = 0;
+      while (keep > 3 && (english ? CLOSES_BADLY.test(ws[keep - 1]!) : !carries(ws[keep - 1]!))) keep--;
+      while (english && keep - skip > 3 && OPENS_BADLY.test(ws[skip]!)) skip++;
+      const kept = ws.slice(skip, keep), shown = kept.join(' ');
+      if (english) {
+        if (OPENS_BADLY.test(kept[0]!) || CLOSES_BADLY.test(kept.at(-1)!)) continue; // "eleven years and"
+        const core = kept.slice(AT.test(kept[0]!) ? 1 : 0);
+        const name = core.slice(LEAD.test(core[0]!) ? 1 : 0);
+        if ((name.length <= 3 && name.every(carries)) || NAMED.some((re) => re.test(core.join(' ')))) {
+          for (const i of at) for (let j = i; j < i + n; j++) taken[j] = 1; // nor any part of it
+          continue;
+        }
+      }
       const free = at.filter((i, j) => !taken[i] && !taken[i + n - 1] && (j === 0 || i - at[j - 1]! >= n));
-      const need = n === 3 ? 3 : 2;
+      const need = n === 3 || content < 3 ? 3 : 2; // two plain words together ("top of the hill") are a habit only the third time
       const found: Flag[] = [];
       for (let j = need - 1; j < free.length; j++) {
         const i = free[j]!, back = free[j - need + 1]!;
         if (i - back > NEAR) continue;
         const near = free.filter((x) => x <= i && i - x <= NEAR);
-        const a = words[i]!, z = words[i + keep - 1]!, a0 = words[near[0]!]!, z0 = words[near[0]! + keep - 1]!;
+        const a = words[i + skip]!, z = words[i + keep - 1]!, a0 = words[near[0]! + skip]!, z0 = words[near[0]! + keep - 1]!;
         found.push({
           kind: 'repeat', sec: rs[a.r]!.sec.id, s: a.s, e: z.e, key: shown, quote: shown,
           facts: { phrase: shown, n: near.length, chapter: rs[a0.r]!.sec.label }, weight: near.length * content + n / 10 + 1 - (i - back) / NEAR,
@@ -273,9 +297,18 @@ const FILTERS: { verb: string; re: string }[] = [
   { verb: 'thought', re: 'thought that\\b' },
 ];
 const FILTER_RE = new RegExp(`(?<![\\p{L}'])(I|[Hh]e|[Ss]he|[Tt]hey|[Ww]e|\\p{Lu}\\p{Ll}+) (?:(?:then|suddenly|also|only|just|now) )?(?:${FILTERS.map((f) => `(${f.re})`).join('|')})`, 'gu');
+/** "One or two Flatheads heard": a crowd, not the eyes the reader sees through. */
+const CROWD = /(?:^|\s)(?:the|an?|one|two|three|four|five|six|seven|eight|nine|ten|some|many|few|several|all|both|other|those|these|every|each|most|no) $/i;
+/** "When he saw the door open", "as soon as they heard": the clause hangs on the seeing. */
+const HANGS = /(?:^|[^\p{L}])(?:when|whenever|once|as|if|unless|until|till|after|before|for|because|since|that|though|although|while|where|than|how|what|which|lest|had|did|has|have) $/iu;
+/** What was heard is told next ("he heard a voice say:"): the sentence cannot do without it. */
+const HEARD_SAID = /^\P{L}*(?:\p{L}+['\p{L}]* ){0,6}?(?:voices?|say|said|saying|cry|crying|call|calling|shout|shouting|whisper|whispering|answer|reply|ask|asking|murmur|tell|speak|speaking)\b/iu;
+/** "Jeanne saw it.", "she watched him till he was gone": seeing is what happens here, not a veil over it. */
+const SEEN_ONLY = / (?:it|him|them|me|us|her)$/;
+const THEN_NOTHING = /^(?:\s*$|\s*[.,;:!?\u2014]| (?:till|until|from|with|and|but|as|when|while|for|again|in|on|at|to|there|now|before|after|through|across|over|under|by|off|out|up|down|away|all|too|then|there|no|not)\b)/;
 const NOT_WHO = new Set(['What', 'Who', 'Which', 'That', 'Nobody', 'Nothing', 'It', 'This', 'There', 'And', 'But', 'Then', 'Never', 'If', 'When', 'As']);
 
-function filters(rs: Read[]): { flags: Flag[]; counts: { verb: string; count: number }[] } {
+function filters(rs: Read[], isName: (s: string) => boolean): { flags: Flag[]; counts: { verb: string; count: number }[] } {
   const flags: Flag[] = [];
   const by = new Map<string, number>();
   for (const read of rs) {
@@ -285,11 +318,16 @@ function filters(rs: Read[]): { flags: Flag[]; counts: { verb: string; count: nu
       for (const m of text.matchAll(FILTER_RE)) {
         if (NOT_WHO.has(m[1]!)) continue;
         const f = FILTERS[m.slice(2).findIndex((x) => x !== undefined)]!;
+        const lead = text.slice(0, m.index);
+        if (CROWD.test(lead) || HANGS.test(lead)) continue;
+        const after = text.slice(m.index + m[0].length);
+        if (SEEN_ONLY.test(m[0]) && (THEN_NOTHING.test(after) || (f.verb === 'watched' && !/ her$/.test(m[0])))) continue;
+        if (f.verb === 'heard' && HEARD_SAID.test(text.slice(m.index + m[1]!.length).replace(/^.*?hear?d? /, ''))) continue;
         by.set(f.verb, (by.get(f.verb) ?? 0) + 1);
         const s = p.s + m.index, sen = sentenceAt(p, s);
         if (here.at(-1)?.s === sen.s) continue; // counted, but one sentence is one flag
         const fullSen = p.sentences.find((x) => s >= x.s && s < x.e);
-        const cut = fullSen ? filterCut(read.sec.content, read.text, p, fullSen) : null;
+        const cut = fullSen ? filterCut(read.sec.content, read.text, p, fullSen, isName) : null;
         here.push({
           kind: 'filter', sec: read.sec.id, s: sen.s, e: sen.e, key: f.verb, quote: squash(read.text.slice(sen.s, sen.e)),
           facts: { verb: /(?:could )?\p{L}+(?= \p{L}+$)/u.exec(m[0])?.[0] ?? f.verb }, weight: 0,
@@ -545,11 +583,11 @@ export function read(input: Input): Report {
   const rs = readSections(input.sections);
   const names = new Set(input.names.flatMap((n) => tokens(straight(n), 0, n.length).map((t) => t.low)).filter((w) => !input.stop.has(w)));
   const words = stream(rs, names);
-  const flags = [...openers(rs, words), ...repeats(rs, words, input.stop)];
+  const flags = [...openers(rs, words), ...repeats(rs, words, input.stop, can === 'all')];
   if (can !== 'all') return { flags, filters: [], voices: [], lost: [], lostMarks: [], presence: [] };
   const who = whoIs(input.people);
   const ls = dialogueLines(rs, who);
-  const f = filters(rs);
+  const f = filters(rs, (n) => input.people.some((p) => p.id === who(n).key));
   const v = voicesForLines(ls, input.voiceNotes ?? [], input.people, who);
   const s = secretsForLines(rs, ls, input.secrets, input.people, who);
   const inj = injuryChecks(rs, input.injuries ?? [], input.people, who);
@@ -610,13 +648,18 @@ export const SHARE: Record<Kind, number> = {
 
 const rankCompare = (a: Flag, b: Flag): number => Number(!!b.confirmed) - Number(!!a.confirmed) || b.weight - a.weight;
 
+/** One filter word alone is how people write: shown when they gather, when she can offer the cut, or when the trained check
+ *  agrees. The counts hold them all. */
+const GATHER = 3;
+const worthSaying = (f: Flag): boolean => f.kind !== 'filter' || !!f.cut || !!f.confirmed || f.weight >= GATHER;
+
 /** The flags to show: none the writer has dismissed, one for each phrase, at most ten, the worst first
  *  (with second-opinion flags confirmed by both rule and model ranked first within their kind). */
 export function pick(flags: Flag[], dismissed: Dismissal[], sec?: string | null): Flag[] {
   const bucket = new Map<Kind, Flag[]>(ORDER.map((k) => [k, []]));
   const seen = new Set<string>();
   for (const f of [...flags].sort(rankCompare)) {
-    if ((sec && f.sec !== sec) || dismissed.some((d) => silences(d, f))) continue;
+    if ((sec && f.sec !== sec) || !worthSaying(f) || dismissed.some((d) => silences(d, f))) continue;
     const once = f.kind === 'repeat' || f.kind === 'opener' || f.kind === 'beat' ? f.kind + f.key : f.kind + f.key + f.sec + f.quote;
     if (seen.has(once)) continue;
     seen.add(once);

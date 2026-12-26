@@ -14,7 +14,7 @@ import {
   type SceneReader,
   type SceneReading,
 } from '../events';
-import { matchPersonName } from '../ledger';
+import { matchScenePerson } from '../ledger';
 import { whoIs } from '../rules';
 import { readSections } from '../text';
 import type { ModelCard, VerdictLabel, WeatherLabel, WhenLabel } from './card';
@@ -413,7 +413,7 @@ export function createModelSceneReader(opts: {
 
             const toMention = (sp: { s: number; e: number; text: string } | null, resolvePerson: boolean): Mention | null => {
               if (!sp) return null;
-              const person = resolvePerson ? matchPersonName(sp.text, input.people, who)?.id ?? null : null;
+              const person = resolvePerson ? matchScenePerson(sp.text, input.people, who)?.id ?? null : null;
               return { text: sp.text, s: sen.s + sp.s, e: sen.s + sp.e, person };
             };
 

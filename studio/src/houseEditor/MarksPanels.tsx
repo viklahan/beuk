@@ -26,7 +26,7 @@ export type MarksCtx = {
   label: (id: string) => string;
 };
 
-const PART_KEY: Record<BodyPart, string> = {
+export const PART_KEY: Record<BodyPart, string> = {
   hand: 'ared.partHand',
   wrist: 'ared.partWrist',
   arm: 'ared.partArm',

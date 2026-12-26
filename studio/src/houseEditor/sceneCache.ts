@@ -17,7 +17,8 @@ import { whoIs, type Person } from './rules';
      `(bookId, fp)`, and reconstructs Mention.text from the scene text on read after validating every field.
    - Active readings are tracked per `bookId`: forgetting a book (`forgetBook` or Agora removal
      `wipeRemovedAgoraBookFromDevice`) immediately aborts any in-flight reading for that book, blocks any later writes
-     for it, and deletes its cached rows. */
+     for it, and deletes its cached rows. Other tabs are told, and do the same.
+   - Forgetting never creates the database: where nothing was ever read, nothing is left. */
 
 export const SCENE_CACHE_DB = 'beuk-house-editor';
 const STORE_NAME = 'scenes';
@@ -64,13 +65,58 @@ export const readerVersionOf = (revision: string): string => `${revision}:fmt${E
 
 const activeReaders = new Map<string, Set<AbortController>>();
 const forgetEpochs = new Map<string, number>();
+/** Bumped when every book's readings are forgotten at once (the model was removed). */
+let allForgotten = 0;
 
 export function currentForgetEpoch(bookId: string): number {
-  return forgetEpochs.get(bookId) ?? 0;
+  return (forgetEpochs.get(bookId) ?? 0) + allForgotten;
+}
+
+/* TABS. A reading in another tab does not see this tab's forgetting: it would go on writing rows for a book that is gone.
+   So forgetting is said on a BroadcastChannel (the book's id, or null for all; nothing else), and a tab that has read
+   listens from its first reading on, stops, and deletes what it saved after the telling tab had deleted. Nothing is opened
+   before a reading. Without BroadcastChannel no other tab can be told. */
+const CHANNEL = 'beuk-house-editor';
+let ear: BroadcastChannel | null = null;
+
+function listenForForgetting(): void {
+  if (ear || typeof BroadcastChannel !== 'function') return;
+  try {
+    ear = new BroadcastChannel(CHANNEL);
+  } catch {
+    return;
+  }
+  (ear as BroadcastChannel & { unref?: () => void }).unref?.(); // Node (tests): never what keeps the process alive
+  ear.onmessage = (ev: MessageEvent) => {
+    const book = (ev.data as { forget?: unknown } | null)?.forget;
+    if (typeof book === 'string') {
+      markBookForgotten(book);
+      void deleteRows(globalThis.indexedDB, book);
+    } else if (book === null) {
+      markAllForgotten();
+      void deleteDatabase(globalThis.indexedDB);
+    }
+  };
+}
+
+function tellOtherTabs(book: string | null): void {
+  if (typeof BroadcastChannel !== 'function') return;
+  try {
+    if (ear) {
+      ear.postMessage({ forget: book }); // a channel does not hear itself
+      return;
+    }
+    const ch = new BroadcastChannel(CHANNEL);
+    ch.postMessage({ forget: book });
+    ch.close();
+  } catch {
+    /* no other tab can be told */
+  }
 }
 
 /** Register an in-flight reading for `bookId` so `dropBookCache(bookId)` immediately aborts it. */
 export function registerBookReading(bookId: string, ctrl: AbortController): { epoch: number; unregister: () => void } {
+  listenForForgetting();
   const epoch = currentForgetEpoch(bookId);
   let set = activeReaders.get(bookId);
   if (!set) {
@@ -96,7 +142,16 @@ export function isBookForgottenSince(bookId: string, startEpoch: number): boolea
 
 /** Abort any in-flight reading for `bookId` and bump its forget epoch so nothing can be saved for it afterwards. */
 export function markBookForgotten(bookId: string): void {
-  forgetEpochs.set(bookId, currentForgetEpoch(bookId) + 1);
+  forgetEpochs.set(bookId, (forgetEpochs.get(bookId) ?? 0) + 1);
+  stopReadings(bookId);
+}
+
+function markAllForgotten(): void {
+  allForgotten++;
+  for (const id of [...activeReaders.keys()]) stopReadings(id);
+}
+
+function stopReadings(bookId: string): void {
   const set = activeReaders.get(bookId);
   if (set) {
     for (const ctrl of [...set]) {
@@ -183,7 +238,7 @@ export async function sceneFingerprint(
   people: readonly Person[],
   readerRevision: string,
   tasks?: readonly string[],
-): Promise<{ fp: string; foundPeople: { id: string; name: string; names: string[] }[] }> {
+): Promise<{ fp: string; foundPeople: { id: string; name: string; names: string[]; called: string[] }[] }> {
   const found = peopleInScene(sceneText, people);
   const sortedTasks = tasks && tasks.length ? [...new Set(tasks)].sort() : undefined;
   const payload = JSON.stringify({
@@ -195,7 +250,7 @@ export async function sceneFingerprint(
   const fp = await sha256Hex(payload);
   return {
     fp,
-    foundPeople: found.map(({ id, name, names }) => ({ id, name, names })),
+    foundPeople: found.map(({ id, name, names, matched }) => ({ id, name, names, called: matched })),
   };
 }
 
@@ -210,13 +265,25 @@ export type SceneCacheStore = {
 
 type CacheRow = { bookId: string; fp: string; reading: StoredSceneReading; savedAt: number };
 
-function openDb(idbFactory?: IDBFactory | null): Promise<IDBDatabase | null> {
+/** Open the readings' database. With `create` false, null when there is none: nothing is made by looking. */
+async function openDb(idbFactory?: IDBFactory | null, create = true): Promise<IDBDatabase | null> {
   const idb = idbFactory === undefined ? globalThis.indexedDB : idbFactory;
-  if (!idb || typeof idb.open !== 'function') return Promise.resolve(null);
+  if (!idb || typeof idb.open !== 'function') return null;
+  if (!create && typeof idb.databases === 'function') {
+    try {
+      if (!(await idb.databases()).some((d) => d.name === SCENE_CACHE_DB)) return null;
+    } catch {
+      /* the browser will not list them: the open below stops itself */
+    }
+  }
   return new Promise((resolve) => {
     try {
       const req = idb.open(SCENE_CACHE_DB, DB_VERSION);
-      req.onupgradeneeded = () => {
+      req.onupgradeneeded = (ev) => {
+        if (!create && ev.oldVersion === 0) {
+          req.transaction?.abort(); // there was none: an aborted first upgrade leaves none
+          return;
+        }
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           const store = db.createObjectStore(STORE_NAME, { keyPath: ['bookId', 'fp'] });
@@ -237,6 +304,45 @@ function txDone(tx: IDBTransaction): Promise<boolean> {
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => resolve(false);
     tx.onabort = () => resolve(false);
+  });
+}
+
+/** Delete one book's rows, if the database is there at all. Never throws. */
+async function deleteRows(idbFactory: IDBFactory | null | undefined, bookId: string): Promise<void> {
+  const db = await openDb(idbFactory, false);
+  if (!db) return;
+  try {
+    const tx = db.transaction([STORE_NAME], 'readwrite');
+    const range = typeof IDBKeyRange !== 'undefined' ? IDBKeyRange.only(bookId) : bookId;
+    const req = tx.objectStore(STORE_NAME).index(BOOK_INDEX).openCursor(range as IDBValidKey);
+    req.onsuccess = () => {
+      const cur = req.result;
+      if (!cur) return;
+      cur.delete();
+      cur.continue();
+    };
+    await txDone(tx);
+  } catch {
+    /* ignore storage refusal */
+  } finally {
+    try {
+      db.close();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** Delete the whole database; deleting one that is not there creates nothing. Never throws. */
+function deleteDatabase(idb: IDBFactory | undefined): Promise<void> {
+  if (!idb || typeof idb.deleteDatabase !== 'function') return Promise.resolve();
+  return new Promise((resolve) => {
+    try {
+      const req = idb.deleteDatabase(SCENE_CACHE_DB);
+      req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    } catch {
+      resolve();
+    }
   });
 }
 
@@ -334,36 +440,8 @@ export function createIdbSceneCache(idbFactory?: IDBFactory | null): SceneCacheS
 
     async dropBook(bookId) {
       markBookForgotten(bookId);
-      const db = await openDb(idbFactory);
-      if (!db) return;
-      try {
-        const tx = db.transaction([STORE_NAME], 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const idx = store.index(BOOK_INDEX);
-        const range = typeof IDBKeyRange !== 'undefined' ? IDBKeyRange.only(bookId) : bookId;
-        await new Promise<void>((resolve) => {
-          const req = idx.openCursor(range as IDBValidKey);
-          req.onsuccess = () => {
-            const cur = req.result;
-            if (!cur) {
-              resolve();
-              return;
-            }
-            cur.delete();
-            cur.continue();
-          };
-          req.onerror = () => resolve();
-        });
-        await txDone(tx);
-      } catch {
-        /* ignore storage refusal */
-      } finally {
-        try {
-          db.close();
-        } catch {
-          /* ignore */
-        }
-      }
+      tellOtherTabs(bookId);
+      await deleteRows(idbFactory, bookId);
     },
   };
 }
@@ -373,4 +451,11 @@ export const defaultSceneCache: SceneCacheStore = createIdbSceneCache();
 /** Stop any active reading for `bookId` and remove its cached scene readings from `beuk-house-editor`. */
 export async function dropBookCache(bookId: string): Promise<void> {
   await defaultSceneCache.dropBook(bookId);
+}
+
+/** The model was removed: stop every reading, here and in other tabs, and delete all cached readings with their database. */
+export async function dropAllReadings(): Promise<void> {
+  markAllForgotten();
+  tellOtherTabs(null);
+  await deleteDatabase(globalThis.indexedDB);
 }

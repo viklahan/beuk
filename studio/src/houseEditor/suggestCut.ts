@@ -61,6 +61,10 @@ export function suggestCut(
   const to = textOffsetToPos(bookDoc, cut.to);
   if (to <= from || plainBetween(doc, from, to) !== cut.original) return null;
 
+  // the same cut already waits for the writer's answer: show that one
+  const waiting = readRawRevisions(sectionMap).find((r) => r.author === author && r.deleted === cut.original && r.detached !== true);
+  if (waiting) return { id: String(waiting.id) };
+
   const slice = new Slice(Fragment.from(schema.text(cut.replacement)), 0, 0);
   const store: SuggestStore = {
     author,

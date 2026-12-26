@@ -78,6 +78,12 @@ export function createWorkerSceneReader(
       waiter.resolve(msg);
     };
     w.onerror = (ev: ErrorEvent) => {
+      if (worker !== w) return; // a late error of one already replaced
+      try {
+        w.terminate(); // it still holds the model
+      } catch {
+        /* ignore */
+      }
       const err = new Error(ev.message || 'House-editor model worker crashed.');
       for (const [, waiter] of pending) waiter.reject(err);
       pending.clear();

@@ -2,8 +2,9 @@
    interface that a trained model (Part 3) or a test fake sits behind, per-check switches (all off by default),
    and runtime validation for model/cache payloads. */
 
-/** Bumped whenever the cached SceneReading shape changes; folded into every scene fingerprint. */
-export const EVENT_FORMAT_VERSION = 3;
+/** Bumped whenever the cached SceneReading shape changes, or what a reading says of the same scene (4: a first name two
+ *  characters share is nobody's); folded into every scene fingerprint. */
+export const EVENT_FORMAT_VERSION = 4;
 
 export type ModelSkill = 'change' | 'passage' | 'filter' | 'coref' | 'speaker';
 export const KNOWN_MODEL_SKILLS: readonly ModelSkill[] = ['change', 'passage', 'filter', 'coref', 'speaker'];
@@ -236,8 +237,9 @@ export type SceneReadInput = {
   text: string;
   secId: string;
   at: number;
-  /** Only the Covenant characters whose name or alias appears in this scene. */
-  people: { id: string; name: string; names: string[] }[];
+  /** Only the Covenant characters whose name or alias appears in this scene. `called`: the names in the scene that mean
+   *  this one alone among the whole cast. */
+  people: { id: string; name: string; names: string[]; called?: string[] }[];
   /** Filter sentences the Part 1 rule found in this scene (relative to scene start). */
   filterTargets: { s: number; e: number; verb: string }[];
   /** Exact tasks to run on this scene (trained AND needed by active checks). */

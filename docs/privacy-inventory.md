@@ -268,14 +268,17 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   deskSpacing.v1 ("1.5" or "2" while the desk's line spacing is not
   Standard; absent = Standard), and houseEditor.always.v1 (Aris's "In all
   my books, on this device" dismissals for repeats, openers, filter words
-  and body beats, with optional reason, rule basis and date; never book
-  prose, never in the book, never sent to the server,
+  and body beats, with optional reason, rule basis and date. For a repeat
+  or an opener that holds the phrase itself, up to eight words of the
+  book; it stays until the writer brings it back or clears the browser's
+  site data. Never in the book, never sent to the server,
   studio/src/houseEditor/store.ts), and houseEditorModel.v1 (the pinned
   on-device house-editor model revision id, set only when a writer
   downloads a published model; absent while the manifest is empty; no
   content, studio/src/houseEditor/model/manifest.ts; model weights stay
   in a dedicated Cache API bucket `beuk-house-editor-model-<revision>`
-  fetched same-origin only and deleted by Remove model). These are this device's view and editor
+  fetched same-origin only; Remove model deletes it, every older
+  revision and all the cached scene readings). These are this device's view and editor
   settings, never in the book and never sent to the server
   (studio/src/editor/specialChars.ts, studio/src/editor/deskSpacing.ts,
   studio/src/dictation/prefs.ts, studio/src/dictation/modelCache.ts).

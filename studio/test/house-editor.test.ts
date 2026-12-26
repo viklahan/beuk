@@ -66,6 +66,18 @@ describe('repeats', () => {
     expect(of(read(input(['Agnes Vane opened wide. Then Agnes Vane opened wide. So Agnes Vane opened wide.'])).flags, 'repeat')).toEqual([]);
     expect(of(read(input(['He read the tide table. She read a tide table. They lost the tide table. We found the tide table.'])).flags, 'repeat')).toEqual([]);
   });
+  it('not flagged: where the story is, who it is about, the hour; a plain pair of words is a habit only the third time', () => {
+    const far = (i: number) => filler(26 * 26 * 3).split(' ').slice(i * 500, i * 500 + 30).join(' ') + '.'; // other words each time
+    const thrice = (x: string) => `At noon ${x}, ${far(0)} That night ${x}, ${far(1)} Later ${x}, ${far(2)}`;
+    for (const x of ['on the shore of the lake', 'the lady with the black hood', 'the king and the queen', 'her brother in law', "two o'clock in the morning", 'in the chart room', 'four young men'])
+      expect(of(read(input([thrice(x)])).flags, 'repeat'), x).toEqual([]);
+    expect(of(read(input([`He uttered a cry, ${far(0)} She uttered a cry, ${far(1)}`])).flags, 'repeat')).toEqual([]);
+    expect(of(read(input([`He uttered a cry, ${far(0)} She uttered a cry, ${far(1)} They uttered a cry, ${far(2)}`])).flags, 'repeat')).toHaveLength(1);
+  });
+  it('a phrase is quoted whole: it opens and closes on words that can stand there', () => {
+    const f = of(read(input(['Now of the water running the wrong way. Then of the water running the wrong way.'])).flags, 'repeat');
+    expect(f.map((x) => x.quote)).toEqual(['the water running the wrong way']);
+  });
   it('sentences that keep starting the same way are counted over the book', () => {
     const f = of(read(input([Array.from({ length: 12 }, (_, i) => `She thought about ${filler(4 + i)}`).join(' ')])).flags, 'opener');
     expect(f).toHaveLength(1);
@@ -80,6 +92,14 @@ describe('filter words', () => {
     expect(of(r.flags, 'filter').map((f) => f.quote)).toEqual(['She saw the lamp go out.', 'They could hear the sea.']);
     expect(of(r.flags, 'filter').map((f) => f.facts.verb)).toEqual(['saw', 'could hear']);
     expect(r.filters).toEqual([{ verb: 'saw', count: 1 }, { verb: 'heard', count: 1 }]);
+  });
+  it('left alone: seeing the sentence hangs on, seeing as the event itself, a crowd, and speech about to be told', () => {
+    const quiet = 'When she saw the door open she ran. Jeanne saw it. Diana watched him till he was gone. One or two Flatheads heard the noise. He heard a voice say his name.';
+    expect(of(read(input([quiet])).flags, 'filter')).toEqual([]);
+  });
+  it('one alone is counted, not raised; three close together are', () => {
+    expect(pick(read(input([`She saw the lamp go out. ${filler(400)}`])).flags, []).filter((f) => f.kind === 'filter')).toEqual([]);
+    expect(pick(read(input(['She saw the lamp go out. He heard the sea. She felt the cold on her neck.'])).flags, []).filter((f) => f.kind === 'filter')).toHaveLength(3);
   });
 });
 

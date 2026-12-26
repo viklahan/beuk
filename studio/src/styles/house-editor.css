@@ -28,6 +28,7 @@
 .ared-form-5 { grid-template-columns: 1fr 1fr 1fr 1fr auto; }
 .ared-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ared-form label { min-width: 0; }
+.ared-form > button { justify-self: start; }
 .ared-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 14px; padding: 0; font-size: 13.5px; }
 .ared-scroll { overflow-x: auto; }
 .ared-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }

@@ -14,6 +14,7 @@ const NOT_WHO = new Set([
 
 const TITLE_OPT = "(?:(?:Mr|Mrs|Ms|Miss|Dr|Sir|Lady|Lord|Captain|Father|Sister|Brother|Aunt|Uncle|St|M|Mme|Mlle)\\.? )?";
 const SHAPE_RE = new RegExp(`^(I|He|She|They|We|${TITLE_OPT}\\p{Lu}[\\p{L}'’-]*(?: \\p{Lu}[\\p{L}'’-]*){0,2}) (?:saw|noticed|reali[sz]ed) that (.+)$`, 'u');
+const TITLED = new RegExp(`^${TITLE_OPT.replace(/\?$/, '')}`, 'u');
 const PREV_TITLE_RE = /\b(?:Mr|Mrs|Ms|Dr|St|M|Mme|Mlle)\.\s*$/;
 const MARKUP_RE = /[#>*_[\]^~`\\<>]|!\[|\[\^|\]\(/;
 
@@ -131,8 +132,8 @@ function isSafeAfterFirstVerb(maskedClause: string, verbEnd: number): boolean {
 }
 
 /** Return the exact cut for a filter sentence, or null when shape, speech, markup, pronominal/demonstrative "that",
- *  a dangling "-ing" phrase, or an unsafe trailing clause disqualifies it. */
-export function filterCut(raw: string, masked: string, p: Paragraph, sen: Sentence): Cut | null {
+ *  a dangling "-ing" phrase, or an unsafe trailing clause disqualifies it. `isName`: the book's Covenant has this name. */
+export function filterCut(raw: string, masked: string, p: Paragraph, sen: Sentence, isName: (s: string) => boolean = () => false): Cut | null {
   if (sen.spoken) return null;
   if (p.quotes.some((q) => q.s < sen.e && q.e > sen.s)) return null;
   if (sen.s > p.s && PREV_TITLE_RE.test(raw.slice(p.s, sen.s))) return null;
@@ -144,6 +145,8 @@ export function filterCut(raw: string, masked: string, p: Paragraph, sen: Senten
   if (!m) return null;
   const subj = m[1]!;
   if (NOT_WHO.has(subj.split(' ')[0]!)) return null;
+  // "Perhaps Nora", "Only Nora": a capital opens every sentence, so two words are a name only when the book says so
+  if (subj.includes(' ') && !TITLED.test(subj) && !isName(subj)) return null;
   const rem = m[2]!.trimStart();
   if (!rem || /^["\u201c\u2018']/.test(rem)) return null;
 

@@ -20,10 +20,13 @@ import { narration, tokens, type Paragraph, type Read, type Span } from './text'
    pacing, opening, filter), plus second-opinion merging.
 
    After any change, replay ALL scenes' events in book order from the start. No partial invalidation.
-   - Only `now` changes state; `earlier` also does for `hurt` and `has` alone; `only said` never does.
+   - Only `now` changes state; `earlier` also does for `hurt` and `has` alone, and clears a thing that came back;
+     `only said` never does.
    - Events whose `who` is null or `who.person` is null are skipped.
    - Names match as whole words with matching capitals (reusing `whoIs()`).
-   - Scenes that are mostly `backstory` are skipped by the ledger. */
+   - Scenes that are mostly `backstory` are skipped by the ledger.
+   - When the ledger cannot tell, it stays silent (a missed flag is cheaper than a wrong one): crossing a scene that was
+     not read forgets who let what go and who is hurt, and a thing that may have come back is forgotten too. */
 
 export type BookScene = {
   secIndex: number;
@@ -61,6 +64,18 @@ export function matchPersonName(
   if (!person) return null;
   const valid = new Set(calledNames(person, person.name, person.id, who));
   return valid.has(clean) ? person : null;
+}
+
+/** The one of a scene's people that `text` names there, or null. `called` holds the names the WHOLE cast leaves to one
+ *  person: a scene that names one of two Wills in full does not make a bare "Will" his. Without it, `people` is the cast. */
+export function matchScenePerson(
+  text: string,
+  people: readonly (Person & { called?: readonly string[] })[],
+  who: ReturnType<typeof whoIs>,
+): Person | null {
+  if (people.some((p) => !p.called)) return matchPersonName(text, people, who);
+  const clean = squash(straight(text));
+  return people.find((p) => p.called!.includes(clean)) ?? null;
 }
 
 /** Resolve an event Mention's person id against Covenant people.
@@ -103,20 +118,21 @@ export function isMostlyBackstory(reading: SceneReading | null): boolean {
 
 const LEADING_DET_RE = /^(?:the|a|an|this|that|these|those|my|your|his|her|its|our|their|some|any|one|old|new|other|another|second|spare)\s+/i;
 
-const PLURAL_TO_SINGULAR: Record<string, string> = {
-  knives: 'knife',
-  wives: 'wife',
-  lives: 'life',
-  leaves: 'leaf',
-  loaves: 'loaf',
-  halves: 'half',
-  scarves: 'scarf',
-  keys: 'key',
-};
+const PLURAL_TO_SINGULAR = new Map<string, string>([
+  ['knives', 'knife'],
+  ['wives', 'wife'],
+  ['lives', 'life'],
+  ['leaves', 'leaf'],
+  ['loaves', 'loaf'],
+  ['halves', 'half'],
+  ['scarves', 'scarf'],
+  ['keys', 'key'],
+]);
 
 function singularize(word: string): string {
   const w = word.toLowerCase();
-  if (w in PLURAL_TO_SINGULAR) return PLURAL_TO_SINGULAR[w]!;
+  const irregular = PLURAL_TO_SINGULAR.get(w);
+  if (irregular) return irregular;
   if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
   if (w.length > 3 && w.endsWith('es') && /(?:ch|sh|x|s|z)es$/.test(w)) return w.slice(0, -2);
   if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
@@ -158,6 +174,23 @@ const LOSS_DESTROY_RE = new RegExp(
 /** Recovery/acquisition cues showing how the character legitimately got the item back (silences `object`). */
 const RECOVERY_RE =
   /\b(?:found|recovered|retrieved|fetched|reclaimed|bought|purchased|replaced|borrowed|received|accepted|returned|handed\s+(?:[\p{L}'-]+\s+){0,3}back|gave\s+(?:[\p{L}'-]+\s+){0,3}back|took\s+(?:[\p{L}'-]+\s+){0,3}back|got\s+(?:[\p{L}'-]+\s+){0,3}back|picked\s+(?:[\p{L}'-]+\s+){0,3}back\s+up|brought\s+(?:[\p{L}'-]+\s+){0,3}back|won\s+(?:[\p{L}'-]+\s+){0,3}back)\b/iu;
+
+/** The sentence itself says how the thing came to hand: taken, picked up, handed over, or in hand "again". Enough for a
+ *  thing somebody else has; not for one destroyed. "Took a breath" and "behind her back" are not that. */
+const ACQUIRE_RE = new RegExp(
+  [
+    '(?:took|taken|gave|given)(?!\\s+(?:an?|one|two|three|another|off|aim|up|way)\\b)',
+    '(?:snatched|stole|stolen|grabbed|seized|wrested|wrenched|swiped|plucked|pried|prised|caught|collected|claimed|handed|lent|again)',
+    'got\\s+(?:the|an?|his|her|their|my|our|your|hold)',
+    'pick(?:ed|ing)\\s+(?:[\\p{L}\'-]+\\s+){0,5}?up',
+    'scoop(?:ed|ing)\\s+(?:[\\p{L}\'-]+\\s+){0,5}?up',
+    'passed\\s+(?:him|her|them|me|us)',
+    '(?<!\\b(?:the|his|her|their|my|our|your|its)\\s)back',
+    '(?:from|out\\s+of|off)\\s+(?:his|her|their|the\\s+[\\p{L}\'-]+)\\s+(?:hands?|grip|grasp|fingers|fist|palm)',
+    '(?:from|off)\\s+(?:him|her|them)(?=\\s*(?:[^\\s\\p{L}]|$))',
+  ].map((x) => `(?<![\\p{L}'])(?:${x})(?!\\p{L})`).join('|'),
+  'iu',
+);
 
 /** Multiplicity cues inside a sentence showing two things share the same noun. */
 const MULTI_OBJ_CUE_RE = /\b(?:another|second|third|other|spare|extra|duplicate|two|both|each|pair\s+of|matching|twin)\b/i;
@@ -370,6 +403,29 @@ export function replayLedger(
 
   // Per-person object state: personId -> Map<normKey, GoneObjState>
   const goneByPerson = new Map<string, Map<string, GoneObjState>>();
+  /** `what` may be with `to` again (with anybody but `except`, when `to` is unclear): forget that they let it go. A thing
+   *  named only "it" may be any of theirs. What was destroyed stays gone. */
+  const mayHaveBack = (what: Mention | null, to: string | null, except: string | null = null) => {
+    const obj = what ? normalizeObject(what.text) : null;
+    for (const [pid, map] of goneByPerson) {
+      if (to ? pid !== to : pid === except) continue;
+      for (const [k, st] of map) {
+        const same = !obj || st.full === obj.full || (st.head === obj.head && (st.full === st.head || obj.full === obj.head));
+        if (same && !st.destroyed) map.delete(k);
+      }
+    }
+  };
+  const fromPerson = new Map<string, RegExp>();
+  if (checks.object)
+    for (const p of people) {
+      const names = calledNames(p, p.name, p.id, who);
+      if (names.length) fromPerson.set(p.id, new RegExp(`(?<!\\p{L})(?:from|off)\\s+(?:${names.map(esc).join('|')})(?!\\p{L})`, 'u'));
+    }
+  /** The sentence says `actorId` got the thing just now: a verb of taking, or "from" somebody else by name. */
+  const acquires = (sentence: string, actorId: string | null): boolean => {
+    const plain = straight(sentence);
+    return RECOVERY_RE.test(plain) || ACQUIRE_RE.test(plain) || [...fromPerson].some(([id, re]) => id !== actorId && re.test(plain));
+  };
   // Per-person active injuries: personId -> ActiveInjury[]
   const injuriesByPerson = new Map<string, ActiveInjury[]>();
 
@@ -390,7 +446,7 @@ export function replayLedger(
         sec: third.sc.secId,
         s: third.sen.s,
         e: third.sen.e,
-        key: `opening:${first.sc.secId}:${first.sen.s}`,
+        key: 'opening',
         quote: squash(third.sc.read.text.slice(third.sen.s, third.sen.e)),
         facts: { n: weatherRun.length },
         weight: weatherRun.length,
@@ -432,7 +488,7 @@ export function replayLedger(
             sec: sc.secId,
             s: quoteSpan.s,
             e: quoteSpan.e,
-            key: `pacing:${sc.secId}:${sc.at}:${runStart}`,
+            key: 'pacing',
             quote: squash(sc.read.text.slice(quoteSpan.s, quoteSpan.e)),
             facts: { words: runWords },
             weight: runWords / 100,
@@ -456,20 +512,32 @@ export function replayLedger(
       flushPacing();
     }
 
+    // --- A scene that was not read may have given anything back, or healed anyone ---
+    if (!sc.reading) {
+      goneByPerson.clear();
+      injuriesByPerson.clear();
+      continue;
+    }
+
+    // Where weeks or longer pass, read from the text itself (the passage skill may not be trained): the paragraph that says
+    // so heals what came before it, and the sentence what its own paragraph hurt
+    const skipOffsets: number[] = [];
+    for (const p of sc.paragraphs) {
+      if (!WEEKS_SKIP_RE.test(sc.read.text.slice(p.s, p.e))) continue;
+      skipOffsets.push(p.s - sc.sceneStart);
+      for (const sen of p.sentences)
+        if (WEEKS_SKIP_RE.test(sc.read.text.slice(sen.s, sen.e))) skipOffsets.push(sen.s - sc.sceneStart);
+    }
+
     // --- 2.3 Skip scenes that are mostly backstory for event/state checks ---
-    if (!sc.reading || isMostlyBackstory(sc.reading)) continue;
+    if (isMostlyBackstory(sc.reading)) {
+      if (skipOffsets.length) injuriesByPerson.clear();
+      continue;
+    }
 
     // Reset per-scene posture & departure state on every scene boundary (2.4 `position`)
     const postureByPerson = new Map<string, { kind: 'sits' | 'stands' | 'lies down'; s: number; e: number; senKey: string }>();
     const departedByPerson = new Map<string, { s: number; e: number }>();
-
-    // Check if an opening passage in this scene skips weeks or longer (clears prior injuries before this scene's actions)
-    const sortedPassages = [...sc.reading.passages].sort((a, b) => a.s - b.s);
-    const skipOffsets: number[] = [];
-    for (const psg of sortedPassages) {
-      const pText = sc.text.slice(psg.s, psg.e);
-      if (WEEKS_SKIP_RE.test(pText)) skipOffsets.push(psg.s);
-    }
 
     // Sort events in scene order and deduplicate identical change/person/object read twice from one sentence
     const rawSorted = [...sc.reading.events].sort((a, b) => a.s - b.s || b.p - a.p);
@@ -566,22 +634,19 @@ export function replayLedger(
       const curSenKey = sentenceKeyOf(sc, ev.s, ev.e);
       const actor = resolveMentionPerson(ev.who, people, byId, who);
 
-      // Even when the giver is unclear (`who.person === null`), a clear receiver (`to.person !== null`) got the object back!
-      if (!actor) {
-        if (checks.object && ev.when === 'now' && ev.change === 'gives' && ev.what) {
-          const recipient = resolveMentionPerson(ev.to, people, byId, who);
-          if (recipient) {
-            const obj = normalizeObject(ev.what.text);
-            const trackKey = obj ? objectTrackKey(obj, amb) : null;
-            if (trackKey) goneByPerson.get(recipient.id)?.delete(trackKey);
-          }
-        }
-        continue;
+      // Now or earlier, by someone clear or not: a thing given, set down or taken may be back with whoever let it go
+      if (checks.object) {
+        const recipient = ev.change === 'gives' ? resolveMentionPerson(ev.to, people, byId, who) : null;
+        if (ev.change === 'gives') mayHaveBack(ev.what, recipient?.id ?? null, actor?.id);
+        else if (ev.change === 'puts down') {
+          if (!PERMANENT_DESTROY_RE.test(senText)) mayHaveBack(ev.what, null, actor?.id);
+        } else if (ev.change === 'has' && acquires(senText, actor?.id ?? null)) mayHaveBack(ev.what, actor?.id ?? null);
       }
+      if (!actor) continue;
 
       const ref = personRef(actor);
 
-      // --- `earlier` updates state for `hurt` and `has` alone, and never raises a contradiction ---
+      // --- `earlier` sets state for `hurt` alone, and never raises a contradiction ---
       if (ev.when === 'earlier') {
         if (checks.injury && ev.change === 'hurt') {
           // An old wound placed long ago or in childhood does not make the person hurt now
@@ -899,14 +964,25 @@ export function combineWithLedger(
     byKind.set('pacing', ledger.pacingFlags);
   }
 
-  // 5. opening (uses Passage.weather instead of word list; second-opinion confirmed if Part 1 also found it)
+  // 5. opening (uses Passage.weather instead of word list; second-opinion confirmed if Part 1 also found it; where a scene
+  //    of a rule's run was not read, the model said nothing of it and the rule stands)
   if (checks.opening) {
     const ruleOpenings = byKind.get('opening') ?? [];
     const mergedOpenings = ledger.openingFlags.map((mf) => {
       const agreed = ruleOpenings.some((rf) => rf.sec === mf.sec && spansOverlap(rf, mf));
       return agreed ? { ...mf, confirmed: true } : mf;
     });
-    byKind.set('opening', mergedOpenings);
+    const sceneAt = (sec: string, at: number) => scenes.findIndex((x) => x.secId === sec && at >= x.sceneStart && at < x.sceneEnd);
+    const runOf = (f: Flag): [number, number] => {
+      const last = sceneAt(f.sec, f.s);
+      return [f.first ? sceneAt(f.first.sec, f.first.s) : last, last];
+    };
+    const kept = ruleOpenings.filter((rf) => {
+      const [a, z] = runOf(rf);
+      const unread = a < 0 || z < 0 || scenes.slice(a, z + 1).some((x) => !x.reading);
+      return unread && !ledger.openingFlags.some((mf) => { const [b, y] = runOf(mf); return b <= z && a <= y; });
+    });
+    byKind.set('opening', [...kept, ...mergedOpenings]);
   }
 
   // 6. secret & voice (augmented with model-named speakers)

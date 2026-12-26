@@ -5,6 +5,7 @@ import type { T } from './MarksPanels';
 import { createWorkerSceneReader, type ManagedSceneReader } from './model/client';
 import {
   activeModelManifest,
+  clearOldModelRevisions,
   downloadHouseEditorModel,
   hasModelMarker,
   isHouseEditorModelCached,
@@ -45,6 +46,11 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
   const readAbortRef = useRef<AbortController | null>(null);
   const readerRef = useRef<ManagedSceneReader | null>(null);
   const mountedRef = useRef(true);
+  // A reading belongs to the text it was started on: whatever raises this number makes what an older one still brings void
+  const runRef = useRef(0);
+  const onReportRef = useRef(onReport);
+  onReportRef.current = onReport;
+  const readFor = useRef({ bookId, input });
 
   useEffect(() => {
     mountedRef.current = true;
@@ -52,6 +58,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
     void isHouseEditorModelCached(manifest).then((ok) => {
       if (mountedRef.current) setCached(ok);
     });
+    void clearOldModelRevisions(manifest);
     return () => {
       mountedRef.current = false;
       dlAbortRef.current?.abort();
@@ -62,6 +69,21 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
       readerRef.current = null;
     };
   }, [filled, manifest]);
+
+  // The text changed: stop the reading of the old one, and take back what it said
+  useEffect(() => {
+    if (readFor.current.input === input && readFor.current.bookId === bookId) return;
+    readFor.current = { bookId, input };
+    if (!filled) return;
+    runRef.current++;
+    readAbortRef.current?.abort();
+    readAbortRef.current = null;
+    readerRef.current?.dispose();
+    readerRef.current = null;
+    setRunState('idle');
+    setProgress({ done: 0, total: 0, failed: 0 });
+    onReportRef.current(null);
+  }, [filled, bookId, input]);
 
   // Empty manifest -> render nothing, spawn nothing, request nothing, mention nothing
   if (!filled) return null;
@@ -115,6 +137,8 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
     readerRef.current = reader;
     const ac = new AbortController();
     readAbortRef.current = ac;
+    const run = ++runRef.current;
+    const current = () => mountedRef.current && runRef.current === run;
 
     setRunState('reading');
     try {
@@ -125,10 +149,10 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
         checks: manifest.checks,
         signal: ac.signal,
         onProgress: (done, total) => {
-          if (mountedRef.current) setProgress({ done, total, failed: 0 });
+          if (current()) setProgress({ done, total, failed: 0 });
         },
       });
-      if (!mountedRef.current) return;
+      if (!current()) return;
       onReport(res.report);
       const readCount = Math.max(0, res.stats.scenes - res.stats.failed);
       if (res.stats.startupError || (res.stats.scenes > 0 && res.stats.failed >= res.stats.scenes)) {
@@ -145,7 +169,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
         setRunState('done');
       }
     } catch {
-      if (!mountedRef.current) return;
+      if (!current()) return;
       if (ac.signal.aborted) setRunState('paused');
       else setRunState('error');
     } finally {
@@ -166,6 +190,7 @@ export function ModelPanel({ t, bookId, input, readOnly, onReport }: Props) {
 
   const handleRemove = async () => {
     if (readOnly) return;
+    runRef.current++;
     readAbortRef.current?.abort();
     readerRef.current?.dispose();
     readerRef.current = null;

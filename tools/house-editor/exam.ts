@@ -1,9 +1,8 @@
 /**
  * Part 4.3 — House-editor exam runner.
  *
- * Takes two Beuk backup files (clean and planted), unwraps them with `unwrapBackup`, runs the exact
- * same rules/engine (`insStopSet`, `insBodySections`, `poemAlignOf`, `sectionLabel`, `read()`,
- * `readBookWithEngine()`, and `pick()`) that the studio runs, writes `flags.jsonl` (one flag per
+ * Takes two Beuk backup files (clean and planted), unwraps them with `unwrapBackup`, reads them with the
+ * studio's own code (`bookFor()`, `read()` or `readBookWithEngine()`, and `pick()`), writes `flags.jsonl` (one flag per
  * line, chapter by chapter), and prints the clean copy's word count, the chapter names, and which
  * model and checks were used.
  *
@@ -16,6 +15,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readBook, type BookV1 } from '../../src/book/index';
 import { unwrapBackup } from '../../src/book/editor/model';
+import { epubState } from '../../src/book/epub/state';
+import type { Closure, State } from '../../studio/src/closure/index';
+import { DEFAULT_DEVICE } from '../../studio/src/preview/defaultDevice';
 import { readBookWithEngine } from '../../studio/src/houseEditor/engine';
 import {
   CHECK_REQUIRED_SKILL,
@@ -33,31 +35,13 @@ import {
   type OnnxSessionLike,
   type TokenizerLike,
 } from '../../studio/src/houseEditor/model/runner';
-import {
-  BODY_PARTS,
-  KINDS,
-  pick,
-  read,
-  type BodyPart,
-  type Dismissal,
-  type Flag,
-  type Gone,
-  type Injury,
-  type Input,
-  type Kind,
-  type Knower,
-  type Learned,
-  type Person,
-  type Place,
-  type Secret,
-  type TrackedObject,
-  type VoiceNote,
-} from '../../studio/src/houseEditor/rules';
+import { bookFor, toldFrom, type Rec } from '../../studio/src/houseEditor/marks';
+import { pick, read, type Dismissal, type Flag, type Input, type Kind, type Report } from '../../studio/src/houseEditor/rules';
 import { type SceneCacheStore } from '../../studio/src/houseEditor/sceneCache';
 import type { SceneReading } from '../../studio/src/houseEditor/events';
 import { readSections, tokens, type Read } from '../../studio/src/houseEditor/text';
 
-export type ExamKind = 'knows too early' | 'object' | 'injury' | 'position' | 'voice';
+export type ExamKind = 'knows too early' | 'object' | 'injury' | 'gone' | 'position' | 'voice';
 export type CheckName = keyof CheckSwitches;
 
 export type ExamFlagLine = {
@@ -76,10 +60,11 @@ export type ExamResult = {
   plantedDuplicateChapters: { name: string; count: number }[];
 };
 
-const EXAM_KIND_MAP: Partial<Record<Kind, ExamKind>> = {
+export const EXAM_KIND_MAP: Partial<Record<Kind, ExamKind>> = {
   secret: 'knows too early',
   object: 'object',
   injury: 'injury',
+  gone: 'gone',
   position: 'position',
   voice: 'voice',
 };
@@ -91,133 +76,30 @@ const HERE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE_DIR, '../..');
 const STUDIO_DIR = path.join(REPO_ROOT, 'studio');
 
-type StudioHelpers = {
-  insStopSet: (lang: string) => Set<string>;
-  insBodySections: <T extends Record<string, unknown>>(sections: T[]) => T[];
-  poemAlignOf: (s: Record<string, unknown>) => string;
-  sectionLabel: (s: Record<string, unknown>) => string;
-};
+type StudioClosure = Pick<Closure, 'api' | 'setState' | 'arrive'>;
 
-let cachedHelpers: Promise<StudioHelpers> | null = null;
+let loading: Promise<StudioClosure> | null = null;
 
-/** Load studio's own `insStopSet`, `insBodySections`, `poemAlignOf`, and `sectionLabel` from `studio/src/generated/closure.js`. */
-async function loadStudioHelpers(): Promise<StudioHelpers> {
-  if (!cachedHelpers) {
-    cachedHelpers = (async () => {
-      const closureFile = path.join(STUDIO_DIR, 'src/generated/closure.js');
-      if (!fs.existsSync(closureFile)) {
-        execFileSync(process.execPath, [path.join(STUDIO_DIR, 'scripts/extract-studio.mjs')], {
-          cwd: STUDIO_DIR,
-          stdio: 'pipe',
-        });
-      }
-      const mod = await import(pathToFileURL(closureFile).href);
-      const c = mod.createClosure({ t: (k: string) => k, UI_STRINGS: {} });
-      return {
-        insStopSet: c.api.insStopSet as StudioHelpers['insStopSet'],
-        insBodySections: c.api.insBodySections as StudioHelpers['insBodySections'],
-        poemAlignOf: c.api.poemAlignOf as StudioHelpers['poemAlignOf'],
-        sectionLabel: c.api.sectionLabel as StudioHelpers['sectionLabel'],
-      };
-    })();
-  }
-  return cachedHelpers;
+/** The studio's own closure (`studio/src/generated/closure.js`), written first when a fresh checkout has none. */
+function loadStudio(): Promise<StudioClosure> {
+  loading ??= (async () => {
+    const file = path.join(STUDIO_DIR, 'src/generated/closure.js');
+    if (!fs.existsSync(file)) {
+      execFileSync(process.execPath, [path.join(STUDIO_DIR, 'scripts/extract-studio.mjs')], { cwd: STUDIO_DIR, stdio: 'pipe' });
+    }
+    const mod = await import(pathToFileURL(file).href);
+    return mod.createClosure({ state: null, t: (k: string) => k, getUiLang: () => 'en', UI_STRINGS: {} }) as StudioClosure;
+  })();
+  return loading;
 }
 
-type Rec = Record<string, unknown>;
-const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown): v is string => typeof v === 'string' && v !== '';
-const list = (v: unknown): Rec[] => (Array.isArray(v) ? v.filter(isRec).filter((x) => str(x.id)) : []);
-const KIND_SET = new Set<string>(KINDS);
-const PART_SET = new Set<string>(BODY_PARTS);
-const SHORTEN_SET = new Set(['always', 'never', 'none']);
-
-const readPlace = (v: unknown): Place =>
-  isRec(v) && str(v.sec)
-    ? { sec: v.sec, ...(str(v.quote) ? { quote: v.quote, at: typeof v.at === 'number' ? v.at : 0 } : {}) }
-    : null;
-
-/** Parse `meta.houseEditor` from a Beuk book defensively, matching studio/src/houseEditor/store.ts. */
-function readMarksFromMeta(meta: Rec): {
-  dismissed: Dismissal[];
-  secrets: Secret[];
-  voiceNotes: VoiceNote[];
-  injuries: Injury[];
-  objects: TrackedObject[];
-  gone: Gone[];
-} {
-  const raw = isRec(meta.houseEditor) ? meta.houseEditor : {};
-  const dismissed: Dismissal[] = list(raw.dismissed)
-    .filter((d) => KIND_SET.has(String(d.kind)) && typeof d.key === 'string')
-    .map((d) => ({
-      id: d.id as string,
-      kind: d.kind as Kind,
-      key: d.key as string,
-      ...(str(d.sec) ? { sec: d.sec } : {}),
-      ...(typeof d.quote === 'string' ? { quote: d.quote } : {}),
-    }));
-  const secrets: Secret[] = list(raw.secrets).map((s) => ({
-    id: s.id as string,
-    name: String(s.name ?? ''),
-    words: Array.isArray(s.words) ? s.words.filter(str) : [],
-    knowers: list(s.knowers).map(
-      (k): Knower => ({
-        id: k.id as string,
-        who: String(k.who ?? ''),
-        name: String(k.name ?? ''),
-        learns: readPlace(k.learns) as Learned,
-      }),
-    ),
-  }));
-  const voiceNotes: VoiceNote[] = list(raw.voiceNotes)
-    .filter((v) => str(v.name) || str(v.who))
-    .map((v) => ({
-      id: v.id as string,
-      who: String(v.who ?? ''),
-      name: String(v.name ?? ''),
-      shorten: SHORTEN_SET.has(String(v.shorten)) ? (v.shorten as VoiceNote['shorten']) : 'none',
-      avoid: Array.isArray(v.avoid) ? v.avoid.filter(str) : [],
-    }));
-  const injuries: Injury[] = list(raw.injuries)
-    .map((x) => {
-      const from = readPlace(x.from);
-      if (!from || !PART_SET.has(String(x.part)) || !str(x.name)) return null;
-      return {
-        id: x.id as string,
-        who: String(x.who ?? ''),
-        name: x.name as string,
-        part: x.part as BodyPart,
-        from,
-        until: readPlace(x.until),
-      };
-    })
-    .filter((x): x is Injury => x !== null);
-  const objects: TrackedObject[] = list(raw.objects)
-    .map((x) => {
-      const from = readPlace(x.from);
-      const words = Array.isArray(x.words) ? x.words.filter(str) : [];
-      const neverCall = Array.isArray(x.neverCall) ? x.neverCall.filter(str) : [];
-      if (!str(x.name) || (!words.length && !neverCall.length)) return null;
-      return {
-        id: x.id as string,
-        name: x.name as string,
-        words,
-        ...(neverCall.length ? { neverCall } : {}),
-        who: String(x.who ?? ''),
-        whoName: String(x.whoName ?? ''),
-        from: from ?? { sec: '' },
-        until: readPlace(x.until),
-      };
-    })
-    .filter((x): x is TrackedObject => x !== null);
-  const gone: Gone[] = list(raw.gone)
-    .map((x) => {
-      const from = readPlace(x.from);
-      if (!from || !str(x.name)) return null;
-      return { id: x.id as string, who: String(x.who ?? ''), name: x.name as string, from, until: readPlace(x.until) };
-    })
-    .filter((x): x is Gone => x !== null);
-  return { dismissed, secrets, voiceNotes, injuries, objects, gone };
+/** The book in the shape the studio holds it, as `stateFromBook` (studio/src/closure/index.ts) makes it. The closure reads
+ *  the book it was given last, so ask it about one book before the next is given. */
+function open(c: StudioClosure, book: BookV1): State {
+  const s = epubState(book, String((book as unknown as Rec).exportPlatform ?? 'generic'));
+  s.device = DEFAULT_DEVICE;
+  c.setState(s as State);
+  return c.arrive(s as State) as State;
 }
 
 function sectionTitle(sec: BookV1['sections'][number]): string {
@@ -234,64 +116,17 @@ function findDuplicateNames(names: readonly string[]): { name: string; count: nu
     .map(([name, count]) => ({ name, count }));
 }
 
-function buildInputForBook(
+/** The book as Aris reads it: the studio's own `bookFor`, on the marks the book carries. */
+export async function inputFor(
   book: BookV1,
-  helpers: StudioHelpers,
-): { input: Input; dismissed: Dismissal[]; chapterTitles: Map<string, string>; chapters: string[] } {
-  const entries = book.bible?.entries ?? [];
-  const namesOf = (e: { name: string; aliases?: string[] }): string[] => [e.name, ...(e.aliases ?? [])].filter(Boolean);
-  const people: Person[] = entries
-    .filter((e) => e.type === 'character' && e.name)
-    .map((e) => ({ id: e.id, name: e.name, names: namesOf(e) }));
-  const places = entries.filter((e) => e.type === 'place' && e.name).flatMap(namesOf);
-  const marks = readMarksFromMeta(book.meta as unknown as Rec);
-
-  const chapterTitles = new Map<string, string>();
-  const chapters: string[] = [];
-  const bodySections = helpers
-    .insBodySections(book.sections as unknown as Rec[])
-    .filter((s) => !helpers.poemAlignOf(s)) as unknown as BookV1['sections'];
-
-  const sections = bodySections.map((s) => {
-    const title = sectionTitle(s);
-    chapterTitles.set(s.id, title);
-    chapters.push(title);
-    const cards = Array.isArray(s.sceneCards)
-      ? s.sceneCards
-          .filter((c) => c && typeof c.at === 'number')
-          .map((c) => ({
-            at: c.at,
-            ...(c.title ? { title: c.title } : {}),
-            ...(Array.isArray(c.tags) ? { tags: c.tags.filter(str) } : {}),
-          }))
-      : [];
-    return {
-      id: s.id,
-      label: helpers.sectionLabel(s as unknown as Rec),
-      content: s.content ?? '',
-      ...(cards.length ? { sceneCards: cards } : {}),
-    };
-  });
-
-  const lang = book.meta.language || 'en';
-  return {
-    dismissed: marks.dismissed,
-    chapterTitles,
-    chapters,
-    input: {
-      sections,
-      lang,
-      people,
-      names: entries.flatMap(namesOf),
-      ...(places.length ? { places } : {}),
-      secrets: marks.secrets,
-      stop: helpers.insStopSet(lang),
-      ...(marks.voiceNotes.length ? { voiceNotes: marks.voiceNotes } : {}),
-      ...(marks.injuries.length ? { injuries: marks.injuries } : {}),
-      ...(marks.objects.length ? { objects: marks.objects } : {}),
-      ...(marks.gone.length ? { gone: marks.gone } : {}),
-    },
-  };
+): Promise<{ input: Input; dismissed: Dismissal[]; chapterTitles: Map<string, string>; chapters: string[] }> {
+  const c = await loadStudio();
+  const state = open(c, book);
+  const marks = toldFrom((book.meta as unknown as Rec).houseEditor);
+  const input = bookFor(c as Closure, state, marks);
+  const byId = new Map(book.sections.map((s) => [String(s.id), s]));
+  const chapterTitles = new Map(input.sections.map((x) => [x.id, byId.has(x.id) ? sectionTitle(byId.get(x.id)!) : x.label]));
+  return { input, dismissed: marks.dismissed, chapterTitles, chapters: input.sections.map((x) => chapterTitles.get(x.id)!) };
 }
 
 /** Extract the whole sentence containing flag `f` directly from the book's unmasked section content. */
@@ -316,13 +151,7 @@ function wholeSentenceQuote(readBySec: ReadonlyMap<string, Read>, f: Flag): stri
 
 /** Count prose words across the body non-poem sections of a book. */
 export async function countBookWords(book: BookV1): Promise<number> {
-  const helpers = await loadStudioHelpers();
-  const body = helpers
-    .insBodySections(book.sections as unknown as Rec[])
-    .filter((s) => !helpers.poemAlignOf(s)) as unknown as BookV1['sections'];
-  const rs = readSections(
-    body.map((s) => ({ id: s.id, label: sectionTitle(s), content: s.content ?? '' })),
-  );
+  const rs = readSections((await inputFor(book)).input.sections);
   let total = 0;
   for (const r of rs) {
     total += tokens(r.text, 0, r.text.length).length;
@@ -474,13 +303,34 @@ function createExamMemoryCache(): SceneCacheStore {
   };
 }
 
+type ReadOpts = { reader?: SceneReader | null; checks?: Partial<CheckSwitches> };
+
+/** Her report on a book: the rules, and the trained checks when a model is given. An unread scene fails the exam. */
+async function readAsShe(input: Input, bookId: string, opts: ReadOpts, cache: SceneCacheStore, name: string): Promise<Report> {
+  if (!opts.reader) return read(input);
+  const res = await readBookWithEngine({ bookId: `exam-${bookId}`, input, reader: opts.reader, checks: opts.checks, cache });
+  if (res.stats.failed > 0)
+    throw new Error(
+      `Exam failed on ${name} copy: ${res.stats.failed} of ${res.stats.scenes} scenes could not be read` +
+        (res.stats.startupError ? ` (${res.stats.startupError})` : '') +
+        '.',
+    );
+  return res.report;
+}
+
+/** Every flag a writer would be shown, asking about one chapter after another. */
+export async function readShown(book: BookV1, opts: ReadOpts = {}): Promise<Flag[]> {
+  const { input, dismissed } = await inputFor(book);
+  const report = await readAsShe(input, 'book', opts, createExamMemoryCache(), 'this');
+  return input.sections.flatMap((sec) => pick(report.flags, dismissed, sec.id));
+}
+
 export async function runExamOnBooks(opts: {
   cleanBook: BookV1;
   plantedBook: BookV1;
   reader?: SceneReader | null;
   checks?: Partial<CheckSwitches>;
 }): Promise<ExamResult> {
-  const helpers = await loadStudioHelpers();
   const cleanWords = await countBookWords(opts.cleanBook);
   const plantedWords = await countBookWords(opts.plantedBook);
   if (cleanWords < 1) {
@@ -499,30 +349,10 @@ export async function runExamOnBooks(opts: {
     ['clean', opts.cleanBook],
     ['planted', opts.plantedBook],
   ] as const) {
-    const { input, dismissed, chapterTitles, chapters } = buildInputForBook(book, helpers);
+    const { input, dismissed, chapterTitles, chapters } = await inputFor(book);
     if (copy === 'clean') cleanChapters = chapters;
     else plantedChapters = chapters;
-
-    let report;
-    if (opts.reader) {
-      const res = await readBookWithEngine({
-        bookId: `exam-${copy}-${book.meta.bookId || 'book'}`,
-        input,
-        reader: opts.reader,
-        checks: opts.checks,
-        cache,
-      });
-      if (res.stats.failed > 0) {
-        throw new Error(
-          `Exam failed on ${copy} copy: ${res.stats.failed} of ${res.stats.scenes} scenes could not be read` +
-            (res.stats.startupError ? ` (${res.stats.startupError})` : '') +
-            '.',
-        );
-      }
-      report = res.report;
-    } else {
-      report = read(input);
-    }
+    const report = await readAsShe(input, `${copy}-${book.meta.bookId || 'book'}`, opts, cache, copy);
 
     const rs = readSections(input.sections);
     const readBySec = new Map<string, Read>(rs.map((r) => [r.sec.id, r]));

@@ -8175,7 +8175,9 @@ V, 2026-12-22: Aris is Beuk's own editor and must be independent of any AI servi
 outside model is called. The key-based writing tools are **BYOK**; their code kept its old name (`src/aris`,
 `studio/src/aris`, `/api/aris`, `ARIS_ENABLED`). The editor is `studio/src/houseEditor/`, and neither imports the
 other. Inside `studio/src` this code never says "Aris": `studio/test/aris-isolation.test.ts` holds that name to BYOK's
-folder and its mount, so here it is the house editor. Her name reaches the page through the strings (`ariseditor.json`). This is the half of her that needs no training; the trained skills are not built.
+folder and its mount, so here it is the house editor. Her name reaches the page through the strings (`ariseditor.json`).
+What she does today needs no training. The runner for a trained model is here too, but no model is trained or published, so
+nothing of it is reachable.
 
 - `text.ts` reads a chapter: markup, headings and container marks are blanked **in place**, so every offset is an
   offset in the stored text. Speech is found by double marks, or by single marks where the book uses more of those.
@@ -8186,13 +8188,19 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   Where a rule cannot tell, it says nothing. Every flag carries `basis` (rule name/version, Covenant entry ids and
   content hashes when relied on, and optional model revision for future trained skills).
   - *Repeats*: the longest phrase of 3 to 8 words, in narration, twice within 5,000 words (three times for three
-    words), with at least two words that carry meaning. Names, speech tags ("cried the king") and what a thing is
-    called ("the tide table") are left out. *Openers*: the same three first words in ten sentences or more, and at
+    words, or with only two that carry meaning), with at least two words that carry meaning. Names, speech tags ("cried
+    the king") and what a thing is called ("the tide table") are left out, and so is what the story is about: a place ("the
+    shore of the lake"), a person ("the lady with the black hood"), a pair, an hour. In English a phrase is quoted from a word
+    that can open it to one that can close it. *Openers*: the same three first words in ten sentences or more, and at
     least one for every 2,000 words.
   - *Filter words*: a pronoun or a name, then "saw", "heard", "felt" and the like, then what was perceived. Not in
     speech. For the exact shape *Name or pronoun + saw/noticed/realised + "that" + a full clause*, outside speech and
-    without markup, `cut.ts` offers a cut recorded as an ordinary Suggest-mode suggestion via `recordEdits` (`suggestCut.ts`,
-    passing `last = null`, with basis and date in `note`); it never edits chapter text directly.
+    without markup, `cut.ts` offers a cut (only where the name is one word, titled, or in the Covenant: "Perhaps Nora saw that …"
+    would lose its "Perhaps") recorded as an ordinary Suggest-mode suggestion via `recordEdits` (`suggestCut.ts`,
+    passing `last = null`, with basis and date in `note`; asked twice, the waiting suggestion is kept); it never edits
+    chapter text directly. A lone filter word is counted, not raised: `pick()` shows one when it has a cut, when the
+    trained check agrees, or when at least three (`GATHER`) stand within 1,500 characters. Left alone altogether: seeing the
+    sentence hangs on ("when she saw the door open"), a crowd, and speech about to be told ("heard a voice say").
   - *Voice*: only paragraphs whose text names the speaker beside the speech. The habit measured is contracting
     ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way. Writer voice notes
     (`meta.houseEditor.voiceNotes`) let the writer set always/never shortens words (winning over the measured habit,
@@ -8251,6 +8259,10 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   WebGPU first and falls back to single-threaded WASM in a fresh worker on failure (`model/client.ts`). Weights are
   git-ignored (`/studio/public/house-editor-model/`) and never committed; protected-file diffs are documented in
   `studio/src/houseEditor/WIRING.md`.
+- A dismissal is held under the flag's `key`, which names what was put away and is never an offset: a doubled paragraph, a
+  row of like openings, a clock slip or a slow stretch stays put away after the chapter is edited above it.
+- `marks.ts` reads what the writer told her out of `meta.houseEditor` (`toldFrom`) and makes the book she reads (`bookFor`).
+  It knows no Yjs and no editor, so the exam runner reads a book by the same code.
 - `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
   notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
   work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered
@@ -8259,14 +8271,17 @@ folder and its mount, so here it is the house editor. Her name reaches the page 
   for `repeat`, `opener`, `filter` and `beat` live in `localStorage` under `beuk.houseEditor.always.v1` (read
   defensively). `restoreDoc` carries the current `meta.houseEditor` over a History restore. Read-only Agora members
   (viewers and reviewers) see flags and marks with no writing controls.
-- Measured on the eleven books in `tests/fixtures/books/real` (~440,600 words, with main characters supplied as Covenant
-  entries where absent): the unmarked rules (`beat`, `opening`, `leftover`, `doubled`, `met`, `clock`, `described`)
-  raised 0 flags across all eleven books. Because those books are finished prose with no writer marks (`secrets`,
-  `injuries`, `objects`, `gone`), that only checks false-positive noise on unmarked prose — it does **not** show that
-  the rules catch real errors. Known-answer hit and silent behaviour is pinned in
-  `studio/test/house-editor-trial.test.ts` (51 cases) and `studio/test/house-editor-part1.test.ts`. Reading the longest
-  fixture (*The Three Musketeers*, 68 chapters, ~228,500 words) with 40 Covenant characters takes ~0.50 s median
-  (against ~0.45 s on `42a3f6d4`, ~1.11×). No skill has been trained and no writer-agreement accuracy has been measured.
+- The exam (`tools/house-editor/`): `exam.ts` reads a clean and a planted backup and writes every flag of the six kinds of
+  mistake. `exam-book.ts <folder>` takes a book as plain files (`book.md`, `people.csv`, `marks.csv`, `plants.csv`,
+  `traps.csv`), makes both copies, tells her the marks, and marks her against the bar she ships at: 7 of 10 flags right, at
+  most one wrong flag in 10,000 clean words, half the planted mistakes found. The exam books are never committed. **She has
+  not sat it yet**: no accuracy is claimed anywhere until she has.
+- Measured on four finished novels in `tests/fixtures/books/real` (~430,000 words), 2026-12-26: `beat`, `opening`, `leftover`,
+  `doubled`, `met`, `clock` and `described` raise nothing. Repeats fell from about 340 to 59 and filter words from about 200
+  to 18 with the rules above. With true marks on two of them (deaths, wounds, lost things, a secret) `gone`, `injury`,
+  `object` and `secret` also raise nothing; with the deaths and the secret marked too early on purpose they raise 794 and
+  6. That checks noise, not whether she finds real slips. The longest (68 chapters, ~229,500 words) is read in 1.3 s or less.
+  Known-answer cases are pinned in `studio/test/house-editor-trial.test.ts` and `studio/test/house-editor-part1.test.ts`.
 
 ## Studio: one chapter's settings on every chapter (2.0)
 

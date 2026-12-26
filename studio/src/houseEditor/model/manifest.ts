@@ -6,7 +6,7 @@
 
 import manifestData from '../../../scripts/house-editor-model.manifest.json';
 import { DEFAULT_CHECKS, resolveChecks, type CheckSwitches, type ModelSkill } from '../events';
-import { sha256Hex } from '../sceneCache';
+import { dropAllReadings, sha256Hex } from '../sceneCache';
 
 export interface ModelManifestFile {
   path: string;
@@ -37,6 +37,9 @@ export const SHIPPED_MANIFEST: HouseEditorManifest = {
 };
 
 export const HOUSE_EDITOR_MODEL_MARKER_KEY = 'beuk.houseEditorModel.v1';
+
+/** Every revision's bucket starts so (scripts/make-house-editor-manifest.mjs); no other cache of the studio's does. */
+const MODEL_CACHE_PREFIX = 'beuk-house-editor-model-';
 
 let manifestOverride: HouseEditorManifest | null = null;
 
@@ -284,11 +287,31 @@ export async function downloadHouseEditorModel(opts: {
   }
 
   setModelMarker(m.revision);
+  await clearOldModelRevisions(m);
 }
 
-/** Delete the cached house-editor model from Cache API and clear the local marker. Leaves studio precaches untouched. */
+async function deleteModelCaches(keep: string | null): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  try {
+    for (const key of await caches.keys())
+      if (key.startsWith(MODEL_CACHE_PREFIX) && key !== keep) await caches.delete(key);
+  } catch {
+    /* ignore cache deletion failure */
+  }
+}
+
+/** Delete the buckets of every revision but the manifest's own: nothing reads them any more. Does nothing while the
+ *  manifest is empty. */
+export async function clearOldModelRevisions(m: HouseEditorManifest = activeModelManifest()): Promise<void> {
+  if (isManifestFilled(m)) await deleteModelCaches(m.cacheKey);
+}
+
+/** Delete the cached house-editor model (every revision) from Cache API, the scene readings it made, and the local
+ *  marker. Leaves studio precaches untouched. */
 export async function removeHouseEditorModel(m: HouseEditorManifest = activeModelManifest()): Promise<void> {
   setModelMarker(null);
+  await dropAllReadings();
+  await deleteModelCaches(null);
   if (typeof caches !== 'undefined' && m.cacheKey) {
     try {
       await caches.delete(m.cacheKey);
