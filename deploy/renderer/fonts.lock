@@ -49,7 +49,17 @@
 # resolved the same way the same day; V approved this one family): 400,
 # 500, 600 and 700. Urdu's own face, chosen by the book's language: an
 # Urdu book's stacks lead with it; no other book names it. SIL OFL 1.1, no
-# Reserved Font Name. Its lines are the last.
+# Reserved Font Name. Its lines follow the script faces'.
+#
+# Noto Serif SC (added 2026-12-26, resolved the same way the same day):
+# 400 only, 14.8 MB, for the Chinese and Japanese characters a book of
+# another language quotes, which printed as empty boxes. No stack names
+# it: Chromium finds it for a character no other face has, and
+# chinese-japanese.conf keeps it to those. Of the serif faces it is the
+# one with simplified Chinese, traditional Chinese and Japanese
+# characters; all are drawn in the forms of mainland China. Its bold is
+# made by Chromium. SIL OFL 1.1, no Reserved Font Name. Its lines are the
+# last.
 6ab296ea2b6ea95302e1c3ffd9ed203483ce1e9a3b2ef23646e7780459f5cbd7  alegreya/Alegreya-italic-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UaSrEBBsBhlBjvfkSLk3abBFkvpkARTPlbgv6qm.ttf
 2f355df26680f857b950e338995b2945df5d5345dd4334fd61c60600d666fbb6  alegreya/Alegreya-normal-400.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNG9hUI_A.ttf
 3ae790f5b3f70bf2a9d990c07bbbfc22af476fb5835f309128f5978baf7a9bd6  alegreya/Alegreya-normal-500.ttf  https://fonts.gstatic.com/s/alegreya/v41/4UacrEBBsBhlBjvfkQjt71kZfyBzPgNGxBUI_A.ttf
@@ -205,3 +215,5 @@ b6f46e3874b4b72b46aaf6a7cbf57b38664755caafd0824f1172743df3b232cb  notonastaliqur
 82be7c040ee35b186106377964b68a4c2e11d56c09a51a3d997c0d04b8350aae  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-600.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3QgH5DK0.ttf
 436c780c80bebadeda9076051dfe5827a73c564a91326454916bd25d53fd95a1  notonastaliqurdu/Noto_Nastaliq_Urdu-normal-700.ttf  https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhWNMUPbN-oZdNFcBy1-DJYsEoTq5pudQ9L940pGPkB3Qjj5DK0.ttf
 e90279e3fb2003c4d54f8685e25274bd7838b1b21c891520d71dbdb1d4a98907  notonastaliqurdu/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notonastaliqurdu/OFL.txt
+a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e  notoserifsc/Noto_Serif_SC-normal-400.ttf  https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf
+5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6  notoserifsc/OFL.txt  https://raw.githubusercontent.com/google/fonts/e7db6ca603fd4862010383ff17ffd6cc4ffac1c0/ofl/notoserifsc/OFL.txt

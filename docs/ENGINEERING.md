@@ -1523,6 +1523,12 @@ EB Garamond, which sets tighter than DejaVu Serif.) What changed:
   OFL.txt, every file pinned by sha256 in `deploy/renderer/fonts.lock`).
   Static, not the google/fonts repository's variable files: Chromium
   embedded those as Type 3 fonts (measured).
+  Noto Serif SC (one weight, 14.8 MB in the image) is there for the Chinese
+  and Japanese characters a book quotes; `deploy/renderer/chinese-japanese.conf`
+  tells fontconfig that it lacks every sign another installed face has, so
+  no other text changes its face. A PDF carries only the letters used.
+  Japanese gets the letter forms of mainland China, and bold is made by
+  Chromium from the one weight (which the PDF holds as a Type 3 font).
 - **Measured, not assumed** (`press` on every pdfx result): the colour
   in force at every text-showing operator of the converted file
   (`press.text`), the pages that still carry text against the renderer's
