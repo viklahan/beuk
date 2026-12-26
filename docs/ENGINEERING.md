@@ -7213,6 +7213,17 @@ known to the PDF reader only (`labelRe`).
 a language it recognises and Beuk has no pack for, the answer is null ("no clear language signal"). `langFitsText` sets
 aside a Word file's declared Latin-script language over a text most of whose letters are not Latin.
 
+### Formulas on import (BEUK:formulas)
+
+A formula in a Word file (OMML), an EPUB or a web page (MathML) comes in as text on one line: `(a + b)/(2c)`, `<sup>` and
+`<sub>`, `√(1 − x)`, `[1, 0; 0, 1]`. `irFormulaRuns(el)` writes it for both. `irDocxFormulas(buf)` puts the runs into the Word
+package before Mammoth and every other reader sees it, and touches nothing else in the package; `irFormulaDom(root)` does
+the same to a page. OpenDocument and RTF formulas are not read.
+
+The tally asks `irFormulaText`: the same line, and after it every letter of the formula's own (`irFormulaLeaves`, read apart
+from `irFormulaRuns`) that the line does not hold. A formula that is lost therefore counts as missing. TeX kept beside
+a formula (`<annotation>`), a phantom and MathML's signs without a shape are counted as set aside.
+
 ### The book's title, subtitle and author on import (BEUK:importmeta)
 
 An import looks for the book's credit in this order, best evidence first:

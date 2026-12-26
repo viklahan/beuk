@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36148,3 +36148,46 @@ nine, as it does in Beuk's other book languages.
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `从 45 种图书语言中选择。非拉丁文字名称自动包含音译。`
 
 Unchanged, because they never said "all": pl, ru, tr, ar.
+
+## 87. Import: formulas set as text (2 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+The import report's line for the formulas of a Word file, an EPUB or a web page (BEUK:formulas). English is Claude's, for V to
+confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native
+speaker. No translation service or API was called. Polish, Russian, Turkish, Arabic, Japanese and Chinese use one wording
+for both keys.
+
+### `ir.k.formulas`
+
+- **en** (source, Claude's): {n} formula is set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmula va como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formule est mise en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formel steht als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formula è resa come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmula fica como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formule staat als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखा गया है: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्र एका ओळीत मजकूर म्हणून ठेवले आहे: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+### `ir.k.formulasPlural`
+
+- **en** (source, Claude's): {n} formulas are set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmulas van como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formules sont mises en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formeln stehen als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formule sono rese come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmulas ficam como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formules staan als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखे गए हैं: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
