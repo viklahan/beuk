@@ -410,12 +410,14 @@ function sectionBody(sec: RawSection, index: number, ctx: RenderCtx, shown: stri
     out.push(`${P(p)}${para(piece)}</p>`);
   });
   if (endnotes.length) {
+    /* BEUK:notemarks — one of two notes under one number that no mark means has nothing to go back to: no link (the studio's rule) */
+    const back = (n: string, sup: string): string => (/^\d+\uE080/.test(n) && !notes.seen.has(n) ? sup : `<a class="note-back" href="#${prefix}fnref${noteIdOf(n)}">${sup}</a>`);
     out.push(
       '<div class="endnotes"><p class="endnotes-h">Notes</p>' +
         endnotes
           .map(
             (nt) =>
-              `<p class="endnote" id="${prefix}fn${noteIdOf(nt.n)}" data-p="${nt.p}"><a class="note-back" href="#${prefix}fnref${noteIdOf(nt.n)}"><sup>[${esc(noteMarkShown(nt.n))}]</sup></a> ${inline(nt.text, notes)}</p>`, /* BEUK:notemarks — the writer's mark where a number would stand */
+              `<p class="endnote" id="${prefix}fn${noteIdOf(nt.n)}" data-p="${nt.p}">${back(nt.n, `<sup>[${esc(noteMarkShown(nt.n))}]</sup>`)} ${inline(nt.text, notes)}</p>`, /* BEUK:notemarks — the writer's mark where a number would stand */
           )
           .join('') +
         '</div>',

@@ -4,6 +4,16 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Two notes with the same number
+
+If a chapter has two notes with the same number, each mark now leads to its own note, and each note back to its mark. Both
+used to lead to the first note, and EPUBCheck, the check many stores run, refused the EPUB. Both notes keep the number you gave
+them, and the import report names it so you can look.
+
+Some Word files hold two kinds of notes: Word's own, and notes typed into the text as "[^18]". Word's own notes now take
+the numbers you did not type. Before, a note of Word's could end up in the wrong chapter. If you imported such a file,
+please import it again.
+
 ## 2026-12-26 — Carelessly typed headings still make chapters
 
 In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:

@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 91 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36400,3 +36400,27 @@ None is drafted for kok, mai, doi, brx, ks, sat and mni-Mtei; sd stops at ten. T
 brx (six is also written द', with an apostrophe, which is not read), sat, mni-Mtei, doi and kok from eleven on, the forms of as from eleven on.
 Some are other words too (से "from", नव "new", বার "times", स, ست …, `INDIC_COUNT_TIED`): they are a number only where nothing or a colon, dash or
 full stop follows.
+
+## 91. Import: two notes of one chapter under one number (1 key, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+
+The import report's line where a chapter of the file gives two notes the same number. English is Claude's, for V to confirm in the PR.
+All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native speaker. No translation service or
+API was called.
+
+### `ir.k.noteMark.twice`
+
+- **en** (source, Claude's): Two notes of one chapter are both numbered {mark} in the file: both keep the number, and each mark goes to its own note
+- **es** Español *(UNSIGNED)*: `Dos notas de un mismo capítulo llevan el número {mark} en el archivo: ambas lo conservan y cada llamada lleva a su propia nota`
+- **fr** Français *(UNSIGNED)*: `Deux notes d’un même chapitre portent le numéro {mark} dans le fichier : les deux le gardent, et chaque appel mène à sa propre note`
+- **de** Deutsch *(UNSIGNED)*: `Zwei Anmerkungen eines Kapitels tragen in der Datei beide die Nummer {mark}: Beide behalten sie, und jedes Zeichen führt zu seiner eigenen Anmerkung`
+- **it** Italiano *(UNSIGNED)*: `Due note dello stesso capitolo hanno entrambe il numero {mark} nel file: entrambe lo mantengono e ogni richiamo porta alla propria nota`
+- **pt** Português *(UNSIGNED)*: `Duas notas do mesmo capítulo têm ambas o número {mark} no ficheiro: ambas o mantêm, e cada chamada leva à sua própria nota`
+- **nl** Nederlands *(UNSIGNED)*: `Twee noten van één hoofdstuk hebben in het bestand allebei nummer {mark}: beide houden het, en elk teken leidt naar zijn eigen noot`
+- **pl** Polski *(UNSIGNED)*: `Dwa przypisy jednego rozdziału mają w pliku ten sam numer {mark}: oba go zachowują, a każdy odnośnik prowadzi do swojego przypisu`
+- **ru** Русский *(UNSIGNED)*: `Две сноски одной главы имеют в файле номер {mark}: обе сохраняют его, и каждый знак ведёт к своей сноске`
+- **tr** Türkçe *(UNSIGNED)*: `Aynı bölümün iki notu dosyada {mark} numarasını taşıyor: ikisi de numarasını koruyor ve her işaret kendi notuna gidiyor`
+- **ar** العربية *(UNSIGNED)*: `حاشيتان في فصل واحد تحملان الرقم {mark} في الملف: تحتفظ كلتاهما به، وتقود كل علامة إلى حاشيتها`
+- **hi** हिन्दी *(UNSIGNED)*: `एक ही अध्याय के दो नोट फ़ाइल में दोनों {mark} नंबर के हैं: दोनों अपना नंबर रखते हैं, और हर निशान अपने ही नोट पर जाता है`
+- **mr** मराठी *(UNSIGNED)*: `एकाच प्रकरणातील दोन टिपांना फाइलमध्ये {mark} हाच क्रमांक आहे: दोन्ही तो क्रमांक ठेवतात, आणि प्रत्येक खूण आपल्याच टिपेकडे जाते`
+- **ja** 日本語 *(UNSIGNED)*: `同じ章の二つの注が、ファイルではどちらも番号 {mark} です。どちらもその番号のままで、それぞれの印は自分の注につながります`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `同一章的两条注释在文件中编号都是 {mark}:两条都保留该编号,每个标记都指向自己的注释`
