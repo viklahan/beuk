@@ -91,9 +91,11 @@ export const COST = {
   displaced: 3e7, // a note that cannot begin on its reference's page
   loose: 4e7, // a page that cannot be filled at all (what follows does not divide and does not fit)
   hole: 2e5, // … and each line it is short: little, so no paragraph is set badly to fill a hole by a line
+  deep: 2e6, // … and each line past the first, up to `deepest`: two lines alone (`few`) cost less than a hole a line deeper
 };
+const deepest = 8; // past that a hole is a hole: no paragraph is set badly to make twenty lines nineteen
 const EPS = 0.35;
-const unfilled = (lines: number): number => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines;
+const unfilled = (lines: number): number => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines + COST.deep * Math.min(deepest, Math.max(0, lines - 1));
 
 interface Pick { item: number; v: number; prev: Pick | null }
 interface Combo { extra: number; cost: number; picks: Pick | null; reach: number } // reach: how far down what stands beside the items goes

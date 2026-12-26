@@ -102,6 +102,8 @@ renderer's Chromium then writes its pages another way than the one this was meas
 - A line that reads as a title though the book does not mark it as one ("NOTE 3", a line in capitals or small capitals, a
   single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
   stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.
+- A page that cannot be filled (an ornament or a table that takes the lines above it along) is left as little short as may
+  be: a line of depth costs more than two lines of a paragraph alone, up to nine lines. Past that a hole is a hole.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 
 Ragged text (Large Print, picture books, ragged themes) keeps its rag and is not hyphenated; it gets better breaks and

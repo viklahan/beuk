@@ -528,6 +528,15 @@ test('page breaking: a tall block that does not fit moves on, and the hole it le
   assert.equal(paged.chosen[0], 0, 'not stretched by a line to hide a hole of twenty');
 });
 
+test('page breaking: before a page that cannot be filled, a short paragraph gives two lines rather than move whole and deepen the hole', () => {
+  // five lines and four, then an ornament, which neither opens a page nor leaves what follows it
+  const items = [para([5], [0]), para([4], [0]), box(LH, { breakBefore: 'avoid' }), box(4 * LH, { breakBefore: 'avoid' }), para([20], [0])];
+  const paged = paginate(items, { height: 10 * LH + 3, pitch: LH, verso: false }, DEFAULTS)!;
+  assert.deepEqual([paged.pages[1].item, paged.pages[1].line], [1, 2], 'two stay, two go over');
+  near(paged.pages[0].short, 3, 'and the hole is three lines, not five');
+  assert.ok(COST.deep > COST.few, 'what a line of depth costs, and two lines alone');
+});
+
 test('page breaking: what gives shares the need and the page comes out exactly full', () => {
   const items = [para([10], [0]), box(12, { before: 9, stretch: 8, shrink: 3 }), para([30], [0], { before: 9, stretch: 8, shrink: 3 })];
   const paged = paginate(items, { height: 203, pitch: LH, verso: false }, DEFAULTS)!;
