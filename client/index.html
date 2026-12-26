@@ -48348,7 +48348,7 @@
       function fxMissing(leaves, line) {
         const have = new Map();
         fxChars(line).forEach((c) => have.set(c, (have.get(c) || 0) + 1));
-        return fxChars(leaves.join("")).filter((c) => { const n = have.get(c) || 0; if (n) have.set(c, n - 1); return !n; });
+        return Array.from(leaves.join("").replace(/\s+/g, "")).filter((ch) => { const c = FX_ACCENT[ch] || ch, n = have.get(c) || 0; if (n) have.set(c, n - 1); return !n; }); /* the letter as the file wrote it: the "^" of a power in the TeX beside a formula is no accent */
       }
       const fxLine = (runs) => runs.map((r) => r.t).join("");
       /* alttext is taken only where the formula itself holds nothing, and only where it is words, not TeX */
