@@ -55,11 +55,17 @@ import { footnoteConfig, measureNotes, readNoteInk, settleFootnotes, placedHtml,
 
 import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
 
-// The share of the job's time the typesetting engine may take; past it the
-// book prints as it does without the engine.
-const TYPESET_SHARE = Number(process.env.RENDER_TYPESET_SHARE ?? 0.4);
-// What the engine may take on top of the job's time when it gives way, as a share of it (see typesetUntil).
-const TYPESET_GRACE = Number(process.env.RENDER_TYPESET_GRACE ?? 0.25);
+// How long the typesetting engine may take to set the sections, as a share
+// of the job's time; past it the book prints as it does without the engine.
+const TYPESET_SHARE = Number(process.env.RENDER_TYPESET_SHARE ?? 1.2);
+// What a book the engine sets may take on top of the job's time, as a share
+// of it: that much is the engine's to set the book, print it and see that it
+// came out as set (see typesetUntil). From then on nothing is held back for
+// a plain print, which could only take longer than what is left to do. With
+// the defaults 108 s for the setting, 180 to the first print, 270 in all; on
+// a browser slowed six times a book of 17 MB, 263 pages and 193 notes was set
+// in 54 s and finished in 88.
+const TYPESET_GRACE = Number(process.env.RENDER_TYPESET_GRACE ?? 2);
 // The share of the job's time the page-bottom notes may take to settle;
 // a section not settled by then keeps its notes at its end.
 const FOOTNOTE_SHARE = Number(process.env.RENDER_FOOTNOTE_SHARE ?? 0.55);
@@ -70,6 +76,9 @@ const PORT = Number(process.env.RENDER_PORT ?? 3100);
 const CHROMIUM = process.env.RENDER_CHROMIUM_BIN ?? '/usr/bin/chromium';
 const MAX_BYTES = Number(process.env.RENDER_MAX_BYTES ?? 52_428_800);
 const TIMEOUT_MS = Number(process.env.RENDER_TIMEOUT_MS ?? 90_000);
+
+// Chromium made this many times slower, to test what a slow server does.
+const CPU_SLOWDOWN = Number(process.env.RENDER_CPU_SLOWDOWN ?? 1);
 
 // A name under the reserved .invalid TLD (RFC 2606) — it can never
 // resolve, and it is only ever answered by our own interception.
@@ -170,8 +179,9 @@ async function printBook(given, asked, account, last) {
   // typesetting engine has set in place of the originals (typeset.mjs).
   let html = given;
   const started = Date.now();
-  // When the work must be done: the plain print has the job's whole time,
-  // from when the engine gave way (see typesetUntil).
+  // When the work must be done: the plain print has the job's whole time
+  // from when the engine gave way (see typesetUntil), and what the engine
+  // did not use.
   let from = started;
   let until = 0;
   let expire = () => {};
@@ -201,6 +211,7 @@ async function printBook(given, asked, account, last) {
       // page answers its own navigation with its own document.
       const openPage = async () => {
         const page = await browser.newPage();
+        if (CPU_SLOWDOWN > 1) await page.emulateCPUThrottling(CPU_SLOWDOWN);
         let doc = '';
         await page.setJavaScriptEnabled(false);
         await page.setRequestInterception(true);
@@ -262,7 +273,7 @@ async function printBook(given, asked, account, last) {
       // change under the sections after them every round).
       const settled = new Map();
       const returned = new Set();
-      const lapse = (why) => { returned.clear(); account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(from + TIMEOUT_MS); console.log('typeset: off, ' + why); };
+      const lapse = (why) => { returned.clear(); account.typeset = { off: why }; set = null; html = given; from = Date.now(); allow(last); console.log('typeset: off, ' + why); };
       const typesetting = async (skip, counts) => {
         try {
           const left = () => Math.min(started + TIMEOUT_MS * TYPESET_SHARE, until) - Date.now();
@@ -303,7 +314,8 @@ async function printBook(given, asked, account, last) {
           extraCss: stampCss(await stampable(planSections(html))),
           render: (h) => { passes += 1; return printDoc(h); },
           pool: pool.map((r) => (h) => { passes += 1; return r(h); }),
-          deadline: from + TIMEOUT_MS * FOOTNOTE_SHARE,
+          // (with the engine at work the sections it left have a share of its time: what they lack is theirs alone to pay)
+          deadline: from + (set ? until - from : TIMEOUT_MS) * FOOTNOTE_SHARE,
           log: (m) => console.log(m),
           notes,
           ink: () => readNoteInk(printDoc.page),
@@ -416,9 +428,11 @@ async function printBook(given, asked, account, last) {
             if (r.bad.length && inMap.size && r.bad[0].reason !== 'shrunk') { expected = null; attempt -= 1; continue; } // the blanks were not what was thought: map without them
             if (r.bad.length) return { misfits: r };
           }
-          if (!fnNow) break;
-          const bad = misplaced(fnNow.results, starts);
-          if (!bad.length) break;
+          const bad = fnNow ? misplaced(fnNow.results, starts) : [];
+          if (!bad.length) {
+            if (set) allow(last); // it holds: only the last print and the stamping are left (see TYPESET_GRACE)
+            break;
+          }
           const ours = bad.filter((r) => !r.model);
           if (set && ours.length) return { misfits: { bad: ours.map((r) => ({ id: r.sec.id, reason: 'print-notes' })), pages: new Map() } };
           console.log('footnotes: ' + bad.map((r) => r.sec.id).join(', ') + ' broke differently in the book; notes kept at the section end');

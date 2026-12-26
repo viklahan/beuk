@@ -1350,10 +1350,14 @@ JavaScript is disabled (the studio's `buildPrintHtml` emits CSS and
 markup only); Chromium's resolver maps every host to NOTFOUND and all
 traffic goes to a dead proxy; each job gets a fresh browser and
 profile in tmpfs, a hard timeout (`RENDER_TIMEOUT_MS`, default 90 s,
-then SIGKILL; a document that asks for the typesetting engine may take a
-quarter more, `RENDER_TYPESET_GRACE`, so that its plain print still has
-the whole 90 s when the engine gives way: keep the app's `JOB_TIMEOUT_MS`,
-default 120 s and a quarter more for such a document, above the two together), an input cap (`RENDER_MAX_BYTES`, defaults to
+then SIGKILL; a document that asks for the typesetting engine may take
+twice that more, `RENDER_TYPESET_GRACE`: 180 s for the engine to set the
+book, print it and see that it came out as set, 108 of them at most for
+the setting (`RENDER_TYPESET_SHARE`). If it gives way, the plain print
+still has the whole 90 s and what the engine did not use; if the print
+holds, the set book has all that is left to be finished in. 270 s in all. The app waits `JOB_TIMEOUT_MS`,
+default 120 s, and 2.4 times that, 288 s, for such a document: keep that
+above the renderer's and below 300 s, where Node's fetch stops waiting), an input cap (`RENDER_MAX_BYTES`, defaults to
 `EXPORT_MAX_BYTES`), and one render at a time. Chromium runs with
 `--no-sandbox` because its own sandbox needs user namespaces or a
 setuid helper, which Docker's default seccomp profile plus

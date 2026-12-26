@@ -65,7 +65,8 @@ engine is off (`shrunk`) only when no single section is to blame. A named `@page
 ordinary page's; the sections on any other are left out (`page-size`).
 
 Nor may the engine cost a book its print. The plain print always has the job's whole time (`typesetUntil`): when the
-engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`.
+engine has not finished in its own, its browser is stopped and the book printed without it, `off; reason=time`. Once a print
+of the set book has come out as set, nothing is kept back any more: what is left to do is less than a plain print.
 
 The answer comes back in the `x-beuk-typeset` header: `off; reason=…` when nothing was set, else `set=` the number of
 sections, `left=id:reason,…` for those left alone, and the figures of the setting. `undivided=xx` says no word was

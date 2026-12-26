@@ -467,6 +467,19 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(ts.typesetUntil(4000, false, 90_000, 0.25), 22_500, 'a long book: the grace alone');
     assert.equal(ts.typesetUntil(100, true, 90_000, 0.25), 22_500, 'notes: no telling');
     assert.equal(ts.typesetUntil(100, false, 90_000, 0.25), 112_500 - 9500, 'a short one: all but what its print may take');
+    assert.equal(ts.typesetUntil(null, true, 90_000, 2), 180_000, 'as shipped');
+  });
+
+  test('a slow server gives the same book, only later', async () => {
+    const slow = await start({ RENDER_CPU_SLOWDOWN: '6' });
+    try {
+      const noted = CHAPTERS.replace(paras(30, 3), paras(400, 3)), html = doc(noted, { head: META() });
+      const quick = await print(html), late = await print(html, slow.url);
+      assert.match(late.typeset!, /^set=[23];/);
+      assert.equal(late.typeset, quick.typeset);
+      assert.equal(late.notes, quick.notes);
+      assert.deepEqual(late.pages, quick.pages);
+    } finally { slow.proc.kill(); }
   });
 
   test('an engine out of time costs the book nothing but its setting', async () => {
