@@ -30,6 +30,8 @@ client/next/
 # On-device dictation (BEUK:dictlocal): the Whisper model and ONNX Runtime files that
 # studio/scripts/fetch-dictation-model.mjs fetches and verifies (77.5 MiB of weights; never committed)
 /studio/public/dictation-model/
+# House editor local model weights fetched by studio/scripts/fetch-house-editor-model.mjs (never committed)
+/studio/public/house-editor-model/
 
 # Bench scratch in the web root (probe PDFs, book backups). Kept on disk,
 # never committed, never in the image, and Caddy answers 404 for /_*

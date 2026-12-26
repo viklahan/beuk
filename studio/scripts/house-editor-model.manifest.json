@@ -1,0 +1,18 @@
+{
+  "revision": "",
+  "licence": "",
+  "credit": "",
+  "basePath": "/studio/house-editor-model",
+  "cacheKey": "beuk-house-editor-model",
+  "files": [],
+  "checks": {
+    "object": false,
+    "injury": false,
+    "position": false,
+    "secret": false,
+    "voice": false,
+    "pacing": false,
+    "opening": false,
+    "filter": false
+  }
+}

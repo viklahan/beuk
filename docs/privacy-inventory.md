@@ -287,6 +287,22 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   (studio/src/dictation/worker.ts): no audio and no transcript is sent
   anywhere by this engine. Project Settings' **Remove speech model**
   deletes the cache and the dictLocalModel.v1 marker.
+- **IndexedDB "beuk-house-editor"** (store "scenes"): disposable per-book
+  scene reading cache keyed by book id and SHA-256 scene fingerprint
+  (studio/src/houseEditor/cache.ts). Stays strictly on this device, is never
+  sent to the server, prunes unused fingerprints automatically, and is deleted
+  when the book is removed from the device or browser site data is cleared.
+- **localStorage `beuk.houseEditor.always.v1`**: device-local "In all my
+  books, on this device" dismissals for `repeat`, `opener`, `filter`, and
+  `beat` only (studio/src/houseEditor/store.ts). Never stored in the book and
+  never sent to the server; each entry can be brought back from Put away.
+- **House-editor local model cache** (`beuk-house-editor-model`, Cache API;
+  dormant while `studio/scripts/house-editor-model.manifest.json` is empty):
+  when a verified manifest is published and the writer chooses Download, holds
+  only same-origin model files fetched from `/studio/house-editor-model/`
+  (studio/src/houseEditor/model/modelCache.ts) and verified by SHA-256. Never
+  contacts Hugging Face or any external host; removable from this device at
+  any time.
 - **Backup files** (.beuk-backup.json) and exports are files the writer
   downloads; Beuk does not see where they go.
 
