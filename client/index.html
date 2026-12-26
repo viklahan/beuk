@@ -23754,7 +23754,13 @@
          A poem with neither keeps sectionLabel's name. The sidebar and every other label are sectionLabel's still. */
       function contentsLabel(s) {
         if (s.type === "firstlines") return tocHeadingOf(s); /* the page's own heading: its title may be empty, and a page is never without a name */
-        if (!poemAlignOf(s)) return sectionLabel(s);
+        if (!poemAlignOf(s)) {
+          /* in a right-to-left book a title that begins with a number ("3 days' notice") stands beside the English "Chapter 11 · ",
+             and the number would be drawn on the far side of it: the mark (U+200F) keeps it at the head of its title */
+          const words = sectionLabel(s), title = String(s.title || "");
+          const mark = isRtlLang(bookLang()) && words.length > title.length && words.endsWith(title) && /^[\p{P}\p{S}\s]*\p{Nd}/u.test(title);
+          return mark ? words.slice(0, words.length - title.length) + "\u200F" + title : words;
+        }
         return String(s.title || "").trim() ? s.title : (poemFirstLine(s) || sectionLabel(s));
       }
       /* ==== BEUK:rights ==== — what the book says about its own rights.

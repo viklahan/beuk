@@ -102,4 +102,19 @@ describe('the printed Contents page has room for each entry\'s page number', () 
     expect(index).toContain('<span class="toc-dots"></span> <em class="fl-title">Tide</em></li>');
     expect(index).not.toContain('toc-no');
   });
+
+  it('a title that begins with a number stays whole beside the English "Chapter" of a right-to-left book', () => {
+    const title = '\u06F3 \u062F\u0646 \u06A9\u06CC \u0645\u06C1\u0644\u062A';
+    const name = (language: string, words: string) => {
+      const st = on() as { meta: Rec; sections: Sec[] };
+      st.meta.language = language;
+      const ch = st.sections.find((x) => x.type === 'chapter')!;
+      ch.title = words;
+      return (c.api as unknown as { contentsLabel: (x: Sec) => string }).contentsLabel(ch);
+    };
+    expect(name('ur', title)).toMatch(new RegExp('^Chapter .+ \u00B7 \u200F' + title + '$'));
+    // no mark where nothing would move: a title that begins with a letter, or a book that runs left to right
+    expect(name('ur', title.slice(2))).not.toContain('\u200F');
+    expect(name('en', '3 Days')).not.toContain('\u200F');
+  });
 });
