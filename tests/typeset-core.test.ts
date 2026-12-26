@@ -551,7 +551,23 @@ test('notes: the page breaker shares a page\'s foot exactly as the renderer\'s o
       assert.deepEqual({ frags: g.frags, area: g.area, displaced: g.displaced, continued: g.continued }, w, `case ${n}, page ${p + 1}`);
       carry = g.carry;
     });
+    // no note begins before an earlier one, nor stands above one at a foot; and all of each is there, once
+    const seen = want.flatMap((w) => w.frags as Array<{ note: number; from: number; to: number }>);
+    const begun = seen.filter((f) => f.from === 0).map((f) => f.note);
+    assert.deepEqual(begun, begun.slice().sort((a, b) => a - b), `case ${n}: begun in order`);
+    for (const w of want) { const at = (w.frags as Array<{ note: number }>).map((f) => f.note); assert.deepEqual(at, at.slice().sort((a, b) => a - b), `case ${n}: in order at the foot`); }
+    if (heights.every((h) => h % line === 0)) for (let k = 0; k < count; k++) assert.equal(seen.filter((f) => f.note === k).reduce((s, f) => s + f.to - f.from, 0), heights[k] / line, `case ${n}: all of note ${k}`);
   }
+});
+
+test('notes: one that waits to begin comes before the next page\'s own, however long the text running on above it', () => {
+  const r = { heights: [200, 40, 60, 20], line: 10, sep: 10, cap: 100 }; // nine lines a page
+  const at = (carry: Array<{ note: number; from: number }>, own: number[]) => { const g = pageNotes(carry, own, r); return [g.frags.map((f) => [f.note, f.from, f.to]), g.carry.map((c) => [c.note, c.from])]; };
+  // each begins on this page, in order, and the long one goes on above them
+  assert.deepEqual(at([{ note: 0, from: 7 }, { note: 1, from: 0 }], [2]), [[[0, 7, 9], [1, 0, 2], [2, 0, 5]], [[0, 9], [1, 2], [2, 5]]]);
+  // four lines a page: with no room for one of them, those after it wait
+  r.cap = 50;
+  assert.deepEqual(at([{ note: 0, from: 7 }, { note: 1, from: 0 }, { note: 2, from: 0 }], [3]), [[[0, 7, 9], [1, 0, 2]], [[0, 9], [1, 2], [2, 0], [3, 0]]]);
 });
 
 test('page breaking: a note stands on its reference\'s page, and the text above makes room for it', () => {
