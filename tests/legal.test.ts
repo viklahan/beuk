@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig, type Config } from '../src/config.js';
+import { SITE_FILES } from '../src/i18n/server.js';
 import { applyConditionals, legalFlags, parseLegalSource, renderLegalBody, type LegalFlags } from '../src/legal/render.js';
 import { renderReaderPage } from '../src/shares/reader.js';
 import { SITE_FOOT_LINKS, SITE_ICON_HTML, SITE_NAV_LINKS } from '../src/warmth/pages.js';
@@ -157,7 +158,7 @@ test('legal: unset operator details are left out, never shown as in progress', a
       assert.doesNotMatch(html, /still being completed|has not been published|will be published|pre-launch|being completed|\byet\b/i, `${p}: no unfinished wording`);
       assert.doesNotMatch(html, /\{\{|\}\}|\[\[|undefined|null\b/, `${p}: no raw slot`);
       assert.match(html, /mailto:shelf@example\.com/, `${p}: contact still shown`);
-      assert.match(html, p === '/privacy' ? /Last changed 24 December 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
+      assert.match(html, p === '/privacy' ? /Last changed 26 December 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
     }
     const terms = (await get(base, '/terms')).html;
     assert.doesNotMatch(terms, /The law that applies|governed by the law/, 'no governing-law section while unset');
@@ -250,13 +251,29 @@ test('legal: feature blocks follow this server\'s configuration', async () => {
   assert.match(renderLegalBody('terms', doc, testConfig({ stripeSecretKey: 'sk_live_x', stripePriceId: 'price_1', stripeWebhookSecret: 'whsec_x' })), /paid plan/);
 });
 
+/* What the code does is held by studio/test/bring.test.ts (offered, imported, refused, a day old) and
+   tests/old-fonts-browser.test.ts (what the button keeps, what the page itself deletes). */
+test('legal: /privacy says what /old-fonts keeps in the browser, when it is sent and when it is deleted', async () => {
+  await withServer({}, async (base) => {
+    const { html } = await get(base, '/privacy');
+    const from = html.indexOf('<h2 id="books-in-old-indian-fonts">');
+    assert.notEqual(from, -1);
+    const section = html.slice(from, html.indexOf('<h2', from + 1)).replace(/&#39;/g, "'");
+    assert.match(section, /<a href="\/old-fonts">/);
+    const button = SITE_FILES.find((f) => f.feature === 'oldfonts')!.strings.en!['oldfonts.app.bring']!;
+    assert.ok(section.includes(`only if you press <strong>${button}</strong>`), 'the button by the name it has on the page');
+    for (const says of ['the file, any font files you added to it, the file\'s name and the time', 'on your device', 'nothing, until you\'ve signed up or signed in and brought the book in', 'as soon as you say no', 'when the import ends, even if you cancelled it or it didn\'t work', 'once a day has passed']) assert.ok(section.includes(says), says);
+    assert.match(html, /<strong>A file the old-fonts page keeps, in your own browser:<\/strong>/);
+  });
+});
+
 test('legal: every flag combination leaves no directive or unknown slot behind', () => {
   const names: (keyof LegalFlags)[] = ['billing', 'kofi', 'offsite', 'stock', 'mail', 'schedule', 'noschedule', 'byok'];
   for (const page of ['privacy', 'terms'] as const) {
     const source = read('content', 'legal', `${page}.md`);
     assert.equal((source.match(/^\[\[if /gm) ?? []).length, (source.match(/^\[\[end\]\]/gm) ?? []).length, `${page}: balanced blocks`);
     const doc = parseLegalSource(source);
-    assert.equal(doc.updated, { privacy: '2026-12-24', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
+    assert.equal(doc.updated, { privacy: '2026-12-26', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const flags = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))])) as unknown as LegalFlags;
       const md = applyConditionals(doc.body, flags);

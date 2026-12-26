@@ -15,6 +15,7 @@ import { desk } from '../environment/page';
 import { allTextArrived, whenAllArrived } from '../book/store';
 import { serializeIfLoaded } from '../export/state';
 import { leavesDialog } from '../export/ExportModal';
+import { bringOffer } from './bring';
 import { ImportWaits, deskSettled, importBegin, importPending, importRun, importUi, importWire } from './import';
 import { isActiveAgoraDeskBook } from '../agora/state';
 
@@ -264,6 +265,11 @@ export function ImportHost() {
             setBuilt(true);
             // the test seam (e2e): is a whole-book write still in flight
             (window as unknown as { beukImport?: unknown }).beukImport = { pending: () => !!importPending(), ready: true };
+            // a book kept by /old-fonts on its way here (bring.ts)
+            off.push(bringOffer({
+              ask: async (name) => (await confirm({ title: tRef.current('legacy.bring.title'), body: tRef.current('legacy.bring.body', { name }), yes: tRef.current('legacy.bring.yes'), no: tRef.current('legacy.bring.no') })) === true,
+              bring: (file) => c.api.handleImportFile(file),
+            }));
           }
           else setTimeout(init, 20);
         };

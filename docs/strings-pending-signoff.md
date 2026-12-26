@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 88: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 88 and 89 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36191,3 +36191,2394 @@ for both keys.
 - **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
 - **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+## 88. The free page /old-fonts (128 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED; 12 of them PARKED)
+
+**Parked (V, 2026-12-26): es, fr, de, it, pt, nl, pl, ru, tr, ar, ja and zh-Hans.** The page opens in English, Hindi and Marathi
+only. The parked drafts below are kept but shown to nobody. Each needs V's sign-off before its code goes into `OLD_FONTS_OPEN`
+(`src/routes/old-fonts-page.ts`), which opens it. The studio's strings in section 89 are not parked.
+
+Drafts by Claude, written by hand and not read by a native speaker. No translation service or API was called. Source:
+`src/i18n/site/oldfonts.json`. The page is made for readers of Hindi and Marathi: those two want a native reader first. The figures
+in `oldfonts.ask.good.p` are measured and must not change. `oldfonts.nav.*` are the site's own menu and foot, which have no
+translations elsewhere yet.
+
+### `oldfonts.title`
+
+- **en** (source, Claude's): Shree-Lipi and Kruti Dev to Unicode, whole books — Beuk
+- **es** Español *(UNSIGNED)*: `De Shree-Lipi y Kruti Dev a Unicode, libros enteros — Beuk`
+- **fr** Français *(UNSIGNED)*: `De Shree-Lipi et Kruti Dev à Unicode, livres entiers — Beuk`
+- **de** Deutsch *(UNSIGNED)*: `Shree-Lipi und Kruti Dev in Unicode, ganze Bücher — Beuk`
+- **it** Italiano *(UNSIGNED)*: `Da Shree-Lipi e Kruti Dev a Unicode, libri interi — Beuk`
+- **pt** Português *(UNSIGNED)*: `De Shree-Lipi e Kruti Dev para Unicode, livros inteiros — Beuk`
+- **nl** Nederlands *(UNSIGNED)*: `Shree-Lipi en Kruti Dev naar Unicode, hele boeken — Beuk`
+- **pl** Polski *(UNSIGNED)*: `Shree-Lipi i Kruti Dev na Unicode, całe książki — Beuk`
+- **ru** Русский *(UNSIGNED)*: `Shree-Lipi и Kruti Dev в Юникод, книги целиком — Beuk`
+- **tr** Türkçe *(UNSIGNED)*: `Shree-Lipi ve Kruti Dev’den Unicode’a, bütün kitaplar — Beuk`
+- **ar** العربية *(UNSIGNED)*: `من Shree-Lipi وKruti Dev إلى يونيكود، كتب كاملة — Beuk`
+- **hi** हिन्दी *(UNSIGNED)*: `श्री-लिपि और कृति देव से यूनिकोड, पूरी किताबें — Beuk`
+- **mr** मराठी *(UNSIGNED)*: `श्री-लिपी आणि कृती देव ते युनिकोड, पूर्ण पुस्तके — Beuk`
+- **ja** 日本語 *(UNSIGNED)*: `Shree-LipiとKruti DevをUnicodeに、本を丸ごと — Beuk`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Shree-Lipi 和 Kruti Dev 转 Unicode，整本书 — Beuk`
+
+### `oldfonts.description`
+
+- **en** (source, Claude's): Rescue a Hindi, Marathi or Sanskrit book typed in Shree-Lipi, Kruti Dev or an old font nobody has mapped. See its first pages in Unicode, free, on your own device.
+- **es** Español *(UNSIGNED)*: `Rescata un libro en hindi, maratí o sánscrito escrito en Shree-Lipi, Kruti Dev o una fuente antigua que nadie ha descifrado. Mira sus primeras páginas en Unicode, gratis, en tu propio dispositivo.`
+- **fr** Français *(UNSIGNED)*: `Sauvez un livre en hindi, marathi ou sanskrit saisi en Shree-Lipi, Kruti Dev ou dans une ancienne police que personne n’a déchiffrée. Voyez ses premières pages en Unicode, gratuitement, sur votre propre appareil.`
+- **de** Deutsch *(UNSIGNED)*: `Retten Sie ein Buch in Hindi, Marathi oder Sanskrit, das in Shree-Lipi, Kruti Dev oder einer nie entschlüsselten alten Schrift getippt ist. Sehen Sie die ersten Seiten in Unicode, kostenlos, auf Ihrem eigenen Gerät.`
+- **it** Italiano *(UNSIGNED)*: `Recupera un libro in hindi, marathi o sanscrito scritto in Shree-Lipi, Kruti Dev o in un vecchio carattere che nessuno ha decifrato. Guarda le prime pagine in Unicode, gratis, sul tuo dispositivo.`
+- **pt** Português *(UNSIGNED)*: `Resgate um livro em hindi, marata ou sânscrito escrito em Shree-Lipi, Kruti Dev ou numa fonte antiga que ninguém decifrou. Veja as primeiras páginas em Unicode, grátis, no seu próprio dispositivo.`
+- **nl** Nederlands *(UNSIGNED)*: `Red een boek in het Hindi, Marathi of Sanskriet dat getypt is in Shree-Lipi, Kruti Dev of een oud lettertype dat niemand heeft ontcijferd. Bekijk de eerste pagina's in Unicode, gratis, op je eigen apparaat.`
+- **pl** Polski *(UNSIGNED)*: `Uratuj książkę w hindi, marathi lub sanskrycie zapisaną czcionką Shree-Lipi, Kruti Dev albo starą czcionką, której nikt nie rozszyfrował. Zobacz pierwsze strony w Unicode, za darmo, na własnym urządzeniu.`
+- **ru** Русский *(UNSIGNED)*: `Спасите книгу на хинди, маратхи или санскрите, набранную в Shree-Lipi, Kruti Dev или старом шрифте, который никто не расшифровал. Первые страницы в Юникоде — бесплатно, на вашем собственном устройстве.`
+- **tr** Türkçe *(UNSIGNED)*: `Shree-Lipi, Kruti Dev veya kimsenin çözmediği eski bir yazı tipiyle yazılmış Hintçe, Marathi ya da Sanskritçe bir kitabı kurtarın. İlk sayfalarını Unicode olarak, ücretsiz, kendi cihazınızda görün.`
+- **ar** العربية *(UNSIGNED)*: `أنقذ كتابًا بالهندية أو الماراثية أو السنسكريتية كُتب بخط Shree-Lipi أو Kruti Dev أو بخط قديم لم يفكّ أحد رموزه. شاهد صفحاته الأولى بيونيكود، مجانًا، على جهازك.`
+- **hi** हिन्दी *(UNSIGNED)*: `श्री-लिपि, कृति देव या किसी अनजान पुराने फ़ॉन्ट में टाइप की हुई हिंदी, मराठी या संस्कृत किताब को यूनिकोड में बदलें। पहले पन्ने मुफ़्त देखें, अपने ही फ़ोन या कंप्यूटर पर।`
+- **mr** मराठी *(UNSIGNED)*: `श्री-लिपी, कृती देव किंवा कोणालाही माहीत नसलेल्या जुन्या फॉन्टमध्ये टाइप केलेले मराठी, हिंदी किंवा संस्कृत पुस्तक युनिकोडमध्ये मिळवा. पहिली पाने मोफत पाहा, तुमच्याच फोनवर किंवा संगणकावर.`
+- **ja** 日本語 *(UNSIGNED)*: `Shree-LipiやKruti Dev、対応表のない古いフォントで入力されたヒンディー語・マラーティー語・サンスクリット語の本を救い出します。最初の数ページをUnicodeで、無料で、お使いの端末の中で確認できます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救用 Shree-Lipi、Kruti Dev 或无人破解的旧字体录入的印地语、马拉地语或梵语书。在您自己的设备上，免费查看前几页的 Unicode 文本。`
+
+### `oldfonts.skip`
+
+- **en** (source, Claude's): Skip to the converter
+- **es** Español *(UNSIGNED)*: `Ir al conversor`
+- **fr** Français *(UNSIGNED)*: `Aller au convertisseur`
+- **de** Deutsch *(UNSIGNED)*: `Zum Konverter springen`
+- **it** Italiano *(UNSIGNED)*: `Vai al convertitore`
+- **pt** Português *(UNSIGNED)*: `Ir para o conversor`
+- **nl** Nederlands *(UNSIGNED)*: `Naar de omzetter`
+- **pl** Polski *(UNSIGNED)*: `Przejdź do konwertera`
+- **ru** Русский *(UNSIGNED)*: `Перейти к конвертеру`
+- **tr** Türkçe *(UNSIGNED)*: `Dönüştürücüye geç`
+- **ar** العربية *(UNSIGNED)*: `انتقل إلى المحوّل`
+- **hi** हिन्दी *(UNSIGNED)*: `सीधे कन्वर्टर पर जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `थेट कन्व्हर्टरकडे जा`
+- **ja** 日本語 *(UNSIGNED)*: `変換ツールへ移動`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `跳到转换器`
+
+### `oldfonts.h1`
+
+- **en** (source, Claude's): Rescue a book typed in an old Indian font
+- **es** Español *(UNSIGNED)*: `Rescata un libro escrito con una fuente india antigua`
+- **fr** Français *(UNSIGNED)*: `Sauvez un livre saisi dans une ancienne police indienne`
+- **de** Deutsch *(UNSIGNED)*: `Retten Sie ein Buch, das in einer alten indischen Schrift getippt ist`
+- **it** Italiano *(UNSIGNED)*: `Recupera un libro scritto con un vecchio carattere indiano`
+- **pt** Português *(UNSIGNED)*: `Resgate um livro escrito com uma fonte indiana antiga`
+- **nl** Nederlands *(UNSIGNED)*: `Red een boek dat in een oud Indiaas lettertype is getypt`
+- **pl** Polski *(UNSIGNED)*: `Uratuj książkę zapisaną starą indyjską czcionką`
+- **ru** Русский *(UNSIGNED)*: `Спасите книгу, набранную старым индийским шрифтом`
+- **tr** Türkçe *(UNSIGNED)*: `Eski bir Hint yazı tipiyle yazılmış kitabı kurtarın`
+- **ar** العربية *(UNSIGNED)*: `أنقذ كتابًا كُتب بخط هندي قديم`
+- **hi** हिन्दी *(UNSIGNED)*: `पुराने भारतीय फ़ॉन्ट में टाइप की हुई किताब बचाएँ`
+- **mr** मराठी *(UNSIGNED)*: `जुन्या भारतीय फॉन्टमध्ये टाइप केलेले पुस्तक वाचवा`
+- **ja** 日本語 *(UNSIGNED)*: `古いインドのフォントで入力された本を救い出す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救用旧印度字体录入的书`
+
+### `oldfonts.lede`
+
+- **en** (source, Claude's): Choose a Hindi, Marathi or Sanskrit file typed in Shree-Lipi, Kruti Dev or a font like them, and get its text back in Unicode, which every phone and program can read.
+- **es** Español *(UNSIGNED)*: `Elige un archivo en hindi, maratí o sánscrito escrito en Shree-Lipi, Kruti Dev o una fuente parecida y recupera su texto en Unicode, que cualquier teléfono y programa puede leer.`
+- **fr** Français *(UNSIGNED)*: `Choisissez un fichier hindi, marathi ou sanskrit saisi en Shree-Lipi, Kruti Dev ou une police semblable, et retrouvez son texte en Unicode, lisible par tout téléphone et tout programme.`
+- **de** Deutsch *(UNSIGNED)*: `Wählen Sie eine Datei in Hindi, Marathi oder Sanskrit, getippt in Shree-Lipi, Kruti Dev oder einer ähnlichen Schrift, und erhalten Sie ihren Text in Unicode zurück, den jedes Telefon und jedes Programm lesen kann.`
+- **it** Italiano *(UNSIGNED)*: `Scegli un file in hindi, marathi o sanscrito scritto in Shree-Lipi, Kruti Dev o un carattere simile e riavrai il testo in Unicode, che ogni telefono e ogni programma sa leggere.`
+- **pt** Português *(UNSIGNED)*: `Escolha um ficheiro em hindi, marata ou sânscrito escrito em Shree-Lipi, Kruti Dev ou numa fonte parecida e recupere o texto em Unicode, que qualquer telefone e programa consegue ler.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies een bestand in het Hindi, Marathi of Sanskriet, getypt in Shree-Lipi, Kruti Dev of zo'n soort lettertype, en krijg de tekst terug in Unicode, die elke telefoon en elk programma kan lezen.`
+- **pl** Polski *(UNSIGNED)*: `Wybierz plik w hindi, marathi lub sanskrycie zapisany czcionką Shree-Lipi, Kruti Dev lub podobną i odzyskaj jego tekst w Unicode, który odczyta każdy telefon i program.`
+- **ru** Русский *(UNSIGNED)*: `Выберите файл на хинди, маратхи или санскрите, набранный в Shree-Lipi, Kruti Dev или похожем шрифте, и получите его текст в Юникоде, который прочтёт любой телефон и любая программа.`
+- **tr** Türkçe *(UNSIGNED)*: `Shree-Lipi, Kruti Dev veya benzeri bir yazı tipiyle yazılmış Hintçe, Marathi ya da Sanskritçe bir dosya seçin; metnini her telefonun ve programın okuyabildiği Unicode olarak geri alın.`
+- **ar** العربية *(UNSIGNED)*: `اختر ملفًا بالهندية أو الماراثية أو السنسكريتية كُتب بخط Shree-Lipi أو Kruti Dev أو ما يشبههما، واستعد نصّه بيونيكود الذي يقرؤه كل هاتف وكل برنامج.`
+- **hi** हिन्दी *(UNSIGNED)*: `श्री-लिपि, कृति देव या ऐसे ही किसी फ़ॉन्ट में टाइप की हुई हिंदी, मराठी या संस्कृत फ़ाइल चुनें और उसका पाठ यूनिकोड में वापस पाएँ, जिसे हर फ़ोन और हर प्रोग्राम पढ़ सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `श्री-लिपी, कृती देव किंवा तशाच फॉन्टमध्ये टाइप केलेली मराठी, हिंदी किंवा संस्कृत फाइल निवडा आणि तिचा मजकूर युनिकोडमध्ये परत मिळवा. तो प्रत्येक फोन आणि प्रत्येक प्रोग्राम वाचू शकतो.`
+- **ja** 日本語 *(UNSIGNED)*: `Shree-LipiやKruti Devなどのフォントで入力されたヒンディー語・マラーティー語・サンスクリット語のファイルを選ぶと、どのスマートフォンやソフトでも読めるUnicodeの文章に戻ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `选择用 Shree-Lipi、Kruti Dev 或类似字体录入的印地语、马拉地语或梵语文件，取回每部手机、每个程序都能读的 Unicode 文本。`
+
+### `oldfonts.choose`
+
+- **en** (source, Claude's): Choose a PDF or Word file
+- **es** Español *(UNSIGNED)*: `Elegir un PDF o un archivo de Word`
+- **fr** Français *(UNSIGNED)*: `Choisir un PDF ou un fichier Word`
+- **de** Deutsch *(UNSIGNED)*: `PDF oder Word-Datei wählen`
+- **it** Italiano *(UNSIGNED)*: `Scegli un PDF o un file Word`
+- **pt** Português *(UNSIGNED)*: `Escolher um PDF ou ficheiro Word`
+- **nl** Nederlands *(UNSIGNED)*: `Kies een PDF of Word-bestand`
+- **pl** Polski *(UNSIGNED)*: `Wybierz PDF lub plik Worda`
+- **ru** Русский *(UNSIGNED)*: `Выбрать PDF или файл Word`
+- **tr** Türkçe *(UNSIGNED)*: `PDF veya Word dosyası seç`
+- **ar** العربية *(UNSIGNED)*: `اختر ملف PDF أو Word`
+- **hi** हिन्दी *(UNSIGNED)*: `PDF या Word फ़ाइल चुनें`
+- **mr** मराठी *(UNSIGNED)*: `PDF किंवा Word फाइल निवडा`
+- **ja** 日本語 *(UNSIGNED)*: `PDFまたはWordファイルを選ぶ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `选择 PDF 或 Word 文件`
+
+### `oldfonts.drop`
+
+- **en** (source, Claude's): Or drop it anywhere on this page.
+- **es** Español *(UNSIGNED)*: `O suéltalo en cualquier lugar de esta página.`
+- **fr** Français *(UNSIGNED)*: `Ou déposez-le n’importe où sur cette page.`
+- **de** Deutsch *(UNSIGNED)*: `Oder legen Sie sie irgendwo auf dieser Seite ab.`
+- **it** Italiano *(UNSIGNED)*: `Oppure trascinalo in un punto qualsiasi di questa pagina.`
+- **pt** Português *(UNSIGNED)*: `Ou largue-o em qualquer ponto desta página.`
+- **nl** Nederlands *(UNSIGNED)*: `Of sleep het ergens op deze pagina.`
+- **pl** Polski *(UNSIGNED)*: `Albo upuść go w dowolnym miejscu tej strony.`
+- **ru** Русский *(UNSIGNED)*: `Или перетащите его в любое место этой страницы.`
+- **tr** Türkçe *(UNSIGNED)*: `Ya da bu sayfanın herhangi bir yerine bırakın.`
+- **ar** العربية *(UNSIGNED)*: `أو أفلته في أي مكان من هذه الصفحة.`
+- **hi** हिन्दी *(UNSIGNED)*: `या उसे इस पेज पर कहीं भी छोड़ दें।`
+- **mr** मराठी *(UNSIGNED)*: `किंवा ती या पानावर कुठेही सोडा.`
+- **ja** 日本語 *(UNSIGNED)*: `このページのどこかにドロップしてもかまいません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `也可以把它拖到本页任意位置。`
+
+### `oldfonts.private`
+
+- **en** (source, Claude's): It is read here, in your browser. This page uploads nothing.
+- **es** Español *(UNSIGNED)*: `Se lee aquí, en tu navegador. Esta página no sube nada.`
+- **fr** Français *(UNSIGNED)*: `Il est lu ici, dans votre navigateur. Cette page n’envoie rien.`
+- **de** Deutsch *(UNSIGNED)*: `Sie wird hier gelesen, in Ihrem Browser. Diese Seite lädt nichts hoch.`
+- **it** Italiano *(UNSIGNED)*: `Viene letto qui, nel tuo browser. Questa pagina non carica nulla in rete.`
+- **pt** Português *(UNSIGNED)*: `É lido aqui, no seu navegador. Esta página não envia nada.`
+- **nl** Nederlands *(UNSIGNED)*: `Het wordt hier gelezen, in je browser. Deze pagina uploadt niets.`
+- **pl** Polski *(UNSIGNED)*: `Plik jest czytany tutaj, w Twojej przeglądarce. Ta strona niczego nie wysyła.`
+- **ru** Русский *(UNSIGNED)*: `Файл читается здесь, в вашем браузере. Эта страница ничего не отправляет.`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya burada, tarayıcınızda okunur. Bu sayfa hiçbir şey yüklemez.`
+- **ar** العربية *(UNSIGNED)*: `يُقرأ الملف هنا، في متصفحك. هذه الصفحة لا ترفع شيئًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल यहीं, आपके ब्राउज़र में पढ़ी जाती है। यह पेज कुछ भी अपलोड नहीं करता।`
+- **mr** मराठी *(UNSIGNED)*: `फाइल इथेच, तुमच्या ब्राउझरमध्ये वाचली जाते. हे पान काहीही अपलोड करत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルはここ、お使いのブラウザーの中で読み取られます。このページは何も送信しません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件就在这里、在您的浏览器中读取。本页不上传任何内容。`
+
+### `oldfonts.noScript`
+
+- **en** (source, Claude's): This page reads your file in the browser, so it needs JavaScript. Turn it on for this page and load it again.
+- **es** Español *(UNSIGNED)*: `Esta página lee tu archivo en el navegador, así que necesita JavaScript. Actívalo para esta página y vuelve a cargarla.`
+- **fr** Français *(UNSIGNED)*: `Cette page lit votre fichier dans le navigateur et a donc besoin de JavaScript. Activez-le pour cette page, puis rechargez-la.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Seite liest Ihre Datei im Browser und braucht deshalb JavaScript. Schalten Sie es für diese Seite ein und laden Sie sie neu.`
+- **it** Italiano *(UNSIGNED)*: `Questa pagina legge il file nel browser, quindi ha bisogno di JavaScript. Attivalo per questa pagina e ricaricala.`
+- **pt** Português *(UNSIGNED)*: `Esta página lê o ficheiro no navegador e por isso precisa de JavaScript. Ative-o para esta página e volte a carregá-la.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze pagina leest je bestand in de browser en heeft daarom JavaScript nodig. Zet het aan voor deze pagina en laad haar opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ta strona czyta plik w przeglądarce, więc potrzebuje JavaScriptu. Włącz go dla tej strony i wczytaj ją ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Эта страница читает файл в браузере, поэтому ей нужен JavaScript. Включите его для этой страницы и загрузите её снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfa dosyanızı tarayıcıda okur, bu yüzden JavaScript gerekir. Bu sayfa için açın ve sayfayı yeniden yükleyin.`
+- **ar** العربية *(UNSIGNED)*: `تقرأ هذه الصفحة ملفك في المتصفح، ولذلك تحتاج إلى JavaScript. فعّله لهذه الصفحة ثم أعد تحميلها.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पेज आपकी फ़ाइल ब्राउज़र में ही पढ़ता है, इसलिए इसे JavaScript चाहिए। इस पेज के लिए उसे चालू करें और पेज दोबारा खोलें।`
+- **mr** मराठी *(UNSIGNED)*: `हे पान तुमची फाइल ब्राउझरमध्येच वाचते, म्हणून त्याला JavaScript लागते. या पानासाठी ते सुरू करा आणि पान पुन्हा उघडा.`
+- **ja** 日本語 *(UNSIGNED)*: `このページはブラウザーの中でファイルを読み取るため、JavaScriptが必要です。このページで有効にして、読み込み直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本页在浏览器中读取您的文件，因此需要 JavaScript。请为本页启用它，然后重新加载。`
+
+### `oldfonts.langs`
+
+- **en** (source, Claude's): Languages
+- **es** Español *(UNSIGNED)*: `Idiomas`
+- **fr** Français *(UNSIGNED)*: `Langues`
+- **de** Deutsch *(UNSIGNED)*: `Sprachen`
+- **it** Italiano *(UNSIGNED)*: `Lingue`
+- **pt** Português *(UNSIGNED)*: `Idiomas`
+- **nl** Nederlands *(UNSIGNED)*: `Talen`
+- **pl** Polski *(UNSIGNED)*: `Języki`
+- **ru** Русский *(UNSIGNED)*: `Языки`
+- **tr** Türkçe *(UNSIGNED)*: `Diller`
+- **ar** العربية *(UNSIGNED)*: `اللغات`
+- **hi** हिन्दी *(UNSIGNED)*: `भाषाएँ`
+- **mr** मराठी *(UNSIGNED)*: `भाषा`
+- **ja** 日本語 *(UNSIGNED)*: `言語`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `语言`
+
+### `oldfonts.nav.site`
+
+- **en** (source, Claude's): Site
+- **es** Español *(UNSIGNED)*: `Sitio`
+- **fr** Français *(UNSIGNED)*: `Site`
+- **de** Deutsch *(UNSIGNED)*: `Website`
+- **it** Italiano *(UNSIGNED)*: `Sito`
+- **pt** Português *(UNSIGNED)*: `Site`
+- **nl** Nederlands *(UNSIGNED)*: `Site`
+- **pl** Polski *(UNSIGNED)*: `Witryna`
+- **ru** Русский *(UNSIGNED)*: `Сайт`
+- **tr** Türkçe *(UNSIGNED)*: `Site`
+- **ar** العربية *(UNSIGNED)*: `الموقع`
+- **hi** हिन्दी *(UNSIGNED)*: `साइट`
+- **mr** मराठी *(UNSIGNED)*: `साइट`
+- **ja** 日本語 *(UNSIGNED)*: `サイト`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `网站`
+
+### `oldfonts.nav.foot`
+
+- **en** (source, Claude's): Footer
+- **es** Español *(UNSIGNED)*: `Pie de página`
+- **fr** Français *(UNSIGNED)*: `Pied de page`
+- **de** Deutsch *(UNSIGNED)*: `Fußzeile`
+- **it** Italiano *(UNSIGNED)*: `Piè di pagina`
+- **pt** Português *(UNSIGNED)*: `Rodapé`
+- **nl** Nederlands *(UNSIGNED)*: `Voettekst`
+- **pl** Polski *(UNSIGNED)*: `Stopka`
+- **ru** Русский *(UNSIGNED)*: `Низ страницы`
+- **tr** Türkçe *(UNSIGNED)*: `Alt bilgi`
+- **ar** العربية *(UNSIGNED)*: `أسفل الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `पेज का निचला भाग`
+- **mr** मराठी *(UNSIGNED)*: `पानाचा तळ`
+- **ja** 日本語 *(UNSIGNED)*: `フッター`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `页脚`
+
+### `oldfonts.nav.homeAria`
+
+- **en** (source, Claude's): Beuk — home
+- **es** Español *(UNSIGNED)*: `Beuk — inicio`
+- **fr** Français *(UNSIGNED)*: `Beuk — accueil`
+- **de** Deutsch *(UNSIGNED)*: `Beuk — Startseite`
+- **it** Italiano *(UNSIGNED)*: `Beuk — pagina iniziale`
+- **pt** Português *(UNSIGNED)*: `Beuk — início`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk — startpagina`
+- **pl** Polski *(UNSIGNED)*: `Beuk — strona główna`
+- **ru** Русский *(UNSIGNED)*: `Beuk — главная`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk — ana sayfa`
+- **ar** العربية *(UNSIGNED)*: `Beuk — الصفحة الرئيسية`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk — होम`
+- **mr** मराठी *(UNSIGNED)*: `Beuk — मुख्यपृष्ठ`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk — ホーム`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk — 首页`
+
+### `oldfonts.nav.tagline`
+
+- **en** (source, Claude's): your EPUB & print studio
+- **es** Español *(UNSIGNED)*: `tu estudio de EPUB e impresión`
+- **fr** Français *(UNSIGNED)*: `votre studio EPUB et impression`
+- **de** Deutsch *(UNSIGNED)*: `Ihr EPUB- und Druckstudio`
+- **it** Italiano *(UNSIGNED)*: `il tuo studio per EPUB e stampa`
+- **pt** Português *(UNSIGNED)*: `o seu estúdio de EPUB e impressão`
+- **nl** Nederlands *(UNSIGNED)*: `je studio voor EPUB en druk`
+- **pl** Polski *(UNSIGNED)*: `Twoje studio EPUB i druku`
+- **ru** Русский *(UNSIGNED)*: `ваша студия EPUB и печати`
+- **tr** Türkçe *(UNSIGNED)*: `EPUB ve baskı stüdyonuz`
+- **ar** العربية *(UNSIGNED)*: `استوديو EPUB والطباعة لك`
+- **hi** हिन्दी *(UNSIGNED)*: `आपका EPUB और प्रिंट स्टूडियो`
+- **mr** मराठी *(UNSIGNED)*: `तुमचा EPUB आणि छपाईचा स्टुडिओ`
+- **ja** 日本語 *(UNSIGNED)*: `EPUBと印刷のスタジオ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `您的 EPUB 与印刷工作室`
+
+### `oldfonts.nav.blurb`
+
+- **en** (source, Claude's): Beuk is a writing and typesetting studio: bring a manuscript in, and send a finished book out as an ebook and in print.
+- **es** Español *(UNSIGNED)*: `Beuk es un estudio de escritura y maquetación: trae un manuscrito y llévate un libro terminado, en ebook y en papel.`
+- **fr** Français *(UNSIGNED)*: `Beuk est un studio d’écriture et de mise en page : apportez un manuscrit, repartez avec un livre terminé, en ebook et sur papier.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk ist ein Studio zum Schreiben und Setzen: Bringen Sie ein Manuskript mit und nehmen Sie ein fertiges Buch mit, als E-Book und gedruckt.`
+- **it** Italiano *(UNSIGNED)*: `Beuk è uno studio di scrittura e impaginazione: porta un manoscritto ed esci con un libro finito, in ebook e a stampa.`
+- **pt** Português *(UNSIGNED)*: `O Beuk é um estúdio de escrita e paginação: traga um manuscrito e leve um livro acabado, em ebook e impresso.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk is een studio om te schrijven en te zetten: breng een manuscript mee en ga weg met een voltooid boek, als e-book en in druk.`
+- **pl** Polski *(UNSIGNED)*: `Beuk to studio pisania i składu: przynieś rękopis, a wyjdziesz z gotową książką, jako ebook i w druku.`
+- **ru** Русский *(UNSIGNED)*: `Beuk — студия для письма и вёрстки: приносите рукопись и получайте готовую книгу, электронную и печатную.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk bir yazma ve dizgi stüdyosudur: bir müsvedde getirin, e-kitap ve basılı olarak bitmiş bir kitapla çıkın.`
+- **ar** العربية *(UNSIGNED)*: `Beuk استوديو للكتابة والتنضيد: أحضر مخطوطة، واخرج بكتاب مكتمل، إلكترونيًا ومطبوعًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk लिखने और टाइपसेटिंग का स्टूडियो है: पांडुलिपि लाइए, और तैयार किताब ईबुक और छपाई के रूप में ले जाइए।`
+- **mr** मराठी *(UNSIGNED)*: `Beuk हा लेखनाचा आणि अक्षरजुळणीचा स्टुडिओ आहे: हस्तलिखित आणा, आणि तयार पुस्तक ईबुक आणि छापील रूपात घेऊन जा.`
+- **ja** 日本語 *(UNSIGNED)*: `Beukは執筆と組版のスタジオです。原稿を持ち込めば、電子書籍と印刷用の本に仕上がります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 是写作与排版工作室：带来书稿，带走成书，电子版和印刷版都有。`
+
+### `oldfonts.nav.home`
+
+- **en** (source, Claude's): Home
+- **es** Español *(UNSIGNED)*: `Inicio`
+- **fr** Français *(UNSIGNED)*: `Accueil`
+- **de** Deutsch *(UNSIGNED)*: `Startseite`
+- **it** Italiano *(UNSIGNED)*: `Pagina iniziale`
+- **pt** Português *(UNSIGNED)*: `Início`
+- **nl** Nederlands *(UNSIGNED)*: `Start`
+- **pl** Polski *(UNSIGNED)*: `Strona główna`
+- **ru** Русский *(UNSIGNED)*: `Главная`
+- **tr** Türkçe *(UNSIGNED)*: `Ana sayfa`
+- **ar** العربية *(UNSIGNED)*: `الرئيسية`
+- **hi** हिन्दी *(UNSIGNED)*: `होम`
+- **mr** मराठी *(UNSIGNED)*: `मुख्यपृष्ठ`
+- **ja** 日本語 *(UNSIGNED)*: `ホーム`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `首页`
+
+### `oldfonts.nav.features`
+
+- **en** (source, Claude's): Features
+- **es** Español *(UNSIGNED)*: `Funciones`
+- **fr** Français *(UNSIGNED)*: `Fonctions`
+- **de** Deutsch *(UNSIGNED)*: `Funktionen`
+- **it** Italiano *(UNSIGNED)*: `Funzioni`
+- **pt** Português *(UNSIGNED)*: `Funcionalidades`
+- **nl** Nederlands *(UNSIGNED)*: `Mogelijkheden`
+- **pl** Polski *(UNSIGNED)*: `Funkcje`
+- **ru** Русский *(UNSIGNED)*: `Возможности`
+- **tr** Türkçe *(UNSIGNED)*: `Özellikler`
+- **ar** العربية *(UNSIGNED)*: `المزايا`
+- **hi** हिन्दी *(UNSIGNED)*: `सुविधाएँ`
+- **mr** मराठी *(UNSIGNED)*: `सुविधा`
+- **ja** 日本語 *(UNSIGNED)*: `機能`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `功能`
+
+### `oldfonts.nav.ramp`
+
+- **en** (source, Claude's): Ramp
+- **es** Español *(UNSIGNED)*: `Ramp`
+- **fr** Français *(UNSIGNED)*: `Ramp`
+- **de** Deutsch *(UNSIGNED)*: `Ramp`
+- **it** Italiano *(UNSIGNED)*: `Ramp`
+- **pt** Português *(UNSIGNED)*: `Ramp`
+- **nl** Nederlands *(UNSIGNED)*: `Ramp`
+- **pl** Polski *(UNSIGNED)*: `Ramp`
+- **ru** Русский *(UNSIGNED)*: `Ramp`
+- **tr** Türkçe *(UNSIGNED)*: `Ramp`
+- **ar** العربية *(UNSIGNED)*: `Ramp`
+- **hi** हिन्दी *(UNSIGNED)*: `Ramp`
+- **mr** मराठी *(UNSIGNED)*: `Ramp`
+- **ja** 日本語 *(UNSIGNED)*: `Ramp`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Ramp`
+
+### `oldfonts.nav.compare`
+
+- **en** (source, Claude's): Compare
+- **es** Español *(UNSIGNED)*: `Comparar`
+- **fr** Français *(UNSIGNED)*: `Comparer`
+- **de** Deutsch *(UNSIGNED)*: `Vergleich`
+- **it** Italiano *(UNSIGNED)*: `Confronta`
+- **pt** Português *(UNSIGNED)*: `Comparar`
+- **nl** Nederlands *(UNSIGNED)*: `Vergelijken`
+- **pl** Polski *(UNSIGNED)*: `Porównanie`
+- **ru** Русский *(UNSIGNED)*: `Сравнение`
+- **tr** Türkçe *(UNSIGNED)*: `Karşılaştır`
+- **ar** العربية *(UNSIGNED)*: `مقارنة`
+- **hi** हिन्दी *(UNSIGNED)*: `तुलना`
+- **mr** मराठी *(UNSIGNED)*: `तुलना`
+- **ja** 日本語 *(UNSIGNED)*: `比較`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `对比`
+
+### `oldfonts.nav.school`
+
+- **en** (source, Claude's): School
+- **es** Español *(UNSIGNED)*: `Escuela`
+- **fr** Français *(UNSIGNED)*: `École`
+- **de** Deutsch *(UNSIGNED)*: `Schule`
+- **it** Italiano *(UNSIGNED)*: `Scuola`
+- **pt** Português *(UNSIGNED)*: `Escola`
+- **nl** Nederlands *(UNSIGNED)*: `School`
+- **pl** Polski *(UNSIGNED)*: `Szkoła`
+- **ru** Русский *(UNSIGNED)*: `Школа`
+- **tr** Türkçe *(UNSIGNED)*: `Okul`
+- **ar** العربية *(UNSIGNED)*: `المدرسة`
+- **hi** हिन्दी *(UNSIGNED)*: `स्कूल`
+- **mr** मराठी *(UNSIGNED)*: `शाळा`
+- **ja** 日本語 *(UNSIGNED)*: `スクール`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `学堂`
+
+### `oldfonts.nav.help`
+
+- **en** (source, Claude's): Help
+- **es** Español *(UNSIGNED)*: `Ayuda`
+- **fr** Français *(UNSIGNED)*: `Aide`
+- **de** Deutsch *(UNSIGNED)*: `Hilfe`
+- **it** Italiano *(UNSIGNED)*: `Aiuto`
+- **pt** Português *(UNSIGNED)*: `Ajuda`
+- **nl** Nederlands *(UNSIGNED)*: `Hulp`
+- **pl** Polski *(UNSIGNED)*: `Pomoc`
+- **ru** Русский *(UNSIGNED)*: `Помощь`
+- **tr** Türkçe *(UNSIGNED)*: `Yardım`
+- **ar** العربية *(UNSIGNED)*: `المساعدة`
+- **hi** हिन्दी *(UNSIGNED)*: `मदद`
+- **mr** मराठी *(UNSIGNED)*: `मदत`
+- **ja** 日本語 *(UNSIGNED)*: `ヘルプ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `帮助`
+
+### `oldfonts.nav.signIn`
+
+- **en** (source, Claude's): Sign in
+- **es** Español *(UNSIGNED)*: `Iniciar sesión`
+- **fr** Français *(UNSIGNED)*: `Se connecter`
+- **de** Deutsch *(UNSIGNED)*: `Anmelden`
+- **it** Italiano *(UNSIGNED)*: `Accedi`
+- **pt** Português *(UNSIGNED)*: `Entrar`
+- **nl** Nederlands *(UNSIGNED)*: `Inloggen`
+- **pl** Polski *(UNSIGNED)*: `Zaloguj się`
+- **ru** Русский *(UNSIGNED)*: `Войти`
+- **tr** Türkçe *(UNSIGNED)*: `Giriş yap`
+- **ar** العربية *(UNSIGNED)*: `تسجيل الدخول`
+- **hi** हिन्दी *(UNSIGNED)*: `साइन इन करें`
+- **mr** मराठी *(UNSIGNED)*: `साइन इन करा`
+- **ja** 日本語 *(UNSIGNED)*: `サインイン`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `登录`
+
+### `oldfonts.nav.startWriting`
+
+- **en** (source, Claude's): Start writing
+- **es** Español *(UNSIGNED)*: `Empezar a escribir`
+- **fr** Français *(UNSIGNED)*: `Commencer à écrire`
+- **de** Deutsch *(UNSIGNED)*: `Mit dem Schreiben beginnen`
+- **it** Italiano *(UNSIGNED)*: `Inizia a scrivere`
+- **pt** Português *(UNSIGNED)*: `Começar a escrever`
+- **nl** Nederlands *(UNSIGNED)*: `Beginnen met schrijven`
+- **pl** Polski *(UNSIGNED)*: `Zacznij pisać`
+- **ru** Русский *(UNSIGNED)*: `Начать писать`
+- **tr** Türkçe *(UNSIGNED)*: `Yazmaya başla`
+- **ar** العربية *(UNSIGNED)*: `ابدأ الكتابة`
+- **hi** हिन्दी *(UNSIGNED)*: `लिखना शुरू करें`
+- **mr** मराठी *(UNSIGNED)*: `लिहायला सुरुवात करा`
+- **ja** 日本語 *(UNSIGNED)*: `書きはじめる`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `开始写作`
+
+### `oldfonts.nav.theStudio`
+
+- **en** (source, Claude's): The studio
+- **es** Español *(UNSIGNED)*: `El estudio`
+- **fr** Français *(UNSIGNED)*: `Le studio`
+- **de** Deutsch *(UNSIGNED)*: `Das Studio`
+- **it** Italiano *(UNSIGNED)*: `Lo studio`
+- **pt** Português *(UNSIGNED)*: `O estúdio`
+- **nl** Nederlands *(UNSIGNED)*: `De studio`
+- **pl** Polski *(UNSIGNED)*: `Studio`
+- **ru** Русский *(UNSIGNED)*: `Студия`
+- **tr** Türkçe *(UNSIGNED)*: `Stüdyo`
+- **ar** العربية *(UNSIGNED)*: `الاستوديو`
+- **hi** हिन्दी *(UNSIGNED)*: `स्टूडियो`
+- **mr** मराठी *(UNSIGNED)*: `स्टुडिओ`
+- **ja** 日本語 *(UNSIGNED)*: `スタジオ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `工作室`
+
+### `oldfonts.nav.changelog`
+
+- **en** (source, Claude's): Changelog
+- **es** Español *(UNSIGNED)*: `Novedades`
+- **fr** Français *(UNSIGNED)*: `Nouveautés`
+- **de** Deutsch *(UNSIGNED)*: `Neuerungen`
+- **it** Italiano *(UNSIGNED)*: `Novità`
+- **pt** Português *(UNSIGNED)*: `Novidades`
+- **nl** Nederlands *(UNSIGNED)*: `Wijzigingen`
+- **pl** Polski *(UNSIGNED)*: `Zmiany`
+- **ru** Русский *(UNSIGNED)*: `Изменения`
+- **tr** Türkçe *(UNSIGNED)*: `Değişiklikler`
+- **ar** العربية *(UNSIGNED)*: `سجل التغييرات`
+- **hi** हिन्दी *(UNSIGNED)*: `बदलावों की सूची`
+- **mr** मराठी *(UNSIGNED)*: `बदलांची यादी`
+- **ja** 日本語 *(UNSIGNED)*: `変更履歴`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `更新日志`
+
+### `oldfonts.nav.roadmap`
+
+- **en** (source, Claude's): Roadmap
+- **es** Español *(UNSIGNED)*: `Hoja de ruta`
+- **fr** Français *(UNSIGNED)*: `Feuille de route`
+- **de** Deutsch *(UNSIGNED)*: `Fahrplan`
+- **it** Italiano *(UNSIGNED)*: `Tabella di marcia`
+- **pt** Português *(UNSIGNED)*: `Plano`
+- **nl** Nederlands *(UNSIGNED)*: `Plannen`
+- **pl** Polski *(UNSIGNED)*: `Plany`
+- **ru** Русский *(UNSIGNED)*: `Планы`
+- **tr** Türkçe *(UNSIGNED)*: `Yol haritası`
+- **ar** العربية *(UNSIGNED)*: `خطة العمل`
+- **hi** हिन्दी *(UNSIGNED)*: `आगे की योजना`
+- **mr** मराठी *(UNSIGNED)*: `पुढची योजना`
+- **ja** 日本語 *(UNSIGNED)*: `今後の予定`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `路线图`
+
+### `oldfonts.nav.privacy`
+
+- **en** (source, Claude's): Privacy
+- **es** Español *(UNSIGNED)*: `Privacidad`
+- **fr** Français *(UNSIGNED)*: `Confidentialité`
+- **de** Deutsch *(UNSIGNED)*: `Datenschutz`
+- **it** Italiano *(UNSIGNED)*: `Privacy`
+- **pt** Português *(UNSIGNED)*: `Privacidade`
+- **nl** Nederlands *(UNSIGNED)*: `Privacy`
+- **pl** Polski *(UNSIGNED)*: `Prywatność`
+- **ru** Русский *(UNSIGNED)*: `Конфиденциальность`
+- **tr** Türkçe *(UNSIGNED)*: `Gizlilik`
+- **ar** العربية *(UNSIGNED)*: `الخصوصية`
+- **hi** हिन्दी *(UNSIGNED)*: `गोपनीयता`
+- **mr** मराठी *(UNSIGNED)*: `गोपनीयता`
+- **ja** 日本語 *(UNSIGNED)*: `プライバシー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `隐私`
+
+### `oldfonts.nav.terms`
+
+- **en** (source, Claude's): Terms
+- **es** Español *(UNSIGNED)*: `Condiciones`
+- **fr** Français *(UNSIGNED)*: `Conditions`
+- **de** Deutsch *(UNSIGNED)*: `Bedingungen`
+- **it** Italiano *(UNSIGNED)*: `Condizioni`
+- **pt** Português *(UNSIGNED)*: `Termos`
+- **nl** Nederlands *(UNSIGNED)*: `Voorwaarden`
+- **pl** Polski *(UNSIGNED)*: `Warunki`
+- **ru** Русский *(UNSIGNED)*: `Условия`
+- **tr** Türkçe *(UNSIGNED)*: `Koşullar`
+- **ar** العربية *(UNSIGNED)*: `الشروط`
+- **hi** हिन्दी *(UNSIGNED)*: `शर्तें`
+- **mr** मराठी *(UNSIGNED)*: `अटी`
+- **ja** 日本語 *(UNSIGNED)*: `利用規約`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `条款`
+
+### `oldfonts.ask.h2`
+
+- **en** (source, Claude's): What people ask
+- **es** Español *(UNSIGNED)*: `Lo que la gente pregunta`
+- **fr** Français *(UNSIGNED)*: `Vos questions`
+- **de** Deutsch *(UNSIGNED)*: `Was oft gefragt wird`
+- **it** Italiano *(UNSIGNED)*: `Che cosa chiedono tutti`
+- **pt** Português *(UNSIGNED)*: `O que as pessoas perguntam`
+- **nl** Nederlands *(UNSIGNED)*: `Wat mensen vragen`
+- **pl** Polski *(UNSIGNED)*: `O co pytają ludzie`
+- **ru** Русский *(UNSIGNED)*: `О чём спрашивают`
+- **tr** Türkçe *(UNSIGNED)*: `Sorulanlar`
+- **ar** العربية *(UNSIGNED)*: `ما يسأل عنه الناس`
+- **hi** हिन्दी *(UNSIGNED)*: `लोग क्या पूछते हैं`
+- **mr** मराठी *(UNSIGNED)*: `लोक काय विचारतात`
+- **ja** 日本語 *(UNSIGNED)*: `よくある質問`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `大家常问的问题`
+
+### `oldfonts.ask.wrong.h3`
+
+- **en** (source, Claude's): What is wrong with my file?
+- **es** Español *(UNSIGNED)*: `¿Qué le pasa a mi archivo?`
+- **fr** Français *(UNSIGNED)*: `Qu’est-ce qui ne va pas dans mon fichier ?`
+- **de** Deutsch *(UNSIGNED)*: `Was stimmt mit meiner Datei nicht?`
+- **it** Italiano *(UNSIGNED)*: `Che cosa non va nel mio file?`
+- **pt** Português *(UNSIGNED)*: `O que se passa com o meu ficheiro?`
+- **nl** Nederlands *(UNSIGNED)*: `Wat is er mis met mijn bestand?`
+- **pl** Polski *(UNSIGNED)*: `Co jest nie tak z moim plikiem?`
+- **ru** Русский *(UNSIGNED)*: `Что не так с моим файлом?`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyamda ne sorun var?`
+- **ar** العربية *(UNSIGNED)*: `ما المشكلة في ملفي؟`
+- **hi** हिन्दी *(UNSIGNED)*: `मेरी फ़ाइल में क्या गड़बड़ है?`
+- **mr** मराठी *(UNSIGNED)*: `माझ्या फाइलमध्ये काय बिघडले आहे?`
+- **ja** 日本語 *(UNSIGNED)*: `私のファイルはどうなっているのですか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我的文件怎么了？`
+
+### `oldfonts.ask.wrong.p`
+
+- **en** (source, Claude's): Old Indian fonts put Hindi letters where English ones belong. With the font, you see हिन्दी. Without it, the same word is fgUnh, and that is what search, email and new programs find. The file still holds the drawing of every letter, and this page reads the drawings.
+- **es** Español *(UNSIGNED)*: `Las fuentes indias antiguas ponen letras hindis donde van las inglesas. Con la fuente ves हिन्दी. Sin ella, la misma palabra es fgUnh, y eso es lo que encuentran los buscadores, el correo y los programas nuevos. El archivo aún guarda el dibujo de cada letra, y esta página lee los dibujos.`
+- **fr** Français *(UNSIGNED)*: `Les anciennes polices indiennes placent des lettres hindi là où vont les lettres anglaises. Avec la police, vous voyez हिन्दी. Sans elle, le même mot est fgUnh, et c’est ce que trouvent la recherche, la messagerie et les programmes récents. Le fichier garde pourtant le dessin de chaque lettre, et cette page lit les dessins.`
+- **de** Deutsch *(UNSIGNED)*: `Alte indische Schriften setzen Hindi-Buchstaben an die Stelle der englischen. Mit der Schrift sehen Sie हिन्दी. Ohne sie ist dasselbe Wort fgUnh, und das finden Suche, E-Mail und neue Programme. Die Datei enthält aber noch die Zeichnung jedes Buchstabens, und diese Seite liest die Zeichnungen.`
+- **it** Italiano *(UNSIGNED)*: `I vecchi caratteri indiani mettono lettere hindi al posto di quelle inglesi. Con il carattere vedi हिन्दी. Senza, la stessa parola è fgUnh, ed è questo che trovano la ricerca, la posta e i programmi nuovi. Il file conserva però il disegno di ogni lettera, e questa pagina legge i disegni.`
+- **pt** Português *(UNSIGNED)*: `As fontes indianas antigas põem letras hindis no lugar das inglesas. Com a fonte, vê हिन्दी. Sem ela, a mesma palavra é fgUnh, e é isso que a pesquisa, o correio e os programas novos encontram. O ficheiro guarda ainda o desenho de cada letra, e esta página lê os desenhos.`
+- **nl** Nederlands *(UNSIGNED)*: `Oude Indiase lettertypen zetten Hindi-letters op de plaats van Engelse. Met het lettertype zie je हिन्दी. Zonder is hetzelfde woord fgUnh, en dat vinden zoekmachines, e-mail en nieuwe programma's. Het bestand bevat nog wel de tekening van elke letter, en deze pagina leest de tekeningen.`
+- **pl** Polski *(UNSIGNED)*: `Stare indyjskie czcionki stawiają litery hindi w miejscu angielskich. Z czcionką widać हिन्दी. Bez niej to samo słowo to fgUnh i właśnie to znajdują wyszukiwarki, poczta i nowe programy. Plik nadal zawiera rysunek każdej litery, a ta strona czyta rysunki.`
+- **ru** Русский *(UNSIGNED)*: `Старые индийские шрифты ставят буквы хинди на место английских. Со шрифтом видно हिन्दी. Без него это же слово — fgUnh, и именно его находят поиск, почта и новые программы. Но в файле остаётся рисунок каждой буквы, и эта страница читает рисунки.`
+- **tr** Türkçe *(UNSIGNED)*: `Eski Hint yazı tipleri, İngilizce harflerin yerine Hintçe harfler koyar. Yazı tipi varken हिन्दी görürsünüz. O olmadan aynı sözcük fgUnh olur; arama, e-posta ve yeni programlar da bunu bulur. Dosyada her harfin çizimi yine durur ve bu sayfa o çizimleri okur.`
+- **ar** العربية *(UNSIGNED)*: `تضع الخطوط الهندية القديمة حروفًا هندية مكان الحروف الإنجليزية. مع الخط ترى हिन्दी. ومن دونه تكون الكلمة نفسها fgUnh، وهذا ما يجده البحث والبريد والبرامج الجديدة. لكن الملف ما زال يحمل رسم كل حرف، وهذه الصفحة تقرأ الرسوم.`
+- **hi** हिन्दी *(UNSIGNED)*: `पुराने भारतीय फ़ॉन्ट अंग्रेज़ी अक्षरों की जगह हिंदी अक्षर रख देते थे। फ़ॉन्ट हो तो “हिन्दी” दिखता है। फ़ॉन्ट न हो तो वही शब्द “fgUnh” है, और सर्च, ईमेल और नए प्रोग्रामों को यही मिलता है। फ़ाइल में हर अक्षर का चित्र फिर भी मौजूद रहता है, और यह पेज वही चित्र पढ़ता है।`
+- **mr** मराठी *(UNSIGNED)*: `जुने भारतीय फॉन्ट इंग्रजी अक्षरांच्या जागी देवनागरी अक्षरे ठेवत. फॉन्ट असेल तर “हिन्दी” दिसते. फॉन्ट नसेल तर तोच शब्द “fgUnh” असतो, आणि शोध, ईमेल आणि नव्या प्रोग्रामना तेच दिसते. फाइलमध्ये प्रत्येक अक्षराचे चित्र तरीही असते, आणि हे पान ती चित्रे वाचते.`
+- **ja** 日本語 *(UNSIGNED)*: `古いインドのフォントは、英字の場所にヒンディー語の文字を置いています。フォントがあればहिन्दीと見えます。なければ同じ単語がfgUnhになり、検索やメール、新しいソフトにはこれが見えます。それでもファイルには一文字ずつの形が残っていて、このページはその形を読みます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `旧印度字体把印地语字母放在英文字母的位置上。有字体时，您看到的是 हिन्दी。没有字体时，同一个词就是 fgUnh，搜索、邮件和新程序看到的都是它。但文件里仍保存着每个字母的图形，本页读的就是这些图形。`
+
+### `oldfonts.ask.fonts.h3`
+
+- **en** (source, Claude's): Which fonts and files does it read?
+- **es** Español *(UNSIGNED)*: `¿Qué fuentes y archivos lee?`
+- **fr** Français *(UNSIGNED)*: `Quelles polices et quels fichiers lit-elle ?`
+- **de** Deutsch *(UNSIGNED)*: `Welche Schriften und Dateien liest sie?`
+- **it** Italiano *(UNSIGNED)*: `Quali caratteri e file legge?`
+- **pt** Português *(UNSIGNED)*: `Que fontes e ficheiros lê?`
+- **nl** Nederlands *(UNSIGNED)*: `Welke lettertypen en bestanden leest ze?`
+- **pl** Polski *(UNSIGNED)*: `Jakie czcionki i pliki czyta?`
+- **ru** Русский *(UNSIGNED)*: `Какие шрифты и файлы она читает?`
+- **tr** Türkçe *(UNSIGNED)*: `Hangi yazı tiplerini ve dosyaları okur?`
+- **ar** العربية *(UNSIGNED)*: `ما الخطوط والملفات التي تقرؤها؟`
+- **hi** हिन्दी *(UNSIGNED)*: `यह कौन-से फ़ॉन्ट और फ़ाइलें पढ़ता है?`
+- **mr** मराठी *(UNSIGNED)*: `हे कोणते फॉन्ट आणि फाइली वाचते?`
+- **ja** 日本語 *(UNSIGNED)*: `どのフォントとファイルを読めますか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `它能读哪些字体和文件？`
+
+### `oldfonts.ask.fonts.p`
+
+- **en** (source, Claude's): Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh and DV-TTYogesh have been tested on real documents. A font nobody has mapped can work too, because its shapes are read. Choose a typed PDF or a .docx. A Word file often leaves its font out; the page then asks for the font file. A scan cannot be read here.
+- **es** Español *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh y DV-TTYogesh se han probado con documentos reales. Una fuente que nadie ha descifrado también puede funcionar, porque se leen sus formas. Elige un PDF con texto o un .docx. Un archivo de Word a menudo no lleva su fuente; entonces la página te la pide. Un escaneo no se puede leer aquí.`
+- **fr** Français *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh et DV-TTYogesh ont été testées sur de vrais documents. Une police que personne n’a déchiffrée peut marcher aussi, car ses formes sont lues. Choisissez un PDF contenant du texte ou un .docx. Un fichier Word ne contient souvent pas sa police ; la page vous la demande alors. Un scan ne peut pas être lu ici.`
+- **de** Deutsch *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh und DV-TTYogesh wurden an echten Dokumenten geprüft. Auch eine nie entschlüsselte Schrift kann gelingen, weil ihre Formen gelesen werden. Wählen Sie ein getipptes PDF oder eine .docx. In einer Word-Datei fehlt die Schrift oft; dann fragt die Seite nach der Schriftdatei. Ein Scan kann hier nicht gelesen werden.`
+- **it** Italiano *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh e DV-TTYogesh sono stati provati su documenti veri. Può funzionare anche un carattere che nessuno ha decifrato, perché se ne leggono le forme. Scegli un PDF con testo o un .docx. Un file Word spesso non contiene il suo carattere; in quel caso la pagina te lo chiede. Una scansione qui non si può leggere.`
+- **pt** Português *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh e DV-TTYogesh foram testadas em documentos reais. Uma fonte que ninguém decifrou também pode funcionar, porque se leem as suas formas. Escolha um PDF com texto ou um .docx. Muitas vezes um ficheiro Word não traz a fonte; nesse caso, a página pede-a. Uma digitalização não pode ser lida aqui.`
+- **nl** Nederlands *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh en DV-TTYogesh zijn op echte documenten getest. Een lettertype dat niemand heeft ontcijferd kan ook lukken, omdat de vormen worden gelezen. Kies een getypte PDF of een .docx. In een Word-bestand ontbreekt het lettertype vaak; de pagina vraagt er dan om. Een scan kan hier niet worden gelezen.`
+- **pl** Polski *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh i DV-TTYogesh sprawdzono na prawdziwych dokumentach. Czcionka, której nikt nie rozszyfrował, też może się udać, bo czytane są jej kształty. Wybierz PDF z tekstem lub .docx. W pliku Worda często brakuje czcionki; strona wtedy o nią prosi. Skanu nie da się tu odczytać.`
+- **ru** Русский *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh и DV-TTYogesh проверены на настоящих документах. Шрифт, который никто не расшифровал, тоже может получиться, потому что читаются формы букв. Выберите PDF с текстом или .docx. В файле Word шрифта часто нет; тогда страница его попросит. Скан здесь прочитать нельзя.`
+- **tr** Türkçe *(UNSIGNED)*: `Shree-Lipi, Kruti Dev, DevLys, DV-TTSurekh ve DV-TTYogesh gerçek belgelerde denendi. Kimsenin çözmediği bir yazı tipi de olabilir, çünkü harflerin biçimleri okunur. Metin içeren bir PDF ya da .docx seçin. Word dosyasında yazı tipi çoğu zaman bulunmaz; o zaman sayfa yazı tipi dosyasını ister. Taranmış bir dosya burada okunamaz.`
+- **ar** العربية *(UNSIGNED)*: `اختُبرت Shree-Lipi وKruti Dev وDevLys وDV-TTSurekh وDV-TTYogesh على وثائق حقيقية. وقد ينجح أيضًا خط لم يفكّ أحد رموزه، لأن أشكاله هي التي تُقرأ. اختر ملف PDF يحوي نصًا أو ملف ‎.docx‎. كثيرًا ما يخلو ملف Word من خطه، فتطلب الصفحة ملف الخط. ولا يمكن قراءة المسح الضوئي هنا.`
+- **hi** हिन्दी *(UNSIGNED)*: `श्री-लिपि (Shree-Lipi), कृति देव (Kruti Dev), DevLys, DV-TTSurekh और DV-TTYogesh असली दस्तावेज़ों पर जाँचे गए हैं। जिस फ़ॉन्ट की तालिका किसी ने नहीं बनाई, वह भी पढ़ा जा सकता है, क्योंकि अक्षरों की आकृति पढ़ी जाती है। टाइप की हुई PDF या .docx चुनें। Word फ़ाइल में अक्सर फ़ॉन्ट नहीं होता; तब यह पेज फ़ॉन्ट की फ़ाइल माँगता है। स्कैन की हुई फ़ाइल यहाँ नहीं पढ़ी जा सकती।`
+- **mr** मराठी *(UNSIGNED)*: `श्री-लिपी (Shree-Lipi), कृती देव (Kruti Dev), DevLys, DV-TTSurekh आणि DV-TTYogesh यांची खऱ्या दस्तऐवजांवर चाचणी झाली आहे. ज्या फॉन्टचा तक्ता कोणी केलेला नाही, तोही वाचता येऊ शकतो, कारण अक्षरांचे आकार वाचले जातात. टाइप केलेली PDF किंवा .docx निवडा. Word फाइलमध्ये बऱ्याचदा फॉन्ट नसतो; तेव्हा हे पान फॉन्टची फाइल मागते. स्कॅन केलेली फाइल इथे वाचता येत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `Shree-Lipi、Kruti Dev、DevLys、DV-TTSurekh、DV-TTYogeshは実際の文書で試験しました。文字の形を読むので、対応表のないフォントでも読めることがあります。文字の入ったPDFか.docxを選んでください。Wordファイルにはフォントが入っていないことが多く、その場合はフォントファイルをお願いします。スキャンはここでは読めません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Shree-Lipi、Kruti Dev、DevLys、DV-TTSurekh 和 DV-TTYogesh 已在真实文档上测试过。无人破解的字体也可能读得出，因为读的是字形。请选择带文字的 PDF 或 .docx。Word 文件常常不含字体，这时本页会请您提供字体文件。扫描件在这里无法读取。`
+
+### `oldfonts.ask.good.h3`
+
+- **en** (source, Claude's): How good is it?
+- **es** Español *(UNSIGNED)*: `¿Con cuánto acierto lee?`
+- **fr** Français *(UNSIGNED)*: `Est-ce fiable ?`
+- **de** Deutsch *(UNSIGNED)*: `Wie gut ist sie?`
+- **it** Italiano *(UNSIGNED)*: `Quanto è precisa?`
+- **pt** Português *(UNSIGNED)*: `Até que ponto acerta?`
+- **nl** Nederlands *(UNSIGNED)*: `Hoe goed is het?`
+- **pl** Polski *(UNSIGNED)*: `Jak dobrze czyta?`
+- **ru** Русский *(UNSIGNED)*: `Насколько точно она читает?`
+- **tr** Türkçe *(UNSIGNED)*: `Ne kadar doğru okur?`
+- **ar** العربية *(UNSIGNED)*: `ما مدى دقتها؟`
+- **hi** हिन्दी *(UNSIGNED)*: `यह कितना सही पढ़ता है?`
+- **mr** मराठी *(UNSIGNED)*: `हे किती अचूक वाचते?`
+- **ja** 日本語 *(UNSIGNED)*: `どのくらい正確ですか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `它读得有多准？`
+
+### `oldfonts.ask.good.p`
+
+- **en** (source, Claude's): In seven sealed exams on real documents it had never seen, in fonts the free converters do not know, it got 98.1 to 99.98 percent of the characters right. No reading is perfect. It marks the words it is unsure of: read those first, then the whole book.
+- **es** Español *(UNSIGNED)*: `En siete exámenes cerrados con documentos reales que nunca había visto, en fuentes que los conversores gratuitos no conocen, acertó del 98,1 al 99,98 por ciento de los caracteres. Ninguna lectura es perfecta. Marca las palabras dudosas: lee primero esas y luego el libro entero.`
+- **fr** Français *(UNSIGNED)*: `Lors de sept examens fermés sur de vrais documents jamais vus, dans des polices inconnues des convertisseurs gratuits, 98,1 à 99,98 pour cent des caractères étaient justes. Aucune lecture n’est parfaite. Les mots douteux sont marqués : lisez-les d’abord, puis tout le livre.`
+- **de** Deutsch *(UNSIGNED)*: `In sieben verdeckten Prüfungen an echten, nie zuvor gesehenen Dokumenten, in Schriften, die die kostenlosen Konverter nicht kennen, waren 98,1 bis 99,98 Prozent der Zeichen richtig. Keine Lesung ist vollkommen. Unsichere Wörter sind markiert: Lesen Sie zuerst diese, dann das ganze Buch.`
+- **it** Italiano *(UNSIGNED)*: `In sette esami chiusi su documenti veri mai visti prima, in caratteri che i convertitori gratuiti non conoscono, ha letto bene dal 98,1 al 99,98 per cento dei caratteri. Nessuna lettura è perfetta. Le parole incerte sono segnate: leggi prima quelle, poi tutto il libro.`
+- **pt** Português *(UNSIGNED)*: `Em sete exames fechados com documentos reais nunca vistos, em fontes que os conversores gratuitos não conhecem, acertou em 98,1 a 99,98 por cento dos caracteres. Nenhuma leitura é perfeita. As palavras duvidosas ficam marcadas: leia primeiro essas e depois o livro inteiro.`
+- **nl** Nederlands *(UNSIGNED)*: `In zeven gesloten examens met echte, nooit eerder geziene documenten, in lettertypen die de gratis omzetters niet kennen, was 98,1 tot 99,98 procent van de tekens goed. Geen lezing is volmaakt. Twijfelachtige woorden zijn gemarkeerd: lees die eerst en dan het hele boek.`
+- **pl** Polski *(UNSIGNED)*: `W siedmiu zamkniętych egzaminach na prawdziwych, nigdy wcześniej niewidzianych dokumentach, w czcionkach nieznanych darmowym konwerterom, poprawnych było od 98,1 do 99,98 procent znaków. Żaden odczyt nie jest doskonały. Niepewne słowa są zaznaczone: najpierw przeczytaj je, potem całą książkę.`
+- **ru** Русский *(UNSIGNED)*: `На семи закрытых экзаменах с настоящими, ни разу не виденными документами, в шрифтах, которых не знают бесплатные конвертеры, верно прочитано от 98,1 до 99,98 процента знаков. Безупречного чтения не бывает. Сомнительные слова отмечены: сначала прочтите их, потом всю книгу.`
+- **tr** Türkçe *(UNSIGNED)*: `Daha önce hiç görmediği gerçek belgelerle yapılan yedi kapalı sınavda, ücretsiz dönüştürücülerin bilmediği yazı tiplerinde, karakterlerin yüzde 98,1 ile 99,98 arasını doğru okudu. Hiçbir okuma kusursuz değildir. Emin olmadığı sözcükleri işaretler: önce onları, sonra bütün kitabı okuyun.`
+- **ar** العربية *(UNSIGNED)*: `في سبعة امتحانات مغلقة على وثائق حقيقية لم ترها من قبل، وبخطوط لا تعرفها المحوّلات المجانية، قرأت من 98.1 إلى 99.98 بالمئة من الحروف قراءة صحيحة. لا قراءة كاملة. وهي تعلّم الكلمات التي لا تثق بها: اقرأها أولًا، ثم الكتاب كله.`
+- **hi** हिन्दी *(UNSIGNED)*: `असली दस्तावेज़ों की सात बंद परीक्षाओं में, जो इसने पहले कभी नहीं देखे थे और जिनके फ़ॉन्ट मुफ़्त कन्वर्टर नहीं जानते, इसने 98.1 से 99.98 प्रतिशत अक्षर सही पढ़े। कोई भी पढ़ाई पूरी तरह सही नहीं होती। जिन शब्दों पर इसे भरोसा नहीं, उन पर निशान रहता है: पहले वे पढ़ें, फिर पूरी किताब।`
+- **mr** मराठी *(UNSIGNED)*: `पूर्वी कधीही न पाहिलेल्या खऱ्या दस्तऐवजांच्या सात बंद परीक्षांमध्ये, मोफत कन्व्हर्टरना माहीत नसलेल्या फॉन्टमध्ये, याने 98.1 ते 99.98 टक्के अक्षरे बरोबर वाचली. कोणतेही वाचन पूर्ण अचूक नसते. ज्या शब्दांची खात्री नाही त्यांवर खूण असते: आधी ते वाचा, मग पूर्ण पुस्तक.`
+- **ja** 日本語 *(UNSIGNED)*: `初めて見る実際の文書を使った七回の非公開試験で、無料の変換ツールが知らないフォントについて、文字の98.1～99.98パーセントを正しく読みました。完璧な読み取りはありません。自信のない単語には印が付きます。まずそこを読み、それから本全体を読んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在七次封闭测试中，面对从未见过的真实文档和免费转换器不认识的字体，它读对了 98.1% 到 99.98% 的字符。没有完美的识读。它会标出没有把握的词：请先看这些词，再通读全书。`
+
+### `oldfonts.ask.free.h3`
+
+- **en** (source, Claude's): Why not a free converter?
+- **es** Español *(UNSIGNED)*: `¿Por qué no un conversor gratuito?`
+- **fr** Français *(UNSIGNED)*: `Pourquoi pas un convertisseur gratuit ?`
+- **de** Deutsch *(UNSIGNED)*: `Warum kein kostenloser Konverter?`
+- **it** Italiano *(UNSIGNED)*: `Perché non un convertitore gratuito?`
+- **pt** Português *(UNSIGNED)*: `Porque não um conversor gratuito?`
+- **nl** Nederlands *(UNSIGNED)*: `Waarom geen gratis omzetter?`
+- **pl** Polski *(UNSIGNED)*: `Dlaczego nie darmowy konwerter?`
+- **ru** Русский *(UNSIGNED)*: `Почему не бесплатный конвертер?`
+- **tr** Türkçe *(UNSIGNED)*: `Neden ücretsiz bir dönüştürücü değil?`
+- **ar** العربية *(UNSIGNED)*: `لماذا لا أستعمل محوّلًا مجانيًا؟`
+- **hi** हिन्दी *(UNSIGNED)*: `मुफ़्त कन्वर्टर क्यों नहीं?`
+- **mr** मराठी *(UNSIGNED)*: `मोफत कन्व्हर्टर का नको?`
+- **ja** 日本語 *(UNSIGNED)*: `無料の変換ツールではだめですか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `为什么不用免费转换器？`
+
+### `oldfonts.ask.free.p`
+
+- **en** (source, Claude's): For a page of plain Kruti Dev text, use one. They do that well. This page is for what they leave out: whole books, PDFs and fonts they do not know. It also shows you which words to check.
+- **es** Español *(UNSIGNED)*: `Para una página de texto Kruti Dev corriente, usa uno. Lo hacen bien. Esta página es para lo que ellos dejan fuera: libros enteros, PDF y fuentes que no conocen. Además te muestra qué palabras revisar.`
+- **fr** Français *(UNSIGNED)*: `Pour une page de texte Kruti Dev ordinaire, prenez-en un. Ils le font bien. Cette page est faite pour ce qu’ils laissent de côté : les livres entiers, les PDF et les polices qu’ils ne connaissent pas. Elle vous montre aussi les mots à vérifier.`
+- **de** Deutsch *(UNSIGNED)*: `Für eine Seite mit gewöhnlichem Kruti-Dev-Text nehmen Sie einen. Das können sie gut. Diese Seite ist für das, was sie auslassen: ganze Bücher, PDFs und Schriften, die sie nicht kennen. Sie zeigt Ihnen auch, welche Wörter zu prüfen sind.`
+- **it** Italiano *(UNSIGNED)*: `Per una pagina di normale testo Kruti Dev, usane uno. Lo fanno bene. Questa pagina serve per ciò che loro tralasciano: libri interi, PDF e caratteri che non conoscono. Ti mostra anche quali parole controllare.`
+- **pt** Português *(UNSIGNED)*: `Para uma página de texto Kruti Dev comum, use um. Fazem-no bem. Esta página serve para o que eles deixam de fora: livros inteiros, PDF e fontes que não conhecem. Também lhe mostra que palavras verificar.`
+- **nl** Nederlands *(UNSIGNED)*: `Neem er een voor een pagina gewone Kruti Dev-tekst. Dat doen ze goed. Deze pagina is voor wat zij laten liggen: hele boeken, PDF's en lettertypen die ze niet kennen. Ze laat ook zien welke woorden je moet nakijken.`
+- **pl** Polski *(UNSIGNED)*: `Do strony zwykłego tekstu Kruti Dev użyj właśnie jego. Robią to dobrze. Ta strona jest do tego, co one pomijają: całych książek, plików PDF i nieznanych im czcionek. Pokazuje też, które słowa sprawdzić.`
+- **ru** Русский *(UNSIGNED)*: `Для страницы обычного текста в Kruti Dev возьмите его. С этим они справляются хорошо. Эта страница для того, что они пропускают: целых книг, PDF и незнакомых им шрифтов. Она также показывает, какие слова проверить.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir sayfalık sıradan Kruti Dev metni için birini kullanın. Bunu iyi yaparlar. Bu sayfa onların dışarıda bıraktıkları içindir: bütün kitaplar, PDF’ler ve bilmedikleri yazı tipleri. Hangi sözcükleri denetleyeceğinizi de gösterir.`
+- **ar** العربية *(UNSIGNED)*: `لصفحة من نص Kruti Dev العادي، استعمل واحدًا منها، فهي تتقن ذلك. أما هذه الصفحة فلما تتركه: الكتب الكاملة وملفات PDF والخطوط التي لا تعرفها. كما تريك الكلمات التي ينبغي مراجعتها.`
+- **hi** हिन्दी *(UNSIGNED)*: `सादे कृति देव का एक पन्ना हो तो वही लें। वे यह काम अच्छी तरह करते हैं। यह पेज उसके लिए है जो उनसे छूट जाता है: पूरी किताबें, PDF और वे फ़ॉन्ट जिन्हें वे नहीं जानते। यह भी दिखाता है कि कौन-से शब्द जाँचने हैं।`
+- **mr** मराठी *(UNSIGNED)*: `साध्या कृती देवचे एखादे पान असेल तर तेच वापरा. ते काम ते चांगले करतात. हे पान त्यांच्याकडून राहून जाते त्यासाठी आहे: पूर्ण पुस्तके, PDF आणि त्यांना माहीत नसलेले फॉन्ट. कोणते शब्द तपासायचे तेही हे दाखवते.`
+- **ja** 日本語 *(UNSIGNED)*: `普通のKruti Devの文章が1ページなら、それで十分です。無料のツールはそれが得意です。このページは、そこから漏れるもののためにあります。本一冊、PDF、そして知られていないフォントです。確認が必要な単語も示します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `如果只是一页普通的 Kruti Dev 文本，用免费的就好，它们做得不错。本页针对它们做不到的部分：整本书、PDF，以及它们不认识的字体。它还会告诉您哪些词需要核对。`
+
+### `oldfonts.ask.private.h3`
+
+- **en** (source, Claude's): Is my file private?
+- **es** Español *(UNSIGNED)*: `¿Mi archivo es privado?`
+- **fr** Français *(UNSIGNED)*: `Mon fichier reste-t-il privé ?`
+- **de** Deutsch *(UNSIGNED)*: `Bleibt meine Datei privat?`
+- **it** Italiano *(UNSIGNED)*: `Il mio file resta privato?`
+- **pt** Português *(UNSIGNED)*: `O meu ficheiro fica privado?`
+- **nl** Nederlands *(UNSIGNED)*: `Blijft mijn bestand privé?`
+- **pl** Polski *(UNSIGNED)*: `Czy mój plik pozostaje prywatny?`
+- **ru** Русский *(UNSIGNED)*: `Останется ли мой файл при мне?`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyam gizli kalır mı?`
+- **ar** العربية *(UNSIGNED)*: `هل يبقى ملفي خاصًا؟`
+- **hi** हिन्दी *(UNSIGNED)*: `क्या मेरी फ़ाइल निजी रहती है?`
+- **mr** मराठी *(UNSIGNED)*: `माझी फाइल खाजगी राहते का?`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルの内容は守られますか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我的文件保密吗？`
+
+### `oldfonts.ask.private.p`
+
+- **en** (source, Claude's): Yes. The page's own security rules stop it from sending anything out; the browser enforces them. Your book reaches Beuk's server only if you sign up and bring it in.
+- **es** Español *(UNSIGNED)*: `Sí. Las reglas de seguridad de la propia página le impiden enviar nada, y el navegador las hace cumplir. Tu libro llega al servidor de Beuk solo si te registras y lo traes.`
+- **fr** Français *(UNSIGNED)*: `Oui. Les règles de sécurité de la page l’empêchent d’envoyer quoi que ce soit, et le navigateur les fait respecter. Votre livre n’arrive sur le serveur de Beuk que si vous vous inscrivez et l’y importez.`
+- **de** Deutsch *(UNSIGNED)*: `Ja. Die eigenen Sicherheitsregeln der Seite hindern sie daran, etwas zu senden, und der Browser setzt sie durch. Ihr Buch erreicht den Server von Beuk nur, wenn Sie sich registrieren und es hereinholen.`
+- **it** Italiano *(UNSIGNED)*: `Sì. Le regole di sicurezza della pagina le impediscono di inviare qualsiasi cosa, e il browser le fa rispettare. Il libro arriva al server di Beuk solo se ti registri e lo importi.`
+- **pt** Português *(UNSIGNED)*: `Sim. As regras de segurança da própria página impedem-na de enviar seja o que for, e o navegador fá-las cumprir. O seu livro só chega ao servidor do Beuk se se registar e o trouxer.`
+- **nl** Nederlands *(UNSIGNED)*: `Ja. De eigen veiligheidsregels van de pagina beletten haar iets te versturen, en de browser dwingt ze af. Je boek komt alleen op de server van Beuk als je je aanmeldt en het binnenhaalt.`
+- **pl** Polski *(UNSIGNED)*: `Tak. Własne reguły bezpieczeństwa strony nie pozwalają jej niczego wysłać, a przeglądarka ich pilnuje. Książka trafi na serwer Beuk tylko wtedy, gdy się zarejestrujesz i ją wczytasz.`
+- **ru** Русский *(UNSIGNED)*: `Да. Собственные правила безопасности не дают странице ничего отправить, и браузер следит за их соблюдением. Книга попадёт на сервер Beuk, только если вы зарегистрируетесь и перенесёте её туда.`
+- **tr** Türkçe *(UNSIGNED)*: `Evet. Sayfanın kendi güvenlik kuralları bir şey göndermesini engeller ve tarayıcı bunları uygular. Kitabınız Beuk’un sunucusuna ancak kaydolup onu içeri alırsanız ulaşır.`
+- **ar** العربية *(UNSIGNED)*: `نعم. قواعد الأمان في الصفحة نفسها تمنعها من إرسال أي شيء، والمتصفح يفرضها. لا يصل كتابك إلى خادم Beuk إلا إذا سجّلت وأحضرته.`
+- **hi** हिन्दी *(UNSIGNED)*: `हाँ। पेज के अपने सुरक्षा नियम उसे कुछ भी बाहर भेजने से रोकते हैं, और ब्राउज़र उन्हें लागू करता है। आपकी किताब Beuk के सर्वर तक तभी पहुँचती है जब आप साइन अप करके उसे Beuk में लाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `हो. पानाचे स्वतःचे सुरक्षा नियम त्याला काहीही बाहेर पाठवू देत नाहीत, आणि ब्राउझर ते नियम पाळायला लावतो. तुम्ही साइन अप करून पुस्तक Beuk मध्ये आणले तरच ते Beuk च्या सर्व्हरवर पोहोचते.`
+- **ja** 日本語 *(UNSIGNED)*: `はい。このページ自身のセキュリティ規則が外への送信を止め、ブラウザーがそれを守らせます。本がBeukのサーバーに届くのは、登録して取り込んだときだけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保密。本页自身的安全规则禁止它向外发送任何内容，并由浏览器强制执行。只有您注册并导入后，书才会到达 Beuk 的服务器。`
+
+### `oldfonts.ask.scripts.h3`
+
+- **en** (source, Claude's): What about Sanskrit, Gujarati or Tamil?
+- **es** Español *(UNSIGNED)*: `¿Y el sánscrito, el guyaratí o el tamil?`
+- **fr** Français *(UNSIGNED)*: `Et le sanskrit, le gujarati ou le tamoul ?`
+- **de** Deutsch *(UNSIGNED)*: `Was ist mit Sanskrit, Gujarati oder Tamil?`
+- **it** Italiano *(UNSIGNED)*: `E il sanscrito, il gujarati o il tamil?`
+- **pt** Português *(UNSIGNED)*: `E o sânscrito, o guzerate ou o tâmil?`
+- **nl** Nederlands *(UNSIGNED)*: `En Sanskriet, Gujarati of Tamil?`
+- **pl** Polski *(UNSIGNED)*: `A sanskryt, gudżarati lub tamilski?`
+- **ru** Русский *(UNSIGNED)*: `А санскрит, гуджарати или тамильский?`
+- **tr** Türkçe *(UNSIGNED)*: `Peki Sanskritçe, Guceratça veya Tamilce?`
+- **ar** العربية *(UNSIGNED)*: `وماذا عن السنسكريتية أو الغوجاراتية أو التاميلية؟`
+- **hi** हिन्दी *(UNSIGNED)*: `संस्कृत, गुजराती या तमिल का क्या?`
+- **mr** मराठी *(UNSIGNED)*: `संस्कृत, गुजराती किंवा तमिळचे काय?`
+- **ja** 日本語 *(UNSIGNED)*: `サンスクリット語、グジャラーティー語、タミル語は？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `梵语、古吉拉特语或泰米尔语呢？`
+
+### `oldfonts.ask.scripts.p`
+
+- **en** (source, Claude's): Sanskrit is read, but verse is the weak spot, so check it word by word. Gujarati, Bengali, Tamil and the other scripts are not read yet. Today it reads Devanagari only, the script of Hindi, Marathi and Sanskrit.
+- **es** Español *(UNSIGNED)*: `El sánscrito se lee, pero el verso es su punto débil: revísalo palabra por palabra. El guyaratí, el bengalí, el tamil y las demás escrituras aún no se leen. Hoy solo lee devanagari, la escritura del hindi, el maratí y el sánscrito.`
+- **fr** Français *(UNSIGNED)*: `Le sanskrit est lu, mais les vers sont son point faible : vérifiez-les mot à mot. Le gujarati, le bengali, le tamoul et les autres écritures ne sont pas encore lus. Aujourd’hui, elle ne lit que la devanagari, l’écriture du hindi, du marathi et du sanskrit.`
+- **de** Deutsch *(UNSIGNED)*: `Sanskrit wird gelesen, aber Verse sind die Schwachstelle: Prüfen Sie sie Wort für Wort. Gujarati, Bengali, Tamil und die übrigen Schriftsysteme werden noch nicht gelesen. Heute liest die Seite nur Devanagari, die Schrift von Hindi, Marathi und Sanskrit.`
+- **it** Italiano *(UNSIGNED)*: `Il sanscrito viene letto, ma i versi sono il punto debole: controllali parola per parola. Gujarati, bengalese, tamil e le altre scritture non si leggono ancora. Oggi legge solo il devanagari, la scrittura di hindi, marathi e sanscrito.`
+- **pt** Português *(UNSIGNED)*: `O sânscrito é lido, mas o verso é o ponto fraco: verifique-o palavra a palavra. O guzerate, o bengali, o tâmil e as outras escritas ainda não são lidos. Hoje lê apenas devanágari, a escrita do hindi, do marata e do sânscrito.`
+- **nl** Nederlands *(UNSIGNED)*: `Sanskriet wordt gelezen, maar verzen zijn het zwakke punt: kijk ze woord voor woord na. Gujarati, Bengaals, Tamil en de andere schriften worden nog niet gelezen. Nu leest ze alleen Devanagari, het schrift van Hindi, Marathi en Sanskriet.`
+- **pl** Polski *(UNSIGNED)*: `Sanskryt jest czytany, ale wiersze to słaby punkt, więc sprawdź je słowo po słowie. Gudżarati, bengalski, tamilski i inne pisma nie są jeszcze czytane. Dziś strona czyta tylko dewanagari, pismo hindi, marathi i sanskrytu.`
+- **ru** Русский *(UNSIGNED)*: `Санскрит читается, но стихи — слабое место: проверяйте их слово за словом. Гуджарати, бенгальский, тамильский и другие письменности пока не читаются. Сегодня страница читает только деванагари, письмо хинди, маратхи и санскрита.`
+- **tr** Türkçe *(UNSIGNED)*: `Sanskritçe okunur, ama şiir zayıf noktasıdır; onu sözcük sözcük denetleyin. Guceratça, Bengalce, Tamilce ve öteki yazılar henüz okunmuyor. Bugün yalnızca Hintçe, Marathi ve Sanskritçenin yazısı olan Devanagari’yi okur.`
+- **ar** العربية *(UNSIGNED)*: `تُقرأ السنسكريتية، لكن الشعر نقطة ضعفها، فراجعه كلمة كلمة. أما الغوجاراتية والبنغالية والتاميلية وسائر الكتابات فلا تُقرأ بعد. اليوم تقرأ الصفحة الديفاناغارية وحدها، وهي كتابة الهندية والماراثية والسنسكريتية.`
+- **hi** हिन्दी *(UNSIGNED)*: `संस्कृत पढ़ी जाती है, पर श्लोक इसकी कमज़ोरी हैं, इसलिए उन्हें शब्द-शब्द जाँचें। गुजराती, बांग्ला, तमिल और बाकी लिपियाँ अभी नहीं पढ़ी जातीं। आज यह केवल देवनागरी पढ़ता है, यानी हिंदी, मराठी और संस्कृत की लिपि।`
+- **mr** मराठी *(UNSIGNED)*: `संस्कृत वाचले जाते, पण श्लोक ही त्याची कमकुवत बाजू आहे, म्हणून ते शब्दागणिक तपासा. गुजराती, बंगाली, तमिळ आणि इतर लिप्या अजून वाचल्या जात नाहीत. आज हे फक्त देवनागरी वाचते, म्हणजे मराठी, हिंदी आणि संस्कृतची लिपी.`
+- **ja** 日本語 *(UNSIGNED)*: `サンスクリット語は読めますが、詩は苦手です。一語ずつ確認してください。グジャラーティー文字、ベンガル文字、タミル文字などはまだ読めません。現在読めるのは、ヒンディー語・マラーティー語・サンスクリット語のデーヴァナーガリー文字だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `梵语可以读，但诗体是弱点，请逐词核对。古吉拉特文、孟加拉文、泰米尔文等文字目前还不能读。现在只能读天城文，也就是印地语、马拉地语和梵语所用的文字。`
+
+### `oldfonts.footline`
+
+- **en** (source, Claude's): This page is free and needs no account. The words it knows in Hindi and Marathi were counted in Wikipedia, by its contributors (CC BY-SA 4.0).
+- **es** Español *(UNSIGNED)*: `Esta página es gratuita y no necesita cuenta. Las palabras que conoce en hindi y maratí se contaron en Wikipedia, de sus colaboradores (CC BY-SA 4.0).`
+- **fr** Français *(UNSIGNED)*: `Cette page est gratuite et ne demande pas de compte. Les mots qu’elle connaît en hindi et en marathi ont été comptés dans Wikipédia, œuvre de ses contributeurs (CC BY-SA 4.0).`
+- **de** Deutsch *(UNSIGNED)*: `Diese Seite ist kostenlos und braucht kein Konto. Die Wörter, die sie in Hindi und Marathi kennt, wurden in der Wikipedia gezählt, von ihren Autoren (CC BY-SA 4.0).`
+- **it** Italiano *(UNSIGNED)*: `Questa pagina è gratuita e non richiede un account. Le parole che conosce in hindi e marathi sono state contate in Wikipedia, dei suoi contributori (CC BY-SA 4.0).`
+- **pt** Português *(UNSIGNED)*: `Esta página é gratuita e não exige conta. As palavras que conhece em hindi e marata foram contadas na Wikipédia, dos seus colaboradores (CC BY-SA 4.0).`
+- **nl** Nederlands *(UNSIGNED)*: `Deze pagina is gratis en vraagt geen account. De woorden die ze in het Hindi en Marathi kent, zijn geteld in Wikipedia, van haar bijdragers (CC BY-SA 4.0).`
+- **pl** Polski *(UNSIGNED)*: `Ta strona jest darmowa i nie wymaga konta. Słowa, które zna w hindi i marathi, policzono w Wikipedii, dziele jej współtwórców (CC BY-SA 4.0).`
+- **ru** Русский *(UNSIGNED)*: `Эта страница бесплатна и не требует учётной записи. Слова, которые она знает на хинди и маратхи, подсчитаны по Википедии, труду её участников (CC BY-SA 4.0).`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfa ücretsizdir ve hesap gerektirmez. Hintçe ve Marathi dillerinde bildiği sözcükler, katkıda bulunanların yazdığı Vikipedi’de sayıldı (CC BY-SA 4.0).`
+- **ar** العربية *(UNSIGNED)*: `هذه الصفحة مجانية ولا تحتاج إلى حساب. الكلمات التي تعرفها بالهندية والماراثية أُحصيت في ويكيبيديا، من عمل المساهمين فيها (CC BY-SA 4.0).`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पेज मुफ़्त है और इसके लिए खाता नहीं चाहिए। हिंदी और मराठी के जो शब्द यह जानता है, वे विकिपीडिया से गिने गए हैं, जो उसके योगदानकर्ताओं ने लिखा है (CC BY-SA 4.0)।`
+- **mr** मराठी *(UNSIGNED)*: `हे पान मोफत आहे आणि त्यासाठी खाते लागत नाही. याला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0).`
+- **ja** 日本語 *(UNSIGNED)*: `このページは無料で、アカウントは要りません。知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本页免费，无需账户。它所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。`
+
+### `oldfonts.app.sample`
+
+- **en** (source, Claude's): A sample, already rescued. Tap a word to see it three ways.
+- **es** Español *(UNSIGNED)*: `Una muestra ya rescatada. Toca una palabra para verla de tres maneras.`
+- **fr** Français *(UNSIGNED)*: `Un exemple déjà sauvé. Touchez un mot pour le voir de trois façons.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Beispiel, schon gerettet. Tippen Sie auf ein Wort, um es auf drei Arten zu sehen.`
+- **it** Italiano *(UNSIGNED)*: `Un esempio già recuperato. Tocca una parola per vederla in tre modi.`
+- **pt** Português *(UNSIGNED)*: `Uma amostra já resgatada. Toque numa palavra para a ver de três maneiras.`
+- **nl** Nederlands *(UNSIGNED)*: `Een voorbeeld, al gered. Tik op een woord om het op drie manieren te zien.`
+- **pl** Polski *(UNSIGNED)*: `Próbka, już uratowana. Dotknij słowa, aby zobaczyć je na trzy sposoby.`
+- **ru** Русский *(UNSIGNED)*: `Готовый пример. Коснитесь слова, чтобы увидеть его в трёх видах.`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtarılmış bir örnek. Bir sözcüğü üç biçimde görmek için ona dokunun.`
+- **ar** العربية *(UNSIGNED)*: `نموذج أُنقذ من قبل. المس كلمة لتراها بثلاث صور.`
+- **hi** हिन्दी *(UNSIGNED)*: `एक नमूना, पहले से बचाया हुआ। किसी शब्द को छूकर उसे तीन रूपों में देखें।`
+- **mr** मराठी *(UNSIGNED)*: `एक नमुना, आधीच वाचवलेला. एखाद्या शब्दाला स्पर्श करून तो तीन रूपांत पाहा.`
+- **ja** 日本語 *(UNSIGNED)*: `救い出し済みの見本です。単語に触れると三つの姿が見えます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `一份已抢救好的样例。点按一个词，看它的三种样子。`
+
+### `oldfonts.app.printed`
+
+- **en** (source, Claude's): As printed
+- **es** Español *(UNSIGNED)*: `Como está impresa`
+- **fr** Français *(UNSIGNED)*: `Comme imprimé`
+- **de** Deutsch *(UNSIGNED)*: `Wie gedruckt`
+- **it** Italiano *(UNSIGNED)*: `Come è stampata`
+- **pt** Português *(UNSIGNED)*: `Como impressa`
+- **nl** Nederlands *(UNSIGNED)*: `Zoals gedrukt`
+- **pl** Polski *(UNSIGNED)*: `Jak w druku`
+- **ru** Русский *(UNSIGNED)*: `Как напечатано`
+- **tr** Türkçe *(UNSIGNED)*: `Basıldığı gibi`
+- **ar** العربية *(UNSIGNED)*: `كما طُبعت`
+- **hi** हिन्दी *(UNSIGNED)*: `जैसा छपा है`
+- **mr** मराठी *(UNSIGNED)*: `छापल्याप्रमाणे`
+- **ja** 日本語 *(UNSIGNED)*: `印刷の姿`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `印刷的样子`
+
+### `oldfonts.app.inFile`
+
+- **en** (source, Claude's): In the file
+- **es** Español *(UNSIGNED)*: `En el archivo`
+- **fr** Français *(UNSIGNED)*: `Dans le fichier`
+- **de** Deutsch *(UNSIGNED)*: `In der Datei`
+- **it** Italiano *(UNSIGNED)*: `Nel file`
+- **pt** Português *(UNSIGNED)*: `No ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `In het bestand`
+- **pl** Polski *(UNSIGNED)*: `W pliku`
+- **ru** Русский *(UNSIGNED)*: `В файле`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyada`
+- **ar** العربية *(UNSIGNED)*: `في الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल में`
+- **mr** मराठी *(UNSIGNED)*: `फाइलमध्ये`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルの中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件中`
+
+### `oldfonts.app.rescued`
+
+- **en** (source, Claude's): Rescued
+- **es** Español *(UNSIGNED)*: `Rescatada`
+- **fr** Français *(UNSIGNED)*: `Sauvé`
+- **de** Deutsch *(UNSIGNED)*: `Gerettet`
+- **it** Italiano *(UNSIGNED)*: `Recuperata`
+- **pt** Português *(UNSIGNED)*: `Resgatada`
+- **nl** Nederlands *(UNSIGNED)*: `Gered`
+- **pl** Polski *(UNSIGNED)*: `Uratowane`
+- **ru** Русский *(UNSIGNED)*: `Спасено`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtarılan`
+- **ar** العربية *(UNSIGNED)*: `بعد الإنقاذ`
+- **hi** हिन्दी *(UNSIGNED)*: `बचाया हुआ`
+- **mr** मराठी *(UNSIGNED)*: `वाचवलेला`
+- **ja** 日本語 *(UNSIGNED)*: `救い出した文字`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救后`
+
+### `oldfonts.app.page`
+
+- **en** (source, Claude's): Page {n} of {of}
+- **es** Español *(UNSIGNED)*: `Página {n} de {of}`
+- **fr** Français *(UNSIGNED)*: `Page {n} sur {of}`
+- **de** Deutsch *(UNSIGNED)*: `Seite {n} von {of}`
+- **it** Italiano *(UNSIGNED)*: `Pagina {n} di {of}`
+- **pt** Português *(UNSIGNED)*: `Página {n} de {of}`
+- **nl** Nederlands *(UNSIGNED)*: `Pagina {n} van {of}`
+- **pl** Polski *(UNSIGNED)*: `Strona {n} z {of}`
+- **ru** Русский *(UNSIGNED)*: `Страница {n} из {of}`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfa {n} / {of}`
+- **ar** العربية *(UNSIGNED)*: `الصفحة {n} من {of}`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ना {n}, कुल {of}`
+- **mr** मराठी *(UNSIGNED)*: `पान {n}, एकूण {of}`
+- **ja** 日本語 *(UNSIGNED)*: `{n} / {of} ページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `第 {n} 页，共 {of} 页`
+
+### `oldfonts.app.prev`
+
+- **en** (source, Claude's): Previous page
+- **es** Español *(UNSIGNED)*: `Página anterior`
+- **fr** Français *(UNSIGNED)*: `Page précédente`
+- **de** Deutsch *(UNSIGNED)*: `Vorige Seite`
+- **it** Italiano *(UNSIGNED)*: `Pagina precedente`
+- **pt** Português *(UNSIGNED)*: `Página anterior`
+- **nl** Nederlands *(UNSIGNED)*: `Vorige pagina`
+- **pl** Polski *(UNSIGNED)*: `Poprzednia strona`
+- **ru** Русский *(UNSIGNED)*: `Предыдущая страница`
+- **tr** Türkçe *(UNSIGNED)*: `Önceki sayfa`
+- **ar** العربية *(UNSIGNED)*: `الصفحة السابقة`
+- **hi** हिन्दी *(UNSIGNED)*: `पिछला पन्ना`
+- **mr** मराठी *(UNSIGNED)*: `मागचे पान`
+- **ja** 日本語 *(UNSIGNED)*: `前のページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `上一页`
+
+### `oldfonts.app.next`
+
+- **en** (source, Claude's): Next page
+- **es** Español *(UNSIGNED)*: `Página siguiente`
+- **fr** Français *(UNSIGNED)*: `Page suivante`
+- **de** Deutsch *(UNSIGNED)*: `Nächste Seite`
+- **it** Italiano *(UNSIGNED)*: `Pagina successiva`
+- **pt** Português *(UNSIGNED)*: `Página seguinte`
+- **nl** Nederlands *(UNSIGNED)*: `Volgende pagina`
+- **pl** Polski *(UNSIGNED)*: `Następna strona`
+- **ru** Русский *(UNSIGNED)*: `Следующая страница`
+- **tr** Türkçe *(UNSIGNED)*: `Sonraki sayfa`
+- **ar** العربية *(UNSIGNED)*: `الصفحة التالية`
+- **hi** हिन्दी *(UNSIGNED)*: `अगला पन्ना`
+- **mr** मराठी *(UNSIGNED)*: `पुढचे पान`
+- **ja** 日本語 *(UNSIGNED)*: `次のページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `下一页`
+
+### `oldfonts.app.check`
+
+- **en** (source, Claude's): Next word to check ({n})
+- **es** Español *(UNSIGNED)*: `Siguiente palabra por revisar ({n})`
+- **fr** Français *(UNSIGNED)*: `Mot suivant à vérifier ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Nächstes Wort zum Prüfen ({n})`
+- **it** Italiano *(UNSIGNED)*: `Prossima parola da controllare ({n})`
+- **pt** Português *(UNSIGNED)*: `Próxima palavra a verificar ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Volgend woord om na te kijken ({n})`
+- **pl** Polski *(UNSIGNED)*: `Następne słowo do sprawdzenia ({n})`
+- **ru** Русский *(UNSIGNED)*: `Следующее слово для проверки ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Denetlenecek sonraki sözcük ({n})`
+- **ar** العربية *(UNSIGNED)*: `الكلمة التالية للمراجعة ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `जाँचने लायक अगला शब्द ({n})`
+- **mr** मराठी *(UNSIGNED)*: `तपासायचा पुढचा शब्द ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `次の確認が必要な単語（{n}）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `下一个待核对的词（{n}）`
+
+### `oldfonts.app.checkNone`
+
+- **en** (source, Claude's): No words to check
+- **es** Español *(UNSIGNED)*: `No hay palabras por revisar`
+- **fr** Français *(UNSIGNED)*: `Aucun mot à vérifier`
+- **de** Deutsch *(UNSIGNED)*: `Keine Wörter zu prüfen`
+- **it** Italiano *(UNSIGNED)*: `Nessuna parola da controllare`
+- **pt** Português *(UNSIGNED)*: `Nenhuma palavra a verificar`
+- **nl** Nederlands *(UNSIGNED)*: `Geen woorden om na te kijken`
+- **pl** Polski *(UNSIGNED)*: `Brak słów do sprawdzenia`
+- **ru** Русский *(UNSIGNED)*: `Слов для проверки нет`
+- **tr** Türkçe *(UNSIGNED)*: `Denetlenecek sözcük yok`
+- **ar** العربية *(UNSIGNED)*: `لا كلمات للمراجعة`
+- **hi** हिन्दी *(UNSIGNED)*: `जाँचने लायक कोई शब्द नहीं`
+- **mr** मराठी *(UNSIGNED)*: `तपासायचे शब्द नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `確認が必要な単語はありません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `没有需要核对的词`
+
+### `oldfonts.app.copy`
+
+- **en** (source, Claude's): Copy the text
+- **es** Español *(UNSIGNED)*: `Copiar el texto`
+- **fr** Français *(UNSIGNED)*: `Copier le texte`
+- **de** Deutsch *(UNSIGNED)*: `Text kopieren`
+- **it** Italiano *(UNSIGNED)*: `Copia il testo`
+- **pt** Português *(UNSIGNED)*: `Copiar o texto`
+- **nl** Nederlands *(UNSIGNED)*: `Tekst kopiëren`
+- **pl** Polski *(UNSIGNED)*: `Kopiuj tekst`
+- **ru** Русский *(UNSIGNED)*: `Копировать текст`
+- **tr** Türkçe *(UNSIGNED)*: `Metni kopyala`
+- **ar** العربية *(UNSIGNED)*: `انسخ النص`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ कॉपी करें`
+- **mr** मराठी *(UNSIGNED)*: `मजकूर कॉपी करा`
+- **ja** 日本語 *(UNSIGNED)*: `文章をコピー`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `复制文本`
+
+### `oldfonts.app.save`
+
+- **en** (source, Claude's): Download .txt
+- **es** Español *(UNSIGNED)*: `Descargar .txt`
+- **fr** Français *(UNSIGNED)*: `Télécharger en .txt`
+- **de** Deutsch *(UNSIGNED)*: `.txt herunterladen`
+- **it** Italiano *(UNSIGNED)*: `Scarica .txt`
+- **pt** Português *(UNSIGNED)*: `Transferir .txt`
+- **nl** Nederlands *(UNSIGNED)*: `.txt downloaden`
+- **pl** Polski *(UNSIGNED)*: `Pobierz .txt`
+- **ru** Русский *(UNSIGNED)*: `Скачать .txt`
+- **tr** Türkçe *(UNSIGNED)*: `.txt indir`
+- **ar** العربية *(UNSIGNED)*: `نزّل ‎.txt`
+- **hi** हिन्दी *(UNSIGNED)*: `.txt डाउनलोड करें`
+- **mr** मराठी *(UNSIGNED)*: `.txt डाउनलोड करा`
+- **ja** 日本語 *(UNSIGNED)*: `.txtをダウンロード`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `下载 .txt`
+
+### `oldfonts.app.copied`
+
+- **en** (source, Claude's): Copied
+- **es** Español *(UNSIGNED)*: `Copiado`
+- **fr** Français *(UNSIGNED)*: `Copié`
+- **de** Deutsch *(UNSIGNED)*: `Kopiert`
+- **it** Italiano *(UNSIGNED)*: `Copiato`
+- **pt** Português *(UNSIGNED)*: `Copiado`
+- **nl** Nederlands *(UNSIGNED)*: `Gekopieerd`
+- **pl** Polski *(UNSIGNED)*: `Skopiowano`
+- **ru** Русский *(UNSIGNED)*: `Скопировано`
+- **tr** Türkçe *(UNSIGNED)*: `Kopyalandı`
+- **ar** العربية *(UNSIGNED)*: `نُسخ`
+- **hi** हिन्दी *(UNSIGNED)*: `कॉपी हो गया`
+- **mr** मराठी *(UNSIGNED)*: `कॉपी झाला`
+- **ja** 日本語 *(UNSIGNED)*: `コピーしました`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已复制`
+
+### `oldfonts.app.copyFailed`
+
+- **en** (source, Claude's): The browser did not allow copying
+- **es** Español *(UNSIGNED)*: `El navegador no permitió copiar`
+- **fr** Français *(UNSIGNED)*: `Le navigateur n’a pas permis la copie`
+- **de** Deutsch *(UNSIGNED)*: `Der Browser hat das Kopieren nicht erlaubt`
+- **it** Italiano *(UNSIGNED)*: `Il browser non ha permesso la copia`
+- **pt** Português *(UNSIGNED)*: `O navegador não permitiu copiar`
+- **nl** Nederlands *(UNSIGNED)*: `De browser stond kopiëren niet toe`
+- **pl** Polski *(UNSIGNED)*: `Przeglądarka nie pozwoliła na kopiowanie`
+- **ru** Русский *(UNSIGNED)*: `Браузер не разрешил копирование`
+- **tr** Türkçe *(UNSIGNED)*: `Tarayıcı kopyalamaya izin vermedi`
+- **ar** العربية *(UNSIGNED)*: `لم يسمح المتصفح بالنسخ`
+- **hi** हिन्दी *(UNSIGNED)*: `ब्राउज़र ने कॉपी नहीं करने दिया`
+- **mr** मराठी *(UNSIGNED)*: `ब्राउझरने कॉपी करू दिले नाही`
+- **ja** 日本語 *(UNSIGNED)*: `ブラウザーがコピーを許可しませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `浏览器不允许复制`
+
+### `oldfonts.app.pageCap`
+
+- **en** (source, Claude's): The page as printed
+- **es** Español *(UNSIGNED)*: `La página como está impresa`
+- **fr** Français *(UNSIGNED)*: `La page comme imprimée`
+- **de** Deutsch *(UNSIGNED)*: `Die Seite wie gedruckt`
+- **it** Italiano *(UNSIGNED)*: `La pagina come è stampata`
+- **pt** Português *(UNSIGNED)*: `A página como impressa`
+- **nl** Nederlands *(UNSIGNED)*: `De pagina zoals gedrukt`
+- **pl** Polski *(UNSIGNED)*: `Strona jak w druku`
+- **ru** Русский *(UNSIGNED)*: `Страница, как напечатано`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfa, basıldığı gibi`
+- **ar** العربية *(UNSIGNED)*: `الصفحة كما طُبعت`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ना, जैसा छपा है`
+- **mr** मराठी *(UNSIGNED)*: `पान, छापल्याप्रमाणे`
+- **ja** 日本語 *(UNSIGNED)*: `印刷されたページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `印刷的页面`
+
+### `oldfonts.app.wordCap`
+
+- **en** (source, Claude's): In the file's own letters
+- **es** Español *(UNSIGNED)*: `Con las letras del propio archivo`
+- **fr** Français *(UNSIGNED)*: `Dans les lettres du fichier`
+- **de** Deutsch *(UNSIGNED)*: `In den Buchstaben der Datei`
+- **it** Italiano *(UNSIGNED)*: `Con le lettere del file`
+- **pt** Português *(UNSIGNED)*: `Nas letras do próprio ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `In de letters van het bestand`
+- **pl** Polski *(UNSIGNED)*: `Literami z samego pliku`
+- **ru** Русский *(UNSIGNED)*: `Буквами самого файла`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyanın kendi harfleriyle`
+- **ar** العربية *(UNSIGNED)*: `بحروف الملف نفسه`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल के अपने अक्षरों में`
+- **mr** मराठी *(UNSIGNED)*: `फाइलच्या स्वतःच्या अक्षरांत`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル自身の文字で`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `用文件自己的字母`
+
+### `oldfonts.app.textCap`
+
+- **en** (source, Claude's): The rescued text
+- **es** Español *(UNSIGNED)*: `El texto rescatado`
+- **fr** Français *(UNSIGNED)*: `Le texte sauvé`
+- **de** Deutsch *(UNSIGNED)*: `Der gerettete Text`
+- **it** Italiano *(UNSIGNED)*: `Il testo recuperato`
+- **pt** Português *(UNSIGNED)*: `O texto resgatado`
+- **nl** Nederlands *(UNSIGNED)*: `De geredde tekst`
+- **pl** Polski *(UNSIGNED)*: `Uratowany tekst`
+- **ru** Русский *(UNSIGNED)*: `Спасённый текст`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtarılan metin`
+- **ar** العربية *(UNSIGNED)*: `النص المستعاد`
+- **hi** हिन्दी *(UNSIGNED)*: `बचाया हुआ पाठ`
+- **mr** मराठी *(UNSIGNED)*: `वाचवलेला मजकूर`
+- **ja** 日本語 *(UNSIGNED)*: `救い出した文章`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救出的文本`
+
+### `oldfonts.app.textAria`
+
+- **en** (source, Claude's): The rescued text. The left and right arrow keys go from word to word.
+- **es** Español *(UNSIGNED)*: `El texto rescatado. Las flechas izquierda y derecha van de palabra en palabra.`
+- **fr** Français *(UNSIGNED)*: `Le texte sauvé. Les flèches gauche et droite vont de mot en mot.`
+- **de** Deutsch *(UNSIGNED)*: `Der gerettete Text. Die Pfeiltasten links und rechts gehen von Wort zu Wort.`
+- **it** Italiano *(UNSIGNED)*: `Il testo recuperato. Le frecce sinistra e destra passano da una parola all’altra.`
+- **pt** Português *(UNSIGNED)*: `O texto resgatado. As setas esquerda e direita vão de palavra em palavra.`
+- **nl** Nederlands *(UNSIGNED)*: `De geredde tekst. Met de pijltjes links en rechts ga je van woord naar woord.`
+- **pl** Polski *(UNSIGNED)*: `Uratowany tekst. Strzałki w lewo i w prawo przechodzą od słowa do słowa.`
+- **ru** Русский *(UNSIGNED)*: `Спасённый текст. Стрелки влево и вправо ведут от слова к слову.`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtarılan metin. Sol ve sağ ok tuşları sözcükten sözcüğe gider.`
+- **ar** العربية *(UNSIGNED)*: `النص المستعاد. ينقلك السهمان الأيسر والأيمن من كلمة إلى كلمة.`
+- **hi** हिन्दी *(UNSIGNED)*: `बचाया हुआ पाठ। बाएँ और दाएँ तीर की कुंजियाँ एक शब्द से दूसरे शब्द पर ले जाती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `वाचवलेला मजकूर. डाव्या आणि उजव्या बाणाच्या कळा एका शब्दावरून दुसऱ्या शब्दावर नेतात.`
+- **ja** 日本語 *(UNSIGNED)*: `救い出した文章。左右の矢印キーで単語から単語へ移ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救出的文本。用左右方向键逐词移动。`
+
+### `oldfonts.app.toCheck`
+
+- **en** (source, Claude's): to check
+- **es** Español *(UNSIGNED)*: `por revisar`
+- **fr** Français *(UNSIGNED)*: `à vérifier`
+- **de** Deutsch *(UNSIGNED)*: `zu prüfen`
+- **it** Italiano *(UNSIGNED)*: `da controllare`
+- **pt** Português *(UNSIGNED)*: `a verificar`
+- **nl** Nederlands *(UNSIGNED)*: `na te kijken`
+- **pl** Polski *(UNSIGNED)*: `do sprawdzenia`
+- **ru** Русский *(UNSIGNED)*: `проверить`
+- **tr** Türkçe *(UNSIGNED)*: `denetlenecek`
+- **ar** العربية *(UNSIGNED)*: `للمراجعة`
+- **hi** हिन्दी *(UNSIGNED)*: `जाँचना है`
+- **mr** मराठी *(UNSIGNED)*: `तपासायचा`
+- **ja** 日本語 *(UNSIGNED)*: `要確認`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `待核对`
+
+### `oldfonts.app.noWords`
+
+- **en** (source, Claude's): There are no words on this page.
+- **es** Español *(UNSIGNED)*: `No hay palabras en esta página.`
+- **fr** Français *(UNSIGNED)*: `Il n’y a aucun mot sur cette page.`
+- **de** Deutsch *(UNSIGNED)*: `Auf dieser Seite stehen keine Wörter.`
+- **it** Italiano *(UNSIGNED)*: `In questa pagina non ci sono parole.`
+- **pt** Português *(UNSIGNED)*: `Não há palavras nesta página.`
+- **nl** Nederlands *(UNSIGNED)*: `Op deze pagina staan geen woorden.`
+- **pl** Polski *(UNSIGNED)*: `Na tej stronie nie ma słów.`
+- **ru** Русский *(UNSIGNED)*: `На этой странице нет слов.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfada sözcük yok.`
+- **ar** العربية *(UNSIGNED)*: `لا كلمات في هذه الصفحة.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस पन्ने पर कोई शब्द नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `या पानावर शब्द नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `このページには単語がありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这一页没有词。`
+
+### `oldfonts.app.drawn`
+
+- **en** (source, Claude's): Only the letters are drawn here; pictures and lines are left out.
+- **es** Español *(UNSIGNED)*: `Aquí solo se dibujan las letras; las imágenes y las líneas se omiten.`
+- **fr** Français *(UNSIGNED)*: `Seules les lettres sont dessinées ici ; les images et les filets sont omis.`
+- **de** Deutsch *(UNSIGNED)*: `Hier sind nur die Buchstaben gezeichnet; Bilder und Linien fehlen.`
+- **it** Italiano *(UNSIGNED)*: `Qui sono disegnate solo le lettere; immagini e linee sono omesse.`
+- **pt** Português *(UNSIGNED)*: `Aqui só se desenham as letras; as imagens e as linhas ficam de fora.`
+- **nl** Nederlands *(UNSIGNED)*: `Hier zijn alleen de letters getekend; afbeeldingen en lijnen zijn weggelaten.`
+- **pl** Polski *(UNSIGNED)*: `Narysowano tu tylko litery; obrazy i linie pominięto.`
+- **ru** Русский *(UNSIGNED)*: `Здесь нарисованы только буквы; картинки и линии опущены.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada yalnızca harfler çizilir; resimler ve çizgiler dışarıda bırakılır.`
+- **ar** العربية *(UNSIGNED)*: `لا تُرسم هنا إلا الحروف؛ الصور والخطوط متروكة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ केवल अक्षर बनाए गए हैं; चित्र और रेखाएँ छोड़ दी गई हैं।`
+- **mr** मराठी *(UNSIGNED)*: `इथे फक्त अक्षरे काढली आहेत; चित्रे आणि रेषा सोडल्या आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `ここに描かれるのは文字だけです。画像と罫線は省いています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里只画出字母，图片和线条已略去。`
+
+### `oldfonts.app.set`
+
+- **en** (source, Claude's): A Word file has no fixed pages, so its words are set here afresh.
+- **es** Español *(UNSIGNED)*: `Un archivo de Word no tiene páginas fijas, así que sus palabras se componen aquí de nuevo.`
+- **fr** Français *(UNSIGNED)*: `Un fichier Word n’a pas de pages fixes : ses mots sont donc recomposés ici.`
+- **de** Deutsch *(UNSIGNED)*: `Eine Word-Datei hat keine festen Seiten, deshalb sind ihre Wörter hier neu gesetzt.`
+- **it** Italiano *(UNSIGNED)*: `Un file Word non ha pagine fisse, quindi le sue parole sono ricomposte qui.`
+- **pt** Português *(UNSIGNED)*: `Um ficheiro Word não tem páginas fixas, por isso as palavras são compostas aqui de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Een Word-bestand heeft geen vaste pagina's, dus zijn de woorden hier opnieuw gezet.`
+- **pl** Polski *(UNSIGNED)*: `Plik Worda nie ma stałych stron, więc jego słowa ułożono tu na nowo.`
+- **ru** Русский *(UNSIGNED)*: `В файле Word нет постоянных страниц, поэтому его слова расставлены здесь заново.`
+- **tr** Türkçe *(UNSIGNED)*: `Word dosyasının sabit sayfaları yoktur, bu yüzden sözcükleri burada yeniden dizildi.`
+- **ar** العربية *(UNSIGNED)*: `ليس لملف Word صفحات ثابتة، ولذلك رُتبت كلماته هنا من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `Word फ़ाइल में पन्ने तय नहीं होते, इसलिए उसके शब्द यहाँ नए सिरे से रखे गए हैं।`
+- **mr** मराठी *(UNSIGNED)*: `Word फाइलमध्ये पाने ठरलेली नसतात, म्हणून तिचे शब्द इथे नव्याने मांडले आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `Wordファイルには決まったページがないため、単語をここで組み直しています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Word 文件没有固定页面，因此它的词在这里重新排列。`
+
+### `oldfonts.app.credit`
+
+- **en** (source, Claude's): Text: “दिवाळी सणावर संक्रांत”, Marathi Wikisource, CC BY-SA 4.0, a few spellings mended. Letter shapes: Tiro Devanagari Marathi, SIL Open Font License 1.1, under a made-up code.
+- **es** Español *(UNSIGNED)*: `Texto: “दिवाळी सणावर संक्रांत”, Wikisource en maratí, CC BY-SA 4.0, con algunas grafías corregidas. Formas de las letras: Tiro Devanagari Marathi, SIL Open Font License 1.1, con un código inventado.`
+- **fr** Français *(UNSIGNED)*: `Texte : “दिवाळी सणावर संक्रांत”, Wikisource en marathi, CC BY-SA 4.0, quelques graphies corrigées. Formes des lettres : Tiro Devanagari Marathi, SIL Open Font License 1.1, sous un code inventé.`
+- **de** Deutsch *(UNSIGNED)*: `Text: “दिवाळी सणावर संक्रांत”, Marathi-Wikisource, CC BY-SA 4.0, einige Schreibweisen berichtigt. Buchstabenformen: Tiro Devanagari Marathi, SIL Open Font License 1.1, mit erfundenem Code.`
+- **it** Italiano *(UNSIGNED)*: `Testo: “दिवाळी सणावर संक्रांत”, Wikisource in marathi, CC BY-SA 4.0, alcune grafie corrette. Forme delle lettere: Tiro Devanagari Marathi, SIL Open Font License 1.1, con un codice inventato.`
+- **pt** Português *(UNSIGNED)*: `Texto: “दिवाळी सणावर संक्रांत”, Wikisource em marata, CC BY-SA 4.0, com algumas grafias corrigidas. Formas das letras: Tiro Devanagari Marathi, SIL Open Font License 1.1, com um código inventado.`
+- **nl** Nederlands *(UNSIGNED)*: `Tekst: “दिवाळी सणावर संक्रांत”, Marathi Wikisource, CC BY-SA 4.0, enkele spellingen hersteld. Lettervormen: Tiro Devanagari Marathi, SIL Open Font License 1.1, met een verzonnen code.`
+- **pl** Polski *(UNSIGNED)*: `Tekst: “दिवाळी सणावर संक्रांत”, Wikiźródła marathi, CC BY-SA 4.0, poprawiono kilka pisowni. Kształty liter: Tiro Devanagari Marathi, SIL Open Font License 1.1, z wymyślonym kodem.`
+- **ru** Русский *(UNSIGNED)*: `Текст: “दिवाळी सणावर संक्रांत”, Викитека на маратхи, CC BY-SA 4.0, исправлено несколько написаний. Формы букв: Tiro Devanagari Marathi, SIL Open Font License 1.1, с придуманным кодом.`
+- **tr** Türkçe *(UNSIGNED)*: `Metin: “दिवाळी सणावर संक्रांत”, Marathi Vikikaynak, CC BY-SA 4.0, birkaç yazım düzeltildi. Harf biçimleri: Tiro Devanagari Marathi, SIL Open Font License 1.1, uydurma bir kodla.`
+- **ar** العربية *(UNSIGNED)*: `النص: “दिवाळी सणावर संक्रांत”، ويكي مصدر الماراثية، CC BY-SA 4.0، مع تصحيح بعض التهجئات. أشكال الحروف: Tiro Devanagari Marathi، SIL Open Font License 1.1، برموز مخترعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ: “दिवाळी सणावर संक्रांत”, मराठी विकिस्रोत, CC BY-SA 4.0, कुछ वर्तनियाँ सुधारी गईं। अक्षरों की आकृतियाँ: Tiro Devanagari Marathi, SIL Open Font License 1.1, एक बनावटी कोड पर।`
+- **mr** मराठी *(UNSIGNED)*: `मजकूर: “दिवाळी सणावर संक्रांत”, मराठी विकिस्रोत, CC BY-SA 4.0, काही शुद्धलेखन सुधारले आहे. अक्षरांचे आकार: Tiro Devanagari Marathi, SIL Open Font License 1.1, एका बनावट कोडवर.`
+- **ja** 日本語 *(UNSIGNED)*: `文章：“दिवाळी सणावर संक्रांत”、マラーティー語版ウィキソース、CC BY-SA 4.0、一部のつづりを修正。文字の形：Tiro Devanagari Marathi、SIL Open Font License 1.1、架空の文字コードを使用。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文本：“दिवाळी सणावर संक्रांत”，马拉地语维基文库，CC BY-SA 4.0，改正了几处拼写。字形：Tiro Devanagari Marathi，SIL Open Font License 1.1，采用虚构的编码。`
+
+### `oldfonts.app.loading`
+
+- **en** (source, Claude's): Getting the reader ready (about 6 MB, the first time only)
+- **es** Español *(UNSIGNED)*: `Preparando el lector (unos 6 MB, solo la primera vez)`
+- **fr** Français *(UNSIGNED)*: `Préparation du lecteur (environ 6 Mo, la première fois seulement)`
+- **de** Deutsch *(UNSIGNED)*: `Das Leseprogramm wird vorbereitet (etwa 6 MB, nur beim ersten Mal)`
+- **it** Italiano *(UNSIGNED)*: `Preparazione del lettore (circa 6 MB, solo la prima volta)`
+- **pt** Português *(UNSIGNED)*: `A preparar o leitor (cerca de 6 MB, só na primeira vez)`
+- **nl** Nederlands *(UNSIGNED)*: `De lezer wordt klaargezet (ongeveer 6 MB, alleen de eerste keer)`
+- **pl** Polski *(UNSIGNED)*: `Przygotowywanie czytnika (około 6 MB, tylko za pierwszym razem)`
+- **ru** Русский *(UNSIGNED)*: `Подготовка программы чтения (около 6 МБ, только в первый раз)`
+- **tr** Türkçe *(UNSIGNED)*: `Okuyucu hazırlanıyor (yaklaşık 6 MB, yalnızca ilk seferde)`
+- **ar** العربية *(UNSIGNED)*: `يجري تجهيز القارئ (نحو 6 ميغابايت، في المرة الأولى فقط)`
+- **hi** हिन्दी *(UNSIGNED)*: `पढ़ने वाला हिस्सा तैयार हो रहा है (करीब 6 MB, केवल पहली बार)`
+- **mr** मराठी *(UNSIGNED)*: `वाचणारा भाग तयार होत आहे (सुमारे 6 MB, फक्त पहिल्यांदा)`
+- **ja** 日本語 *(UNSIGNED)*: `読み取りの準備をしています（約6 MB、初回のみ）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在准备识读程序（约 6 MB，仅首次需要）`
+
+### `oldfonts.app.reading`
+
+- **en** (source, Claude's): Reading the pages
+- **es** Español *(UNSIGNED)*: `Leyendo las páginas`
+- **fr** Français *(UNSIGNED)*: `Lecture des pages`
+- **de** Deutsch *(UNSIGNED)*: `Die Seiten werden gelesen`
+- **it** Italiano *(UNSIGNED)*: `Lettura delle pagine`
+- **pt** Português *(UNSIGNED)*: `A ler as páginas`
+- **nl** Nederlands *(UNSIGNED)*: `De pagina's worden gelezen`
+- **pl** Polski *(UNSIGNED)*: `Czytanie stron`
+- **ru** Русский *(UNSIGNED)*: `Чтение страниц`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar okunuyor`
+- **ar** العربية *(UNSIGNED)*: `تجري قراءة الصفحات`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ने पढ़े जा रहे हैं`
+- **mr** मराठी *(UNSIGNED)*: `पाने वाचली जात आहेत`
+- **ja** 日本語 *(UNSIGNED)*: `ページを読んでいます`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在读取页面`
+
+### `oldfonts.app.solving`
+
+- **en** (source, Claude's): Working out the font
+- **es** Español *(UNSIGNED)*: `Descifrando la fuente`
+- **fr** Français *(UNSIGNED)*: `Déchiffrage de la police`
+- **de** Deutsch *(UNSIGNED)*: `Die Schrift wird entschlüsselt`
+- **it** Italiano *(UNSIGNED)*: `Decifrazione del carattere`
+- **pt** Português *(UNSIGNED)*: `A decifrar a fonte`
+- **nl** Nederlands *(UNSIGNED)*: `Het lettertype wordt ontcijferd`
+- **pl** Polski *(UNSIGNED)*: `Rozszyfrowywanie czcionki`
+- **ru** Русский *(UNSIGNED)*: `Расшифровка шрифта`
+- **tr** Türkçe *(UNSIGNED)*: `Yazı tipi çözülüyor`
+- **ar** العربية *(UNSIGNED)*: `يجري فك رموز الخط`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ॉन्ट समझा जा रहा है`
+- **mr** मराठी *(UNSIGNED)*: `फॉन्ट समजून घेतला जात आहे`
+- **ja** 日本語 *(UNSIGNED)*: `フォントを解読しています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在破解字体`
+
+### `oldfonts.app.checking`
+
+- **en** (source, Claude's): Comparing the letters with the page
+- **es** Español *(UNSIGNED)*: `Comparando las letras con la página`
+- **fr** Français *(UNSIGNED)*: `Comparaison des lettres avec la page`
+- **de** Deutsch *(UNSIGNED)*: `Die Buchstaben werden mit der Seite verglichen`
+- **it** Italiano *(UNSIGNED)*: `Confronto delle lettere con la pagina`
+- **pt** Português *(UNSIGNED)*: `A comparar as letras com a página`
+- **nl** Nederlands *(UNSIGNED)*: `De letters worden met de pagina vergeleken`
+- **pl** Polski *(UNSIGNED)*: `Porównywanie liter ze stroną`
+- **ru** Русский *(UNSIGNED)*: `Сравнение букв со страницей`
+- **tr** Türkçe *(UNSIGNED)*: `Harfler sayfayla karşılaştırılıyor`
+- **ar** العربية *(UNSIGNED)*: `تجري مقارنة الحروف بالصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `अक्षरों को पन्ने से मिलाया जा रहा है`
+- **mr** मराठी *(UNSIGNED)*: `अक्षरे पानाशी ताडून पाहिली जात आहेत`
+- **ja** 日本語 *(UNSIGNED)*: `文字をページと見比べています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在将字母与页面比对`
+
+### `oldfonts.app.cancel`
+
+- **en** (source, Claude's): Cancel
+- **es** Español *(UNSIGNED)*: `Cancelar`
+- **fr** Français *(UNSIGNED)*: `Annuler`
+- **de** Deutsch *(UNSIGNED)*: `Abbrechen`
+- **it** Italiano *(UNSIGNED)*: `Annulla`
+- **pt** Português *(UNSIGNED)*: `Cancelar`
+- **nl** Nederlands *(UNSIGNED)*: `Annuleren`
+- **pl** Polski *(UNSIGNED)*: `Anuluj`
+- **ru** Русский *(UNSIGNED)*: `Отмена`
+- **tr** Türkçe *(UNSIGNED)*: `İptal`
+- **ar** العربية *(UNSIGNED)*: `إلغاء`
+- **hi** हिन्दी *(UNSIGNED)*: `रद्द करें`
+- **mr** मराठी *(UNSIGNED)*: `रद्द करा`
+- **ja** 日本語 *(UNSIGNED)*: `キャンセル`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `取消`
+
+### `oldfonts.app.done`
+
+- **en** (source, Claude's): Done. The rescued text is below.
+- **es** Español *(UNSIGNED)*: `Listo. El texto rescatado está abajo.`
+- **fr** Français *(UNSIGNED)*: `Terminé. Le texte sauvé est ci-dessous.`
+- **de** Deutsch *(UNSIGNED)*: `Fertig. Der gerettete Text steht unten.`
+- **it** Italiano *(UNSIGNED)*: `Fatto. Il testo recuperato è qui sotto.`
+- **pt** Português *(UNSIGNED)*: `Pronto. O texto resgatado está em baixo.`
+- **nl** Nederlands *(UNSIGNED)*: `Klaar. De geredde tekst staat hieronder.`
+- **pl** Polski *(UNSIGNED)*: `Gotowe. Uratowany tekst jest poniżej.`
+- **ru** Русский *(UNSIGNED)*: `Готово. Спасённый текст ниже.`
+- **tr** Türkçe *(UNSIGNED)*: `Bitti. Kurtarılan metin aşağıda.`
+- **ar** العربية *(UNSIGNED)*: `تم. النص المستعاد في الأسفل.`
+- **hi** हिन्दी *(UNSIGNED)*: `हो गया। बचाया हुआ पाठ नीचे है।`
+- **mr** मराठी *(UNSIGNED)*: `झाले. वाचवलेला मजकूर खाली आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `できました。救い出した文章は下にあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `完成。抢救出的文本在下方。`
+
+### `oldfonts.app.firstPages`
+
+- **en** (source, Claude's): These are the first {n} pages.
+- **es** Español *(UNSIGNED)*: `Estas son las primeras {n} páginas.`
+- **fr** Français *(UNSIGNED)*: `Voici les {n} premières pages.`
+- **de** Deutsch *(UNSIGNED)*: `Das sind die ersten {n} Seiten.`
+- **it** Italiano *(UNSIGNED)*: `Queste sono le prime {n} pagine.`
+- **pt** Português *(UNSIGNED)*: `Estas são as primeiras {n} páginas.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit zijn de eerste {n} pagina's.`
+- **pl** Polski *(UNSIGNED)*: `Liczba pierwszych stron pokazanych tutaj: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Показано первых страниц: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bunlar ilk {n} sayfa.`
+- **ar** العربية *(UNSIGNED)*: `عدد الصفحات الأولى المعروضة: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `ये पहले {n} पन्ने हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ही पहिली {n} पाने आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `最初の{n}ページです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这是前 {n} 页。`
+
+### `oldfonts.app.firstWords`
+
+- **en** (source, Claude's): These are the first {n} words.
+- **es** Español *(UNSIGNED)*: `Estas son las primeras {n} palabras.`
+- **fr** Français *(UNSIGNED)*: `Voici les {n} premiers mots.`
+- **de** Deutsch *(UNSIGNED)*: `Das sind die ersten {n} Wörter.`
+- **it** Italiano *(UNSIGNED)*: `Queste sono le prime {n} parole.`
+- **pt** Português *(UNSIGNED)*: `Estas são as primeiras {n} palavras.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit zijn de eerste {n} woorden.`
+- **pl** Polski *(UNSIGNED)*: `Liczba pierwszych słów pokazanych tutaj: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Показано первых слов: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bunlar ilk {n} sözcük.`
+- **ar** العربية *(UNSIGNED)*: `عدد الكلمات الأولى المعروضة: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `ये पहले {n} शब्द हैं।`
+- **mr** मराठी *(UNSIGNED)*: `हे पहिले {n} शब्द आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `最初の{n}語です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这是前 {n} 个词。`
+
+### `oldfonts.app.another`
+
+- **en** (source, Claude's): Choose another file
+- **es** Español *(UNSIGNED)*: `Elegir otro archivo`
+- **fr** Français *(UNSIGNED)*: `Choisir un autre fichier`
+- **de** Deutsch *(UNSIGNED)*: `Andere Datei wählen`
+- **it** Italiano *(UNSIGNED)*: `Scegli un altro file`
+- **pt** Português *(UNSIGNED)*: `Escolher outro ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Een ander bestand kiezen`
+- **pl** Polski *(UNSIGNED)*: `Wybierz inny plik`
+- **ru** Русский *(UNSIGNED)*: `Выбрать другой файл`
+- **tr** Türkçe *(UNSIGNED)*: `Başka bir dosya seç`
+- **ar** العربية *(UNSIGNED)*: `اختر ملفًا آخر`
+- **hi** हिन्दी *(UNSIGNED)*: `दूसरी फ़ाइल चुनें`
+- **mr** मराठी *(UNSIGNED)*: `दुसरी फाइल निवडा`
+- **ja** 日本語 *(UNSIGNED)*: `別のファイルを選ぶ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `选择其他文件`
+
+### `oldfonts.app.backSample`
+
+- **en** (source, Claude's): Show the sample
+- **es** Español *(UNSIGNED)*: `Mostrar la muestra`
+- **fr** Français *(UNSIGNED)*: `Afficher l’exemple`
+- **de** Deutsch *(UNSIGNED)*: `Beispiel zeigen`
+- **it** Italiano *(UNSIGNED)*: `Mostra l’esempio`
+- **pt** Português *(UNSIGNED)*: `Mostrar a amostra`
+- **nl** Nederlands *(UNSIGNED)*: `Het voorbeeld tonen`
+- **pl** Polski *(UNSIGNED)*: `Pokaż próbkę`
+- **ru** Русский *(UNSIGNED)*: `Показать пример`
+- **tr** Türkçe *(UNSIGNED)*: `Örneği göster`
+- **ar** العربية *(UNSIGNED)*: `أظهر النموذج`
+- **hi** हिन्दी *(UNSIGNED)*: `नमूना दिखाएँ`
+- **mr** मराठी *(UNSIGNED)*: `नमुना दाखवा`
+- **ja** 日本語 *(UNSIGNED)*: `見本を表示`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `显示样例`
+
+### `oldfonts.app.missing`
+
+- **en** (source, Claude's): Some of the text is typed in {fonts}, a font this file does not carry. It stands as […]. Add the font file to read it.
+- **es** Español *(UNSIGNED)*: `Parte del texto está escrita en {fonts}, una fuente que este archivo no lleva. En su lugar aparece […]. Añade el archivo de la fuente para leerla.`
+- **fr** Français *(UNSIGNED)*: `Une partie du texte est saisie en {fonts}, une police que ce fichier ne contient pas. Elle est remplacée par […]. Ajoutez le fichier de la police pour la lire.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Teil des Textes ist in {fonts} getippt, einer Schrift, die in dieser Datei fehlt. Dort steht […]. Fügen Sie die Schriftdatei hinzu, um ihn zu lesen.`
+- **it** Italiano *(UNSIGNED)*: `Parte del testo è scritta in {fonts}, un carattere che questo file non contiene. Al suo posto c’è […]. Aggiungi il file del carattere per leggerla.`
+- **pt** Português *(UNSIGNED)*: `Parte do texto está escrita em {fonts}, uma fonte que este ficheiro não traz. No seu lugar está […]. Adicione o ficheiro da fonte para a ler.`
+- **nl** Nederlands *(UNSIGNED)*: `Een deel van de tekst is getypt in {fonts}, een lettertype dat niet in dit bestand zit. Daar staat […]. Voeg het lettertypebestand toe om het te lezen.`
+- **pl** Polski *(UNSIGNED)*: `Część tekstu zapisano czcionką {fonts}, której nie ma w tym pliku. W jej miejscu stoi […]. Dodaj plik czcionki, aby ją odczytać.`
+- **ru** Русский *(UNSIGNED)*: `Часть текста набрана шрифтом {fonts}, которого в этом файле нет. На её месте стоит […]. Добавьте файл шрифта, чтобы её прочитать.`
+- **tr** Türkçe *(UNSIGNED)*: `Metnin bir bölümü {fonts} ile yazılmış ve bu yazı tipi dosyada yok. Yerinde […] duruyor. Okumak için yazı tipi dosyasını ekleyin.`
+- **ar** العربية *(UNSIGNED)*: `كُتب جزء من النص بخط {fonts}، وهو غير موجود في هذا الملف. وفي مكانه […]. أضف ملف الخط لقراءته.`
+- **hi** हिन्दी *(UNSIGNED)*: `कुछ पाठ {fonts} में टाइप है, और यह फ़ॉन्ट फ़ाइल में नहीं है। उसकी जगह […] लिखा है। उसे पढ़ने के लिए फ़ॉन्ट की फ़ाइल जोड़ें।`
+- **mr** मराठी *(UNSIGNED)*: `काही मजकूर {fonts} मध्ये टाइप केला आहे आणि तो फॉन्ट या फाइलमध्ये नाही. त्याच्या जागी […] आहे. तो वाचण्यासाठी फॉन्टची फाइल जोडा.`
+- **ja** 日本語 *(UNSIGNED)*: `文章の一部は{fonts}で入力されていますが、このフォントはファイルに入っていません。その部分は […] になっています。読むにはフォントファイルを追加してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `部分文本用 {fonts} 录入，而此文件不含该字体。这部分显示为 […]。添加字体文件即可读取。`
+
+### `oldfonts.app.whole`
+
+- **en** (source, Claude's): The whole book
+- **es** Español *(UNSIGNED)*: `El libro entero`
+- **fr** Français *(UNSIGNED)*: `Le livre entier`
+- **de** Deutsch *(UNSIGNED)*: `Das ganze Buch`
+- **it** Italiano *(UNSIGNED)*: `Il libro intero`
+- **pt** Português *(UNSIGNED)*: `O livro inteiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het hele boek`
+- **pl** Polski *(UNSIGNED)*: `Cała książka`
+- **ru** Русский *(UNSIGNED)*: `Вся книга`
+- **tr** Türkçe *(UNSIGNED)*: `Bütün kitap`
+- **ar** العربية *(UNSIGNED)*: `الكتاب كله`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब`
+- **mr** मराठी *(UNSIGNED)*: `पूर्ण पुस्तक`
+- **ja** 日本語 *(UNSIGNED)*: `本全体`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `整本书`
+
+### `oldfonts.app.pages`
+
+- **en** (source, Claude's): Pages
+- **es** Español *(UNSIGNED)*: `Páginas`
+- **fr** Français *(UNSIGNED)*: `Pages`
+- **de** Deutsch *(UNSIGNED)*: `Seiten`
+- **it** Italiano *(UNSIGNED)*: `Pagine`
+- **pt** Português *(UNSIGNED)*: `Páginas`
+- **nl** Nederlands *(UNSIGNED)*: `Pagina's`
+- **pl** Polski *(UNSIGNED)*: `Strony`
+- **ru** Русский *(UNSIGNED)*: `Страницы`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar`
+- **ar** العربية *(UNSIGNED)*: `الصفحات`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ने`
+- **mr** मराठी *(UNSIGNED)*: `पाने`
+- **ja** 日本語 *(UNSIGNED)*: `ページ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `页数`
+
+### `oldfonts.app.words`
+
+- **en** (source, Claude's): Rescued words
+- **es** Español *(UNSIGNED)*: `Palabras rescatadas`
+- **fr** Français *(UNSIGNED)*: `Mots sauvés`
+- **de** Deutsch *(UNSIGNED)*: `Gerettete Wörter`
+- **it** Italiano *(UNSIGNED)*: `Parole recuperate`
+- **pt** Português *(UNSIGNED)*: `Palavras resgatadas`
+- **nl** Nederlands *(UNSIGNED)*: `Geredde woorden`
+- **pl** Polski *(UNSIGNED)*: `Uratowane słowa`
+- **ru** Русский *(UNSIGNED)*: `Спасённые слова`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtarılan sözcükler`
+- **ar** العربية *(UNSIGNED)*: `الكلمات المستعادة`
+- **hi** हिन्दी *(UNSIGNED)*: `बचाए हुए शब्द`
+- **mr** मराठी *(UNSIGNED)*: `वाचवलेले शब्द`
+- **ja** 日本語 *(UNSIGNED)*: `救い出した単語`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `抢救出的词`
+
+### `oldfonts.app.toCheckWords`
+
+- **en** (source, Claude's): Words to check
+- **es** Español *(UNSIGNED)*: `Palabras por revisar`
+- **fr** Français *(UNSIGNED)*: `Mots à vérifier`
+- **de** Deutsch *(UNSIGNED)*: `Wörter zum Prüfen`
+- **it** Italiano *(UNSIGNED)*: `Parole da controllare`
+- **pt** Português *(UNSIGNED)*: `Palavras a verificar`
+- **nl** Nederlands *(UNSIGNED)*: `Woorden om na te kijken`
+- **pl** Polski *(UNSIGNED)*: `Słowa do sprawdzenia`
+- **ru** Русский *(UNSIGNED)*: `Слова для проверки`
+- **tr** Türkçe *(UNSIGNED)*: `Denetlenecek sözcükler`
+- **ar** العربية *(UNSIGNED)*: `كلمات للمراجعة`
+- **hi** हिन्दी *(UNSIGNED)*: `जाँचने लायक शब्द`
+- **mr** मराठी *(UNSIGNED)*: `तपासायचे शब्द`
+- **ja** 日本語 *(UNSIGNED)*: `確認が必要な単語`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `待核对的词`
+
+### `oldfonts.app.counting`
+
+- **en** (source, Claude's): Reading the rest of the book: {p}%
+- **es** Español *(UNSIGNED)*: `Leyendo el resto del libro: {p}%`
+- **fr** Français *(UNSIGNED)*: `Lecture du reste du livre : {p} %`
+- **de** Deutsch *(UNSIGNED)*: `Der Rest des Buches wird gelesen: {p} %`
+- **it** Italiano *(UNSIGNED)*: `Lettura del resto del libro: {p}%`
+- **pt** Português *(UNSIGNED)*: `A ler o resto do livro: {p}%`
+- **nl** Nederlands *(UNSIGNED)*: `De rest van het boek wordt gelezen: {p}%`
+- **pl** Polski *(UNSIGNED)*: `Czytanie reszty książki: {p}%`
+- **ru** Русский *(UNSIGNED)*: `Чтение остальной книги: {p} %`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabın kalanı okunuyor: %{p}`
+- **ar** العربية *(UNSIGNED)*: `تجري قراءة بقية الكتاب: {p}%`
+- **hi** हिन्दी *(UNSIGNED)*: `बाकी किताब पढ़ी जा रही है: {p}%`
+- **mr** मराठी *(UNSIGNED)*: `उरलेले पुस्तक वाचले जात आहे: {p}%`
+- **ja** 日本語 *(UNSIGNED)*: `本の残りを読んでいます：{p}%`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在读取其余部分：{p}%`
+
+### `oldfonts.app.stop`
+
+- **en** (source, Claude's): Stop
+- **es** Español *(UNSIGNED)*: `Detener`
+- **fr** Français *(UNSIGNED)*: `Arrêter`
+- **de** Deutsch *(UNSIGNED)*: `Anhalten`
+- **it** Italiano *(UNSIGNED)*: `Ferma`
+- **pt** Português *(UNSIGNED)*: `Parar`
+- **nl** Nederlands *(UNSIGNED)*: `Stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj`
+- **ru** Русский *(UNSIGNED)*: `Остановить`
+- **tr** Türkçe *(UNSIGNED)*: `Durdur`
+- **ar** العربية *(UNSIGNED)*: `أوقف`
+- **hi** हिन्दी *(UNSIGNED)*: `रोकें`
+- **mr** मराठी *(UNSIGNED)*: `थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `停止`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
+
+### `oldfonts.app.stopped`
+
+- **en** (source, Claude's): Stopped. The pages above stay.
+- **es** Español *(UNSIGNED)*: `Detenido. Las páginas de arriba se quedan.`
+- **fr** Français *(UNSIGNED)*: `Arrêté. Les pages ci-dessus restent.`
+- **de** Deutsch *(UNSIGNED)*: `Angehalten. Die Seiten oben bleiben.`
+- **it** Italiano *(UNSIGNED)*: `Fermato. Le pagine qui sopra restano.`
+- **pt** Português *(UNSIGNED)*: `Parado. As páginas acima ficam.`
+- **nl** Nederlands *(UNSIGNED)*: `Gestopt. De pagina's hierboven blijven staan.`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymano. Strony powyżej pozostają.`
+- **ru** Русский *(UNSIGNED)*: `Остановлено. Страницы выше остаются.`
+- **tr** Türkçe *(UNSIGNED)*: `Durduruldu. Yukarıdaki sayfalar kalır.`
+- **ar** العربية *(UNSIGNED)*: `توقفت القراءة. تبقى الصفحات أعلاه.`
+- **hi** हिन्दी *(UNSIGNED)*: `रोक दिया। ऊपर के पन्ने बने रहेंगे।`
+- **mr** मराठी *(UNSIGNED)*: `थांबवले. वरची पाने तशीच राहतील.`
+- **ja** 日本語 *(UNSIGNED)*: `停止しました。上のページは残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已停止。上面的页面会保留。`
+
+### `oldfonts.app.restFailed`
+
+- **en** (source, Claude's): This browser could not read the rest, most likely for lack of memory. The pages above stay. Try the whole book on a computer.
+- **es** Español *(UNSIGNED)*: `Este navegador no pudo leer el resto, probablemente por falta de memoria. Las páginas de arriba se quedan. Prueba el libro entero en un ordenador.`
+- **fr** Français *(UNSIGNED)*: `Ce navigateur n’a pas pu lire le reste, sans doute faute de mémoire. Les pages ci-dessus restent. Essayez le livre entier sur un ordinateur.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Browser konnte den Rest nicht lesen, wahrscheinlich fehlte Speicher. Die Seiten oben bleiben. Versuchen Sie das ganze Buch an einem Computer.`
+- **it** Italiano *(UNSIGNED)*: `Questo browser non è riuscito a leggere il resto, probabilmente per mancanza di memoria. Le pagine qui sopra restano. Prova il libro intero su un computer.`
+- **pt** Português *(UNSIGNED)*: `Este navegador não conseguiu ler o resto, provavelmente por falta de memória. As páginas acima ficam. Experimente o livro inteiro num computador.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze browser kon de rest niet lezen, waarschijnlijk door te weinig geheugen. De pagina's hierboven blijven staan. Probeer het hele boek op een computer.`
+- **pl** Polski *(UNSIGNED)*: `Ta przeglądarka nie zdołała odczytać reszty, najpewniej z braku pamięci. Strony powyżej pozostają. Spróbuj z całą książką na komputerze.`
+- **ru** Русский *(UNSIGNED)*: `Этот браузер не смог прочитать остальное, скорее всего не хватило памяти. Страницы выше остаются. Попробуйте всю книгу на компьютере.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu tarayıcı kalanını okuyamadı, büyük olasılıkla bellek yetmedi. Yukarıdaki sayfalar kalır. Bütün kitabı bir bilgisayarda deneyin.`
+- **ar** العربية *(UNSIGNED)*: `لم يستطع هذا المتصفح قراءة البقية، والأرجح أن الذاكرة لم تكفِ. تبقى الصفحات أعلاه. جرّب الكتاب كله على حاسوب.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ब्राउज़र बाकी किताब नहीं पढ़ सका, शायद मेमोरी कम पड़ गई। ऊपर के पन्ने बने रहेंगे। पूरी किताब कंप्यूटर पर आज़माएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या ब्राउझरला उरलेले पुस्तक वाचता आले नाही, बहुधा मेमरी कमी पडली. वरची पाने तशीच राहतील. पूर्ण पुस्तक संगणकावर करून पाहा.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザーは残りを読めませんでした。おそらくメモリー不足です。上のページは残ります。本全体はパソコンで試してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此浏览器未能读完其余部分，很可能是内存不足。上面的页面会保留。请在电脑上试整本书。`
+
+### `oldfonts.app.restLong`
+
+- **en** (source, Claude's): The book is long for this device's memory, so the rest was not read here. Open this page on a computer for the whole book.
+- **es** Español *(UNSIGNED)*: `El libro es largo para la memoria de este dispositivo, así que el resto no se ha leído aquí. Abre esta página en un ordenador para el libro entero.`
+- **fr** Français *(UNSIGNED)*: `Le livre est long pour la mémoire de cet appareil : le reste n’a donc pas été lu ici. Ouvrez cette page sur un ordinateur pour le livre entier.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch ist lang für den Speicher dieses Geräts, deshalb wurde der Rest hier nicht gelesen. Öffnen Sie diese Seite für das ganze Buch an einem Computer.`
+- **it** Italiano *(UNSIGNED)*: `Il libro è lungo per la memoria di questo dispositivo, quindi il resto non è stato letto qui. Per il libro intero apri questa pagina su un computer.`
+- **pt** Português *(UNSIGNED)*: `O livro é longo para a memória deste dispositivo, por isso o resto não foi lido aqui. Abra esta página num computador para o livro inteiro.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek is lang voor het geheugen van dit apparaat, dus is de rest hier niet gelezen. Open deze pagina op een computer voor het hele boek.`
+- **pl** Polski *(UNSIGNED)*: `Książka jest długa jak na pamięć tego urządzenia, więc reszty tu nie odczytano. Aby odczytać całą książkę, otwórz tę stronę na komputerze.`
+- **ru** Русский *(UNSIGNED)*: `Для памяти этого устройства книга длинная, поэтому остальное здесь не прочитано. Для всей книги откройте эту страницу на компьютере.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap bu cihazın belleği için uzun, bu yüzden kalanı burada okunmadı. Bütün kitap için bu sayfayı bir bilgisayarda açın.`
+- **ar** العربية *(UNSIGNED)*: `الكتاب طويل على ذاكرة هذا الجهاز، ولذلك لم تُقرأ بقيته هنا. افتح هذه الصفحة على حاسوب لقراءة الكتاب كله.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस की मेमोरी के लिए किताब लंबी है, इसलिए बाकी हिस्सा यहाँ नहीं पढ़ा गया। पूरी किताब के लिए यह पेज कंप्यूटर पर खोलें।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसच्या मेमरीसाठी पुस्तक मोठे आहे, म्हणून उरलेला भाग इथे वाचलेला नाही. पूर्ण पुस्तकासाठी हे पान संगणकावर उघडा.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末のメモリーには本が長いため、残りはここでは読んでいません。本全体を読むには、このページをパソコンで開いてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `对此设备的内存来说，这本书太长，因此其余部分没有在这里读取。要读整本书，请在电脑上打开本页。`
+
+### `oldfonts.app.honest`
+
+- **en** (source, Claude's): No reading is perfect. A word without a mark can still be wrong, so read the book through once.
+- **es** Español *(UNSIGNED)*: `Ninguna lectura es perfecta. Una palabra sin marca también puede estar mal, así que lee el libro una vez de principio a fin.`
+- **fr** Français *(UNSIGNED)*: `Aucune lecture n’est parfaite. Un mot sans marque peut aussi être faux : relisez le livre une fois en entier.`
+- **de** Deutsch *(UNSIGNED)*: `Keine Lesung ist vollkommen. Auch ein Wort ohne Markierung kann falsch sein: Lesen Sie das Buch einmal ganz durch.`
+- **it** Italiano *(UNSIGNED)*: `Nessuna lettura è perfetta. Anche una parola senza segno può essere sbagliata: rileggi una volta tutto il libro.`
+- **pt** Português *(UNSIGNED)*: `Nenhuma leitura é perfeita. Uma palavra sem marca também pode estar errada, por isso leia o livro uma vez do princípio ao fim.`
+- **nl** Nederlands *(UNSIGNED)*: `Geen lezing is volmaakt. Ook een woord zonder markering kan fout zijn, dus lees het boek één keer helemaal door.`
+- **pl** Polski *(UNSIGNED)*: `Żaden odczyt nie jest doskonały. Słowo bez zaznaczenia też może być błędne, więc przeczytaj raz całą książkę.`
+- **ru** Русский *(UNSIGNED)*: `Безупречного чтения не бывает. Слово без отметки тоже может быть ошибочным, поэтому прочтите книгу один раз целиком.`
+- **tr** Türkçe *(UNSIGNED)*: `Hiçbir okuma kusursuz değildir. İşaretsiz bir sözcük de yanlış olabilir; kitabı bir kez baştan sona okuyun.`
+- **ar** العربية *(UNSIGNED)*: `لا قراءة كاملة. قد تكون كلمة بلا علامة خاطئة أيضًا، فاقرأ الكتاب كله مرة واحدة.`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई भी पढ़ाई पूरी तरह सही नहीं होती। बिना निशान वाला शब्द भी गलत हो सकता है, इसलिए किताब एक बार पूरी पढ़ लें।`
+- **mr** मराठी *(UNSIGNED)*: `कोणतेही वाचन पूर्ण अचूक नसते. खूण नसलेला शब्दही चुकीचा असू शकतो, म्हणून पुस्तक एकदा पूर्ण वाचा.`
+- **ja** 日本語 *(UNSIGNED)*: `完璧な読み取りはありません。印のない単語が誤っていることもあるので、一度は本を通して読んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `没有完美的识读。没有标记的词也可能有错，请把全书通读一遍。`
+
+### `oldfonts.app.rough`
+
+- **en** (source, Claude's): Much of this does not look like Hindi or Marathi. Take it as a first draft, and check every word.
+- **es** Español *(UNSIGNED)*: `Gran parte de esto no parece hindi ni maratí. Tómalo como un primer borrador y revisa cada palabra.`
+- **fr** Français *(UNSIGNED)*: `Une grande partie ne ressemble ni à du hindi ni à du marathi. Prenez-la pour un premier jet et vérifiez chaque mot.`
+- **de** Deutsch *(UNSIGNED)*: `Vieles davon sieht nicht nach Hindi oder Marathi aus. Nehmen Sie es als ersten Entwurf und prüfen Sie jedes Wort.`
+- **it** Italiano *(UNSIGNED)*: `Gran parte di questo testo non sembra hindi o marathi. Prendilo come una prima bozza e controlla ogni parola.`
+- **pt** Português *(UNSIGNED)*: `Grande parte disto não parece hindi nem marata. Tome-o como um primeiro rascunho e verifique cada palavra.`
+- **nl** Nederlands *(UNSIGNED)*: `Veel hiervan lijkt niet op Hindi of Marathi. Zie het als een eerste versie en kijk elk woord na.`
+- **pl** Polski *(UNSIGNED)*: `Duża część nie wygląda na hindi ani marathi. Potraktuj to jako pierwszy szkic i sprawdź każde słowo.`
+- **ru** Русский *(UNSIGNED)*: `Многое здесь не похоже на хинди или маратхи. Считайте это черновиком и проверьте каждое слово.`
+- **tr** Türkçe *(UNSIGNED)*: `Bunun büyük bölümü Hintçe ya da Marathi gibi görünmüyor. İlk taslak sayın ve her sözcüğü denetleyin.`
+- **ar** العربية *(UNSIGNED)*: `كثير من هذا لا يشبه الهندية ولا الماراثية. عُدّه مسودة أولى وراجع كل كلمة.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसका काफ़ी हिस्सा हिंदी या मराठी जैसा नहीं लगता। इसे कच्चा मसौदा मानें और हर शब्द जाँचें।`
+- **mr** मराठी *(UNSIGNED)*: `यातील बराच भाग हिंदी किंवा मराठीसारखा दिसत नाही. याला कच्चा मसुदा समजा आणि प्रत्येक शब्द तपासा.`
+- **ja** 日本語 *(UNSIGNED)*: `多くの部分がヒンディー語やマラーティー語に見えません。最初の下書きと考え、すべての単語を確認してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中很大一部分不像印地语或马拉地语。请把它当作初稿，逐词核对。`
+
+### `oldfonts.app.bring`
+
+- **en** (source, Claude's): Bring the whole book into Beuk
+- **es** Español *(UNSIGNED)*: `Llevar el libro entero a Beuk`
+- **fr** Français *(UNSIGNED)*: `Importer le livre entier dans Beuk`
+- **de** Deutsch *(UNSIGNED)*: `Das ganze Buch in Beuk holen`
+- **it** Italiano *(UNSIGNED)*: `Porta il libro intero in Beuk`
+- **pt** Português *(UNSIGNED)*: `Trazer o livro inteiro para o Beuk`
+- **nl** Nederlands *(UNSIGNED)*: `Het hele boek naar Beuk brengen`
+- **pl** Polski *(UNSIGNED)*: `Przenieś całą książkę do Beuk`
+- **ru** Русский *(UNSIGNED)*: `Перенести всю книгу в Beuk`
+- **tr** Türkçe *(UNSIGNED)*: `Bütün kitabı Beuk’a al`
+- **ar** العربية *(UNSIGNED)*: `أحضر الكتاب كله إلى Beuk`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब Beuk में लाएँ`
+- **mr** मराठी *(UNSIGNED)*: `पूर्ण पुस्तक Beuk मध्ये आणा`
+- **ja** 日本語 *(UNSIGNED)*: `本全体をBeukに取り込む`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `把整本书导入 Beuk`
+
+### `oldfonts.app.bringHow`
+
+- **en** (source, Claude's): In Beuk you check the marked words beside their pictures, then make the ebook and the print file. You sign up with an email address and a password.
+- **es** Español *(UNSIGNED)*: `En Beuk revisas las palabras marcadas junto a sus imágenes y luego haces el ebook y el archivo de impresión. Te registras con un correo electrónico y una contraseña.`
+- **fr** Français *(UNSIGNED)*: `Dans Beuk, vous vérifiez les mots marqués à côté de leur image, puis vous faites l’ebook et le fichier d’impression. L’inscription se fait avec une adresse e-mail et un mot de passe.`
+- **de** Deutsch *(UNSIGNED)*: `In Beuk prüfen Sie die markierten Wörter neben ihren Bildern und machen dann das E-Book und die Druckdatei. Sie registrieren sich mit E-Mail-Adresse und Passwort.`
+- **it** Italiano *(UNSIGNED)*: `In Beuk controlli le parole segnate accanto alla loro immagine, poi crei l’ebook e il file di stampa. Ti registri con un indirizzo email e una password.`
+- **pt** Português *(UNSIGNED)*: `No Beuk verifica as palavras marcadas ao lado das suas imagens e depois faz o ebook e o ficheiro de impressão. Regista-se com um endereço de email e uma palavra-passe.`
+- **nl** Nederlands *(UNSIGNED)*: `In Beuk kijk je de gemarkeerde woorden na naast hun afbeelding en maak je daarna het e-book en het drukbestand. Je meldt je aan met een e-mailadres en een wachtwoord.`
+- **pl** Polski *(UNSIGNED)*: `W Beuk sprawdzasz zaznaczone słowa obok ich obrazów, a potem tworzysz ebooka i plik do druku. Do rejestracji potrzebny jest adres e-mail i hasło.`
+- **ru** Русский *(UNSIGNED)*: `В Beuk вы проверяете отмеченные слова рядом с их изображениями, а затем делаете электронную книгу и файл для печати. Для регистрации нужны адрес почты и пароль.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk’ta işaretli sözcükleri resimlerinin yanında denetler, sonra e-kitabı ve baskı dosyasını yaparsınız. Bir e-posta adresi ve parolayla kaydolursunuz.`
+- **ar** العربية *(UNSIGNED)*: `في Beuk تراجع الكلمات المعلّمة بجانب صورها، ثم تصنع الكتاب الإلكتروني وملف الطباعة. يكون التسجيل ببريد إلكتروني وكلمة مرور.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk में आप निशान वाले शब्द उनके चित्रों के साथ जाँचते हैं, फिर ईबुक और छपाई की फ़ाइल बनाते हैं। साइन अप ईमेल पते और पासवर्ड से होता है।`
+- **mr** मराठी *(UNSIGNED)*: `Beuk मध्ये तुम्ही खूण केलेले शब्द त्यांच्या चित्रांशेजारी तपासता, मग ईबुक आणि छपाईची फाइल तयार करता. साइन अप ईमेल पत्ता आणि पासवर्डने होते.`
+- **ja** 日本語 *(UNSIGNED)*: `Beukでは、印の付いた単語を画像と並べて確認し、それから電子書籍と印刷用ファイルを作ります。登録に必要なのはメールアドレスとパスワードです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在 Beuk 中，您对照图像核对标出的词，然后制作电子书和印刷文件。注册只需电子邮箱和密码。`
+
+### `oldfonts.app.bringTrial`
+
+- **en** (source, Claude's): The first {n} days are free.
+- **es** Español *(UNSIGNED)*: `Los primeros {n} días son gratis.`
+- **fr** Français *(UNSIGNED)*: `Les {n} premiers jours sont gratuits.`
+- **de** Deutsch *(UNSIGNED)*: `Die ersten {n} Tage sind kostenlos.`
+- **it** Italiano *(UNSIGNED)*: `I primi {n} giorni sono gratuiti.`
+- **pt** Português *(UNSIGNED)*: `Os primeiros {n} dias são grátis.`
+- **nl** Nederlands *(UNSIGNED)*: `De eerste {n} dagen zijn gratis.`
+- **pl** Polski *(UNSIGNED)*: `Dni za darmo na początek: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Бесплатных дней в начале: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `İlk {n} gün ücretsizdir.`
+- **ar** العربية *(UNSIGNED)*: `عدد الأيام المجانية في البداية: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `पहले {n} दिन मुफ़्त हैं।`
+- **mr** मराठी *(UNSIGNED)*: `पहिले {n} दिवस मोफत आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `最初の{n}日間は無料です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `前 {n} 天免费。`
+
+### `oldfonts.app.bringKeep`
+
+- **en** (source, Claude's): The button keeps your file in this browser, so Beuk can offer it to you after you sign up. It is deleted when the import ends, or if you say no. If you never bring it in, it is deleted when you next open Beuk or this page after a day.
+- **es** Español *(UNSIGNED)*: `El botón guarda tu archivo en este navegador para que Beuk te lo ofrezca después de registrarte. Se borra cuando termina la importación o si dices que no. Si nunca lo traes, se borra pasado un día, la próxima vez que abras Beuk o esta página.`
+- **fr** Français *(UNSIGNED)*: `Le bouton garde votre fichier dans ce navigateur, pour que Beuk vous le propose après l’inscription. Il est supprimé dès la fin de l’importation, ou si vous refusez. Si vous ne l’importez jamais, il est supprimé au bout d’un jour, à la prochaine ouverture de Beuk ou de cette page.`
+- **de** Deutsch *(UNSIGNED)*: `Die Schaltfläche behält Ihre Datei in diesem Browser, damit Beuk sie Ihnen nach der Registrierung anbieten kann. Sie wird gelöscht, sobald der Import endet oder wenn Sie ablehnen. Holen Sie sie nie, wird sie nach einem Tag gelöscht, wenn Sie Beuk oder diese Seite das nächste Mal öffnen.`
+- **it** Italiano *(UNSIGNED)*: `Il pulsante conserva il file in questo browser, così Beuk può proportelo dopo la registrazione. Viene eliminato al termine dell’importazione, o se rispondi di no. Se non lo importi mai, viene eliminato dopo un giorno, la prossima volta che apri Beuk o questa pagina.`
+- **pt** Português *(UNSIGNED)*: `O botão guarda o ficheiro neste navegador, para que o Beuk lho possa propor depois do registo. É apagado quando a importação termina, ou se disser que não. Se nunca o trouxer, é apagado passado um dia, da próxima vez que abrir o Beuk ou esta página.`
+- **nl** Nederlands *(UNSIGNED)*: `De knop bewaart je bestand in deze browser, zodat Beuk het je na het aanmelden kan aanbieden. Het wordt gewist zodra het importeren klaar is, of als je nee zegt. Haal je het nooit binnen, dan wordt het na een dag gewist, de volgende keer dat je Beuk of deze pagina opent.`
+- **pl** Polski *(UNSIGNED)*: `Przycisk zachowuje plik w tej przeglądarce, aby Beuk mógł go zaproponować po rejestracji. Plik zostanie usunięty po zakończeniu importu albo gdy odmówisz. Jeśli go nie wczytasz, zostanie usunięty po upływie doby, przy następnym otwarciu Beuk lub tej strony.`
+- **ru** Русский *(UNSIGNED)*: `Кнопка сохраняет файл в этом браузере, чтобы Beuk предложил его вам после регистрации. Он удаляется, когда импорт закончится или если вы откажетесь. Если вы его не перенесёте, он будет удалён через сутки, когда вы в следующий раз откроете Beuk или эту страницу.`
+- **tr** Türkçe *(UNSIGNED)*: `Düğme dosyanızı bu tarayıcıda tutar; böylece Beuk onu kaydolduktan sonra size sunabilir. İçe aktarma bitince ya da hayır derseniz silinir. Hiç almazsanız, bir gün geçtikten sonra Beuk’u ya da bu sayfayı ilk açışınızda silinir.`
+- **ar** العربية *(UNSIGNED)*: `يحفظ الزر ملفك في هذا المتصفح ليعرضه عليك Beuk بعد التسجيل. ويُحذف حين ينتهي الاستيراد، أو إذا رفضت. وإن لم تُحضره، حُذف بعد يوم، عندما تفتح Beuk أو هذه الصفحة في المرة التالية.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह बटन आपकी फ़ाइल इसी ब्राउज़र में रख लेता है, ताकि साइन अप के बाद Beuk उसे आपके सामने रख सके। आयात पूरा होने पर, या आपके मना करने पर, वह मिटा दी जाती है। आप उसे न लाएँ, तो एक दिन के बाद जब आप Beuk या यह पेज अगली बार खोलेंगे, तब वह मिट जाएगी।`
+- **mr** मराठी *(UNSIGNED)*: `हे बटण तुमची फाइल याच ब्राउझरमध्ये ठेवते, म्हणजे साइन अप झाल्यावर Beuk ती तुमच्यापुढे ठेवू शकतो. आयात संपल्यावर, किंवा तुम्ही नाही म्हटल्यावर, ती पुसली जाते. तुम्ही ती आणली नाही, तर एका दिवसानंतर तुम्ही Beuk किंवा हे पान पुढच्या वेळी उघडाल तेव्हा ती पुसली जाते.`
+- **ja** 日本語 *(UNSIGNED)*: `このボタンを押すと、ファイルはこのブラウザーに保存され、登録後にBeukが取り込みを提案します。取り込みが終わるか、取り込みを断ると削除されます。取り込まなかった場合は、1日が過ぎたあと、次にBeukかこのページを開いたときに削除されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此按钮会把您的文件保存在此浏览器中，以便您注册后 Beuk 提示导入。导入结束后，或您选择不导入时，即会删除。如果一直没有导入，则在一天之后，您下次打开 Beuk 或本页时删除。`
+
+### `oldfonts.app.bringFailed`
+
+- **en** (source, Claude's): This browser could not keep the file. In Beuk, press Import Document and choose it again.
+- **es** Español *(UNSIGNED)*: `Este navegador no pudo guardar el archivo. En Beuk, pulsa Importar documento y elígelo de nuevo.`
+- **fr** Français *(UNSIGNED)*: `Ce navigateur n’a pas pu garder le fichier. Dans Beuk, appuyez sur Importer un document et choisissez-le de nouveau.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Browser konnte die Datei nicht behalten. Klicken Sie in Beuk auf „Dokument importieren“ und wählen Sie sie erneut.`
+- **it** Italiano *(UNSIGNED)*: `Questo browser non è riuscito a conservare il file. In Beuk premi Importa documento e sceglilo di nuovo.`
+- **pt** Português *(UNSIGNED)*: `Este navegador não conseguiu guardar o ficheiro. No Beuk, prima Importar documento e escolha-o de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze browser kon het bestand niet bewaren. Druk in Beuk op Document importeren en kies het opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Ta przeglądarka nie zdołała zachować pliku. W Beuk naciśnij „Importuj dokument” i wybierz go ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Этот браузер не смог сохранить файл. В Beuk нажмите «Импортировать документ» и выберите его снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu tarayıcı dosyayı tutamadı. Beuk’ta “Belge içe aktar” düğmesine basın ve dosyayı yeniden seçin.`
+- **ar** العربية *(UNSIGNED)*: `لم يستطع هذا المتصفح حفظ الملف. في Beuk اضغط «استيراد مستند» واختره من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ब्राउज़र फ़ाइल नहीं रख सका। Beuk में “डॉक्यूमेंट इम्पोर्ट करें” दबाएँ और फ़ाइल दोबारा चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `या ब्राउझरला फाइल ठेवता आली नाही. Beuk मध्ये “डॉक्युमेंट इम्पोर्ट करा” दाबा आणि फाइल पुन्हा निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザーはファイルを保存できませんでした。Beukで「文書を読み込む」を押し、もう一度選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此浏览器未能保存文件。请在 Beuk 中点按“导入文档”，再次选择它。`
+
+### `oldfonts.app.openBeuk`
+
+- **en** (source, Claude's): Open Beuk
+- **es** Español *(UNSIGNED)*: `Abrir Beuk`
+- **fr** Français *(UNSIGNED)*: `Ouvrir Beuk`
+- **de** Deutsch *(UNSIGNED)*: `Beuk öffnen`
+- **it** Italiano *(UNSIGNED)*: `Apri Beuk`
+- **pt** Português *(UNSIGNED)*: `Abrir o Beuk`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk openen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz Beuk`
+- **ru** Русский *(UNSIGNED)*: `Открыть Beuk`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk’u aç`
+- **ar** العربية *(UNSIGNED)*: `افتح Beuk`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk खोलें`
+- **mr** मराठी *(UNSIGNED)*: `Beuk उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `Beukを開く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `打开 Beuk`
+
+### `oldfonts.app.addFont`
+
+- **en** (source, Claude's): Add the font file
+- **es** Español *(UNSIGNED)*: `Añadir el archivo de la fuente`
+- **fr** Français *(UNSIGNED)*: `Ajouter le fichier de la police`
+- **de** Deutsch *(UNSIGNED)*: `Schriftdatei hinzufügen`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi il file del carattere`
+- **pt** Português *(UNSIGNED)*: `Adicionar o ficheiro da fonte`
+- **nl** Nederlands *(UNSIGNED)*: `Het lettertypebestand toevoegen`
+- **pl** Polski *(UNSIGNED)*: `Dodaj plik czcionki`
+- **ru** Русский *(UNSIGNED)*: `Добавить файл шрифта`
+- **tr** Türkçe *(UNSIGNED)*: `Yazı tipi dosyasını ekle`
+- **ar** العربية *(UNSIGNED)*: `أضف ملف الخط`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ॉन्ट की फ़ाइल जोड़ें`
+- **mr** मराठी *(UNSIGNED)*: `फॉन्टची फाइल जोडा`
+- **ja** 日本語 *(UNSIGNED)*: `フォントファイルを追加`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `添加字体文件`
+
+### `oldfonts.app.password`
+
+- **en** (source, Claude's): Password
+- **es** Español *(UNSIGNED)*: `Contraseña`
+- **fr** Français *(UNSIGNED)*: `Mot de passe`
+- **de** Deutsch *(UNSIGNED)*: `Passwort`
+- **it** Italiano *(UNSIGNED)*: `Password`
+- **pt** Português *(UNSIGNED)*: `Palavra-passe`
+- **nl** Nederlands *(UNSIGNED)*: `Wachtwoord`
+- **pl** Polski *(UNSIGNED)*: `Hasło`
+- **ru** Русский *(UNSIGNED)*: `Пароль`
+- **tr** Türkçe *(UNSIGNED)*: `Parola`
+- **ar** العربية *(UNSIGNED)*: `كلمة المرور`
+- **hi** हिन्दी *(UNSIGNED)*: `पासवर्ड`
+- **mr** मराठी *(UNSIGNED)*: `पासवर्ड`
+- **ja** 日本語 *(UNSIGNED)*: `パスワード`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `密码`
+
+### `oldfonts.app.open`
+
+- **en** (source, Claude's): Open
+- **es** Español *(UNSIGNED)*: `Abrir`
+- **fr** Français *(UNSIGNED)*: `Ouvrir`
+- **de** Deutsch *(UNSIGNED)*: `Öffnen`
+- **it** Italiano *(UNSIGNED)*: `Apri`
+- **pt** Português *(UNSIGNED)*: `Abrir`
+- **nl** Nederlands *(UNSIGNED)*: `Openen`
+- **pl** Polski *(UNSIGNED)*: `Otwórz`
+- **ru** Русский *(UNSIGNED)*: `Открыть`
+- **tr** Türkçe *(UNSIGNED)*: `Aç`
+- **ar** العربية *(UNSIGNED)*: `افتح`
+- **hi** हिन्दी *(UNSIGNED)*: `खोलें`
+- **mr** मराठी *(UNSIGNED)*: `उघडा`
+- **ja** 日本語 *(UNSIGNED)*: `開く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `打开`
+
+### `oldfonts.app.wrongPassword`
+
+- **en** (source, Claude's): That password did not open it.
+- **es** Español *(UNSIGNED)*: `Esa contraseña no lo abrió.`
+- **fr** Français *(UNSIGNED)*: `Ce mot de passe ne l’a pas ouvert.`
+- **de** Deutsch *(UNSIGNED)*: `Mit diesem Passwort ging sie nicht auf.`
+- **it** Italiano *(UNSIGNED)*: `Con quella password non si è aperto.`
+- **pt** Português *(UNSIGNED)*: `Essa palavra-passe não o abriu.`
+- **nl** Nederlands *(UNSIGNED)*: `Met dat wachtwoord ging het niet open.`
+- **pl** Polski *(UNSIGNED)*: `To hasło nie otworzyło pliku.`
+- **ru** Русский *(UNSIGNED)*: `Этот пароль не подошёл.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu parola dosyayı açmadı.`
+- **ar** العربية *(UNSIGNED)*: `لم تفتحه كلمة المرور هذه.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस पासवर्ड से फ़ाइल नहीं खुली।`
+- **mr** मराठी *(UNSIGNED)*: `या पासवर्डने फाइल उघडली नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `そのパスワードでは開きませんでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `该密码无法打开文件。`
+
+### `oldfonts.app.no.scan.h`
+
+- **en** (source, Claude's): This PDF has no text in it
+- **es** Español *(UNSIGNED)*: `Este PDF no contiene texto`
+- **fr** Français *(UNSIGNED)*: `Ce PDF ne contient pas de texte`
+- **de** Deutsch *(UNSIGNED)*: `In diesem PDF steht kein Text`
+- **it** Italiano *(UNSIGNED)*: `Questo PDF non contiene testo`
+- **pt** Português *(UNSIGNED)*: `Este PDF não tem texto`
+- **nl** Nederlands *(UNSIGNED)*: `In deze PDF staat geen tekst`
+- **pl** Polski *(UNSIGNED)*: `W tym pliku PDF nie ma tekstu`
+- **ru** Русский *(UNSIGNED)*: `В этом PDF нет текста`
+- **tr** Türkçe *(UNSIGNED)*: `Bu PDF’te metin yok`
+- **ar** العربية *(UNSIGNED)*: `لا نص في ملف PDF هذا`
+- **hi** हिन्दी *(UNSIGNED)*: `इस PDF में कोई पाठ नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `या PDF मध्ये मजकूर नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このPDFには文字が入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 PDF 中没有文字`
+
+### `oldfonts.app.no.scan.p`
+
+- **en** (source, Claude's): Its pages are pictures, as in a scan, and this page reads typed letters only. Ask whoever typeset the book for the typed file, or for a PDF made from PageMaker, InDesign or CorelDRAW.
+- **es** Español *(UNSIGNED)*: `Sus páginas son imágenes, como en un escaneo, y esta página solo lee letras tecleadas. Pide a quien compuso el libro el archivo tecleado, o un PDF hecho desde PageMaker, InDesign o CorelDRAW.`
+- **fr** Français *(UNSIGNED)*: `Ses pages sont des images, comme dans un scan, et cette page ne lit que des lettres saisies. Demandez à la personne qui a composé le livre le fichier saisi, ou un PDF fait depuis PageMaker, InDesign ou CorelDRAW.`
+- **de** Deutsch *(UNSIGNED)*: `Die Seiten sind Bilder, wie bei einem Scan, und diese Seite liest nur getippte Buchstaben. Bitten Sie die Person, die das Buch gesetzt hat, um die getippte Datei oder um ein PDF aus PageMaker, InDesign oder CorelDRAW.`
+- **it** Italiano *(UNSIGNED)*: `Le sue pagine sono immagini, come in una scansione, e questa pagina legge solo lettere digitate. Chiedi a chi ha impaginato il libro il file digitato, o un PDF creato da PageMaker, InDesign o CorelDRAW.`
+- **pt** Português *(UNSIGNED)*: `As páginas são imagens, como numa digitalização, e esta página só lê letras digitadas. Peça a quem paginou o livro o ficheiro digitado, ou um PDF feito no PageMaker, InDesign ou CorelDRAW.`
+- **nl** Nederlands *(UNSIGNED)*: `De pagina's zijn afbeeldingen, zoals bij een scan, en deze pagina leest alleen getypte letters. Vraag wie het boek heeft gezet om het getypte bestand, of om een PDF uit PageMaker, InDesign of CorelDRAW.`
+- **pl** Polski *(UNSIGNED)*: `Jego strony to obrazy, jak w skanie, a ta strona czyta tylko litery wpisane z klawiatury. Poproś osobę, która składała książkę, o plik źródłowy albo o PDF z programu PageMaker, InDesign lub CorelDRAW.`
+- **ru** Русский *(UNSIGNED)*: `Его страницы — картинки, как при сканировании, а эта страница читает только набранные буквы. Попросите у того, кто верстал книгу, набранный файл или PDF из PageMaker, InDesign или CorelDRAW.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfaları taramadaki gibi resimdir ve bu sayfa yalnızca yazılmış harfleri okur. Kitabı dizen kişiden yazılmış dosyayı ya da PageMaker, InDesign veya CorelDRAW’dan yapılmış bir PDF isteyin.`
+- **ar** العربية *(UNSIGNED)*: `صفحاته صور، كما في المسح الضوئي، وهذه الصفحة تقرأ الحروف المكتوبة فقط. اطلب ممن نضّد الكتاب الملف المكتوب، أو ملف PDF صُنع من PageMaker أو InDesign أو CorelDRAW.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके पन्ने चित्र हैं, जैसे स्कैन में होते हैं, और यह पेज केवल टाइप किए हुए अक्षर पढ़ता है। जिसने किताब टाइपसेट की थी, उससे टाइप की हुई फ़ाइल माँगें, या PageMaker, InDesign या CorelDRAW से बनी PDF।`
+- **mr** मराठी *(UNSIGNED)*: `तिची पाने चित्रे आहेत, स्कॅनमध्ये असतात तशी, आणि हे पान फक्त टाइप केलेली अक्षरे वाचते. ज्यांनी पुस्तकाची अक्षरजुळणी केली त्यांच्याकडे टाइप केलेली फाइल मागा, किंवा PageMaker, InDesign किंवा CorelDRAW मधून केलेली PDF.`
+- **ja** 日本語 *(UNSIGNED)*: `ページがスキャンのような画像です。このページが読めるのは入力された文字だけです。本を組んだ人に、入力した元のファイルか、PageMaker、InDesign、CorelDRAWから作ったPDFを頼んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `它的页面是图片，像扫描件那样，而本页只读录入的字母。请向排版者索取录入的文件，或由 PageMaker、InDesign 或 CorelDRAW 生成的 PDF。`
+
+### `oldfonts.app.no.empty.h`
+
+- **en** (source, Claude's): This Word file has no text in it
+- **es** Español *(UNSIGNED)*: `Este archivo de Word no contiene texto`
+- **fr** Français *(UNSIGNED)*: `Ce fichier Word ne contient pas de texte`
+- **de** Deutsch *(UNSIGNED)*: `In dieser Word-Datei steht kein Text`
+- **it** Italiano *(UNSIGNED)*: `Questo file Word non contiene testo`
+- **pt** Português *(UNSIGNED)*: `Este ficheiro Word não tem texto`
+- **nl** Nederlands *(UNSIGNED)*: `In dit Word-bestand staat geen tekst`
+- **pl** Polski *(UNSIGNED)*: `W tym pliku Worda nie ma tekstu`
+- **ru** Русский *(UNSIGNED)*: `В этом файле Word нет текста`
+- **tr** Türkçe *(UNSIGNED)*: `Bu Word dosyasında metin yok`
+- **ar** العربية *(UNSIGNED)*: `لا نص في ملف Word هذا`
+- **hi** हिन्दी *(UNSIGNED)*: `इस Word फ़ाइल में कोई पाठ नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `या Word फाइलमध्ये मजकूर नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このWordファイルには文字が入っていません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 Word 文件中没有文字`
+
+### `oldfonts.app.no.empty.p`
+
+- **en** (source, Claude's): If you can see text when you open it, that text is a picture. Look for the typed file.
+- **es** Español *(UNSIGNED)*: `Si ves texto al abrirlo, ese texto es una imagen. Busca el archivo tecleado.`
+- **fr** Français *(UNSIGNED)*: `Si vous voyez du texte en l’ouvrant, c’est une image. Cherchez le fichier saisi.`
+- **de** Deutsch *(UNSIGNED)*: `Wenn Sie beim Öffnen Text sehen, ist er ein Bild. Suchen Sie die getippte Datei.`
+- **it** Italiano *(UNSIGNED)*: `Se aprendolo vedi del testo, è un’immagine. Cerca il file digitato.`
+- **pt** Português *(UNSIGNED)*: `Se vir texto ao abri-lo, esse texto é uma imagem. Procure o ficheiro digitado.`
+- **nl** Nederlands *(UNSIGNED)*: `Zie je tekst als je het opent, dan is dat een afbeelding. Zoek het getypte bestand.`
+- **pl** Polski *(UNSIGNED)*: `Jeśli po otwarciu widać tekst, jest on obrazem. Poszukaj pliku z wpisanym tekstem.`
+- **ru** Русский *(UNSIGNED)*: `Если при открытии виден текст, это картинка. Поищите набранный файл.`
+- **tr** Türkçe *(UNSIGNED)*: `Açtığınızda metin görüyorsanız o bir resimdir. Yazılmış dosyayı arayın.`
+- **ar** العربية *(UNSIGNED)*: `إن رأيت نصًا عند فتحه فهو صورة. ابحث عن الملف المكتوب.`
+- **hi** हिन्दी *(UNSIGNED)*: `अगर खोलने पर पाठ दिखता है, तो वह चित्र है। टाइप की हुई फ़ाइल ढूँढें।`
+- **mr** मराठी *(UNSIGNED)*: `उघडल्यावर मजकूर दिसत असेल, तर ते चित्र आहे. टाइप केलेली फाइल शोधा.`
+- **ja** 日本語 *(UNSIGNED)*: `開いたときに文字が見えるなら、それは画像です。入力した元のファイルを探してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `如果打开时能看到文字，那是图片。请找出录入的文件。`
+
+### `oldfonts.app.no.nofont.h`
+
+- **en** (source, Claude's): The font is missing from this file
+- **es** Español *(UNSIGNED)*: `A este archivo le falta la fuente`
+- **fr** Français *(UNSIGNED)*: `La police manque dans ce fichier`
+- **de** Deutsch *(UNSIGNED)*: `In dieser Datei fehlt die Schrift`
+- **it** Italiano *(UNSIGNED)*: `In questo file manca il carattere`
+- **pt** Português *(UNSIGNED)*: `Falta a fonte neste ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Het lettertype ontbreekt in dit bestand`
+- **pl** Polski *(UNSIGNED)*: `W tym pliku brakuje czcionki`
+- **ru** Русский *(UNSIGNED)*: `В этом файле нет шрифта`
+- **tr** Türkçe *(UNSIGNED)*: `Bu dosyada yazı tipi eksik`
+- **ar** العربية *(UNSIGNED)*: `الخط غير موجود في هذا الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `इस फ़ाइल में फ़ॉन्ट नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `या फाइलमध्ये फॉन्ट नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このファイルにはフォントがありません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此文件缺少字体`
+
+### `oldfonts.app.no.nofont.p`
+
+- **en** (source, Claude's): The text is typed in {fonts}, but the file does not carry that font. Add the font file (.ttf) from the computer the book was typed on. Or save the book as a PDF there, and choose that.
+- **es** Español *(UNSIGNED)*: `El texto está escrito en {fonts}, pero el archivo no lleva esa fuente. Añade el archivo de la fuente (.ttf) del ordenador donde se tecleó el libro. O guarda allí el libro como PDF y elige ese.`
+- **fr** Français *(UNSIGNED)*: `Le texte est saisi en {fonts}, mais le fichier ne contient pas cette police. Ajoutez le fichier de la police (.ttf) de l’ordinateur où le livre a été saisi. Ou enregistrez-y le livre en PDF, et choisissez ce PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Der Text ist in {fonts} getippt, aber die Datei enthält diese Schrift nicht. Fügen Sie die Schriftdatei (.ttf) von dem Computer hinzu, an dem das Buch getippt wurde. Oder speichern Sie das Buch dort als PDF und wählen Sie dieses.`
+- **it** Italiano *(UNSIGNED)*: `Il testo è scritto in {fonts}, ma il file non contiene quel carattere. Aggiungi il file del carattere (.ttf) dal computer su cui il libro è stato digitato. Oppure salva lì il libro in PDF e scegli quello.`
+- **pt** Português *(UNSIGNED)*: `O texto está escrito em {fonts}, mas o ficheiro não traz essa fonte. Adicione o ficheiro da fonte (.ttf) do computador onde o livro foi digitado. Ou guarde lá o livro em PDF e escolha esse.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst is getypt in {fonts}, maar dat lettertype zit niet in het bestand. Voeg het lettertypebestand (.ttf) toe van de computer waarop het boek is getypt. Of bewaar het boek daar als PDF en kies die.`
+- **pl** Polski *(UNSIGNED)*: `Tekst zapisano czcionką {fonts}, ale plik jej nie zawiera. Dodaj plik czcionki (.ttf) z komputera, na którym wpisano książkę. Albo zapisz tam książkę jako PDF i wybierz ten plik.`
+- **ru** Русский *(UNSIGNED)*: `Текст набран шрифтом {fonts}, но в файле его нет. Добавьте файл шрифта (.ttf) с компьютера, на котором набирали книгу. Или сохраните там книгу в PDF и выберите его.`
+- **tr** Türkçe *(UNSIGNED)*: `Metin {fonts} ile yazılmış, ama dosyada bu yazı tipi yok. Kitabın yazıldığı bilgisayardan yazı tipi dosyasını (.ttf) ekleyin. Ya da kitabı orada PDF olarak kaydedip onu seçin.`
+- **ar** العربية *(UNSIGNED)*: `كُتب النص بخط {fonts}، لكن الملف لا يحمله. أضف ملف الخط ‎(.ttf)‎ من الحاسوب الذي كُتب عليه الكتاب. أو احفظ الكتاب هناك بصيغة PDF واختره.`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ {fonts} में टाइप है, पर वह फ़ॉन्ट फ़ाइल में नहीं है। जिस कंप्यूटर पर किताब टाइप हुई थी, वहाँ से फ़ॉन्ट की फ़ाइल (.ttf) लाकर जोड़ें। या वहीं किताब को PDF में सहेजें और वह चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `मजकूर {fonts} मध्ये टाइप केला आहे, पण तो फॉन्ट फाइलमध्ये नाही. पुस्तक ज्या संगणकावर टाइप केले तिथून फॉन्टची फाइल (.ttf) आणून जोडा. किंवा तिथेच पुस्तक PDF म्हणून जतन करा आणि ती निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `文章は{fonts}で入力されていますが、ファイルにそのフォントが入っていません。本を入力したパソコンからフォントファイル（.ttf）を追加してください。または、そのパソコンで本をPDFとして保存し、それを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文本用 {fonts} 录入，但文件不含该字体。请从录入此书的电脑上添加字体文件（.ttf）。或者在那台电脑上把书存为 PDF，再选择它。`
+
+### `oldfonts.app.no.unicode.h`
+
+- **en** (source, Claude's): This text is already Unicode
+- **es** Español *(UNSIGNED)*: `Este texto ya es Unicode`
+- **fr** Français *(UNSIGNED)*: `Ce texte est déjà en Unicode`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Text ist schon Unicode`
+- **it** Italiano *(UNSIGNED)*: `Questo testo è già Unicode`
+- **pt** Português *(UNSIGNED)*: `Este texto já é Unicode`
+- **nl** Nederlands *(UNSIGNED)*: `Deze tekst is al Unicode`
+- **pl** Polski *(UNSIGNED)*: `Ten tekst jest już w Unicode`
+- **ru** Русский *(UNSIGNED)*: `Этот текст уже в Юникоде`
+- **tr** Türkçe *(UNSIGNED)*: `Bu metin zaten Unicode`
+- **ar** العربية *(UNSIGNED)*: `هذا النص بيونيكود أصلًا`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पाठ पहले से यूनिकोड में है`
+- **mr** मराठी *(UNSIGNED)*: `हा मजकूर आधीच युनिकोडमध्ये आहे`
+- **ja** 日本語 *(UNSIGNED)*: `この文章はすでにUnicodeです`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此文本已经是 Unicode`
+
+### `oldfonts.app.no.unicode.p`
+
+- **en** (source, Claude's): It has no old font in it, so there is nothing to rescue. You can search and copy it as it is.
+- **es** Español *(UNSIGNED)*: `No tiene ninguna fuente antigua, así que no hay nada que rescatar. Puedes buscar en él y copiarlo tal como está.`
+- **fr** Français *(UNSIGNED)*: `Il ne contient aucune ancienne police : il n’y a rien à sauver. Vous pouvez y chercher et le copier tel quel.`
+- **de** Deutsch *(UNSIGNED)*: `Er enthält keine alte Schrift, es gibt also nichts zu retten. Sie können ihn so durchsuchen und kopieren, wie er ist.`
+- **it** Italiano *(UNSIGNED)*: `Non contiene vecchi caratteri, quindi non c’è nulla da recuperare. Puoi cercarci dentro e copiarlo così com’è.`
+- **pt** Português *(UNSIGNED)*: `Não tem nenhuma fonte antiga, por isso não há nada a resgatar. Pode pesquisá-lo e copiá-lo tal como está.`
+- **nl** Nederlands *(UNSIGNED)*: `Er zit geen oud lettertype in, dus er valt niets te redden. Je kunt erin zoeken en hem kopiëren zoals hij is.`
+- **pl** Polski *(UNSIGNED)*: `Nie ma w nim starej czcionki, więc nie ma czego ratować. Możesz go przeszukiwać i kopiować w obecnej postaci.`
+- **ru** Русский *(UNSIGNED)*: `Старого шрифта в нём нет, спасать нечего. Его можно искать и копировать как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `İçinde eski yazı tipi yok, kurtarılacak bir şey de yok. Olduğu gibi arayabilir ve kopyalayabilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `ليس فيه خط قديم، فلا شيء يحتاج إلى إنقاذ. يمكنك البحث فيه ونسخه كما هو.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसमें कोई पुराना फ़ॉन्ट नहीं है, इसलिए बचाने को कुछ नहीं है। आप इसे ऐसे ही खोज और कॉपी कर सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `यात जुना फॉन्ट नाही, म्हणून वाचवण्यासारखे काही नाही. तुम्ही तो आहे तसाच शोधू आणि कॉपी करू शकता.`
+- **ja** 日本語 *(UNSIGNED)*: `古いフォントが使われていないので、救い出すものはありません。このまま検索もコピーもできます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中没有旧字体，因此无需抢救。您可以直接搜索和复制。`
+
+### `oldfonts.app.no.noold.h`
+
+- **en** (source, Claude's): There is no old Indian font in this file
+- **es** Español *(UNSIGNED)*: `No hay ninguna fuente india antigua en este archivo`
+- **fr** Français *(UNSIGNED)*: `Il n’y a pas d’ancienne police indienne dans ce fichier`
+- **de** Deutsch *(UNSIGNED)*: `In dieser Datei ist keine alte indische Schrift`
+- **it** Italiano *(UNSIGNED)*: `In questo file non c’è un vecchio carattere indiano`
+- **pt** Português *(UNSIGNED)*: `Não há nenhuma fonte indiana antiga neste ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Er zit geen oud Indiaas lettertype in dit bestand`
+- **pl** Polski *(UNSIGNED)*: `W tym pliku nie ma starej indyjskiej czcionki`
+- **ru** Русский *(UNSIGNED)*: `В этом файле нет старого индийского шрифта`
+- **tr** Türkçe *(UNSIGNED)*: `Bu dosyada eski bir Hint yazı tipi yok`
+- **ar** العربية *(UNSIGNED)*: `لا خط هنديًا قديمًا في هذا الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `इस फ़ाइल में कोई पुराना भारतीय फ़ॉन्ट नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `या फाइलमध्ये जुना भारतीय फॉन्ट नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このファイルに古いインドのフォントはありません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此文件中没有旧印度字体`
+
+### `oldfonts.app.no.noold.p`
+
+- **en** (source, Claude's): Its words are typed in ordinary fonts, so there is nothing to rescue.
+- **es** Español *(UNSIGNED)*: `Sus palabras están escritas con fuentes corrientes, así que no hay nada que rescatar.`
+- **fr** Français *(UNSIGNED)*: `Ses mots sont saisis dans des polices ordinaires : il n’y a rien à sauver.`
+- **de** Deutsch *(UNSIGNED)*: `Ihre Wörter sind in gewöhnlichen Schriften getippt, es gibt also nichts zu retten.`
+- **it** Italiano *(UNSIGNED)*: `Le sue parole sono scritte con caratteri comuni, quindi non c’è nulla da recuperare.`
+- **pt** Português *(UNSIGNED)*: `As palavras estão escritas em fontes comuns, por isso não há nada a resgatar.`
+- **nl** Nederlands *(UNSIGNED)*: `De woorden zijn in gewone lettertypen getypt, dus er valt niets te redden.`
+- **pl** Polski *(UNSIGNED)*: `Jego słowa zapisano zwykłymi czcionkami, więc nie ma czego ratować.`
+- **ru** Русский *(UNSIGNED)*: `Его слова набраны обычными шрифтами, спасать нечего.`
+- **tr** Türkçe *(UNSIGNED)*: `Sözcükleri sıradan yazı tipleriyle yazılmış, kurtarılacak bir şey yok.`
+- **ar** العربية *(UNSIGNED)*: `كلماته مكتوبة بخطوط عادية، فلا شيء يحتاج إلى إنقاذ.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके शब्द सामान्य फ़ॉन्ट में टाइप हैं, इसलिए बचाने को कुछ नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `तिचे शब्द साध्या फॉन्टमध्ये टाइप केले आहेत, म्हणून वाचवण्यासारखे काही नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `単語は普通のフォントで入力されているので、救い出すものはありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `它的词用普通字体录入，因此无需抢救。`
+
+### `oldfonts.app.no.nowords.h`
+
+- **en** (source, Claude's): This font could not be read
+- **es** Español *(UNSIGNED)*: `No se pudo leer esta fuente`
+- **fr** Français *(UNSIGNED)*: `Cette police n’a pas pu être lue`
+- **de** Deutsch *(UNSIGNED)*: `Diese Schrift konnte nicht gelesen werden`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile leggere questo carattere`
+- **pt** Português *(UNSIGNED)*: `Não foi possível ler esta fonte`
+- **nl** Nederlands *(UNSIGNED)*: `Dit lettertype kon niet worden gelezen`
+- **pl** Polski *(UNSIGNED)*: `Tej czcionki nie udało się odczytać`
+- **ru** Русский *(UNSIGNED)*: `Этот шрифт прочитать не удалось`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yazı tipi okunamadı`
+- **ar** العربية *(UNSIGNED)*: `تعذّرت قراءة هذا الخط`
+- **hi** हिन्दी *(UNSIGNED)*: `यह फ़ॉन्ट नहीं पढ़ा जा सका`
+- **mr** मराठी *(UNSIGNED)*: `हा फॉन्ट वाचता आला नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このフォントは読めませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未能读取此字体`
+
+### `oldfonts.app.no.nowords.p`
+
+- **en** (source, Claude's): The letters gave no Hindi, Marathi or Sanskrit words, so nothing is shown. If the book is in Gujarati, Bengali, Tamil or another script, this page cannot read it yet. The font is {fonts}.
+- **es** Español *(UNSIGNED)*: `De las letras no salieron palabras hindis, maratíes ni sánscritas, así que no se muestra nada. Si el libro está en guyaratí, bengalí, tamil u otra escritura, esta página aún no puede leerlo. La fuente es {fonts}.`
+- **fr** Français *(UNSIGNED)*: `Les lettres n’ont donné aucun mot hindi, marathi ou sanskrit : rien n’est donc affiché. Si le livre est en gujarati, bengali, tamoul ou dans une autre écriture, cette page ne peut pas encore le lire. La police est {fonts}.`
+- **de** Deutsch *(UNSIGNED)*: `Aus den Buchstaben wurden keine Wörter in Hindi, Marathi oder Sanskrit, deshalb wird nichts gezeigt. Ist das Buch in Gujarati, Bengali, Tamil oder einem anderen Schriftsystem, kann diese Seite es noch nicht lesen. Die Schrift ist {fonts}.`
+- **it** Italiano *(UNSIGNED)*: `Dalle lettere non sono uscite parole hindi, marathi o sanscrite, quindi non viene mostrato nulla. Se il libro è in gujarati, bengalese, tamil o un’altra scrittura, questa pagina non può ancora leggerlo. Il carattere è {fonts}.`
+- **pt** Português *(UNSIGNED)*: `Das letras não saíram palavras em hindi, marata ou sânscrito, por isso nada é mostrado. Se o livro está em guzerate, bengali, tâmil ou noutra escrita, esta página ainda não o consegue ler. A fonte é {fonts}.`
+- **nl** Nederlands *(UNSIGNED)*: `De letters gaven geen woorden in het Hindi, Marathi of Sanskriet, dus er wordt niets getoond. Is het boek in het Gujarati, Bengaals, Tamil of een ander schrift, dan kan deze pagina het nog niet lezen. Het lettertype is {fonts}.`
+- **pl** Polski *(UNSIGNED)*: `Litery nie dały słów w hindi, marathi ani sanskrycie, więc nic nie pokazano. Jeśli książka jest w gudżarati, bengalskim, tamilskim lub innym piśmie, ta strona nie umie jej jeszcze odczytać. Czcionka: {fonts}.`
+- **ru** Русский *(UNSIGNED)*: `Из букв не получилось слов хинди, маратхи или санскрита, поэтому ничего не показано. Если книга на гуджарати, бенгальском, тамильском или в другой письменности, эта страница пока не может её прочитать. Шрифт: {fonts}.`
+- **tr** Türkçe *(UNSIGNED)*: `Harflerden Hintçe, Marathi ya da Sanskritçe sözcükler çıkmadı, bu yüzden bir şey gösterilmiyor. Kitap Guceratça, Bengalce, Tamilce ya da başka bir yazıdaysa bu sayfa onu henüz okuyamaz. Yazı tipi: {fonts}.`
+- **ar** العربية *(UNSIGNED)*: `لم تنتج الحروف كلمات هندية أو ماراثية أو سنسكريتية، ولذلك لا يُعرض شيء. إن كان الكتاب بالغوجاراتية أو البنغالية أو التاميلية أو بكتابة أخرى، فلا تستطيع هذه الصفحة قراءته بعد. الخط هو {fonts}.`
+- **hi** हिन्दी *(UNSIGNED)*: `अक्षरों से हिंदी, मराठी या संस्कृत के शब्द नहीं बने, इसलिए कुछ नहीं दिखाया गया। अगर किताब गुजराती, बांग्ला, तमिल या किसी और लिपि में है, तो यह पेज उसे अभी नहीं पढ़ सकता। फ़ॉन्ट है {fonts}।`
+- **mr** मराठी *(UNSIGNED)*: `अक्षरांतून हिंदी, मराठी किंवा संस्कृत शब्द तयार झाले नाहीत, म्हणून काहीही दाखवलेले नाही. पुस्तक गुजराती, बंगाली, तमिळ किंवा दुसऱ्या लिपीत असेल, तर हे पान ते अजून वाचू शकत नाही. फॉन्ट आहे {fonts}.`
+- **ja** 日本語 *(UNSIGNED)*: `文字がヒンディー語・マラーティー語・サンスクリット語の単語にならなかったため、何も表示していません。本がグジャラーティー文字、ベンガル文字、タミル文字などなら、このページではまだ読めません。フォントは{fonts}です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些字母没有组成印地语、马拉地语或梵语的词，因此不显示任何内容。如果此书使用古吉拉特文、孟加拉文、泰米尔文或其他文字，本页目前还不能读。字体是 {fonts}。`
+
+### `oldfonts.app.no.script.h`
+
+- **en** (source, Claude's): This page cannot read this script yet
+- **es** Español *(UNSIGNED)*: `Esta página aún no puede leer esta escritura`
+- **fr** Français *(UNSIGNED)*: `Cette page ne peut pas encore lire cette écriture`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Schriftsystem kann die Seite noch nicht lesen`
+- **it** Italiano *(UNSIGNED)*: `Questa pagina non può ancora leggere questa scrittura`
+- **pt** Português *(UNSIGNED)*: `Esta página ainda não lê esta escrita`
+- **nl** Nederlands *(UNSIGNED)*: `Deze pagina kan dit schrift nog niet lezen`
+- **pl** Polski *(UNSIGNED)*: `Ta strona nie czyta jeszcze tego pisma`
+- **ru** Русский *(UNSIGNED)*: `Эту письменность страница пока не читает`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfa bu yazıyı henüz okuyamıyor`
+- **ar** العربية *(UNSIGNED)*: `لا تستطيع هذه الصفحة قراءة هذه الكتابة بعد`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पेज यह लिपि अभी नहीं पढ़ सकता`
+- **mr** मराठी *(UNSIGNED)*: `हे पान ही लिपी अजून वाचू शकत नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このページはこの文字をまだ読めません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本页还不能读这种文字`
+
+### `oldfonts.app.no.script.p`
+
+- **en** (source, Claude's): By its name, the font {fonts} is for another script. Today this page reads Devanagari only: Hindi, Marathi and Sanskrit.
+- **es** Español *(UNSIGNED)*: `Por su nombre, la fuente {fonts} es de otra escritura. Hoy esta página solo lee devanagari: hindi, maratí y sánscrito.`
+- **fr** Français *(UNSIGNED)*: `D’après son nom, la police {fonts} sert à une autre écriture. Aujourd’hui, cette page ne lit que la devanagari : hindi, marathi et sanskrit.`
+- **de** Deutsch *(UNSIGNED)*: `Dem Namen nach gehört die Schrift {fonts} zu einem anderen Schriftsystem. Heute liest diese Seite nur Devanagari: Hindi, Marathi und Sanskrit.`
+- **it** Italiano *(UNSIGNED)*: `Dal nome, il carattere {fonts} è per un’altra scrittura. Oggi questa pagina legge solo il devanagari: hindi, marathi e sanscrito.`
+- **pt** Português *(UNSIGNED)*: `Pelo nome, a fonte {fonts} é de outra escrita. Hoje esta página lê apenas devanágari: hindi, marata e sânscrito.`
+- **nl** Nederlands *(UNSIGNED)*: `Naar de naam te oordelen is {fonts} een lettertype voor een ander schrift. Nu leest deze pagina alleen Devanagari: Hindi, Marathi en Sanskriet.`
+- **pl** Polski *(UNSIGNED)*: `Sądząc po nazwie, czcionka {fonts} służy do innego pisma. Dziś ta strona czyta tylko dewanagari: hindi, marathi i sanskryt.`
+- **ru** Русский *(UNSIGNED)*: `Судя по названию, шрифт {fonts} — для другой письменности. Сегодня эта страница читает только деванагари: хинди, маратхи и санскрит.`
+- **tr** Türkçe *(UNSIGNED)*: `Adına bakılırsa {fonts} başka bir yazı için. Bugün bu sayfa yalnızca Devanagari okur: Hintçe, Marathi ve Sanskritçe.`
+- **ar** العربية *(UNSIGNED)*: `يدل اسم الخط {fonts} على أنه لكتابة أخرى. اليوم تقرأ هذه الصفحة الديفاناغارية وحدها: الهندية والماراثية والسنسكريتية.`
+- **hi** हिन्दी *(UNSIGNED)*: `नाम से लगता है कि {fonts} किसी दूसरी लिपि का फ़ॉन्ट है। आज यह पेज केवल देवनागरी पढ़ता है: हिंदी, मराठी और संस्कृत।`
+- **mr** मराठी *(UNSIGNED)*: `नावावरून {fonts} हा दुसऱ्या लिपीचा फॉन्ट दिसतो. आज हे पान फक्त देवनागरी वाचते: हिंदी, मराठी आणि संस्कृत.`
+- **ja** 日本語 *(UNSIGNED)*: `名前から見て、{fonts}は別の文字のフォントです。現在このページが読めるのはデーヴァナーガリー文字だけです（ヒンディー語、マラーティー語、サンスクリット語）。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从名称看，字体 {fonts} 属于另一种文字。目前本页只读天城文：印地语、马拉地语和梵语。`
+
+### `oldfonts.app.no.large.h`
+
+- **en** (source, Claude's): This file is too large
+- **es** Español *(UNSIGNED)*: `Este archivo es demasiado grande`
+- **fr** Français *(UNSIGNED)*: `Ce fichier est trop volumineux`
+- **de** Deutsch *(UNSIGNED)*: `Diese Datei ist zu groß`
+- **it** Italiano *(UNSIGNED)*: `Questo file è troppo grande`
+- **pt** Português *(UNSIGNED)*: `Este ficheiro é demasiado grande`
+- **nl** Nederlands *(UNSIGNED)*: `Dit bestand is te groot`
+- **pl** Polski *(UNSIGNED)*: `Ten plik jest za duży`
+- **ru** Русский *(UNSIGNED)*: `Этот файл слишком большой`
+- **tr** Türkçe *(UNSIGNED)*: `Bu dosya çok büyük`
+- **ar** العربية *(UNSIGNED)*: `هذا الملف كبير جدًا`
+- **hi** हिन्दी *(UNSIGNED)*: `यह फ़ाइल बहुत बड़ी है`
+- **mr** मराठी *(UNSIGNED)*: `ही फाइल फार मोठी आहे`
+- **ja** 日本語 *(UNSIGNED)*: `このファイルは大きすぎます`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此文件太大`
+
+### `oldfonts.app.no.large.p`
+
+- **en** (source, Claude's): This page takes files of up to {mb} MB and {pages} pages. Save one part of the book as a PDF and choose that.
+- **es** Español *(UNSIGNED)*: `Esta página admite archivos de hasta {mb} MB y {pages} páginas. Guarda una parte del libro como PDF y elige esa.`
+- **fr** Français *(UNSIGNED)*: `Cette page accepte des fichiers jusqu’à {mb} Mo et {pages} pages. Enregistrez une partie du livre en PDF et choisissez-la.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Seite nimmt Dateien bis {mb} MB und {pages} Seiten an. Speichern Sie einen Teil des Buches als PDF und wählen Sie diesen.`
+- **it** Italiano *(UNSIGNED)*: `Questa pagina accetta file fino a {mb} MB e {pages} pagine. Salva una parte del libro in PDF e scegli quella.`
+- **pt** Português *(UNSIGNED)*: `Esta página aceita ficheiros até {mb} MB e {pages} páginas. Guarde uma parte do livro em PDF e escolha essa.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze pagina neemt bestanden aan tot {mb} MB en {pages} pagina's. Bewaar een deel van het boek als PDF en kies dat.`
+- **pl** Polski *(UNSIGNED)*: `Ta strona przyjmuje pliki do {mb} MB; największa liczba stron to {pages}. Zapisz część książki jako PDF i wybierz ją.`
+- **ru** Русский *(UNSIGNED)*: `Эта страница принимает файлы до {mb} МБ; наибольшее число страниц — {pages}. Сохраните часть книги в PDF и выберите её.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sayfa en çok {mb} MB ve {pages} sayfalık dosyaları alır. Kitabın bir bölümünü PDF olarak kaydedip onu seçin.`
+- **ar** العربية *(UNSIGNED)*: `تقبل هذه الصفحة ملفات حتى {mb} ميغابايت، وأقصى عدد للصفحات {pages}. احفظ جزءًا من الكتاب بصيغة PDF واختره.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पेज {mb} MB और {pages} पन्नों तक की फ़ाइलें लेता है। किताब का एक हिस्सा PDF में सहेजें और वह चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `हे पान {mb} MB आणि {pages} पानांपर्यंतच्या फाइली घेते. पुस्तकाचा एक भाग PDF म्हणून जतन करा आणि तो निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `このページで扱えるのは{mb} MB、{pages}ページまでです。本の一部をPDFとして保存し、それを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本页接受不超过 {mb} MB、{pages} 页的文件。请把书的一部分存为 PDF，再选择它。`
+
+### `oldfonts.app.no.locked.h`
+
+- **en** (source, Claude's): This PDF is locked
+- **es** Español *(UNSIGNED)*: `Este PDF está protegido`
+- **fr** Français *(UNSIGNED)*: `Ce PDF est verrouillé`
+- **de** Deutsch *(UNSIGNED)*: `Dieses PDF ist gesperrt`
+- **it** Italiano *(UNSIGNED)*: `Questo PDF è protetto`
+- **pt** Português *(UNSIGNED)*: `Este PDF está protegido`
+- **nl** Nederlands *(UNSIGNED)*: `Deze PDF is vergrendeld`
+- **pl** Polski *(UNSIGNED)*: `Ten plik PDF jest zablokowany`
+- **ru** Русский *(UNSIGNED)*: `Этот PDF защищён`
+- **tr** Türkçe *(UNSIGNED)*: `Bu PDF kilitli`
+- **ar** العربية *(UNSIGNED)*: `ملف PDF هذا مقفل`
+- **hi** हिन्दी *(UNSIGNED)*: `इस PDF पर ताला है`
+- **mr** मराठी *(UNSIGNED)*: `या PDF ला कुलूप आहे`
+- **ja** 日本語 *(UNSIGNED)*: `このPDFはロックされています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 PDF 已加锁`
+
+### `oldfonts.app.no.locked.p`
+
+- **en** (source, Claude's): Type its password to open it here. The password stays on your device.
+- **es** Español *(UNSIGNED)*: `Escribe su contraseña para abrirlo aquí. La contraseña no sale de tu dispositivo.`
+- **fr** Français *(UNSIGNED)*: `Saisissez son mot de passe pour l’ouvrir ici. Le mot de passe reste sur votre appareil.`
+- **de** Deutsch *(UNSIGNED)*: `Geben Sie sein Passwort ein, um es hier zu öffnen. Das Passwort bleibt auf Ihrem Gerät.`
+- **it** Italiano *(UNSIGNED)*: `Scrivi la sua password per aprirlo qui. La password resta sul tuo dispositivo.`
+- **pt** Português *(UNSIGNED)*: `Escreva a palavra-passe para o abrir aqui. A palavra-passe fica no seu dispositivo.`
+- **nl** Nederlands *(UNSIGNED)*: `Typ het wachtwoord om hem hier te openen. Het wachtwoord blijft op je apparaat.`
+- **pl** Polski *(UNSIGNED)*: `Wpisz hasło, aby go tu otworzyć. Hasło pozostaje na Twoim urządzeniu.`
+- **ru** Русский *(UNSIGNED)*: `Введите пароль, чтобы открыть его здесь. Пароль остаётся на вашем устройстве.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada açmak için parolasını yazın. Parola cihazınızda kalır.`
+- **ar** العربية *(UNSIGNED)*: `اكتب كلمة مروره لفتحه هنا. تبقى كلمة المرور على جهازك.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसे यहाँ खोलने के लिए इसका पासवर्ड लिखें। पासवर्ड आपके डिवाइस पर ही रहता है।`
+- **mr** मराठी *(UNSIGNED)*: `ती इथे उघडण्यासाठी तिचा पासवर्ड लिहा. पासवर्ड तुमच्या डिव्हाइसवरच राहतो.`
+- **ja** 日本語 *(UNSIGNED)*: `ここで開くにはパスワードを入力してください。パスワードはお使いの端末から出ません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `输入密码即可在这里打开。密码不会离开您的设备。`
+
+### `oldfonts.app.no.lockedWord.h`
+
+- **en** (source, Claude's): This Word file is locked
+- **es** Español *(UNSIGNED)*: `Este archivo de Word está protegido`
+- **fr** Français *(UNSIGNED)*: `Ce fichier Word est verrouillé`
+- **de** Deutsch *(UNSIGNED)*: `Diese Word-Datei ist gesperrt`
+- **it** Italiano *(UNSIGNED)*: `Questo file Word è protetto`
+- **pt** Português *(UNSIGNED)*: `Este ficheiro Word está protegido`
+- **nl** Nederlands *(UNSIGNED)*: `Dit Word-bestand is vergrendeld`
+- **pl** Polski *(UNSIGNED)*: `Ten plik Worda jest zablokowany`
+- **ru** Русский *(UNSIGNED)*: `Этот файл Word защищён`
+- **tr** Türkçe *(UNSIGNED)*: `Bu Word dosyası kilitli`
+- **ar** العربية *(UNSIGNED)*: `ملف Word هذا مقفل`
+- **hi** हिन्दी *(UNSIGNED)*: `इस Word फ़ाइल पर ताला है`
+- **mr** मराठी *(UNSIGNED)*: `या Word फाइलला कुलूप आहे`
+- **ja** 日本語 *(UNSIGNED)*: `このWordファイルはロックされています`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此 Word 文件已加锁`
+
+### `oldfonts.app.no.lockedWord.p`
+
+- **en** (source, Claude's): Open it in Word, save a copy without the password, and choose the copy.
+- **es** Español *(UNSIGNED)*: `Ábrelo en Word, guarda una copia sin contraseña y elige la copia.`
+- **fr** Français *(UNSIGNED)*: `Ouvrez-le dans Word, enregistrez une copie sans mot de passe et choisissez la copie.`
+- **de** Deutsch *(UNSIGNED)*: `Öffnen Sie sie in Word, speichern Sie eine Kopie ohne Passwort und wählen Sie die Kopie.`
+- **it** Italiano *(UNSIGNED)*: `Aprilo in Word, salva una copia senza password e scegli la copia.`
+- **pt** Português *(UNSIGNED)*: `Abra-o no Word, guarde uma cópia sem palavra-passe e escolha a cópia.`
+- **nl** Nederlands *(UNSIGNED)*: `Open het in Word, bewaar een kopie zonder wachtwoord en kies de kopie.`
+- **pl** Polski *(UNSIGNED)*: `Otwórz go w Wordzie, zapisz kopię bez hasła i wybierz kopię.`
+- **ru** Русский *(UNSIGNED)*: `Откройте его в Word, сохраните копию без пароля и выберите её.`
+- **tr** Türkçe *(UNSIGNED)*: `Word’de açın, parolasız bir kopya kaydedin ve o kopyayı seçin.`
+- **ar** العربية *(UNSIGNED)*: `افتحه في Word، واحفظ نسخة بلا كلمة مرور، ثم اختر النسخة.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसे Word में खोलें, बिना पासवर्ड की एक प्रति सहेजें और वह प्रति चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `ती Word मध्ये उघडा, पासवर्डशिवाय एक प्रत जतन करा आणि ती प्रत निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `Wordで開き、パスワードなしのコピーを保存して、そのコピーを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请在 Word 中打开它，另存一份不带密码的副本，再选择该副本。`
+
+### `oldfonts.app.no.oldDoc.h`
+
+- **en** (source, Claude's): This is an older Word file (.doc)
+- **es** Español *(UNSIGNED)*: `Este es un archivo de Word antiguo (.doc)`
+- **fr** Français *(UNSIGNED)*: `C’est un ancien fichier Word (.doc)`
+- **de** Deutsch *(UNSIGNED)*: `Das ist eine ältere Word-Datei (.doc)`
+- **it** Italiano *(UNSIGNED)*: `Questo è un vecchio file Word (.doc)`
+- **pt** Português *(UNSIGNED)*: `Este é um ficheiro Word antigo (.doc)`
+- **nl** Nederlands *(UNSIGNED)*: `Dit is een ouder Word-bestand (.doc)`
+- **pl** Polski *(UNSIGNED)*: `To starszy plik Worda (.doc)`
+- **ru** Русский *(UNSIGNED)*: `Это старый файл Word (.doc)`
+- **tr** Türkçe *(UNSIGNED)*: `Bu eski bir Word dosyası (.doc)`
+- **ar** العربية *(UNSIGNED)*: `هذا ملف Word قديم ‎(.doc)‎`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पुरानी Word फ़ाइल (.doc) है`
+- **mr** मराठी *(UNSIGNED)*: `ही जुनी Word फाइल (.doc) आहे`
+- **ja** 日本語 *(UNSIGNED)*: `これは古いWordファイル（.doc）です`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这是旧版 Word 文件（.doc）`
+
+### `oldfonts.app.no.oldDoc.p`
+
+- **en** (source, Claude's): Open it in Word or LibreOffice on the computer that has the book's font. Save it as .docx or as a PDF, and choose that.
+- **es** Español *(UNSIGNED)*: `Ábrelo en Word o LibreOffice en el ordenador que tiene la fuente del libro. Guárdalo como .docx o como PDF y elige ese.`
+- **fr** Français *(UNSIGNED)*: `Ouvrez-le dans Word ou LibreOffice sur l’ordinateur qui a la police du livre. Enregistrez-le en .docx ou en PDF, et choisissez ce fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Öffnen Sie sie in Word oder LibreOffice an dem Computer, der die Schrift des Buches hat. Speichern Sie sie als .docx oder PDF und wählen Sie diese Datei.`
+- **it** Italiano *(UNSIGNED)*: `Aprilo in Word o LibreOffice sul computer che ha il carattere del libro. Salvalo come .docx o PDF e scegli quello.`
+- **pt** Português *(UNSIGNED)*: `Abra-o no Word ou no LibreOffice, no computador que tem a fonte do livro. Guarde-o como .docx ou PDF e escolha esse.`
+- **nl** Nederlands *(UNSIGNED)*: `Open het in Word of LibreOffice op de computer die het lettertype van het boek heeft. Bewaar het als .docx of PDF en kies dat.`
+- **pl** Polski *(UNSIGNED)*: `Otwórz go w Wordzie lub LibreOffice na komputerze, który ma czcionkę książki. Zapisz jako .docx lub PDF i wybierz ten plik.`
+- **ru** Русский *(UNSIGNED)*: `Откройте его в Word или LibreOffice на компьютере, где есть шрифт книги. Сохраните как .docx или PDF и выберите этот файл.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabın yazı tipinin bulunduğu bilgisayarda Word ya da LibreOffice ile açın. .docx veya PDF olarak kaydedip onu seçin.`
+- **ar** العربية *(UNSIGNED)*: `افتحه في Word أو LibreOffice على الحاسوب الذي فيه خط الكتاب. احفظه بصيغة ‎.docx أو PDF واختره.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसे Word या LibreOffice में उस कंप्यूटर पर खोलें जिसमें किताब का फ़ॉन्ट है। .docx या PDF में सहेजें और वह चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकाचा फॉन्ट ज्या संगणकावर आहे तिथे ती Word किंवा LibreOffice मध्ये उघडा. .docx किंवा PDF म्हणून जतन करा आणि ती निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `本のフォントが入っているパソコンで、WordかLibreOfficeを使って開いてください。.docxかPDFで保存し、それを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请在装有本书字体的电脑上，用 Word 或 LibreOffice 打开它。存为 .docx 或 PDF，再选择它。`
+
+### `oldfonts.app.no.other.h`
+
+- **en** (source, Claude's): This is not a PDF or a Word file
+- **es** Español *(UNSIGNED)*: `Esto no es un PDF ni un archivo de Word`
+- **fr** Français *(UNSIGNED)*: `Ce n’est ni un PDF ni un fichier Word`
+- **de** Deutsch *(UNSIGNED)*: `Das ist weder ein PDF noch eine Word-Datei`
+- **it** Italiano *(UNSIGNED)*: `Questo non è un PDF né un file Word`
+- **pt** Português *(UNSIGNED)*: `Isto não é um PDF nem um ficheiro Word`
+- **nl** Nederlands *(UNSIGNED)*: `Dit is geen PDF of Word-bestand`
+- **pl** Polski *(UNSIGNED)*: `To nie jest PDF ani plik Worda`
+- **ru** Русский *(UNSIGNED)*: `Это не PDF и не файл Word`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bir PDF ya da Word dosyası değil`
+- **ar** العربية *(UNSIGNED)*: `هذا ليس ملف PDF ولا ملف Word`
+- **hi** हिन्दी *(UNSIGNED)*: `यह PDF या Word फ़ाइल नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `ही PDF किंवा Word फाइल नाही`
+- **ja** 日本語 *(UNSIGNED)*: `これはPDFでもWordファイルでもありません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这不是 PDF 或 Word 文件`
+
+### `oldfonts.app.no.other.p`
+
+- **en** (source, Claude's): Choose a .pdf or a .docx. From PageMaker, InDesign, CorelDRAW or Quark, export a PDF first.
+- **es** Español *(UNSIGNED)*: `Elige un .pdf o un .docx. Desde PageMaker, InDesign, CorelDRAW o Quark, exporta antes un PDF.`
+- **fr** Français *(UNSIGNED)*: `Choisissez un .pdf ou un .docx. Depuis PageMaker, InDesign, CorelDRAW ou Quark, exportez d’abord un PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Wählen Sie eine .pdf oder .docx. Aus PageMaker, InDesign, CorelDRAW oder Quark exportieren Sie zuerst ein PDF.`
+- **it** Italiano *(UNSIGNED)*: `Scegli un .pdf o un .docx. Da PageMaker, InDesign, CorelDRAW o Quark esporta prima un PDF.`
+- **pt** Português *(UNSIGNED)*: `Escolha um .pdf ou um .docx. No PageMaker, InDesign, CorelDRAW ou Quark, exporte primeiro um PDF.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies een .pdf of een .docx. Exporteer vanuit PageMaker, InDesign, CorelDRAW of Quark eerst een PDF.`
+- **pl** Polski *(UNSIGNED)*: `Wybierz .pdf lub .docx. Z programów PageMaker, InDesign, CorelDRAW lub Quark najpierw wyeksportuj PDF.`
+- **ru** Русский *(UNSIGNED)*: `Выберите .pdf или .docx. Из PageMaker, InDesign, CorelDRAW или Quark сначала экспортируйте PDF.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir .pdf ya da .docx seçin. PageMaker, InDesign, CorelDRAW veya Quark’tan önce PDF dışa aktarın.`
+- **ar** العربية *(UNSIGNED)*: `اختر ملف ‎.pdf أو ‎.docx. ومن PageMaker أو InDesign أو CorelDRAW أو Quark صدّر ملف PDF أولًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `.pdf या .docx चुनें। PageMaker, InDesign, CorelDRAW या Quark से पहले PDF बनाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `.pdf किंवा .docx निवडा. PageMaker, InDesign, CorelDRAW किंवा Quark मधून आधी PDF तयार करा.`
+- **ja** 日本語 *(UNSIGNED)*: `.pdfか.docxを選んでください。PageMaker、InDesign、CorelDRAW、Quarkからは、先にPDFを書き出してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请选择 .pdf 或 .docx。如果来自 PageMaker、InDesign、CorelDRAW 或 Quark，请先导出 PDF。`
+
+### `oldfonts.app.no.font.h`
+
+- **en** (source, Claude's): That is a font, not a book
+- **es** Español *(UNSIGNED)*: `Eso es una fuente, no un libro`
+- **fr** Français *(UNSIGNED)*: `C’est une police, pas un livre`
+- **de** Deutsch *(UNSIGNED)*: `Das ist eine Schrift, kein Buch`
+- **it** Italiano *(UNSIGNED)*: `Quello è un carattere, non un libro`
+- **pt** Português *(UNSIGNED)*: `Isso é uma fonte, não um livro`
+- **nl** Nederlands *(UNSIGNED)*: `Dat is een lettertype, geen boek`
+- **pl** Polski *(UNSIGNED)*: `To czcionka, a nie książka`
+- **ru** Русский *(UNSIGNED)*: `Это шрифт, а не книга`
+- **tr** Türkçe *(UNSIGNED)*: `Bu bir yazı tipi, kitap değil`
+- **ar** العربية *(UNSIGNED)*: `هذا خط وليس كتابًا`
+- **hi** हिन्दी *(UNSIGNED)*: `यह फ़ॉन्ट है, किताब नहीं`
+- **mr** मराठी *(UNSIGNED)*: `हा फॉन्ट आहे, पुस्तक नाही`
+- **ja** 日本語 *(UNSIGNED)*: `それはフォントで、本ではありません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这是字体，不是书`
+
+### `oldfonts.app.no.font.p`
+
+- **en** (source, Claude's): Choose the book and its font file together.
+- **es** Español *(UNSIGNED)*: `Elige el libro y su archivo de fuente a la vez.`
+- **fr** Français *(UNSIGNED)*: `Choisissez ensemble le livre et le fichier de sa police.`
+- **de** Deutsch *(UNSIGNED)*: `Wählen Sie das Buch und seine Schriftdatei zusammen.`
+- **it** Italiano *(UNSIGNED)*: `Scegli insieme il libro e il file del suo carattere.`
+- **pt** Português *(UNSIGNED)*: `Escolha o livro e o ficheiro da fonte em conjunto.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies het boek en het lettertypebestand samen.`
+- **pl** Polski *(UNSIGNED)*: `Wybierz książkę razem z plikiem jej czcionki.`
+- **ru** Русский *(UNSIGNED)*: `Выберите книгу вместе с файлом её шрифта.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabı ve yazı tipi dosyasını birlikte seçin.`
+- **ar** العربية *(UNSIGNED)*: `اختر الكتاب وملف خطه معًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब और उसके फ़ॉन्ट की फ़ाइल एक साथ चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक आणि त्याच्या फॉन्टची फाइल एकत्र निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `本とそのフォントファイルを一緒に選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请同时选择书和它的字体文件。`
+
+### `oldfonts.app.no.broken.h`
+
+- **en** (source, Claude's): This file could not be opened
+- **es** Español *(UNSIGNED)*: `No se pudo abrir este archivo`
+- **fr** Français *(UNSIGNED)*: `Ce fichier n’a pas pu être ouvert`
+- **de** Deutsch *(UNSIGNED)*: `Diese Datei ließ sich nicht öffnen`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile aprire questo file`
+- **pt** Português *(UNSIGNED)*: `Não foi possível abrir este ficheiro`
+- **nl** Nederlands *(UNSIGNED)*: `Dit bestand kon niet worden geopend`
+- **pl** Polski *(UNSIGNED)*: `Tego pliku nie udało się otworzyć`
+- **ru** Русский *(UNSIGNED)*: `Этот файл не удалось открыть`
+- **tr** Türkçe *(UNSIGNED)*: `Bu dosya açılamadı`
+- **ar** العربية *(UNSIGNED)*: `تعذّر فتح هذا الملف`
+- **hi** हिन्दी *(UNSIGNED)*: `यह फ़ाइल नहीं खुल सकी`
+- **mr** मराठी *(UNSIGNED)*: `ही फाइल उघडता आली नाही`
+- **ja** 日本語 *(UNSIGNED)*: `このファイルを開けませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法打开此文件`
+
+### `oldfonts.app.no.broken.p`
+
+- **en** (source, Claude's): It seems damaged or incomplete. Save it again from the program that made it, and choose the new copy.
+- **es** Español *(UNSIGNED)*: `Parece dañado o incompleto. Guárdalo de nuevo desde el programa que lo hizo y elige la copia nueva.`
+- **fr** Français *(UNSIGNED)*: `Il semble endommagé ou incomplet. Enregistrez-le de nouveau depuis le programme d’origine et choisissez la nouvelle copie.`
+- **de** Deutsch *(UNSIGNED)*: `Sie scheint beschädigt oder unvollständig zu sein. Speichern Sie sie mit dem ursprünglichen Programm neu und wählen Sie die neue Kopie.`
+- **it** Italiano *(UNSIGNED)*: `Sembra danneggiato o incompleto. Salvalo di nuovo dal programma che l’ha creato e scegli la nuova copia.`
+- **pt** Português *(UNSIGNED)*: `Parece danificado ou incompleto. Guarde-o de novo a partir do programa que o criou e escolha a nova cópia.`
+- **nl** Nederlands *(UNSIGNED)*: `Het lijkt beschadigd of onvolledig. Bewaar het opnieuw vanuit het programma waarin het is gemaakt en kies de nieuwe kopie.`
+- **pl** Polski *(UNSIGNED)*: `Wygląda na uszkodzony lub niepełny. Zapisz go ponownie w programie, w którym powstał, i wybierz nową kopię.`
+- **ru** Русский *(UNSIGNED)*: `Похоже, он повреждён или неполон. Сохраните его заново в той программе, где он создан, и выберите новую копию.`
+- **tr** Türkçe *(UNSIGNED)*: `Bozuk ya da eksik görünüyor. Yapıldığı programdan yeniden kaydedin ve yeni kopyayı seçin.`
+- **ar** العربية *(UNSIGNED)*: `يبدو تالفًا أو ناقصًا. احفظه من جديد من البرنامج الذي صنعه، ثم اختر النسخة الجديدة.`
+- **hi** हिन्दी *(UNSIGNED)*: `लगता है फ़ाइल खराब या अधूरी है। जिस प्रोग्राम में बनी थी, उसी से दोबारा सहेजें और नई प्रति चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `ती खराब किंवा अपूर्ण दिसते. ज्या प्रोग्राममध्ये केली त्यातूनच पुन्हा जतन करा आणि नवी प्रत निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `壊れているか、途中で切れているようです。作成したソフトで保存し直し、新しいコピーを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `它似乎已损坏或不完整。请用原来的程序重新保存，再选择新的副本。`
+
+### `oldfonts.app.no.memory.h`
+
+- **en** (source, Claude's): The reading stopped before it was done
+- **es** Español *(UNSIGNED)*: `La lectura se detuvo antes de terminar`
+- **fr** Français *(UNSIGNED)*: `La lecture s’est arrêtée avant la fin`
+- **de** Deutsch *(UNSIGNED)*: `Das Lesen brach ab, bevor es fertig war`
+- **it** Italiano *(UNSIGNED)*: `La lettura si è fermata prima della fine`
+- **pt** Português *(UNSIGNED)*: `A leitura parou antes do fim`
+- **nl** Nederlands *(UNSIGNED)*: `Het lezen stopte voordat het klaar was`
+- **pl** Polski *(UNSIGNED)*: `Czytanie zatrzymało się przed końcem`
+- **ru** Русский *(UNSIGNED)*: `Чтение остановилось раньше времени`
+- **tr** Türkçe *(UNSIGNED)*: `Okuma bitmeden durdu`
+- **ar** العربية *(UNSIGNED)*: `توقفت القراءة قبل أن تنتهي`
+- **hi** हिन्दी *(UNSIGNED)*: `पढ़ना पूरा होने से पहले रुक गया`
+- **mr** मराठी *(UNSIGNED)*: `वाचन पूर्ण होण्याआधीच थांबले`
+- **ja** 日本語 *(UNSIGNED)*: `読み取りが途中で止まりました`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `读取在完成前停止了`
+
+### `oldfonts.app.no.memory.p`
+
+- **en** (source, Claude's): The browser most likely ran out of memory. Choose a PDF of one chapter, or try the book on a computer.
+- **es** Español *(UNSIGNED)*: `Lo más probable es que el navegador se quedara sin memoria. Elige un PDF de un solo capítulo o prueba el libro en un ordenador.`
+- **fr** Français *(UNSIGNED)*: `Le navigateur a sans doute manqué de mémoire. Choisissez un PDF d’un seul chapitre, ou essayez le livre sur un ordinateur.`
+- **de** Deutsch *(UNSIGNED)*: `Wahrscheinlich reichte der Speicher des Browsers nicht. Wählen Sie ein PDF mit einem Kapitel oder versuchen Sie das Buch an einem Computer.`
+- **it** Italiano *(UNSIGNED)*: `Probabilmente il browser ha esaurito la memoria. Scegli un PDF di un solo capitolo, o prova il libro su un computer.`
+- **pt** Português *(UNSIGNED)*: `O mais provável é o navegador ter ficado sem memória. Escolha um PDF de um só capítulo ou experimente o livro num computador.`
+- **nl** Nederlands *(UNSIGNED)*: `Waarschijnlijk had de browser te weinig geheugen. Kies een PDF van één hoofdstuk, of probeer het boek op een computer.`
+- **pl** Polski *(UNSIGNED)*: `Najpewniej przeglądarce zabrakło pamięci. Wybierz PDF z jednym rozdziałem albo spróbuj na komputerze.`
+- **ru** Русский *(UNSIGNED)*: `Скорее всего, браузеру не хватило памяти. Выберите PDF с одной главой или попробуйте книгу на компьютере.`
+- **tr** Türkçe *(UNSIGNED)*: `Büyük olasılıkla tarayıcının belleği yetmedi. Tek bölümlük bir PDF seçin ya da kitabı bir bilgisayarda deneyin.`
+- **ar** العربية *(UNSIGNED)*: `الأرجح أن ذاكرة المتصفح نفدت. اختر ملف PDF لفصل واحد، أو جرّب الكتاب على حاسوب.`
+- **hi** हिन्दी *(UNSIGNED)*: `शायद ब्राउज़र की मेमोरी कम पड़ गई। एक अध्याय की PDF चुनें, या किताब कंप्यूटर पर आज़माएँ।`
+- **mr** मराठी *(UNSIGNED)*: `बहुधा ब्राउझरची मेमरी कमी पडली. एका प्रकरणाची PDF निवडा, किंवा पुस्तक संगणकावर करून पाहा.`
+- **ja** 日本語 *(UNSIGNED)*: `おそらくブラウザーのメモリーが足りませんでした。1章だけのPDFを選ぶか、パソコンで試してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `很可能是浏览器内存不足。请选择只含一章的 PDF，或在电脑上试。`
+
+### `oldfonts.app.no.load.h`
+
+- **en** (source, Claude's): The reader did not load
+- **es** Español *(UNSIGNED)*: `El lector no se cargó`
+- **fr** Français *(UNSIGNED)*: `Le lecteur ne s’est pas chargé`
+- **de** Deutsch *(UNSIGNED)*: `Das Leseprogramm wurde nicht geladen`
+- **it** Italiano *(UNSIGNED)*: `Il lettore non si è caricato`
+- **pt** Português *(UNSIGNED)*: `O leitor não carregou`
+- **nl** Nederlands *(UNSIGNED)*: `De lezer is niet geladen`
+- **pl** Polski *(UNSIGNED)*: `Czytnik się nie wczytał`
+- **ru** Русский *(UNSIGNED)*: `Программа чтения не загрузилась`
+- **tr** Türkçe *(UNSIGNED)*: `Okuyucu yüklenmedi`
+- **ar** العربية *(UNSIGNED)*: `لم يُحمَّل القارئ`
+- **hi** हिन्दी *(UNSIGNED)*: `पढ़ने वाला हिस्सा लोड नहीं हुआ`
+- **mr** मराठी *(UNSIGNED)*: `वाचणारा भाग लोड झाला नाही`
+- **ja** 日本語 *(UNSIGNED)*: `読み取り機能が読み込まれませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `识读程序未能加载`
+
+### `oldfonts.app.no.load.p`
+
+- **en** (source, Claude's): Check the connection, then choose the file again.
+- **es** Español *(UNSIGNED)*: `Comprueba la conexión y elige el archivo de nuevo.`
+- **fr** Français *(UNSIGNED)*: `Vérifiez la connexion, puis choisissez de nouveau le fichier.`
+- **de** Deutsch *(UNSIGNED)*: `Prüfen Sie die Verbindung und wählen Sie die Datei erneut.`
+- **it** Italiano *(UNSIGNED)*: `Controlla la connessione, poi scegli di nuovo il file.`
+- **pt** Português *(UNSIGNED)*: `Verifique a ligação e escolha de novo o ficheiro.`
+- **nl** Nederlands *(UNSIGNED)*: `Controleer de verbinding en kies het bestand opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Sprawdź połączenie, a potem wybierz plik ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Проверьте соединение и выберите файл снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bağlantıyı denetleyin, sonra dosyayı yeniden seçin.`
+- **ar** العربية *(UNSIGNED)*: `تحقق من الاتصال، ثم اختر الملف من جديد.`
+- **hi** हिन्दी *(UNSIGNED)*: `कनेक्शन जाँचें, फिर फ़ाइल दोबारा चुनें।`
+- **mr** मराठी *(UNSIGNED)*: `कनेक्शन तपासा, मग फाइल पुन्हा निवडा.`
+- **ja** 日本語 *(UNSIGNED)*: `接続を確認し、もう一度ファイルを選んでください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请检查网络连接，然后重新选择文件。`
+
+## 89. The studio offers the book kept by /old-fonts (4 keys, new, 2026-12-26 — all 14 non-English packs UNSIGNED)
+
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/legacyfont.json`.
+
+### `legacy.bring.title`
+
+- **en** (source, Claude's): Bring in the book you rescued?
+- **es** Español *(UNSIGNED)*: `¿Traer el libro que rescataste?`
+- **fr** Français *(UNSIGNED)*: `Importer le livre que vous avez sauvé ?`
+- **de** Deutsch *(UNSIGNED)*: `Das gerettete Buch holen?`
+- **it** Italiano *(UNSIGNED)*: `Importare il libro che hai recuperato?`
+- **pt** Português *(UNSIGNED)*: `Trazer o livro que recuperou?`
+- **nl** Nederlands *(UNSIGNED)*: `Het geredde boek binnenhalen?`
+- **pl** Polski *(UNSIGNED)*: `Wczytać uratowaną książkę?`
+- **ru** Русский *(UNSIGNED)*: `Перенести спасённую книгу?`
+- **tr** Türkçe *(UNSIGNED)*: `Kurtardığınız kitap içeri alınsın mı?`
+- **ar** العربية *(UNSIGNED)*: `هل تريد إحضار الكتاب الذي أنقذته؟`
+- **hi** हिन्दी *(UNSIGNED)*: `बचाई हुई किताब ले आएँ?`
+- **mr** मराठी *(UNSIGNED)*: `वाचवलेले पुस्तक आत आणायचे?`
+- **ja** 日本語 *(UNSIGNED)*: `救い出した本を取り込みますか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `要导入您抢救出来的书吗？`
+
+### `legacy.bring.body`
+
+- **en** (source, Claude's): {name} is waiting in this browser, from the page for old fonts. Beuk reads it whole and lists the words to check. If you say no, the copy in this browser is deleted. Your own file is never touched.
+- **es** Español *(UNSIGNED)*: `{name} espera en este navegador, desde la página de fuentes antiguas. Beuk lo lee entero y enumera las palabras que hay que revisar. Si dices que no, se borra la copia de este navegador. Tu archivo no se toca.`
+- **fr** Français *(UNSIGNED)*: `{name} attend dans ce navigateur, depuis la page des anciennes polices. Beuk le lit en entier et dresse la liste des mots à vérifier. Si vous refusez, la copie de ce navigateur est supprimée. Votre fichier n’est jamais modifié.`
+- **de** Deutsch *(UNSIGNED)*: `{name} wartet in diesem Browser, von der Seite für alte Schriften. Beuk liest es ganz und listet die Wörter auf, die zu prüfen sind. Bei Nein wird die Kopie in diesem Browser gelöscht. Ihre eigene Datei bleibt unberührt.`
+- **it** Italiano *(UNSIGNED)*: `{name} aspetta in questo browser, dalla pagina dei vecchi caratteri. Beuk lo legge tutto ed elenca le parole da controllare. Se dici di no, la copia in questo browser viene eliminata. Il tuo file non viene toccato.`
+- **pt** Português *(UNSIGNED)*: `{name} espera neste navegador, vindo da página das fontes antigas. O Beuk lê o livro inteiro e lista as palavras a verificar. Se disser que não, a cópia neste navegador é apagada. O seu ficheiro não é alterado.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} wacht in deze browser, van de pagina voor oude lettertypen. Beuk leest het helemaal en somt de woorden op die je moet nakijken. Zeg je nee, dan wordt de kopie in deze browser gewist. Je eigen bestand blijft zoals het is.`
+- **pl** Polski *(UNSIGNED)*: `{name} czeka w tej przeglądarce, ze strony o starych czcionkach. Beuk przeczyta całość i wypisze słowa do sprawdzenia. Jeśli odmówisz, kopia w tej przeglądarce zostanie usunięta. Twój plik pozostaje nietknięty.`
+- **ru** Русский *(UNSIGNED)*: `{name} ждёт в этом браузере, со страницы о старых шрифтах. Beuk прочитает её целиком и перечислит слова для проверки. Если отказаться, копия в этом браузере будет удалена. Ваш файл не изменится.`
+- **tr** Türkçe *(UNSIGNED)*: `{name}, eski yazı tipleri sayfasından bu tarayıcıda bekliyor. Beuk tamamını okur ve denetlenecek sözcükleri listeler. Hayır derseniz bu tarayıcıdaki kopya silinir. Kendi dosyanıza dokunulmaz.`
+- **ar** العربية *(UNSIGNED)*: `{name} ينتظر في هذا المتصفح، من صفحة الخطوط القديمة. يقرؤه Beuk كاملًا ويسرد الكلمات التي ينبغي مراجعتها. إن رفضت تُحذف النسخة من هذا المتصفح. ملفك الأصلي لا يُمَسّ.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} पुराने फ़ॉन्ट वाले पेज से इस ब्राउज़र में रखी है। Beuk इसे पूरा पढ़ता है और जाँचने लायक शब्दों की सूची देता है। मना करने पर इस ब्राउज़र की प्रति मिटा दी जाती है। आपकी अपनी फ़ाइल जैसी है वैसी रहती है।`
+- **mr** मराठी *(UNSIGNED)*: `{name} जुन्या फॉन्टच्या पानावरून या ब्राउझरमध्ये ठेवलेले आहे. Beuk ते पूर्ण वाचतो आणि तपासायच्या शब्दांची यादी देतो. नाही म्हटल्यास या ब्राउझरमधील प्रत पुसली जाते. तुमची स्वतःची फाइल जशी आहे तशीच राहते.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}は、古いフォントのページからこのブラウザーに保存されています。Beukが全体を読み取り、確認が必要な単語を一覧にします。「いいえ」を選ぶと、このブラウザー内のコピーは削除されます。元のファイルはそのままです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 正在此浏览器中等待，它来自旧字体页面。Beuk 会通读全书，并列出需要核对的词。如果选择否，此浏览器中的副本将被删除。您自己的文件不受影响。`
+
+### `legacy.bring.yes`
+
+- **en** (source, Claude's): Bring it in
+- **es** Español *(UNSIGNED)*: `Traerlo`
+- **fr** Français *(UNSIGNED)*: `L’importer`
+- **de** Deutsch *(UNSIGNED)*: `Holen`
+- **it** Italiano *(UNSIGNED)*: `Importalo`
+- **pt** Português *(UNSIGNED)*: `Trazer`
+- **nl** Nederlands *(UNSIGNED)*: `Binnenhalen`
+- **pl** Polski *(UNSIGNED)*: `Wczytaj`
+- **ru** Русский *(UNSIGNED)*: `Перенести`
+- **tr** Türkçe *(UNSIGNED)*: `İçeri al`
+- **ar** العربية *(UNSIGNED)*: `أحضره`
+- **hi** हिन्दी *(UNSIGNED)*: `ले आएँ`
+- **mr** मराठी *(UNSIGNED)*: `आत आणा`
+- **ja** 日本語 *(UNSIGNED)*: `取り込む`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `导入`
+
+### `legacy.bring.no`
+
+- **en** (source, Claude's): No, delete the copy
+- **es** Español *(UNSIGNED)*: `No, borrar la copia`
+- **fr** Français *(UNSIGNED)*: `Non, supprimer la copie`
+- **de** Deutsch *(UNSIGNED)*: `Nein, Kopie löschen`
+- **it** Italiano *(UNSIGNED)*: `No, elimina la copia`
+- **pt** Português *(UNSIGNED)*: `Não, apagar a cópia`
+- **nl** Nederlands *(UNSIGNED)*: `Nee, kopie wissen`
+- **pl** Polski *(UNSIGNED)*: `Nie, usuń kopię`
+- **ru** Русский *(UNSIGNED)*: `Нет, удалить копию`
+- **tr** Türkçe *(UNSIGNED)*: `Hayır, kopyayı sil`
+- **ar** العربية *(UNSIGNED)*: `لا، احذف النسخة`
+- **hi** हिन्दी *(UNSIGNED)*: `नहीं, प्रति मिटा दें`
+- **mr** मराठी *(UNSIGNED)*: `नाही, प्रत पुसा`
+- **ja** 日本語 *(UNSIGNED)*: `いいえ、コピーを削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `否，删除副本`

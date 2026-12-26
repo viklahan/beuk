@@ -232,6 +232,18 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   Stays on the device; only the series Covenant document itself reaches
   the server, as the series Covenant save (client/index.html,
   BEUK:bible `bibleSeriesCachePut`).
+- **IndexedDB "beuk-bring"** (store "book"): only when someone on /old-fonts presses
+  "Bring the whole book into Beuk": the file they chose and any font files
+  added to it, kept on the device until the studio offers it (once the sign-up
+  form is closed, whether or not the visitor signed up).
+  Deleted when it is declined or when its import ends, also when that failed or
+  was cancelled (`bringOffer`, `bringDrop`), and after a day when /old-fonts
+  or the studio is next opened (no other page does it). When the browser has no room, neither half is
+  kept. Beside it the localStorage key `beuk.bring.v1`: the file's name and the time. The page itself sends
+  nothing (its CSP); the book reaches the server only by the studio's
+  ordinary import (client/old-fonts/old-fonts.js, studio/src/import/bring.ts).
+  The same press sets uiLang.v1 to the page's language when none was chosen
+  on this device.
 - **localStorage** (all prefixed `beuk.`): theme.v1, uiLang.v1,
   sidebar.v1, streak.v1, writelog.v1, dictSeen.v1, dictLocal.v1 ("on"
   when the writer turns on "Dictate on this device" in Project Settings;
