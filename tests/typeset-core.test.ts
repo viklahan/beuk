@@ -534,6 +534,11 @@ test('page breaking: before a page that cannot be filled, a short paragraph give
   const paged = paginate(items, { height: 10 * LH + 3, pitch: LH, verso: false }, DEFAULTS)!;
   assert.deepEqual([paged.pages[1].item, paged.pages[1].line], [1, 2], 'two stay, two go over');
   near(paged.pages[0].short, 3, 'and the hole is three lines, not five');
+  // a hole of twelve lines takes three of a paragraph whose last line calls a note of half a page
+  const calls = [para([5], [0]), para([1], [0]), para([5], [0])];
+  calls[2].variants[0].notes = [0, 0, 0, 0, 1];
+  const noted = paginate([...calls, para([30], [0])], { height: 18 * LH + 3, pitch: LH, verso: false, notes: { heights: [9 * LH], line: LH, sep: LH, cap: 9 * LH } }, DEFAULTS)!;
+  assert.deepEqual([noted.pages[1].item, noted.pages[1].line], [2, 3], 'three lines stay, though the note goes over');
   assert.ok(COST.deep > COST.few, 'what a line of depth costs, and two lines alone');
 });
 

@@ -647,7 +647,7 @@ var beukTypeset = (() => {
   };
   var deepest = 8;
   var EPS = 0.35;
-  var unfilled = (lines) => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines + COST.deep * Math.min(deepest, Math.max(0, lines - 1));
+  var unfilled = (lines) => COST.loose * Math.min(1, Math.max(0.2, lines) ** 2) + COST.hole * lines + COST.deep * (Math.min(deepest, Math.max(0, lines - 1)) + Math.max(0, lines - 1 - deepest) / 4);
   function paginate(items, setup, o) {
     const { height, pitch } = setup;
     const full = Math.floor((height + EPS) / pitch) * pitch;

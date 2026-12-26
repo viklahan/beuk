@@ -103,7 +103,7 @@ renderer's Chromium then writes its pages another way than the one this was meas
   single centred line) goes with two lines of what follows it. A wish, not a rule: never for a hole, an uneven pair or a
   stray line. Speech, and a name under a letter that closes on a comma, stay where they fall.
 - A page that cannot be filled (an ornament or a table that takes the lines above it along) is left as little short as may
-  be: a line of depth costs more than two lines of a paragraph alone, up to nine lines. Past that a hole is a hole.
+  be: a line of depth costs more than two lines of a paragraph alone, up to nine lines, and a quarter of that past them.
 - Facing pages end on the same line. Space is given at scene breaks, headings, figures; else both pages run a line short.
 
 Ragged text (Large Print, picture books, ragged themes) keeps its rag and is not hyphenated; it gets better breaks and
