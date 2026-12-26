@@ -35,7 +35,9 @@ everywhere: a skip states its reason; fake-green is forbidden.
   tools' Python tests (the Beuk editor and the importer), the blog desk's
   browser and Pillow tests (a skip there is a red), and the e2e
   groups (one job each; `wave6` left out while red on main). CI reports the typing p95 (`BEUK_E2E_P95=report`); the Legion
-  gates it. The Legion queue stays for local work. See docs/ENGINEERING.md, "CI on
+  gates it. A pull request or merge that touches only public pages, content or docs
+  skips the studio and e2e jobs (`tools/ci/scope.mjs`; unknown files mean a
+  full run). The Legion queue stays for local work. See docs/ENGINEERING.md, "CI on
   GitHub (Linux)".
 
 ## The page's own self-checks — neither suite runs them

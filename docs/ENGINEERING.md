@@ -5313,10 +5313,26 @@ runners (standard runners only; larger runners are billed even on a public
 repo) on every pull request, on every push to `main`, and by hand
 (workflow_dispatch). The jobs run in parallel:
 
+- **what changed** (`tools/ci/scope.mjs`, V, 2026-12-26): a pull request
+  or merge that touches only public pages, their words, content, docs or server
+  tests skips the studio suite, its typecheck, the page self-checks and
+  e2e; one that touches the account page runs only the e2e group that
+  opens it. Any file the script does not know means a full run, and so does
+  a run by hand. A run on `main` is never cancelled by the next push, so
+  each merge is judged by its own files. The run's summary says which it was and why;
+  `node tools/ci/scope.mjs <file>...` says it beforehand.
+
 - **server tests**: `npm ci`, then plain `npm test` (node's default
   concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
   cap). Both scripts carry `--no-wasm-code-gc`: see "Node 24's wasm crash
   and `--no-wasm-code-gc`" above.
+- **renderer image**: `docker compose build renderer`, then the container as
+  the tools overlay runs it (internal network, read-only disk, memory limit),
+  then `tools/ci/renderer-image-check.mjs` inside it: a book with a chapter in
+  each script the image has a face for must come back as a PDF, every section
+  set by the engine and every face from `fonts.lock`. The other jobs run the
+  renderer's code on Playwright's browser, never the image itself. It runs on
+  every pull request; the same command checks a freshly built image on the box.
 - **studio suite**: `npm ci` at the root (studio tests import server code),
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
