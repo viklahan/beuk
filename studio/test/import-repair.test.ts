@@ -104,10 +104,11 @@ describe('the import repair: a manuscript with no styles at all', () => {
     /* the report is the same too, but for the one thing the module adds: the card's offer to repair */
     expect(supplied.rep.items.map((i) => i.kind).filter((k) => k !== 'repairOffer')).toEqual(without.rep.items.map((i) => i.kind));
     expect(without.rep.items.some((i) => i.kind === 'repairOffer')).toBe(false);
-    /* and what that is today (work order §1): fewer chapters than the file's thirty, no parts */
+    /* and what that is today (work order §1): fewer chapters than the file's thirty. Its three Parts are read since 2026-12-26, when
+       "PART ONE: …" on a plain line became a Part (import-careless-headings.test.ts); until then they were lines of text, and this pin said 0. */
     const chapters = without.secs.filter((s) => s.type === 'chapter');
     expect(chapters.length).toBeLessThan(30);
-    expect(without.secs.filter((s) => s.type === 'part')).toHaveLength(0);
+    expect(without.secs.filter((s) => s.type === 'part').map((s) => [s.number, s.title])).toEqual([['ONE', 'THE BREAKWATER'], ['II', 'THE CUSTOMS LEDGER'], ['three', 'open water']]);
   }, 120_000);
 
   it('nobody asked: the plain import repairs it by itself, says so, and gives the way back (V, 2026-12-22: "we fix it right away")', async () => {
