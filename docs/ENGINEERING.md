@@ -5338,6 +5338,8 @@ repo) on every pull request, on every push to `main`, and by hand
   out of both package.json files. Until 2026-12-20 these 15 never ran in
   CI. A skip here would be fake-green, so the job fails unless the TAP
   summary says `# skipped 0`.
+  Its last step runs `tests/old-fonts-browser.test.ts`, the page /old-fonts,
+  under the same rule.
 - **typesetting engine (browser)**: `tests/typeset-renderer.test.ts` and
   `tests/typeset-bidi.test.ts`, which need Chromium and the renderer's own
   packages (`npm ci` in `deploy/renderer`) and condition-skip in the server

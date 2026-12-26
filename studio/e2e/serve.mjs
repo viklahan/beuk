@@ -19,6 +19,7 @@
                           (Account hardening, task 4: and /account*, the account page, its confirm pages, account.js
                           and account.css, as Caddy proxies /account*. The Caddyfile's headers are its "?" defaults
                           there: whatever the app sets itself wins.)
+                          (And /old-fonts*, as Caddy's @oldfonts: tests/old-fonts-browser.test.ts.)
                           (Agora Part 1: and /agora/*, plus the `/agora/ws` WebSocket upgrade when
                           `app.locals.agoraHub` is present, with `appBaseUrl` set to the bound origin.)
 
@@ -139,6 +140,8 @@ export async function startServer({ repo, port = 0, api = false, apiConfig = {} 
     // account hardening (task 4): the account page is the app's (Caddy's handle /account*); the default headers stay
     // set, and the app's own setHeader replaces any it sends (the Caddyfile's "header ?Name" semantics)
     if ((p === '/account' || p.startsWith('/account/')) && shelf) return shelf.app(req, res);
+    // the page for books in old Indian fonts, the same way (Caddy's handle @oldfonts)
+    if ((p === '/old-fonts' || p.startsWith('/old-fonts/')) && shelf) return shelf.app(req, res);
     if (p.startsWith('/api/')) {
       res.statusCode = 404;
       res.setHeader('Content-Type', 'application/json');
