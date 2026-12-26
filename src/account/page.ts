@@ -59,7 +59,7 @@ function foldedList(rows: string[], more: (n: number) => string): string {
         </details>`;
 }
 
-export function portalChrome(config: Config, title: string, body: string, opts: { signedIn: boolean; script?: boolean; aiKey?: boolean; lang?: string }): string {
+export function portalChrome(config: Config, title: string, body: string, opts: { signedIn: boolean; script?: boolean; aiKey?: boolean; wide?: boolean; lang?: string }): string {
   const lang = opts.lang ?? 'en';
   return `<!doctype html>
 <html ${htmlLangAttrs(lang)}>
@@ -76,7 +76,7 @@ export function portalChrome(config: Config, title: string, body: string, opts: 
     <link rel="stylesheet" href="${assetHref('/help/warmth.css')}" />
     <link rel="stylesheet" href="${assetHref('/account/account.css')}" />
   </head>
-  <body>
+  <body${opts.wide ? ' class="portal-wide"' : ''}>
     <header class="site-head">
       <a class="wordmark" href="${SITE_HOME_HREF}">beuk</a>
       <span class="subbrand">${esc(BRAND_SUBLINE)}</span>
@@ -112,6 +112,14 @@ export function helpSection(config: Config, lang = 'en'): string {
         <p>${t(lang, 'account.help.bodyHtml')}${write}</p>
       </section>`;
 }
+
+/** The owner's own card on the account page: the way to the invite page, which nothing else links to. Admins only. */
+const ownerSection = (lang: string) => `
+
+      <section class="portal-card" id="owner" aria-labelledby="owner-h">
+        <h2 id="owner-h">${escText(t(lang, 'account.owner.heading'))}</h2>
+        <p><a href="/account/invite">${escText(t(lang, 'account.owner.invite'))}</a></p>
+      </section>`;
 
 export function signedOutPage(config: Config, lang = 'en'): string {
   const body = `      <p class="kicker">${escText(t(lang, 'account.kicker'))}</p>
@@ -205,6 +213,8 @@ export interface PortalPageOpts {
   twoStep?: TwoStepStatus;
   /** The page's language (pickLang); English when absent. */
   lang?: string;
+  /** The signed-in writer is Beuk's owner (users.is_admin): the page links the owner's tools. */
+  admin?: boolean;
 }
 
 /** The recovery codes, shown once: after turning two-step on, and after
@@ -426,7 +436,7 @@ export function accountPage(config: Config, o: AccountOverview, plan: AccountPla
         <h2 id="data-h">${escText(t(lang, 'account.data.heading'))}</h2>
         <p>${escText(t(lang, 'account.data.body'))}</p>
         <p><a class="portal-button" href="/api/account/export" download data-export>${escText(t(lang, 'account.data.download'))}</a></p>
-      </section>
+      </section>${opts.admin ? ownerSection(lang) : ''}
 
       ${helpSection(config, lang)}
 

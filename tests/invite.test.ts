@@ -52,17 +52,77 @@ async function getHtml(client: Client, base: string, p: string): Promise<{ statu
   return { status: res.status, text: await res.text() };
 }
 
-test('GET /account/invite: an admin sees the send form; everyone else gets 404', async () => {
+test('GET /account/invite: an admin sees the form; everyone else is told why it is closed', async () => {
   const { server, admin, alice, anon } = await setup();
   try {
     const seen = await getHtml(admin, server.base, '/account/invite');
     assert.equal(seen.status, 200);
     assert.match(seen.text, /name="name"/);
     assert.match(seen.text, /name="email"/);
-    assert.match(seen.text, /Send/i);
+    assert.match(seen.text, /beuk@example\.com/, 'says who the invite comes from');
+    assert.doesNotMatch(seen.text, /data-mail-off/);
 
-    assert.equal((await getHtml(alice, server.base, '/account/invite')).status, 404);
-    assert.equal((await getHtml(anon, server.base, '/account/invite')).status, 404);
+    const writer = await getHtml(alice, server.base, '/account/invite');
+    assert.equal(writer.status, 403);
+    assert.match(writer.text, /alice@example\.com/, 'names the account that is signed in');
+    const out = await getHtml(anon, server.base, '/account/invite');
+    assert.equal(out.status, 401);
+    assert.match(out.text, /href="\/studio\?signin&amp;then=invite"/, 'the way in, and back');
+    for (const page of [writer, out]) assert.doesNotMatch(page.text, /invite-form/, 'no form for anyone else');
+  } finally {
+    await server.close();
+  }
+});
+
+test('/account links the invite page for an admin only', async () => {
+  const { server, admin, alice, anon } = await setup();
+  try {
+    assert.match((await getHtml(admin, server.base, '/account')).text, /href="\/account\/invite"/);
+    assert.doesNotMatch((await getHtml(alice, server.base, '/account')).text, /account\/invite/);
+    assert.doesNotMatch((await getHtml(anon, server.base, '/account')).text, /account\/invite/);
+  } finally {
+    await server.close();
+  }
+});
+
+test('GET /account/invite: with email not set up the page says so and cannot send', async () => {
+  const db = await createTestDb();
+  const server = await startTestServer(db);
+  try {
+    const admin = new Client(server.base);
+    await registerUser(admin, ADMIN);
+    await setAdmin(db, ADMIN, true);
+    const page = await getHtml(admin, server.base, '/account/invite');
+    assert.match(page.text, /data-mail-off/);
+    assert.match(page.text, /data-send disabled/);
+  } finally {
+    await server.close();
+  }
+});
+
+test('POST /api/invite/preview: the longest note renders, escaped, for an admin only', async () => {
+  const { server, admin, alice, anon, mailer } = await setup();
+  try {
+    // Devanagari: in an address this note would be 18,000 characters, past what Node accepts in a request's headers.
+    const res = await admin.post('/api/invite/preview', { name: 'Myra <M>', message: 'न'.repeat(1990) + '<b>' });
+    assert.equal(res.status, 200);
+    assert.match(res.body.html, /Hey Myra/);
+    assert.match(res.body.html, /न&lt;b&gt;/);
+    assert.equal((await alice.post('/api/invite/preview', { name: 'X' })).status, 404);
+    assert.equal((await anon.post('/api/invite/preview', { name: 'X' })).status, 404);
+    assert.equal(invitesSent(mailer).length, 0);
+  } finally {
+    await server.close();
+  }
+});
+
+test('POST /api/invite: "send it to me first" goes to the admin, whatever address the form holds', async () => {
+  const { server, admin, mailer } = await setup();
+  try {
+    const res = await admin.post('/api/invite', { name: 'Marcus', email: 'marcus@example.com', toMe: true });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.sent, ADMIN);
+    assert.deepEqual(invitesSent(mailer).map((m) => m.to), [ADMIN]);
   } finally {
     await server.close();
   }

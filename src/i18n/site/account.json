@@ -163,7 +163,9 @@
       "account.deleted.heading": "Your account is deleted",
       "account.deleted.lede": "Your account and everything on it are gone from this server. Books on your devices are still there in the studio.",
       "account.deleted.subLeft": "The subscription that was on this account couldn’t be cancelled from here, so it is still running at Stripe. The person who runs this server can see it and cancel it by hand.",
-      "account.deleted.contactHtml": "To make sure, write to <a href=\"mailto:{email}\">{email}</a>."
+      "account.deleted.contactHtml": "To make sure, write to <a href=\"mailto:{email}\">{email}</a>.",
+      "account.owner.heading": "Owner’s tools",
+      "account.owner.invite": "Invite a founding reader"
     }
   },
   "notes": {
