@@ -16,7 +16,10 @@ export const DOOR_BOOK = /^[0-9a-f-]{36}$/i;
 
 /** ?then=<name> beside ?signin or ?signup: where the writer was going when they were asked to sign in. A name from this
  *  list, never an address, so a link can't use Beuk's sign-in to send anyone elsewhere. */
-const RETURNS: ReadonlyMap<string, string> = new Map([['ai-key', '/account#ai-key']]);
+const RETURNS: ReadonlyMap<string, string> = new Map([
+  ['ai-key', '/account#ai-key'],
+  ['invite', '/account/invite'],
+]);
 let returnTo: string | null = null;
 /** The page to go on to after signing in, once: asking for it forgets it. */
 export function takeDoorReturn(): string | null {

@@ -74,7 +74,7 @@ test('fonts.css + fonts-help.css + fonts-scripts.css + fonts-display.css + fonts
 
 test('every font family directory carries its SIL OFL 1.1 licence', () => {
   const dirs = readdirSync(FONTS).filter((d) => statSync(path.join(FONTS, d)).isDirectory());
-  assert.equal(dirs.length, 37); // 22 Latin/Greek/Cyrillic families + 11 script faces (Amiri, Noto Serif Devanagari, since 2026-11-28 the eight Indic Noto Serif faces, and Noto Nastaliq Urdu) + 3 display faces + Old Standard TT (Beuk Weekly)
+  assert.equal(dirs.length, 39); // 22 Latin/Greek/Cyrillic families + 13 script faces (Amiri, Noto Serif Devanagari, since 2026-11-28 the eight Indic Noto Serif faces and Noto Nastaliq Urdu, since 2026-12-25 Noto Sans Meetei Mayek and Noto Sans Ol Chiki) + 3 display faces + Old Standard TT (Beuk Weekly)
   for (const d of dirs) {
     const lic = path.join(FONTS, d, 'OFL.txt');
     assert.ok(existsSync(lic), `${d}/OFL.txt`);

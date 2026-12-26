@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -35214,3 +35215,979 @@ V, 2026-12-22, on an import that put a whole book in its Preface: "such blatant 
 - **mr** मराठी *(UNSIGNED)*: `या EPUB च्या यादीतील {n} पाने फाइलमध्ये नाहीत, त्यामुळे त्यांचे शब्द तुमच्या पुस्तकात नाहीत`
 - **ja** 日本語 *(UNSIGNED)*: `このEPUBが挙げている{n}ページがファイルになく、その言葉は本に入っていません`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `此 EPUB 列出的 {n} 个页面不在文件中，因此其中的文字不在您的书里`
+
+## 84. Fine typesetting: the switch, the page count, what the previews and a finished PDF say (24 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+The setting that sets a book the old way again, where the page count comes from, and where a page on screen may differ from the PDF. All 14 translations are drafts by Claude; no native speaker has read them.
+
+### `ft.title`
+
+- **en** (source): Fine typesetting
+- **es** Español *(UNSIGNED)*: `Composición fina`
+- **fr** Français *(UNSIGNED)*: `Composition fine`
+- **de** Deutsch *(UNSIGNED)*: `Feinsatz`
+- **it** Italiano *(UNSIGNED)*: `Composizione fine`
+- **pt** Português *(UNSIGNED)*: `Composição fina`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk`
+- **pl** Polski *(UNSIGNED)*: `Staranny skład`
+- **ru** Русский *(UNSIGNED)*: `Тонкая вёрстка`
+- **tr** Türkçe *(UNSIGNED)*: `İnce dizgi`
+- **ar** العربية *(UNSIGNED)*: `تنضيد دقيق`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणी`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `精细排版`
+
+### `ft.desc`
+
+- **en** (source): Sets each paragraph as a whole: even word spaces, fewer divided words, facing pages that end level. It can change the page count. Turned off, this book is set the way Beuk set it before.
+- **es** Español *(UNSIGNED)*: `Compone cada párrafo como un todo: espacios uniformes entre palabras, menos palabras partidas y páginas enfrentadas que terminan a la misma altura. Puede cambiar el número de páginas. Desactivada, este libro se compone como Beuk lo hacía antes.`
+- **fr** Français *(UNSIGNED)*: `Compose chaque paragraphe comme un tout : espaces réguliers entre les mots, moins de mots coupés, pages en regard qui finissent à la même hauteur. Le nombre de pages peut changer. Désactivée, ce livre est composé comme Beuk le faisait avant.`
+- **de** Deutsch *(UNSIGNED)*: `Setzt jeden Absatz als Ganzes: gleichmäßige Wortabstände, weniger getrennte Wörter, gegenüberliegende Seiten, die auf gleicher Höhe enden. Die Seitenzahl kann sich ändern. Ausgeschaltet wird dieses Buch so gesetzt, wie Beuk es früher getan hat.`
+- **it** Italiano *(UNSIGNED)*: `Compone ogni paragrafo nel suo insieme: spazi regolari tra le parole, meno parole divise, pagine affiancate che finiscono alla stessa altezza. Il numero di pagine può cambiare. Se disattivata, questo libro viene composto come Beuk faceva prima.`
+- **pt** Português *(UNSIGNED)*: `Compõe cada parágrafo como um todo: espaços regulares entre palavras, menos palavras divididas e páginas opostas que terminam à mesma altura. O número de páginas pode mudar. Desativada, este livro é composto como o Beuk fazia antes.`
+- **nl** Nederlands *(UNSIGNED)*: `Zet elke alinea als één geheel: gelijkmatige woordspaties, minder afgebroken woorden en tegenover elkaar liggende pagina’s die op gelijke hoogte eindigen. Het aantal pagina’s kan veranderen. Uitgeschakeld wordt dit boek gezet zoals Beuk dat eerder deed.`
+- **pl** Polski *(UNSIGNED)*: `Składa każdy akapit jako całość: równe odstępy między wyrazami, mniej podzielonych słów, sąsiednie strony kończące się na tej samej wysokości. Liczba stron może się zmienić. Po wyłączeniu książka jest składana tak, jak Beuk robił to wcześniej.`
+- **ru** Русский *(UNSIGNED)*: `Верстает каждый абзац целиком: ровные пробелы между словами, меньше переносов, соседние страницы заканчиваются на одной высоте. Число страниц может измениться. Если выключить, книга верстается так, как Beuk делал это раньше.`
+- **tr** Türkçe *(UNSIGNED)*: `Her paragrafı bir bütün olarak dizer: eşit sözcük aralıkları, daha az bölünen sözcük, aynı hizada biten karşılıklı sayfalar. Sayfa sayısı değişebilir. Kapatıldığında bu kitap Beuk’un önceden dizdiği gibi dizilir.`
+- **ar** العربية *(UNSIGNED)*: `ينضّد كل فقرة ككل: مسافات متساوية بين الكلمات، وكلمات مقسومة أقل، وصفحات متقابلة تنتهي على الارتفاع نفسه. قد يتغيّر عدد الصفحات. عند إيقافه يُنضَّد هذا الكتاب كما كان Beuk يفعل سابقًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `हर पैराग्राफ़ को एक साथ सेट करती है: शब्दों के बीच बराबर जगह, कम टूटे शब्द, और आमने-सामने के पन्ने एक ही ऊँचाई पर खत्म। पन्नों की संख्या बदल सकती है। बंद करने पर यह किताब वैसे ही सेट होती है जैसे Beuk पहले करता था।`
+- **mr** मराठी *(UNSIGNED)*: `प्रत्येक परिच्छेद एकसंध जुळवते: शब्दांमध्ये समान जागा, कमी तुटलेले शब्द आणि समोरासमोरची पाने एकाच उंचीवर संपतात. पानांची संख्या बदलू शकते. बंद केल्यास हे पुस्तक Beuk पूर्वी जसे जुळवत असे तसेच जुळवले जाते.`
+- **ja** 日本語 *(UNSIGNED)*: `段落全体を一度に組みます。単語の間隔がそろい、行末で分かれる単語が減り、見開きの両ページが同じ高さで終わります。ページ数が変わることがあります。オフにすると、この本は以前の Beuk の組み方になります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `把每个段落作为整体来排：词距均匀，断开的单词更少，左右两页底部对齐。页数可能会变。关闭后，本书按 Beuk 以前的方式排版。`
+
+### `ft.aria`
+
+- **en** (source): Toggle fine typesetting
+- **es** Español *(UNSIGNED)*: `Activar o desactivar la composición fina`
+- **fr** Français *(UNSIGNED)*: `Activer ou désactiver la composition fine`
+- **de** Deutsch *(UNSIGNED)*: `Feinsatz ein- oder ausschalten`
+- **it** Italiano *(UNSIGNED)*: `Attiva o disattiva la composizione fine`
+- **pt** Português *(UNSIGNED)*: `Ativar ou desativar a composição fina`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk aan- of uitzetten`
+- **pl** Polski *(UNSIGNED)*: `Włącz lub wyłącz staranny skład`
+- **ru** Русский *(UNSIGNED)*: `Включить или выключить тонкую вёрстку`
+- **tr** Türkçe *(UNSIGNED)*: `İnce dizgiyi aç veya kapat`
+- **ar** العربية *(UNSIGNED)*: `تشغيل التنضيد الدقيق أو إيقافه`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग चालू या बंद करें`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणी चालू किंवा बंद करा`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版のオン／オフ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `开启或关闭精细排版`
+
+### `ft.count`
+
+- **en** (source): The PDF has {n} pages.
+- **es** Español *(UNSIGNED)*: `El PDF tiene {n} páginas.`
+- **fr** Français *(UNSIGNED)*: `Le PDF compte {n} pages.`
+- **de** Deutsch *(UNSIGNED)*: `Das PDF hat {n} Seiten.`
+- **it** Italiano *(UNSIGNED)*: `Il PDF ha {n} pagine.`
+- **pt** Português *(UNSIGNED)*: `O PDF tem {n} páginas.`
+- **nl** Nederlands *(UNSIGNED)*: `De pdf heeft {n} pagina’s.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron w pliku PDF: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Страниц в PDF: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `PDF {n} sayfa.`
+- **ar** العربية *(UNSIGNED)*: `عدد صفحات ملف PDF: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `PDF में {n} पन्ने हैं।`
+- **mr** मराठी *(UNSIGNED)*: `PDF मध्ये {n} पाने आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `PDF は {n} ページです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `PDF 共 {n} 页。`
+
+### `ft.moved`
+
+- **en** (source): The last PDF of this book had {was} pages. This one has {now}. The spine follows the page count, so make the cover again before you upload.
+- **es** Español *(UNSIGNED)*: `El último PDF de este libro tenía {was} páginas. Este tiene {now}. El lomo depende del número de páginas, así que vuelve a hacer la cubierta antes de subirla.`
+- **fr** Français *(UNSIGNED)*: `Le dernier PDF de ce livre comptait {was} pages. Celui-ci en compte {now}. Le dos dépend du nombre de pages : refaites la couverture avant de l’envoyer.`
+- **de** Deutsch *(UNSIGNED)*: `Das letzte PDF dieses Buches hatte {was} Seiten. Dieses hat {now}. Der Buchrücken richtet sich nach der Seitenzahl, erstellen Sie den Umschlag also neu, bevor Sie ihn hochladen.`
+- **it** Italiano *(UNSIGNED)*: `L’ultimo PDF di questo libro aveva {was} pagine. Questo ne ha {now}. Il dorso dipende dal numero di pagine, quindi rifai la copertina prima di caricarla.`
+- **pt** Português *(UNSIGNED)*: `O último PDF deste livro tinha {was} páginas. Este tem {now}. A lombada depende do número de páginas, por isso volte a fazer a capa antes de a enviar.`
+- **nl** Nederlands *(UNSIGNED)*: `De vorige pdf van dit boek had {was} pagina’s. Deze heeft er {now}. De rug volgt het aantal pagina’s, dus maak het omslag opnieuw voordat u het uploadt.`
+- **pl** Polski *(UNSIGNED)*: `Ostatni PDF tej książki miał stron: {was}. Ten ma: {now}. Grzbiet zależy od liczby stron, więc przed przesłaniem przygotuj okładkę ponownie.`
+- **ru** Русский *(UNSIGNED)*: `В прошлом PDF этой книги было страниц: {was}. В этом: {now}. Корешок зависит от числа страниц, поэтому сделайте обложку заново, прежде чем загружать её.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitabın son PDF’i {was} sayfaydı. Bu {now} sayfa. Sırt genişliği sayfa sayısına bağlıdır, bu yüzden yüklemeden önce kapağı yeniden yapın.`
+- **ar** العربية *(UNSIGNED)*: `كان عدد صفحات آخر ملف PDF لهذا الكتاب {was}. وهو الآن {now}. يتبع عرضُ الكعب عددَ الصفحات، فأعد إنشاء الغلاف قبل الرفع.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब की पिछली PDF में {was} पन्ने थे। इसमें {now} हैं। स्पाइन पन्नों की संख्या पर चलती है, इसलिए अपलोड करने से पहले कवर दोबारा बनाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकाच्या मागील PDF मध्ये {was} पाने होती. यात {now} आहेत. कणा पानांच्या संख्येवर ठरतो, म्हणून अपलोड करण्यापूर्वी मुखपृष्ठ पुन्हा बनवा.`
+- **ja** 日本語 *(UNSIGNED)*: `この本の前回の PDF は {was} ページでした。今回は {now} ページです。背幅はページ数で決まるため、アップロードする前に表紙を作り直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书上一个 PDF 有 {was} 页，这一个有 {now} 页。书脊宽度取决于页数，请重新制作封面后再上传。`
+
+### `ft.left`
+
+- **en** (source): Set the old way: {list}.
+- **es** Español *(UNSIGNED)*: `Compuesto a la manera anterior: {list}.`
+- **fr** Français *(UNSIGNED)*: `Composé à l’ancienne manière : {list}.`
+- **de** Deutsch *(UNSIGNED)*: `Auf die alte Weise gesetzt: {list}.`
+- **it** Italiano *(UNSIGNED)*: `Composto alla vecchia maniera: {list}.`
+- **pt** Português *(UNSIGNED)*: `Composto à maneira antiga: {list}.`
+- **nl** Nederlands *(UNSIGNED)*: `Op de oude manier gezet: {list}.`
+- **pl** Polski *(UNSIGNED)*: `Złożone po staremu: {list}.`
+- **ru** Русский *(UNSIGNED)*: `Свёрстано по-старому: {list}.`
+- **tr** Türkçe *(UNSIGNED)*: `Eski yöntemle dizildi: {list}.`
+- **ar** العربية *(UNSIGNED)*: `نُضِّد بالطريقة القديمة: {list}.`
+- **hi** हिन्दी *(UNSIGNED)*: `पुराने तरीके से सेट: {list}।`
+- **mr** मराठी *(UNSIGNED)*: `जुन्या पद्धतीने जुळवले: {list}.`
+- **ja** 日本語 *(UNSIGNED)*: `以前の方法で組みました：{list}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按旧方式排版：{list}。`
+
+### `ft.off`
+
+- **en** (source): This book was set the old way: {why}.
+- **es** Español *(UNSIGNED)*: `Este libro se compuso a la manera anterior: {why}.`
+- **fr** Français *(UNSIGNED)*: `Ce livre a été composé à l’ancienne manière : {why}.`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Buch wurde auf die alte Weise gesetzt: {why}.`
+- **it** Italiano *(UNSIGNED)*: `Questo libro è stato composto alla vecchia maniera: {why}.`
+- **pt** Português *(UNSIGNED)*: `Este livro foi composto à maneira antiga: {why}.`
+- **nl** Nederlands *(UNSIGNED)*: `Dit boek is op de oude manier gezet: {why}.`
+- **pl** Polski *(UNSIGNED)*: `Ta książka została złożona po staremu: {why}.`
+- **ru** Русский *(UNSIGNED)*: `Эта книга свёрстана по-старому: {why}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitap eski yöntemle dizildi: {why}.`
+- **ar** العربية *(UNSIGNED)*: `نُضِّد هذا الكتاب بالطريقة القديمة: {why}.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह किताब पुराने तरीके से सेट हुई: {why}।`
+- **mr** मराठी *(UNSIGNED)*: `हे पुस्तक जुन्या पद्धतीने जुळवले: {why}.`
+- **ja** 日本語 *(UNSIGNED)*: `この本は以前の方法で組みました：{why}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书按旧方式排版：{why}。`
+
+### `ft.undivided`
+
+- **en** (source): No word is divided at the end of a line: Beuk does not have the rules for this language yet.
+- **es** Español *(UNSIGNED)*: `Ninguna palabra se divide al final de la línea: Beuk aún no tiene las reglas de este idioma.`
+- **fr** Français *(UNSIGNED)*: `Aucun mot n’est coupé en fin de ligne : Beuk n’a pas encore les règles de cette langue.`
+- **de** Deutsch *(UNSIGNED)*: `Am Zeilenende wird kein Wort getrennt: Für diese Sprache hat Beuk die Regeln noch nicht.`
+- **it** Italiano *(UNSIGNED)*: `Nessuna parola viene divisa a fine riga: Beuk non ha ancora le regole di questa lingua.`
+- **pt** Português *(UNSIGNED)*: `Nenhuma palavra é dividida no fim da linha: o Beuk ainda não tem as regras deste idioma.`
+- **nl** Nederlands *(UNSIGNED)*: `Er wordt geen woord afgebroken aan het eind van een regel: Beuk heeft de regels voor deze taal nog niet.`
+- **pl** Polski *(UNSIGNED)*: `Żaden wyraz nie jest dzielony na końcu wiersza: Beuk nie ma jeszcze reguł dla tego języka.`
+- **ru** Русский *(UNSIGNED)*: `Слова в конце строки не переносятся: для этого языка у Beuk пока нет правил.`
+- **tr** Türkçe *(UNSIGNED)*: `Satır sonunda hiçbir sözcük bölünmez: Beuk’ta bu dilin kuralları henüz yok.`
+- **ar** العربية *(UNSIGNED)*: `لا تُقسَّم أي كلمة في آخر السطر: ليست لدى Beuk قواعد هذه اللغة بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `पंक्ति के अंत में कोई शब्द नहीं तोड़ा जाता: इस भाषा के नियम Beuk के पास अभी नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ओळीच्या शेवटी कोणताही शब्द तोडला जात नाही: या भाषेचे नियम Beuk कडे अजून नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `行末で単語を分割しません。この言語の規則が Beuk にはまだありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `行末不拆分单词：Beuk 尚无该语言的规则。`
+
+### `ft.why.lang`
+
+- **en** (source): fine typesetting does not cover this language yet
+- **es** Español *(UNSIGNED)*: `la composición fina aún no cubre este idioma`
+- **fr** Français *(UNSIGNED)*: `la composition fine ne prend pas encore en charge cette langue`
+- **de** Deutsch *(UNSIGNED)*: `der Feinsatz deckt diese Sprache noch nicht ab`
+- **it** Italiano *(UNSIGNED)*: `la composizione fine non copre ancora questa lingua`
+- **pt** Português *(UNSIGNED)*: `a composição fina ainda não abrange este idioma`
+- **nl** Nederlands *(UNSIGNED)*: `fijn zetwerk ondersteunt deze taal nog niet`
+- **pl** Polski *(UNSIGNED)*: `staranny skład nie obsługuje jeszcze tego języka`
+- **ru** Русский *(UNSIGNED)*: `тонкая вёрстка пока не поддерживает этот язык`
+- **tr** Türkçe *(UNSIGNED)*: `ince dizgi bu dili henüz kapsamıyor`
+- **ar** العربية *(UNSIGNED)*: `لا يشمل التنضيد الدقيق هذه اللغة بعد`
+- **hi** हिन्दी *(UNSIGNED)*: `बारीक टाइपसेटिंग में यह भाषा अभी शामिल नहीं है`
+- **mr** मराठी *(UNSIGNED)*: `सूक्ष्म अक्षरजुळणीत ही भाषा अजून नाही`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版はこの言語にまだ対応していません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `精细排版尚不支持这种语言`
+
+### `ft.why.wide`
+
+- **en** (source): something in it is wider than the page
+- **es** Español *(UNSIGNED)*: `algo en él es más ancho que la página`
+- **fr** Français *(UNSIGNED)*: `un élément est plus large que la page`
+- **de** Deutsch *(UNSIGNED)*: `etwas darin ist breiter als die Seite`
+- **it** Italiano *(UNSIGNED)*: `qualcosa al suo interno è più largo della pagina`
+- **pt** Português *(UNSIGNED)*: `algo nele é mais largo do que a página`
+- **nl** Nederlands *(UNSIGNED)*: `iets erin is breder dan de pagina`
+- **pl** Polski *(UNSIGNED)*: `coś w niej jest szersze niż strona`
+- **ru** Русский *(UNSIGNED)*: `что-то в ней шире страницы`
+- **tr** Türkçe *(UNSIGNED)*: `içindeki bir şey sayfadan geniş`
+- **ar** العربية *(UNSIGNED)*: `فيه عنصر أعرض من الصفحة`
+- **hi** हिन्दी *(UNSIGNED)*: `इसमें कुछ पन्ने से चौड़ा है`
+- **mr** मराठी *(UNSIGNED)*: `यातील काहीतरी पानापेक्षा रुंद आहे`
+- **ja** 日本語 *(UNSIGNED)*: `ページより幅の広いものがあります`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中有内容比页面更宽`
+
+### `ft.why.layout`
+
+- **en** (source): it holds a layout fine typesetting does not handle yet
+- **es** Español *(UNSIGNED)*: `tiene un diseño que la composición fina aún no maneja`
+- **fr** Français *(UNSIGNED)*: `il contient une mise en page que la composition fine ne gère pas encore`
+- **de** Deutsch *(UNSIGNED)*: `es enthält ein Layout, das der Feinsatz noch nicht beherrscht`
+- **it** Italiano *(UNSIGNED)*: `contiene un layout che la composizione fine non gestisce ancora`
+- **pt** Português *(UNSIGNED)*: `contém uma disposição que a composição fina ainda não suporta`
+- **nl** Nederlands *(UNSIGNED)*: `het bevat een opmaak die fijn zetwerk nog niet aankan`
+- **pl** Polski *(UNSIGNED)*: `zawiera układ, którego staranny skład jeszcze nie obsługuje`
+- **ru** Русский *(UNSIGNED)*: `здесь есть макет, с которым тонкая вёрстка пока не справляется`
+- **tr** Türkçe *(UNSIGNED)*: `ince dizginin henüz desteklemediği bir düzen içeriyor`
+- **ar** العربية *(UNSIGNED)*: `فيه تخطيط لا يدعمه التنضيد الدقيق بعد`
+- **hi** हिन्दी *(UNSIGNED)*: `इसमें ऐसा लेआउट है जिसे बारीक टाइपसेटिंग अभी नहीं सँभालती`
+- **mr** मराठी *(UNSIGNED)*: `यात असा लेआउट आहे जो सूक्ष्म अक्षरजुळणी अजून हाताळत नाही`
+- **ja** 日本語 *(UNSIGNED)*: `高品位組版がまだ扱えないレイアウトがあります`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中有精细排版尚不能处理的版式`
+
+### `ft.why.notes`
+
+- **en** (source): its notes do not fit the page this way
+- **es** Español *(UNSIGNED)*: `sus notas no caben así en la página`
+- **fr** Français *(UNSIGNED)*: `ses notes ne tiennent pas ainsi dans la page`
+- **de** Deutsch *(UNSIGNED)*: `die Anmerkungen passen so nicht auf die Seite`
+- **it** Italiano *(UNSIGNED)*: `le sue note non entrano così nella pagina`
+- **pt** Português *(UNSIGNED)*: `as suas notas não cabem assim na página`
+- **nl** Nederlands *(UNSIGNED)*: `de noten passen zo niet op de pagina`
+- **pl** Polski *(UNSIGNED)*: `przypisy nie mieszczą się w ten sposób na stronie`
+- **ru** Русский *(UNSIGNED)*: `сноски так не помещаются на странице`
+- **tr** Türkçe *(UNSIGNED)*: `notları bu şekilde sayfaya sığmıyor`
+- **ar** العربية *(UNSIGNED)*: `لا تتسع الصفحة لحواشيه بهذه الطريقة`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके नोट इस तरह पन्ने पर नहीं समाते`
+- **mr** मराठी *(UNSIGNED)*: `याच्या टिपा अशा प्रकारे पानावर मावत नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `この方法では注がページに収まりません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这样排时注释放不进页面`
+
+### `ft.why.fit`
+
+- **en** (source): a picture or block does not fit the page this way
+- **es** Español *(UNSIGNED)*: `una imagen o un bloque no cabe así en la página`
+- **fr** Français *(UNSIGNED)*: `une image ou un bloc ne tient pas ainsi dans la page`
+- **de** Deutsch *(UNSIGNED)*: `ein Bild oder Block passt so nicht auf die Seite`
+- **it** Italiano *(UNSIGNED)*: `un’immagine o un blocco non entra così nella pagina`
+- **pt** Português *(UNSIGNED)*: `uma imagem ou um bloco não cabe assim na página`
+- **nl** Nederlands *(UNSIGNED)*: `een afbeelding of blok past zo niet op de pagina`
+- **pl** Polski *(UNSIGNED)*: `obraz lub blok nie mieści się w ten sposób na stronie`
+- **ru** Русский *(UNSIGNED)*: `картинка или блок так не помещается на странице`
+- **tr** Türkçe *(UNSIGNED)*: `bir resim veya blok bu şekilde sayfaya sığmıyor`
+- **ar** العربية *(UNSIGNED)*: `لا تتسع الصفحة لصورة أو كتلة فيه بهذه الطريقة`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई चित्र या हिस्सा इस तरह पन्ने पर नहीं समाता`
+- **mr** मराठी *(UNSIGNED)*: `एखादे चित्र किंवा भाग अशा प्रकारे पानावर मावत नाही`
+- **ja** 日本語 *(UNSIGNED)*: `この方法では画像またはブロックがページに収まりません`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这样排时某张图片或某个区块放不进页面`
+
+### `ft.why.failed`
+
+- **en** (source): setting it did not work this time
+- **es** Español *(UNSIGNED)*: `esta vez no se pudo componer`
+- **fr** Français *(UNSIGNED)*: `la composition n’a pas abouti cette fois`
+- **de** Deutsch *(UNSIGNED)*: `das Setzen hat diesmal nicht geklappt`
+- **it** Italiano *(UNSIGNED)*: `questa volta la composizione non è riuscita`
+- **pt** Português *(UNSIGNED)*: `desta vez não foi possível compor`
+- **nl** Nederlands *(UNSIGNED)*: `het zetten is deze keer niet gelukt`
+- **pl** Polski *(UNSIGNED)*: `tym razem skład się nie udał`
+- **ru** Русский *(UNSIGNED)*: `в этот раз сверстать не удалось`
+- **tr** Türkçe *(UNSIGNED)*: `bu kez dizilemedi`
+- **ar** العربية *(UNSIGNED)*: `لم ينجح التنضيد هذه المرة`
+- **hi** हिन्दी *(UNSIGNED)*: `इस बार सेट नहीं हो पाया`
+- **mr** मराठी *(UNSIGNED)*: `या वेळी जुळवता आले नाही`
+- **ja** 日本語 *(UNSIGNED)*: `今回は組むことができませんでした`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这次未能排好`
+
+### `ft.setting`
+
+- **en** (source): Setting the pages: {done} of {total} sections done. Lines and page numbers can still move.
+- **es** Español *(UNSIGNED)*: `Componiendo las páginas: {done} de {total} secciones listas. Las líneas y los números de página aún pueden moverse.`
+- **fr** Français *(UNSIGNED)*: `Composition des pages : {done} sections sur {total} terminées. Les lignes et les numéros de page peuvent encore bouger.`
+- **de** Deutsch *(UNSIGNED)*: `Seiten werden gesetzt: {done} von {total} Abschnitten fertig. Zeilen und Seitenzahlen können sich noch verschieben.`
+- **it** Italiano *(UNSIGNED)*: `Composizione delle pagine: {done} sezioni su {total} pronte. Righe e numeri di pagina possono ancora spostarsi.`
+- **pt** Português *(UNSIGNED)*: `A compor as páginas: {done} de {total} secções prontas. As linhas e os números de página ainda podem mudar.`
+- **nl** Nederlands *(UNSIGNED)*: `Pagina’s worden gezet: {done} van {total} onderdelen klaar. Regels en paginanummers kunnen nog verschuiven.`
+- **pl** Polski *(UNSIGNED)*: `Składanie stron: gotowe sekcje {done} z {total}. Wiersze i numery stron mogą się jeszcze przesunąć.`
+- **ru** Русский *(UNSIGNED)*: `Вёрстка страниц: готово разделов {done} из {total}. Строки и номера страниц ещё могут сдвинуться.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar diziliyor: {total} bölümden {done} tanesi hazır. Satırlar ve sayfa numaraları hâlâ kayabilir.`
+- **ar** العربية *(UNSIGNED)*: `يجري تنضيد الصفحات: اكتمل {done} من {total} من الأقسام. قد تتحرك الأسطر وأرقام الصفحات بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ने सेट हो रहे हैं: {total} में से {done} हिस्से तैयार। पंक्तियाँ और पेज नंबर अभी खिसक सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `पाने जुळवत आहे: {total} पैकी {done} विभाग तयार. ओळी आणि पान क्रमांक अजून हलू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `ページを組んでいます：{total} セクション中 {done} 完了。行とページ番号はまだ動くことがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在排版：共 {total} 个部分，已完成 {done} 个。行和页码仍可能变动。`
+
+### `ft.same`
+
+- **en** (source): Every page here is set by the same engine as the print-ready PDF.
+- **es** Español *(UNSIGNED)*: `Todas estas páginas se componen con el mismo motor que el PDF listo para imprenta.`
+- **fr** Français *(UNSIGNED)*: `Toutes ces pages sont composées par le même moteur que le PDF prêt pour l’imprimeur.`
+- **de** Deutsch *(UNSIGNED)*: `Jede Seite hier ist mit derselben Satztechnik gesetzt wie das druckfertige PDF.`
+- **it** Italiano *(UNSIGNED)*: `Ogni pagina qui è composta dallo stesso motore del PDF pronto per la stampa.`
+- **pt** Português *(UNSIGNED)*: `Todas estas páginas são compostas pelo mesmo motor do PDF pronto para impressão.`
+- **nl** Nederlands *(UNSIGNED)*: `Elke pagina hier is gezet door dezelfde zetmotor als de drukklare pdf.`
+- **pl** Polski *(UNSIGNED)*: `Wszystkie strony są tu składane tym samym mechanizmem co PDF gotowy do druku.`
+- **ru** Русский *(UNSIGNED)*: `Все страницы здесь свёрстаны тем же механизмом, что и PDF для типографии.`
+- **tr** Türkçe *(UNSIGNED)*: `Buradaki her sayfa, baskıya hazır PDF ile aynı dizgi motoruyla dizildi.`
+- **ar** العربية *(UNSIGNED)*: `كل صفحة هنا منضّدة بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ हर पन्ना उसी इंजन से सेट है जिससे छपाई-तैयार PDF बनती है।`
+- **mr** मराठी *(UNSIGNED)*: `इथले प्रत्येक पान छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `ここにあるすべてのページは、印刷用 PDF と同じエンジンで組まれています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里的每一页都由制作可印刷 PDF 的同一引擎排版。`
+
+### `ft.drafts`
+
+- **en** (source): Laid out by this browser, so lines and page breaks can differ from the PDF: {list}.
+- **es** Español *(UNSIGNED)*: `Compuesto por este navegador, así que las líneas y los saltos de página pueden diferir del PDF: {list}.`
+- **fr** Français *(UNSIGNED)*: `Mis en page par ce navigateur, les lignes et les sauts de page peuvent donc différer du PDF : {list}.`
+- **de** Deutsch *(UNSIGNED)*: `Von diesem Browser umbrochen, Zeilen und Seitenumbrüche können daher vom PDF abweichen: {list}.`
+- **it** Italiano *(UNSIGNED)*: `Impaginato da questo browser, quindi righe e interruzioni di pagina possono differire dal PDF: {list}.`
+- **pt** Português *(UNSIGNED)*: `Paginado por este navegador, por isso as linhas e as quebras de página podem diferir do PDF: {list}.`
+- **nl** Nederlands *(UNSIGNED)*: `Opgemaakt door deze browser, dus regels en pagina-einden kunnen afwijken van de pdf: {list}.`
+- **pl** Polski *(UNSIGNED)*: `Złożone przez tę przeglądarkę, więc wiersze i podziały stron mogą się różnić od PDF: {list}.`
+- **ru** Русский *(UNSIGNED)*: `Разложено этим браузером, поэтому строки и разрывы страниц могут отличаться от PDF: {list}.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu tarayıcı tarafından yerleştirildi, bu yüzden satırlar ve sayfa sonları PDF’ten farklı olabilir: {list}.`
+- **ar** العربية *(UNSIGNED)*: `رتّبها هذا المتصفح، فقد تختلف الأسطر وفواصل الصفحات عن ملف PDF: {list}.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन्हें इस ब्राउज़र ने सजाया है, इसलिए पंक्तियाँ और पेज ब्रेक PDF से अलग हो सकते हैं: {list}।`
+- **mr** मराठी *(UNSIGNED)*: `हे या ब्राउझरने मांडले आहे, म्हणून ओळी आणि पानांचे खंड PDF पेक्षा वेगळे असू शकतात: {list}.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザが割り付けたため、行や改ページが PDF と異なることがあります：{list}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `由此浏览器排版，因此行和分页可能与 PDF 不同：{list}。`
+
+### `ft.noengine`
+
+- **en** (source): The pages could not be set in this browser, so lines and page numbers can differ from the PDF.
+- **es** Español *(UNSIGNED)*: `No se pudieron componer las páginas en este navegador, así que las líneas y los números de página pueden diferir del PDF.`
+- **fr** Français *(UNSIGNED)*: `Les pages n’ont pas pu être composées dans ce navigateur : les lignes et les numéros de page peuvent différer du PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Die Seiten konnten in diesem Browser nicht gesetzt werden, Zeilen und Seitenzahlen können daher vom PDF abweichen.`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile comporre le pagine in questo browser, quindi righe e numeri di pagina possono differire dal PDF.`
+- **pt** Português *(UNSIGNED)*: `Não foi possível compor as páginas neste navegador, por isso as linhas e os números de página podem diferir do PDF.`
+- **nl** Nederlands *(UNSIGNED)*: `De pagina’s konden in deze browser niet worden gezet, dus regels en paginanummers kunnen afwijken van de pdf.`
+- **pl** Polski *(UNSIGNED)*: `Nie udało się złożyć stron w tej przeglądarce, więc wiersze i numery stron mogą się różnić od PDF.`
+- **ru** Русский *(UNSIGNED)*: `Не удалось сверстать страницы в этом браузере, поэтому строки и номера страниц могут отличаться от PDF.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfalar bu tarayıcıda dizilemedi, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `تعذّر تنضيد الصفحات في هذا المتصفح، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस ब्राउज़र में पन्ने सेट नहीं हो पाए, इसलिए पंक्तियाँ और पेज नंबर PDF से अलग हो सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या ब्राउझरमध्ये पाने जुळवता आली नाहीत, म्हणून ओळी आणि पान क्रमांक PDF पेक्षा वेगळे असू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザではページを組めなかったため、行とページ番号が PDF と異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法在此浏览器中排版，因此行和页码可能与 PDF 不同。`
+
+### `ft.offHere`
+
+- **en** (source): Fine typesetting is off for this book. This browser lays out the pages, so lines and page numbers can differ from the PDF.
+- **es** Español *(UNSIGNED)*: `La composición fina está desactivada en este libro. Este navegador compone las páginas, así que las líneas y los números de página pueden diferir del PDF.`
+- **fr** Français *(UNSIGNED)*: `La composition fine est désactivée pour ce livre. Ce navigateur met les pages en forme : les lignes et les numéros de page peuvent différer du PDF.`
+- **de** Deutsch *(UNSIGNED)*: `Der Feinsatz ist für dieses Buch ausgeschaltet. Dieser Browser umbricht die Seiten, Zeilen und Seitenzahlen können daher vom PDF abweichen.`
+- **it** Italiano *(UNSIGNED)*: `La composizione fine è disattivata per questo libro. Le pagine sono impaginate da questo browser, quindi righe e numeri di pagina possono differire dal PDF.`
+- **pt** Português *(UNSIGNED)*: `A composição fina está desativada neste livro. É este navegador que pagina, por isso as linhas e os números de página podem diferir do PDF.`
+- **nl** Nederlands *(UNSIGNED)*: `Fijn zetwerk staat uit voor dit boek. Deze browser maakt de pagina’s op, dus regels en paginanummers kunnen afwijken van de pdf.`
+- **pl** Polski *(UNSIGNED)*: `Staranny skład jest wyłączony dla tej książki. Strony układa ta przeglądarka, więc wiersze i numery stron mogą się różnić od PDF.`
+- **ru** Русский *(UNSIGNED)*: `Тонкая вёрстка для этой книги выключена. Страницы раскладывает этот браузер, поэтому строки и номера страниц могут отличаться от PDF.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitap için ince dizgi kapalı. Sayfaları bu tarayıcı yerleştiriyor, bu yüzden satırlar ve sayfa numaraları PDF’ten farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `التنضيد الدقيق متوقف لهذا الكتاب. يرتّب هذا المتصفح الصفحات، فقد تختلف الأسطر وأرقام الصفحات عن ملف PDF.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब के लिए बारीक टाइपसेटिंग बंद है। पन्ने यह ब्राउज़र सजाता है, इसलिए पंक्तियाँ और पेज नंबर PDF से अलग हो सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकासाठी सूक्ष्म अक्षरजुळणी बंद आहे. पाने हा ब्राउझर मांडतो, म्हणून ओळी आणि पान क्रमांक PDF पेक्षा वेगळे असू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `この本では高品位組版がオフです。このブラウザがページを割り付けるため、行とページ番号が PDF と異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书已关闭精细排版。页面由此浏览器排列，因此行和页码可能与 PDF 不同。`
+
+### `ft.hintPdf`
+
+- **en** (source): {n} pages, counted in your last print-ready PDF.
+- **es** Español *(UNSIGNED)*: `{n} páginas, contadas en tu último PDF listo para imprenta.`
+- **fr** Français *(UNSIGNED)*: `{n} pages, comptées dans votre dernier PDF prêt pour l’imprimeur.`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seiten, gezählt in Ihrem letzten druckfertigen PDF.`
+- **it** Italiano *(UNSIGNED)*: `{n} pagine, contate nel tuo ultimo PDF pronto per la stampa.`
+- **pt** Português *(UNSIGNED)*: `{n} páginas, contadas no seu último PDF pronto para impressão.`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina’s, geteld in uw laatste drukklare pdf.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron: {n}, policzona w ostatnim pliku PDF gotowym do druku.`
+- **ru** Русский *(UNSIGNED)*: `Страниц: {n}, подсчитано в последнем PDF для типографии.`
+- **tr** Türkçe *(UNSIGNED)*: `{n} sayfa, son baskıya hazır PDF’inizde sayıldı.`
+- **ar** العربية *(UNSIGNED)*: `عدد الصفحات {n}، محسوب من آخر ملف PDF جاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} पन्ने, आपकी पिछली छपाई-तैयार PDF में गिने गए।`
+- **mr** मराठी *(UNSIGNED)*: `{n} पाने, तुमच्या मागील छपाईसाठी तयार PDF मध्ये मोजलेली.`
+- **ja** 日本語 *(UNSIGNED)*: `{n} ページ（前回の印刷用 PDF で数えた値）。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 页，取自你上一个可印刷 PDF。`
+
+### `ft.hintSet`
+
+- **en** (source): {n} pages, counted from the pages as they are set now. The print-ready PDF confirms it.
+- **es** Español *(UNSIGNED)*: `{n} páginas, contadas en las páginas tal como están compuestas ahora. El PDF listo para imprenta lo confirma.`
+- **fr** Français *(UNSIGNED)*: `{n} pages, comptées sur les pages telles qu’elles sont composées maintenant. Le PDF prêt pour l’imprimeur le confirme.`
+- **de** Deutsch *(UNSIGNED)*: `{n} Seiten, gezählt an den Seiten, wie sie jetzt gesetzt sind. Das druckfertige PDF bestätigt es.`
+- **it** Italiano *(UNSIGNED)*: `{n} pagine, contate sulle pagine come sono composte ora. Il PDF pronto per la stampa lo conferma.`
+- **pt** Português *(UNSIGNED)*: `{n} páginas, contadas nas páginas tal como estão compostas agora. O PDF pronto para impressão confirma-o.`
+- **nl** Nederlands *(UNSIGNED)*: `{n} pagina’s, geteld op de pagina’s zoals ze nu zijn gezet. De drukklare pdf bevestigt het.`
+- **pl** Polski *(UNSIGNED)*: `Liczba stron: {n}, policzona na stronach w ich obecnym składzie. Potwierdzi ją PDF gotowy do druku.`
+- **ru** Русский *(UNSIGNED)*: `Страниц: {n}, подсчитано по страницам в их нынешней вёрстке. PDF для типографии подтвердит это число.`
+- **tr** Türkçe *(UNSIGNED)*: `{n} sayfa, sayfaların şu anki dizgisinden sayıldı. Baskıya hazır PDF bunu doğrular.`
+- **ar** العربية *(UNSIGNED)*: `عدد الصفحات {n}، محسوب من الصفحات كما هي منضّدة الآن. ويؤكده ملف PDF الجاهز للطباعة.`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} पन्ने, अभी सेट हुए पन्नों से गिने गए। छपाई-तैयार PDF इसकी पुष्टि करती है।`
+- **mr** मराठी *(UNSIGNED)*: `{n} पाने, आता जुळवलेल्या पानांवरून मोजलेली. छपाईसाठी तयार PDF याची खात्री करते.`
+- **ja** 日本語 *(UNSIGNED)*: `{n} ページ（現在組まれているページから数えた値）。印刷用 PDF で確定します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 页，按当前排好的页面计数。可印刷 PDF 会予以确认。`
+
+### `ft.hintMine`
+
+- **en** (source): You typed {mine} pages, but the book has {n}. Clear this field to use the real count, or the spine will be the wrong width.
+- **es** Español *(UNSIGNED)*: `Escribiste {mine} páginas, pero el libro tiene {n}. Vacía este campo para usar el número real, o el lomo tendrá un ancho equivocado.`
+- **fr** Français *(UNSIGNED)*: `Vous avez saisi {mine} pages, mais le livre en compte {n}. Videz ce champ pour utiliser le nombre réel, sinon la largeur du dos sera fausse.`
+- **de** Deutsch *(UNSIGNED)*: `Sie haben {mine} Seiten eingegeben, das Buch hat aber {n}. Leeren Sie dieses Feld, um die echte Zahl zu verwenden, sonst wird der Buchrücken falsch breit.`
+- **it** Italiano *(UNSIGNED)*: `Hai scritto {mine} pagine, ma il libro ne ha {n}. Svuota questo campo per usare il numero reale, altrimenti il dorso avrà la larghezza sbagliata.`
+- **pt** Português *(UNSIGNED)*: `Escreveu {mine} páginas, mas o livro tem {n}. Limpe este campo para usar o número real, ou a lombada ficará com a largura errada.`
+- **nl** Nederlands *(UNSIGNED)*: `U hebt {mine} pagina’s ingevuld, maar het boek heeft er {n}. Maak dit veld leeg om het echte aantal te gebruiken, anders krijgt de rug de verkeerde breedte.`
+- **pl** Polski *(UNSIGNED)*: `Wpisana liczba stron to {mine}, ale książka ma ich {n}. Wyczyść to pole, aby użyć prawdziwej liczby, inaczej grzbiet będzie miał złą szerokość.`
+- **ru** Русский *(UNSIGNED)*: `Вы указали страниц: {mine}, но в книге их {n}. Очистите это поле, чтобы взять настоящее число, иначе ширина корешка будет неверной.`
+- **tr** Türkçe *(UNSIGNED)*: `{mine} sayfa yazdınız ama kitap {n} sayfa. Gerçek sayıyı kullanmak için bu alanı boşaltın, yoksa sırt genişliği yanlış olur.`
+- **ar** العربية *(UNSIGNED)*: `كتبتَ {mine} صفحة، لكن عدد صفحات الكتاب {n}. أفرغ هذا الحقل لاستخدام العدد الحقيقي، وإلا كان عرض الكعب خاطئًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `आपने {mine} पन्ने लिखे हैं, पर किताब में {n} हैं। असली संख्या के लिए यह खाना खाली करें, नहीं तो स्पाइन की चौड़ाई गलत होगी।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही {mine} पाने लिहिली आहेत, पण पुस्तकात {n} आहेत. खरी संख्या वापरण्यासाठी हे खाते रिकामे करा, नाहीतर कण्याची रुंदी चुकेल.`
+- **ja** 日本語 *(UNSIGNED)*: `入力は {mine} ページですが、本は {n} ページです。実際のページ数を使うにはこの欄を空にしてください。そのままでは背幅が正しくなりません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你填写了 {mine} 页，但本书有 {n} 页。清空此栏即可使用实际页数，否则书脊宽度会出错。`
+
+### `ft.unchecked`
+
+- **en** (source): Set by the same engine as the print-ready PDF. We have not checked this browser against the PDF line by line, so a line can still differ.
+- **es** Español *(UNSIGNED)*: `Compuesto con el mismo motor que el PDF listo para imprenta. No hemos comparado este navegador con el PDF línea por línea, así que alguna línea puede diferir.`
+- **fr** Français *(UNSIGNED)*: `Composé par le même moteur que le PDF prêt pour l’imprimeur. Nous n’avons pas comparé ce navigateur au PDF ligne par ligne : une ligne peut encore différer.`
+- **de** Deutsch *(UNSIGNED)*: `Mit derselben Satztechnik gesetzt wie das druckfertige PDF. Diesen Browser haben wir nicht Zeile für Zeile mit dem PDF verglichen, eine Zeile kann also noch abweichen.`
+- **it** Italiano *(UNSIGNED)*: `Composto dallo stesso motore del PDF pronto per la stampa. Non abbiamo confrontato questo browser con il PDF riga per riga, quindi qualche riga può ancora differire.`
+- **pt** Português *(UNSIGNED)*: `Composto pelo mesmo motor do PDF pronto para impressão. Não comparámos este navegador com o PDF linha a linha, por isso uma linha ainda pode diferir.`
+- **nl** Nederlands *(UNSIGNED)*: `Gezet door dezelfde zetmotor als de drukklare pdf. We hebben deze browser niet regel voor regel met de pdf vergeleken, dus een regel kan nog afwijken.`
+- **pl** Polski *(UNSIGNED)*: `Złożone tym samym mechanizmem co PDF gotowy do druku. Nie porównaliśmy tej przeglądarki z PDF wiersz po wierszu, więc jakiś wiersz może się jeszcze różnić.`
+- **ru** Русский *(UNSIGNED)*: `Свёрстано тем же механизмом, что и PDF для типографии. Мы не сверяли этот браузер с PDF построчно, поэтому отдельная строка может отличаться.`
+- **tr** Türkçe *(UNSIGNED)*: `Baskıya hazır PDF ile aynı dizgi motoruyla dizildi. Bu tarayıcıyı PDF ile satır satır karşılaştırmadık, bu yüzden bir satır yine de farklı olabilir.`
+- **ar** العربية *(UNSIGNED)*: `منضّد بالمحرّك نفسه الذي يصنع ملف PDF الجاهز للطباعة. لم نقارن هذا المتصفح بملف PDF سطرًا بسطر، فقد يختلف سطر ما.`
+- **hi** हिन्दी *(UNSIGNED)*: `उसी इंजन से सेट जिससे छपाई-तैयार PDF बनती है। हमने इस ब्राउज़र को PDF से पंक्ति-दर-पंक्ति नहीं मिलाया है, इसलिए कोई पंक्ति अलग हो सकती है।`
+- **mr** मराठी *(UNSIGNED)*: `छपाईसाठी तयार PDF च्याच इंजिनने जुळवले आहे. हा ब्राउझर PDF शी ओळीनुसार ताडून पाहिलेला नाही, म्हणून एखादी ओळ वेगळी असू शकते.`
+- **ja** 日本語 *(UNSIGNED)*: `印刷用 PDF と同じエンジンで組まれています。このブラウザを PDF と一行ずつ照合していないため、行が異なることがあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `由制作可印刷 PDF 的同一引擎排版。我们尚未逐行将此浏览器与 PDF 核对，因此个别行仍可能不同。`
+
+### `ft.srcSet`
+
+- **en** (source): counted from the pages as set now
+- **es** Español *(UNSIGNED)*: `contadas en las páginas tal como están compuestas ahora`
+- **fr** Français *(UNSIGNED)*: `comptées sur les pages telles que composées maintenant`
+- **de** Deutsch *(UNSIGNED)*: `gezählt an den Seiten, wie sie jetzt gesetzt sind`
+- **it** Italiano *(UNSIGNED)*: `contate sulle pagine come sono composte ora`
+- **pt** Português *(UNSIGNED)*: `contadas nas páginas tal como estão compostas agora`
+- **nl** Nederlands *(UNSIGNED)*: `geteld op de pagina’s zoals ze nu zijn gezet`
+- **pl** Polski *(UNSIGNED)*: `policzone na stronach w ich obecnym składzie`
+- **ru** Русский *(UNSIGNED)*: `подсчитано по страницам в их нынешней вёрстке`
+- **tr** Türkçe *(UNSIGNED)*: `sayfaların şu anki dizgisinden sayıldı`
+- **ar** العربية *(UNSIGNED)*: `محسوبة من الصفحات كما هي منضّدة الآن`
+- **hi** हिन्दी *(UNSIGNED)*: `अभी सेट हुए पन्नों से गिने गए`
+- **mr** मराठी *(UNSIGNED)*: `आता जुळवलेल्या पानांवरून मोजलेली`
+- **ja** 日本語 *(UNSIGNED)*: `現在組まれているページから数えた値`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按当前排好的页面计数`
+
+## 85. Import: books typed in old Indian fonts (25 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+Drafts by Claude, not read by a native speaker. Source: `src/i18n/strings/legacyfont.json`.
+The names of fonts stay as the file gives them.
+
+### `legacy.head`
+
+- **en** (source): This book was typed in an old font. Beuk has rewritten it as real text
+- **es** Español: `Este libro se escribió con una fuente antigua. Beuk lo ha reescrito como texto de verdad`
+- **fr** Français: `Ce livre a été saisi dans une ancienne police. Beuk l’a réécrit en vrai texte`
+- **de** Deutsch: `Dieses Buch wurde in einer alten Schrift getippt. Beuk hat es als echten Text neu geschrieben`
+- **it** Italiano: `Questo libro è stato scritto con un vecchio carattere. Beuk lo ha riscritto come testo vero`
+- **pt** Português: `Este livro foi escrito com uma fonte antiga. O Beuk reescreveu-o como texto verdadeiro`
+- **nl** Nederlands: `Dit boek is in een oud lettertype getypt. Beuk heeft het als echte tekst herschreven`
+- **pl** Polski: `Tę książkę napisano starą czcionką. Beuk zapisał ją na nowo jako prawdziwy tekst`
+- **ru** Русский: `Эта книга набрана старым шрифтом. Beuk переписал её настоящим текстом`
+- **tr** Türkçe: `Bu kitap eski bir yazı tipiyle yazılmış. Beuk onu gerçek metin olarak yeniden yazdı`
+- **ar** العربية: `كُتب هذا الكتاب بخط قديم، وأعاد Beuk كتابته نصًّا حقيقيًّا`
+- **hi** हिन्दी: `यह किताब पुराने फ़ॉन्ट में टाइप की गई थी। Beuk ने इसे असली पाठ में लिख दिया है`
+- **mr** मराठी: `हे पुस्तक जुन्या फॉन्टमध्ये टाइप केलेले होते. Beuk ने ते खऱ्या मजकुरात लिहिले आहे`
+- **ja** 日本語: `この本は古いフォントで入力されています。Beuk が本来の文字に書き直しました`
+- **zh-Hans** 简体中文: `这本书是用旧字体录入的，Beuk 已把它改写成真正的文字`
+
+### `legacy.lede`
+
+- **en** (source): The file is set in {fonts}. Such a font draws Hindi or Marathi letters over the codes of Latin ones, so its text reads as nonsense everywhere else. Every word below was read from the drawn letters.
+- **es** Español: `El archivo usa {fonts}. Una fuente así dibuja letras hindi o maratíes sobre los códigos de las latinas, y por eso su texto no se entiende en ningún otro sitio. Cada palabra se ha leído de las letras dibujadas.`
+- **fr** Français: `Le fichier utilise {fonts}. Une telle police dessine des lettres hindi ou marathi sur les codes des lettres latines : partout ailleurs, son texte est illisible. Chaque mot a été lu d’après les lettres dessinées.`
+- **de** Deutsch: `Die Datei verwendet {fonts}. Eine solche Schrift zeichnet Hindi- oder Marathi-Buchstaben auf die Codes lateinischer; überall sonst ist ihr Text unlesbar. Jedes Wort wurde aus den gezeichneten Buchstaben gelesen.`
+- **it** Italiano: `Il file usa {fonts}. Un carattere così disegna lettere hindi o marathi sui codici di quelle latine, perciò altrove il testo è illeggibile. Ogni parola è stata letta dalle lettere disegnate.`
+- **pt** Português: `O ficheiro usa {fonts}. Uma fonte destas desenha letras hindi ou marathi sobre os códigos das latinas, e por isso o texto não se lê em mais lado nenhum. Cada palavra foi lida a partir das letras desenhadas.`
+- **nl** Nederlands: `Het bestand gebruikt {fonts}. Zo’n lettertype tekent Hindi- of Marathi-letters op de codes van Latijnse, waardoor de tekst overal elders onleesbaar is. Elk woord is van de getekende letters gelezen.`
+- **pl** Polski: `Plik używa czcionki {fonts}. Taka czcionka rysuje litery hindi lub marathi pod kodami liter łacińskich, dlatego wszędzie indziej tekst jest nieczytelny. Każde słowo odczytano z narysowanych liter.`
+- **ru** Русский: `В файле использован шрифт {fonts}. Такой шрифт рисует буквы хинди или маратхи на кодах латинских, поэтому в любом другом месте текст нечитаем. Каждое слово прочитано по нарисованным буквам.`
+- **tr** Türkçe: `Dosyada {fonts} kullanılmış. Böyle bir yazı tipi Hintçe ya da Marathi harflerini Latin harflerinin kodlarına çizer; bu yüzden metin başka her yerde anlamsız görünür. Her sözcük çizilmiş harflerden okundu.`
+- **ar** العربية: `يستخدم الملف الخط {fonts}. يرسم خط كهذا حروفًا هندية أو ماراثية فوق رموز الحروف اللاتينية، فيظهر النص بلا معنى في أي مكان آخر. قُرئت كل كلمة من الحروف المرسومة.`
+- **hi** हिन्दी: `फ़ाइल का फ़ॉन्ट {fonts} है। ऐसा फ़ॉन्ट लैटिन अक्षरों के कोड पर हिंदी या मराठी अक्षर बनाता है, इसलिए बाकी हर जगह यह पाठ बेमतलब दिखता है। हर शब्द बने हुए अक्षरों से पढ़ा गया है।`
+- **mr** मराठी: `फाइलचा फॉन्ट {fonts} आहे. असा फॉन्ट लॅटिन अक्षरांच्या कोडवर हिंदी किंवा मराठी अक्षरे काढतो, म्हणून इतर सगळीकडे हा मजकूर निरर्थक दिसतो. प्रत्येक शब्द काढलेल्या अक्षरांवरून वाचला आहे.`
+- **ja** 日本語: `ファイルのフォントは {fonts} です。この種のフォントは、ラテン文字のコードにヒンディー語やマラーティー語の字形を描くため、ほかの環境では意味のない文字列になります。どの語も、描かれた字形から読み取りました。`
+- **zh-Hans** 简体中文: `文件使用的字体是 {fonts}。这类字体把印地语或马拉地语字母画在拉丁字母的编码上，因此在别处显示为乱码。每个词都是从画出的字形读出来的。`
+
+### `legacy.read`
+
+- **en** (source): Words read: {n}. Language of the book: {language}.
+- **es** Español: `Palabras leídas: {n}. Idioma del libro: {language}.`
+- **fr** Français: `Mots lus : {n}. Langue du livre : {language}.`
+- **de** Deutsch: `Gelesene Wörter: {n}. Sprache des Buchs: {language}.`
+- **it** Italiano: `Parole lette: {n}. Lingua del libro: {language}.`
+- **pt** Português: `Palavras lidas: {n}. Língua do livro: {language}.`
+- **nl** Nederlands: `Gelezen woorden: {n}. Taal van het boek: {language}.`
+- **pl** Polski: `Odczytane słowa: {n}. Język książki: {language}.`
+- **ru** Русский: `Прочитано слов: {n}. Язык книги: {language}.`
+- **tr** Türkçe: `Okunan sözcük: {n}. Kitabın dili: {language}.`
+- **ar** العربية: `الكلمات المقروءة: {n}. لغة الكتاب: {language}.`
+- **hi** हिन्दी: `पढ़े गए शब्द: {n}। किताब की भाषा: {language}।`
+- **mr** मराठी: `वाचलेले शब्द: {n}. पुस्तकाची भाषा: {language}.`
+- **ja** 日本語: `読み取った語数: {n}。本の言語: {language}。`
+- **zh-Hans** 简体中文: `读出的词数：{n}。本书语言：{language}。`
+
+### `legacy.clear`
+
+- **en** (source): No word was left in doubt. Read the book through all the same: a slip can escape every check.
+- **es** Español: `No quedó ninguna palabra en duda. Lee el libro entero de todos modos: un error puede escapar a cualquier comprobación.`
+- **fr** Français: `Aucun mot n’est resté douteux. Relisez tout de même le livre : une erreur peut échapper à tout contrôle.`
+- **de** Deutsch: `Kein Wort blieb zweifelhaft. Lesen Sie das Buch trotzdem ganz durch: Ein Fehler kann jeder Prüfung entgehen.`
+- **it** Italiano: `Nessuna parola è rimasta in dubbio. Rileggi comunque tutto il libro: un errore può sfuggire a ogni controllo.`
+- **pt** Português: `Nenhuma palavra ficou em dúvida. Leia o livro todo mesmo assim: um erro pode escapar a qualquer verificação.`
+- **nl** Nederlands: `Geen enkel woord bleef twijfelachtig. Lees het boek toch helemaal door: een fout kan aan elke controle ontsnappen.`
+- **pl** Polski: `Żadne słowo nie pozostało wątpliwe. Mimo to przeczytaj całą książkę: błąd może umknąć każdej kontroli.`
+- **ru** Русский: `Сомнительных слов не осталось. Всё же прочтите книгу целиком: ошибка может ускользнуть от любой проверки.`
+- **tr** Türkçe: `Kuşkulu sözcük kalmadı. Yine de kitabı baştan sona okuyun: Bir hata her denetimden kaçabilir.`
+- **ar** العربية: `لم تبقَ كلمة موضع شك. اقرأ الكتاب كله مع ذلك: قد يفلت خطأ من كل فحص.`
+- **hi** हिन्दी: `कोई शब्द संदेह में नहीं रहा। फिर भी पूरी किताब पढ़ लें: कोई चूक हर जाँच से बच सकती है।`
+- **mr** मराठी: `एकही शब्द शंकास्पद राहिला नाही. तरीही पुस्तक पूर्ण वाचा: एखादी चूक प्रत्येक तपासणीतून सुटू शकते.`
+- **ja** 日本語: `疑わしい語は残りませんでした。それでも全体を通して読んでください。どの検査もすり抜ける誤りがありえます。`
+- **zh-Hans** 简体中文: `没有存疑的词。仍请通读全书：任何检查都可能漏掉错误。`
+
+### `legacy.doubt`
+
+- **en** (source): Places to check: {n}. Different words: {words}. There the reading was not certain, or the letters as drawn look more like others.
+- **es** Español: `Lugares por revisar: {n}. Palabras distintas: {words}. En ellos la lectura no era segura, o las letras dibujadas se parecen más a otras.`
+- **fr** Français: `Endroits à vérifier : {n}. Mots différents : {words}. La lecture n’y était pas certaine, ou les lettres dessinées ressemblent davantage à d’autres.`
+- **de** Deutsch: `Zu prüfende Stellen: {n}. Verschiedene Wörter: {words}. Dort war die Lesung nicht sicher, oder die gezeichneten Buchstaben ähneln eher anderen.`
+- **it** Italiano: `Punti da controllare: {n}. Parole diverse: {words}. Lì la lettura non era certa, oppure le lettere disegnate somigliano di più ad altre.`
+- **pt** Português: `Sítios a verificar: {n}. Palavras diferentes: {words}. Aí a leitura não era certa, ou as letras desenhadas parecem-se mais com outras.`
+- **nl** Nederlands: `Plaatsen om na te kijken: {n}. Verschillende woorden: {words}. Daar was de lezing niet zeker, of lijken de getekende letters meer op andere.`
+- **pl** Polski: `Miejsca do sprawdzenia: {n}. Różne słowa: {words}. Odczyt nie był tam pewny albo narysowane litery bardziej przypominają inne.`
+- **ru** Русский: `Места для проверки: {n}. Разных слов: {words}. Там чтение не было надёжным, или нарисованные буквы больше похожи на другие.`
+- **tr** Türkçe: `Bakılacak yer: {n}. Farklı sözcük: {words}. Buralarda okuma kesin değildi ya da çizilen harfler başkalarına daha çok benziyor.`
+- **ar** العربية: `مواضع للمراجعة: {n}. كلمات مختلفة: {words}. لم تكن القراءة فيها مؤكدة، أو أن الحروف المرسومة أقرب إلى غيرها.`
+- **hi** हिन्दी: `जाँचने की जगहें: {n}। अलग-अलग शब्द: {words}। वहाँ पढ़ना पक्का नहीं था, या बने हुए अक्षर किसी और अक्षर जैसे दिखते हैं।`
+- **mr** मराठी: `तपासायच्या जागा: {n}. वेगवेगळे शब्द: {words}. तिथे वाचन निश्चित नव्हते, किंवा काढलेली अक्षरे दुसऱ्या अक्षरांसारखी जास्त दिसतात.`
+- **ja** 日本語: `確認する箇所: {n}。異なる語: {words}。読み取りが確かでないか、描かれた字形が別の文字に近い箇所です。`
+- **zh-Hans** 简体中文: `需要核对的位置：{n}。不同的词：{words}。这些位置的识读不确定，或画出的字形更像别的字母。`
+
+### `legacy.match`
+
+- **en** (source): Final check: each letter was set again in an open font and compared with the drawing in the file. Places that do not match: {n}.
+- **es** Español: `Comprobación final: cada letra se compuso de nuevo con una fuente abierta y se comparó con el dibujo del archivo. Lugares que no coinciden: {n}.`
+- **fr** Français: `Contrôle final : chaque lettre a été recomposée dans une police libre et comparée au dessin du fichier. Endroits qui ne correspondent pas : {n}.`
+- **de** Deutsch: `Schlussprüfung: Jeder Buchstabe wurde in einer freien Schrift neu gesetzt und mit der Zeichnung in der Datei verglichen. Stellen, die nicht übereinstimmen: {n}.`
+- **it** Italiano: `Controllo finale: ogni lettera è stata ricomposta con un carattere libero e confrontata con il disegno nel file. Punti che non corrispondono: {n}.`
+- **pt** Português: `Verificação final: cada letra foi composta de novo com uma fonte livre e comparada com o desenho do ficheiro. Sítios que não coincidem: {n}.`
+- **nl** Nederlands: `Eindcontrole: elke letter is opnieuw gezet in een vrij lettertype en vergeleken met de tekening in het bestand. Plaatsen die niet overeenkomen: {n}.`
+- **pl** Polski: `Kontrola końcowa: każdą literę złożono ponownie wolną czcionką i porównano z rysunkiem w pliku. Miejsca, które się nie zgadzają: {n}.`
+- **ru** Русский: `Итоговая проверка: каждая буква набрана заново свободным шрифтом и сравнена с рисунком в файле. Мест, которые не совпадают: {n}.`
+- **tr** Türkçe: `Son denetim: Her harf açık bir yazı tipiyle yeniden dizildi ve dosyadaki çizimle karşılaştırıldı. Uyuşmayan yer: {n}.`
+- **ar** العربية: `الفحص الأخير: أُعيد صفّ كل حرف بخط مفتوح وقورن بالرسم في الملف. المواضع التي لا تتطابق: {n}.`
+- **hi** हिन्दी: `आखिरी जाँच: हर अक्षर को खुले फ़ॉन्ट में दोबारा बिठाकर फ़ाइल के चित्र से मिलाया गया। जो जगहें मेल नहीं खातीं: {n}।`
+- **mr** मराठी: `शेवटची तपासणी: प्रत्येक अक्षर खुल्या फॉन्टमध्ये पुन्हा जुळवून फाइलमधील चित्राशी ताडून पाहिले. न जुळणाऱ्या जागा: {n}.`
+- **ja** 日本語: `最終検査: すべての文字をオープンフォントで組み直し、ファイルの字形と比べました。一致しない箇所: {n}。`
+- **zh-Hans** 简体中文: `最终检查：每个字母都用开放字体重新排出，并与文件中的字形比对。不相符的位置：{n}。`
+
+### `legacy.pages`
+
+- **en** (source): Pages of the PDF with such places: {list}.
+- **es** Español: `Páginas del PDF con esos lugares: {list}.`
+- **fr** Français: `Pages du PDF où ils se trouvent : {list}.`
+- **de** Deutsch: `PDF-Seiten mit solchen Stellen: {list}.`
+- **it** Italiano: `Pagine del PDF con questi punti: {list}.`
+- **pt** Português: `Páginas do PDF com esses sítios: {list}.`
+- **nl** Nederlands: `Pagina’s van de pdf met zulke plaatsen: {list}.`
+- **pl** Polski: `Strony PDF z takimi miejscami: {list}.`
+- **ru** Русский: `Страницы PDF с такими местами: {list}.`
+- **tr** Türkçe: `PDF’de böyle yerlerin olduğu sayfalar: {list}.`
+- **ar** العربية: `صفحات ملف PDF التي فيها هذه المواضع: {list}.`
+- **hi** हिन्दी: `PDF के वे पृष्ठ जिनमें ऐसी जगहें हैं: {list}।`
+- **mr** मराठी: `PDF मधील अशा जागा असलेली पाने: {list}.`
+- **ja** 日本語: `該当箇所のある PDF のページ: {list}。`
+- **zh-Hans** 简体中文: `PDF 中有这类位置的页：{list}。`
+
+### `legacy.noFace`
+
+- **en** (source): The final check could not be made: the file does not hold the drawings of its font.
+- **es** Español: `No se pudo hacer la comprobación final: el archivo no contiene los dibujos de su fuente.`
+- **fr** Français: `Le contrôle final n’a pas pu être fait : le fichier ne contient pas les dessins de sa police.`
+- **de** Deutsch: `Die Schlussprüfung war nicht möglich: Die Datei enthält die Zeichnungen ihrer Schrift nicht.`
+- **it** Italiano: `Il controllo finale non è stato possibile: il file non contiene i disegni del suo carattere.`
+- **pt** Português: `Não foi possível fazer a verificação final: o ficheiro não contém os desenhos da sua fonte.`
+- **nl** Nederlands: `De eindcontrole kon niet worden gedaan: het bestand bevat de tekeningen van zijn lettertype niet.`
+- **pl** Polski: `Nie można było przeprowadzić kontroli końcowej: plik nie zawiera rysunków swojej czcionki.`
+- **ru** Русский: `Итоговую проверку провести нельзя: в файле нет рисунков его шрифта.`
+- **tr** Türkçe: `Son denetim yapılamadı: Dosyada yazı tipinin çizimleri yok.`
+- **ar** العربية: `تعذّر إجراء الفحص الأخير: لا يحوي الملف رسوم خطه.`
+- **hi** हिन्दी: `आखिरी जाँच नहीं हो सकी: फ़ाइल में उसके फ़ॉन्ट के अक्षर-चित्र नहीं हैं।`
+- **mr** मराठी: `शेवटची तपासणी करता आली नाही: फाइलमध्ये तिच्या फॉन्टची अक्षरचित्रे नाहीत.`
+- **ja** 日本語: `最終検査はできませんでした。ファイルにフォントの字形が入っていません。`
+- **zh-Hans** 简体中文: `无法进行最终检查：文件中没有其字体的字形。`
+
+### `legacy.noCheck`
+
+- **en** (source): The final check could not run in this browser. Read the book against the original.
+- **es** Español: `La comprobación final no pudo ejecutarse en este navegador. Coteja el libro con el original.`
+- **fr** Français: `Le contrôle final n’a pas pu s’exécuter dans ce navigateur. Relisez le livre en regard de l’original.`
+- **de** Deutsch: `Die Schlussprüfung konnte in diesem Browser nicht laufen. Vergleichen Sie das Buch mit dem Original.`
+- **it** Italiano: `Il controllo finale non ha potuto girare in questo browser. Confronta il libro con l’originale.`
+- **pt** Português: `A verificação final não pôde correr neste navegador. Compare o livro com o original.`
+- **nl** Nederlands: `De eindcontrole kon in deze browser niet draaien. Vergelijk het boek met het origineel.`
+- **pl** Polski: `Kontrola końcowa nie mogła działać w tej przeglądarce. Porównaj książkę z oryginałem.`
+- **ru** Русский: `Итоговая проверка не смогла работать в этом браузере. Сверьте книгу с оригиналом.`
+- **tr** Türkçe: `Son denetim bu tarayıcıda çalışamadı. Kitabı aslıyla karşılaştırın.`
+- **ar** العربية: `تعذّر تشغيل الفحص الأخير في هذا المتصفح. قارن الكتاب بالأصل.`
+- **hi** हिन्दी: `आखिरी जाँच इस ब्राउज़र में नहीं चल सकी। किताब को मूल प्रति से मिला लें।`
+- **mr** मराठी: `शेवटची तपासणी या ब्राउझरमध्ये चालू शकली नाही. पुस्तक मूळ प्रतीशी ताडून पाहा.`
+- **ja** 日本語: `このブラウザーでは最終検査を実行できませんでした。原本と照らし合わせてください。`
+- **zh-Hans** 简体中文: `最终检查无法在此浏览器中运行。请对照原件核对全书。`
+
+### `legacy.gap`
+
+- **en** (source): Words in a font Beuk could not read: {n}. Each stands in the book as […].
+- **es** Español: `Palabras en una fuente que Beuk no pudo leer: {n}. Cada una figura en el libro como […].`
+- **fr** Français: `Mots dans une police que Beuk n’a pas pu lire : {n}. Chacun figure dans le livre sous la forme […].`
+- **de** Deutsch: `Wörter in einer Schrift, die Beuk nicht lesen konnte: {n}. Jedes steht im Buch als […].`
+- **it** Italiano: `Parole in un carattere che Beuk non ha potuto leggere: {n}. Ognuna compare nel libro come […].`
+- **pt** Português: `Palavras numa fonte que o Beuk não conseguiu ler: {n}. Cada uma aparece no livro como […].`
+- **nl** Nederlands: `Woorden in een lettertype dat Beuk niet kon lezen: {n}. Elk staat in het boek als […].`
+- **pl** Polski: `Słowa w czcionce, której Beuk nie mógł odczytać: {n}. Każde stoi w książce jako […].`
+- **ru** Русский: `Слов в шрифте, который Beuk не смог прочитать: {n}. Каждое стоит в книге как […].`
+- **tr** Türkçe: `Beuk’un okuyamadığı yazı tipindeki sözcük: {n}. Her biri kitapta […] olarak duruyor.`
+- **ar** العربية: `كلمات بخط لم يستطع Beuk قراءته: {n}. تظهر كل منها في الكتاب هكذا […].`
+- **hi** हिन्दी: `जिस फ़ॉन्ट को Beuk पढ़ नहीं सका, उसके शब्द: {n}। किताब में हर एक की जगह […] है।`
+- **mr** मराठी: `Beuk ला वाचता न आलेल्या फॉन्टमधील शब्द: {n}. पुस्तकात प्रत्येकाच्या जागी […] आहे.`
+- **ja** 日本語: `Beuk が読めなかったフォントの語: {n}。本では […] と表示されます。`
+- **zh-Hans** 简体中文: `Beuk 无法识读的字体中的词：{n}。它们在书中显示为 […]。`
+
+### `legacy.turned`
+
+- **en** (source): Pieces of text set sideways and left out: {n}.
+- **es** Español: `Fragmentos de texto puestos de lado y dejados fuera: {n}.`
+- **fr** Français: `Morceaux de texte placés de côté et laissés de côté : {n}.`
+- **de** Deutsch: `Quer gesetzte und ausgelassene Textstücke: {n}.`
+- **it** Italiano: `Pezzi di testo messi di lato e lasciati fuori: {n}.`
+- **pt** Português: `Pedaços de texto postos de lado na página e deixados de fora: {n}.`
+- **nl** Nederlands: `Stukken tekst die dwars staan en zijn weggelaten: {n}.`
+- **pl** Polski: `Fragmenty tekstu ustawione bokiem i pominięte: {n}.`
+- **ru** Русский: `Фрагментов текста, повёрнутых боком и пропущенных: {n}.`
+- **tr** Türkçe: `Yan yazılmış ve dışarıda bırakılmış metin parçası: {n}.`
+- **ar** العربية: `قطع نص مكتوبة بالعرض وتُركت خارجًا: {n}.`
+- **hi** हिन्दी: `तिरछे रखे और छोड़ दिए गए पाठ के टुकड़े: {n}।`
+- **mr** मराठी: `आडवे ठेवलेले आणि वगळलेले मजकुराचे तुकडे: {n}.`
+- **ja** 日本語: `横向きに置かれ、取り込まなかった文字列: {n}。`
+- **zh-Hans** 简体中文: `横置而未收入的文字片段：{n}。`
+
+### `legacy.more`
+
+- **en** (source): Words to check that are not listed here: {n}.
+- **es** Español: `Palabras por revisar que no aparecen en esta lista: {n}.`
+- **fr** Français: `Mots à vérifier qui ne figurent pas dans cette liste : {n}.`
+- **de** Deutsch: `Zu prüfende Wörter, die hier nicht aufgeführt sind: {n}.`
+- **it** Italiano: `Parole da controllare che non sono in questo elenco: {n}.`
+- **pt** Português: `Palavras a verificar que não estão nesta lista: {n}.`
+- **nl** Nederlands: `Na te kijken woorden die hier niet staan: {n}.`
+- **pl** Polski: `Słowa do sprawdzenia, których nie ma na tej liście: {n}.`
+- **ru** Русский: `Слов для проверки, которых нет в этом списке: {n}.`
+- **tr** Türkçe: `Bu listede olmayan, bakılacak sözcük: {n}.`
+- **ar** العربية: `كلمات للمراجعة غير مذكورة هنا: {n}.`
+- **hi** हिन्दी: `जाँचने के वे शब्द जो यहाँ नहीं दिखाए गए: {n}।`
+- **mr** मराठी: `तपासायचे पण इथे न दाखवलेले शब्द: {n}.`
+- **ja** 日本語: `ここに載っていない確認対象の語: {n}。`
+- **zh-Hans** 简体中文: `未列在此处的待核对词：{n}。`
+
+### `legacy.see`
+
+- **en** (source): See all the words
+- **es** Español: `Ver todas las palabras`
+- **fr** Français: `Voir tous les mots`
+- **de** Deutsch: `Alle Wörter ansehen`
+- **it** Italiano: `Vedi tutte le parole`
+- **pt** Português: `Ver todas as palavras`
+- **nl** Nederlands: `Alle woorden bekijken`
+- **pl** Polski: `Zobacz wszystkie słowa`
+- **ru** Русский: `Показать все слова`
+- **tr** Türkçe: `Bütün sözcükleri gör`
+- **ar** العربية: `عرض كل الكلمات`
+- **hi** हिन्दी: `सारे शब्द देखें`
+- **mr** मराठी: `सर्व शब्द पाहा`
+- **ja** 日本語: `すべての語を見る`
+- **zh-Hans** 简体中文: `查看所有词`
+
+### `legacy.like`
+
+- **en** (source): The drawing looks more like “{like}”
+- **es** Español: `El dibujo se parece más a «{like}»`
+- **fr** Français: `Le dessin ressemble davantage à « {like} »`
+- **de** Deutsch: `Die Zeichnung ähnelt eher „{like}“`
+- **it** Italiano: `Il disegno somiglia di più a «{like}»`
+- **pt** Português: `O desenho parece-se mais com “{like}”`
+- **nl** Nederlands: `De tekening lijkt meer op ‘{like}’`
+- **pl** Polski: `Rysunek bardziej przypomina „{like}”`
+- **ru** Русский: `Рисунок больше похож на «{like}»`
+- **tr** Türkçe: `Çizim daha çok “{like}” gibi görünüyor`
+- **ar** العربية: `الرسم أقرب إلى «{like}»`
+- **hi** हिन्दी: `चित्र “{like}” जैसा ज़्यादा दिखता है`
+- **mr** मराठी: `चित्र “{like}” सारखे जास्त दिसते`
+- **ja** 日本語: `字形は「{like}」に近く見えます`
+- **zh-Hans** 简体中文: `字形看上去更像“{like}”`
+
+### `legacy.unsure`
+
+- **en** (source): The reading is not certain
+- **es** Español: `La lectura no es segura`
+- **fr** Français: `La lecture n’est pas certaine`
+- **de** Deutsch: `Die Lesung ist nicht sicher`
+- **it** Italiano: `La lettura non è certa`
+- **pt** Português: `A leitura não é certa`
+- **nl** Nederlands: `De lezing is niet zeker`
+- **pl** Polski: `Odczyt nie jest pewny`
+- **ru** Русский: `Чтение ненадёжно`
+- **tr** Türkçe: `Okuma kesin değil`
+- **ar** العربية: `القراءة غير مؤكدة`
+- **hi** हिन्दी: `पढ़ना पक्का नहीं है`
+- **mr** मराठी: `वाचन निश्चित नाही`
+- **ja** 日本語: `読み取りが確かではありません`
+- **zh-Hans** 简体中文: `识读不确定`
+
+### `legacy.page`
+
+- **en** (source): Page {n} of the PDF
+- **es** Español: `Página {n} del PDF`
+- **fr** Français: `Page {n} du PDF`
+- **de** Deutsch: `Seite {n} der PDF-Datei`
+- **it** Italiano: `Pagina {n} del PDF`
+- **pt** Português: `Página {n} do PDF`
+- **nl** Nederlands: `Pagina {n} van de pdf`
+- **pl** Polski: `Strona {n} pliku PDF`
+- **ru** Русский: `Страница {n} файла PDF`
+- **tr** Türkçe: `PDF’nin {n}. sayfası`
+- **ar** العربية: `الصفحة {n} من ملف PDF`
+- **hi** हिन्दी: `PDF का पृष्ठ {n}`
+- **mr** मराठी: `PDF चे पान {n}`
+- **ja** 日本語: `PDF の {n} ページ`
+- **zh-Hans** 简体中文: `PDF 第 {n} 页`
+
+### `legacy.ink`
+
+- **en** (source): As the file draws it
+- **es** Español: `Tal como la dibuja el archivo`
+- **fr** Français: `Tel que le fichier le dessine`
+- **de** Deutsch: `Wie die Datei es zeichnet`
+- **it** Italiano: `Come la disegna il file`
+- **pt** Português: `Tal como o ficheiro a desenha`
+- **nl** Nederlands: `Zoals het bestand het tekent`
+- **pl** Polski: `Tak, jak rysuje je plik`
+- **ru** Русский: `Так слово нарисовано в файле`
+- **tr** Türkçe: `Dosyada çizildiği gibi`
+- **ar** العربية: `كما يرسمها الملف`
+- **hi** हिन्दी: `फ़ाइल में जैसा बना है`
+- **mr** मराठी: `फाइलमध्ये काढले आहे तसे`
+- **ja** 日本語: `ファイルに描かれた形`
+- **zh-Hans** 简体中文: `文件中画出的样子`
+
+### `legacy.open`
+
+- **en** (source): Go to its page
+- **es** Español: `Ir a su página`
+- **fr** Français: `Aller à sa page`
+- **de** Deutsch: `Zur Seite`
+- **it** Italiano: `Vai alla sua pagina`
+- **pt** Português: `Ir para a página`
+- **nl** Nederlands: `Naar de pagina`
+- **pl** Polski: `Przejdź do strony`
+- **ru** Русский: `Перейти на страницу`
+- **tr** Türkçe: `Sayfasına git`
+- **ar** العربية: `الانتقال إلى صفحتها`
+- **hi** हिन्दी: `उसके पृष्ठ पर जाएँ`
+- **mr** मराठी: `त्याच्या पानावर जा`
+- **ja** 日本語: `そのページへ`
+- **zh-Hans** 简体中文: `转到所在页`
+
+### `legacy.refuse.nofont`
+
+- **en** (source): The text of this file is typed in an old Hindi or Marathi font ({fonts}), and the font is not in the file, so Beuk cannot read it. Nothing was imported. On a computer that has the font, save the file as a PDF and import that.
+- **es** Español: `El texto de este archivo está escrito con una fuente hindi o maratí antigua ({fonts}) que no va dentro del archivo, así que Beuk no puede leerlo. No se ha importado nada. En un ordenador que tenga la fuente, guarda el archivo como PDF e importa ese PDF.`
+- **fr** Français: `Le texte de ce fichier est saisi dans une ancienne police hindi ou marathi ({fonts}) absente du fichier : Beuk ne peut pas le lire. Rien n’a été importé. Sur un ordinateur qui possède la police, enregistrez le fichier en PDF, puis importez ce PDF.`
+- **de** Deutsch: `Der Text dieser Datei ist in einer alten Hindi- oder Marathi-Schrift ({fonts}) getippt, die nicht in der Datei liegt; deshalb kann Beuk ihn nicht lesen. Es wurde nichts importiert. Speichern Sie die Datei auf einem Computer mit dieser Schrift als PDF und importieren Sie das PDF.`
+- **it** Italiano: `Il testo di questo file è scritto con un vecchio carattere hindi o marathi ({fonts}) che non è nel file, quindi Beuk non può leggerlo. Non è stato importato nulla. Su un computer che ha il carattere, salva il file come PDF e importa quello.`
+- **pt** Português: `O texto deste ficheiro está escrito com uma fonte hindi ou marathi antiga ({fonts}) que não vem no ficheiro, por isso o Beuk não o consegue ler. Nada foi importado. Num computador que tenha a fonte, guarde o ficheiro como PDF e importe esse PDF.`
+- **nl** Nederlands: `De tekst van dit bestand is getypt in een oud Hindi- of Marathi-lettertype ({fonts}) dat niet in het bestand zit, dus Beuk kan het niet lezen. Er is niets geïmporteerd. Bewaar het bestand als pdf op een computer die het lettertype heeft en importeer die pdf.`
+- **pl** Polski: `Tekst tego pliku napisano starą czcionką hindi lub marathi ({fonts}), której nie ma w pliku, więc Beuk nie może go odczytać. Nic nie zaimportowano. Na komputerze z tą czcionką zapisz plik jako PDF i zaimportuj ten PDF.`
+- **ru** Русский: `Текст этого файла набран старым шрифтом для хинди или маратхи ({fonts}), а самого шрифта в файле нет, поэтому Beuk не может его прочитать. Ничего не импортировано. На компьютере, где есть этот шрифт, сохраните файл как PDF и импортируйте его.`
+- **tr** Türkçe: `Bu dosyanın metni eski bir Hintçe ya da Marathi yazı tipiyle ({fonts}) yazılmış ve yazı tipi dosyada yok; bu yüzden Beuk onu okuyamıyor. Hiçbir şey içe aktarılmadı. Yazı tipinin bulunduğu bir bilgisayarda dosyayı PDF olarak kaydedip onu içe aktarın.`
+- **ar** العربية: `نص هذا الملف مكتوب بخط هندي أو ماراثي قديم ({fonts}) غير مضمَّن في الملف، فلا يستطيع Beuk قراءته. لم يُستورد شيء. على حاسوب فيه هذا الخط، احفظ الملف بصيغة PDF ثم استورده.`
+- **hi** हिन्दी: `इस फ़ाइल का पाठ पुराने हिंदी या मराठी फ़ॉन्ट ({fonts}) में टाइप है और वह फ़ॉन्ट फ़ाइल में नहीं है, इसलिए Beuk इसे पढ़ नहीं सकता। कुछ भी आयात नहीं हुआ। जिस कंप्यूटर में यह फ़ॉन्ट हो, उस पर फ़ाइल को PDF में सहेजें और वही PDF आयात करें।`
+- **mr** मराठी: `या फाइलचा मजकूर जुन्या हिंदी किंवा मराठी फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि तो फॉन्ट फाइलमध्ये नाही, म्हणून Beuk तो वाचू शकत नाही. काहीही आयात झाले नाही. ज्या संगणकावर हा फॉन्ट आहे तिथे फाइल PDF म्हणून जतन करा आणि ती PDF आयात करा.`
+- **ja** 日本語: `このファイルの本文は古いヒンディー語またはマラーティー語のフォント({fonts})で入力されていますが、フォントがファイルに入っていないため Beuk では読めません。何も取り込んでいません。そのフォントのあるパソコンで PDF として保存し、その PDF を取り込んでください。`
+- **zh-Hans** 简体中文: `此文件的正文是用旧的印地语或马拉地语字体（{fonts}）录入的，而文件中没有该字体，Beuk 无法识读。未导入任何内容。请在装有该字体的电脑上把文件存为 PDF，再导入该 PDF。`
+
+### `legacy.refuse.nowords`
+
+- **en** (source): The text of this file is typed in an old font ({fonts}), and Beuk could not turn it into words. Nothing was imported.
+- **es** Español: `El texto de este archivo está escrito con una fuente antigua ({fonts}) y Beuk no pudo convertirlo en palabras. No se ha importado nada.`
+- **fr** Français: `Le texte de ce fichier est saisi dans une ancienne police ({fonts}) et Beuk n’a pas pu en tirer des mots. Rien n’a été importé.`
+- **de** Deutsch: `Der Text dieser Datei ist in einer alten Schrift ({fonts}) getippt, und Beuk konnte keine Wörter daraus machen. Es wurde nichts importiert.`
+- **it** Italiano: `Il testo di questo file è scritto con un vecchio carattere ({fonts}) e Beuk non è riuscito a ricavarne parole. Non è stato importato nulla.`
+- **pt** Português: `O texto deste ficheiro está escrito com uma fonte antiga ({fonts}) e o Beuk não conseguiu transformá-lo em palavras. Nada foi importado.`
+- **nl** Nederlands: `De tekst van dit bestand is getypt in een oud lettertype ({fonts}) en Beuk kon er geen woorden van maken. Er is niets geïmporteerd.`
+- **pl** Polski: `Tekst tego pliku napisano starą czcionką ({fonts}) i Beuk nie zdołał zamienić go na słowa. Nic nie zaimportowano.`
+- **ru** Русский: `Текст этого файла набран старым шрифтом ({fonts}), и Beuk не смог превратить его в слова. Ничего не импортировано.`
+- **tr** Türkçe: `Bu dosyanın metni eski bir yazı tipiyle ({fonts}) yazılmış ve Beuk onu sözcüklere çeviremedi. Hiçbir şey içe aktarılmadı.`
+- **ar** العربية: `نص هذا الملف مكتوب بخط قديم ({fonts}) ولم يستطع Beuk تحويله إلى كلمات. لم يُستورد شيء.`
+- **hi** हिन्दी: `इस फ़ाइल का पाठ पुराने फ़ॉन्ट ({fonts}) में टाइप है और Beuk उसे शब्दों में नहीं बदल सका। कुछ भी आयात नहीं हुआ।`
+- **mr** मराठी: `या फाइलचा मजकूर जुन्या फॉन्टमध्ये ({fonts}) टाइप केलेला आहे आणि Beuk त्याचे शब्द करू शकला नाही. काहीही आयात झाले नाही.`
+- **ja** 日本語: `このファイルの本文は古いフォント({fonts})で入力されていて、Beuk は語として読み取れませんでした。何も取り込んでいません。`
+- **zh-Hans** 简体中文: `此文件的正文是用旧字体（{fonts}）录入的，Beuk 无法把它转成词语。未导入任何内容。`
+
+### `legacy.refuse.load`
+
+- **en** (source): This file looks as if it was typed in an old Hindi or Marathi font, and the reader for such files could not be loaded. Nothing was imported. Check your connection and try again.
+- **es** Español: `Este archivo parece escrito con una fuente hindi o maratí antigua, y no se pudo cargar el lector para esos archivos. No se ha importado nada. Comprueba la conexión e inténtalo de nuevo.`
+- **fr** Français: `Ce fichier semble saisi dans une ancienne police hindi ou marathi, et le lecteur de ces fichiers n’a pas pu être chargé. Rien n’a été importé. Vérifiez votre connexion et réessayez.`
+- **de** Deutsch: `Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und das Leseprogramm dafür konnte nicht geladen werden. Es wurde nichts importiert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.`
+- **it** Italiano: `Questo file sembra scritto con un vecchio carattere hindi o marathi, e il lettore per questi file non si è caricato. Non è stato importato nulla. Controlla la connessione e riprova.`
+- **pt** Português: `Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e não foi possível carregar o leitor para esses ficheiros. Nada foi importado. Verifique a ligação e tente de novo.`
+- **nl** Nederlands: `Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en de lezer voor zulke bestanden kon niet worden geladen. Er is niets geïmporteerd. Controleer je verbinding en probeer het opnieuw.`
+- **pl** Polski: `Ten plik wygląda na napisany starą czcionką hindi lub marathi, a czytnika takich plików nie udało się wczytać. Nic nie zaimportowano. Sprawdź połączenie i spróbuj ponownie.`
+- **ru** Русский: `Похоже, этот файл набран старым шрифтом для хинди или маратхи, а программу чтения таких файлов загрузить не удалось. Ничего не импортировано. Проверьте соединение и попробуйте ещё раз.`
+- **tr** Türkçe: `Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve bu dosyaların okuyucusu yüklenemedi. Hiçbir şey içe aktarılmadı. Bağlantınızı denetleyip yeniden deneyin.`
+- **ar** العربية: `يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، وتعذّر تحميل قارئ هذه الملفات. لم يُستورد شيء. تحقق من اتصالك وحاول مرة أخرى.`
+- **hi** हिन्दी: `लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और ऐसी फ़ाइलें पढ़ने वाला हिस्सा लोड नहीं हो सका। कुछ भी आयात नहीं हुआ। अपना कनेक्शन जाँचकर फिर कोशिश करें।`
+- **mr** मराठी: `ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि अशा फाइली वाचणारा भाग लोड होऊ शकला नाही. काहीही आयात झाले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.`
+- **ja** 日本語: `このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、その読み取り機能を読み込めませんでした。何も取り込んでいません。接続を確認して、もう一度お試しください。`
+- **zh-Hans** 简体中文: `此文件似乎是用旧的印地语或马拉地语字体录入的，但用于识读此类文件的程序未能加载。未导入任何内容。请检查网络连接后重试。`
+
+### `legacy.refuse.failed`
+
+- **en** (source): This file looks as if it was typed in an old Hindi or Marathi font, and Beuk could not read it. Nothing was imported.
+- **es** Español: `Este archivo parece escrito con una fuente hindi o maratí antigua, y Beuk no pudo leerlo. No se ha importado nada.`
+- **fr** Français: `Ce fichier semble saisi dans une ancienne police hindi ou marathi, et Beuk n’a pas pu le lire. Rien n’a été importé.`
+- **de** Deutsch: `Diese Datei scheint in einer alten Hindi- oder Marathi-Schrift getippt zu sein, und Beuk konnte sie nicht lesen. Es wurde nichts importiert.`
+- **it** Italiano: `Questo file sembra scritto con un vecchio carattere hindi o marathi, e Beuk non è riuscito a leggerlo. Non è stato importato nulla.`
+- **pt** Português: `Este ficheiro parece escrito com uma fonte hindi ou marathi antiga, e o Beuk não conseguiu lê-lo. Nada foi importado.`
+- **nl** Nederlands: `Dit bestand lijkt getypt in een oud Hindi- of Marathi-lettertype, en Beuk kon het niet lezen. Er is niets geïmporteerd.`
+- **pl** Polski: `Ten plik wygląda na napisany starą czcionką hindi lub marathi i Beuk nie zdołał go odczytać. Nic nie zaimportowano.`
+- **ru** Русский: `Похоже, этот файл набран старым шрифтом для хинди или маратхи, и Beuk не смог его прочитать. Ничего не импортировано.`
+- **tr** Türkçe: `Bu dosya eski bir Hintçe ya da Marathi yazı tipiyle yazılmış görünüyor ve Beuk onu okuyamadı. Hiçbir şey içe aktarılmadı.`
+- **ar** العربية: `يبدو أن هذا الملف مكتوب بخط هندي أو ماراثي قديم، ولم يستطع Beuk قراءته. لم يُستورد شيء.`
+- **hi** हिन्दी: `लगता है यह फ़ाइल पुराने हिंदी या मराठी फ़ॉन्ट में टाइप है, और Beuk इसे पढ़ नहीं सका। कुछ भी आयात नहीं हुआ।`
+- **mr** मराठी: `ही फाइल जुन्या हिंदी किंवा मराठी फॉन्टमध्ये टाइप केलेली दिसते, आणि Beuk ती वाचू शकला नाही. काहीही आयात झाले नाही.`
+- **ja** 日本語: `このファイルは古いヒンディー語またはマラーティー語のフォントで入力されているようですが、Beuk では読めませんでした。何も取り込んでいません。`
+- **zh-Hans** 简体中文: `此文件似乎是用旧的印地语或马拉地语字体录入的，Beuk 无法识读。未导入任何内容。`
+
+### `legacy.busy.rescue`
+
+- **en** (source): Reading the old font: {done}%…
+- **es** Español: `Leyendo la fuente antigua: {done} %…`
+- **fr** Français: `Lecture de l’ancienne police : {done} %…`
+- **de** Deutsch: `Die alte Schrift wird gelesen: {done} %…`
+- **it** Italiano: `Lettura del vecchio carattere: {done}%…`
+- **pt** Português: `A ler a fonte antiga: {done}%…`
+- **nl** Nederlands: `Het oude lettertype lezen: {done}%…`
+- **pl** Polski: `Odczytywanie starej czcionki: {done}%…`
+- **ru** Русский: `Чтение старого шрифта: {done} %…`
+- **tr** Türkçe: `Eski yazı tipi okunuyor: %{done}…`
+- **ar** العربية: `قراءة الخط القديم: {done}٪…`
+- **hi** हिन्दी: `पुराना फ़ॉन्ट पढ़ा जा रहा है: {done}%…`
+- **mr** मराठी: `जुना फॉन्ट वाचला जात आहे: {done}%…`
+- **ja** 日本語: `古いフォントを読んでいます: {done}%…`
+- **zh-Hans** 简体中文: `正在识读旧字体：{done}%…`
+
+### `legacy.busy.check`
+
+- **en** (source): Comparing the letters with the file: {done}%…
+- **es** Español: `Comparando las letras con el archivo: {done} %…`
+- **fr** Français: `Comparaison des lettres avec le fichier : {done} %…`
+- **de** Deutsch: `Die Buchstaben werden mit der Datei verglichen: {done} %…`
+- **it** Italiano: `Confronto delle lettere con il file: {done}%…`
+- **pt** Português: `A comparar as letras com o ficheiro: {done}%…`
+- **nl** Nederlands: `De letters met het bestand vergelijken: {done}%…`
+- **pl** Polski: `Porównywanie liter z plikiem: {done}%…`
+- **ru** Русский: `Сравнение букв с файлом: {done} %…`
+- **tr** Türkçe: `Harfler dosyayla karşılaştırılıyor: %{done}…`
+- **ar** العربية: `مقارنة الحروف بالملف: {done}٪…`
+- **hi** हिन्दी: `अक्षर फ़ाइल से मिलाए जा रहे हैं: {done}%…`
+- **mr** मराठी: `अक्षरे फाइलशी ताडून पाहिली जात आहेत: {done}%…`
+- **ja** 日本語: `文字をファイルと比べています: {done}%…`
+- **zh-Hans** 简体中文: `正在与文件比对字母：{done}%…`
+
+### `legacy.credit`
+
+- **en** (source): The words Beuk knows in Hindi and Marathi were counted in Wikipedia, by its contributors (CC BY-SA 4.0).
+- **es** Español: `Las palabras que Beuk conoce en hindi y maratí se contaron en Wikipedia, de sus colaboradores (CC BY-SA 4.0).`
+- **fr** Français: `Les mots que Beuk connaît en hindi et en marathi ont été comptés dans Wikipédia, œuvre de ses contributeurs (CC BY-SA 4.0).`
+- **de** Deutsch: `Die Wörter, die Beuk in Hindi und Marathi kennt, wurden in der Wikipedia gezählt, von ihren Autoren (CC BY-SA 4.0).`
+- **it** Italiano: `Le parole che Beuk conosce in hindi e marathi sono state contate in Wikipedia, dei suoi contributori (CC BY-SA 4.0).`
+- **pt** Português: `As palavras que o Beuk conhece em hindi e marata foram contadas na Wikipédia, dos seus colaboradores (CC BY-SA 4.0).`
+- **nl** Nederlands: `De woorden die Beuk in het Hindi en Marathi kent, zijn geteld in Wikipedia, van haar bijdragers (CC BY-SA 4.0).`
+- **pl** Polski: `Słowa, które Beuk zna w hindi i marathi, policzono w Wikipedii, dziele jej współtwórców (CC BY-SA 4.0).`
+- **ru** Русский: `Слова, которые Beuk знает на хинди и маратхи, подсчитаны по Википедии, труду её участников (CC BY-SA 4.0).`
+- **tr** Türkçe: `Beuk’un Hintçe ve Marathi dillerinde bildiği sözcükler, katkıda bulunanların yazdığı Vikipedi’de sayıldı (CC BY-SA 4.0).`
+- **ar** العربية: `الكلمات التي يعرفها Beuk بالهندية والماراثية أُحصيت في ويكيبيديا، من عمل المساهمين فيها (CC BY-SA 4.0).`
+- **hi** हिन्दी: `हिंदी और मराठी के जो शब्द Beuk जानता है, वे विकिपीडिया से गिने गए हैं, जो उसके योगदानकर्ताओं ने लिखा है (CC BY-SA 4.0)।`
+- **mr** मराठी: `Beuk ला माहीत असलेले हिंदी आणि मराठी शब्द विकिपीडियातून मोजले आहेत, जे त्याच्या योगदानकर्त्यांनी लिहिले आहे (CC BY-SA 4.0).`
+- **ja** 日本語: `Beukが知っているヒンディー語とマラーティー語の単語は、執筆者たちによるウィキペディアから数えたものです（CC BY-SA 4.0）。`
+- **zh-Hans** 简体中文: `Beuk 所认识的印地语和马拉地语词汇统计自维基百科，由其贡献者编写（CC BY-SA 4.0）。`
+
+## 86. Nine Indian book languages: the words the book prints itself (new, 2026-12-25 — every word UNSIGNED)
+
+V, 2026-12-25: "Add all nine". These are words in `LANG_PACKS` (`client/index.html`, BEUK:nineindic), printed in the
+writer's book. No native speaker has read any of them. Where they come from:
+
+- **chapter**: the owner's test bundle of 22 Indian languages. Its manifest calls itself a machine-generated test corpus, so
+  it is weak evidence; the word was not found in an authoritative list.
+- **contents**: the translated name of the contents box in MediaWiki (translatewiki.net), whose translators are volunteers.
+- the language's **name in itself**: Unicode CLDR 49.1.0, but Manipuri in Meetei Mayek from MediaWiki's list of names
+  (CLDR gives that name in Bengali letters).
+
+| Code | Name in itself | Chapter | Contents | To ask a native reader |
+| --- | --- | --- | --- | --- |
+| mai | मैथिली | अध्याय | विषय सूचीसभ | the contents word looks like a plural ("lists of subjects") |
+| kok | कोंकणी | अध्याय | विशय सुची | |
+| doi | डोगरी | अध्याय | (none: English) | a word for Contents |
+| brx | बर’ | अध्याय | (none: English) | a word for Contents; the test bundle writes the name बड़ो |
+| sa | संस्कृत भाषा | अध्यायः | अन्तर्विषयाः | |
+| ks | کٲشُر | باب | فِہرِست | whether a Kashmiri book should be set in Nastaliq: Beuk sets it in Amiri, a Naskh, whose letters cover the language; its Nastaliq lacks ۅ |
+| sd | سنڌي | باب | فھرست | |
+| sat | ᱥᱟᱱᱛᱟᱲᱤ | ᱦᱟᱹᱴᱤᱧ | ᱩᱱᱩᱫᱩᱜ | the chapter word: the test bundle uses the same word for a volume |
+| mni-Mtei | ꯃꯤꯇꯩ ꯂꯣꯟ | ꯄꯟꯗꯨꯞ | ꯑꯌꯥꯎꯕꯁꯤꯡ | both words |
+
+Every other word a book prints itself (Part, Notes, Cover, Title Page, Index of First Lines …) stays in English in these
+nine, as it does in Beuk's other book languages.
+
+### `ws.tip.language` (it no longer says "all": the Workshop's names cover 45 of the 54)
+
+- **en** (source): Choose from 45 of Beuk's book languages. Non-Latin scripts automatically include transliteration for names.
+- **es** Español *(UNSIGNED)*: `Elige entre 45 idiomas de Beuk. Las escrituras no latinas incluyen transliteración automática en los nombres.`
+- **fr** Français *(UNSIGNED)*: `Choisissez parmi 45 langues de Beuk. Les écritures non latines incluent la translittération.`
+- **de** Deutsch *(UNSIGNED)*: `Wähle aus 45 Buchsprachen. Nicht-lateinische Schriften enthalten automatische Transliteration.`
+- **it** Italiano *(UNSIGNED)*: `Scegli tra 45 lingue di Beuk. Le scritture non latine includono automaticamente la traslitterazione.`
+- **pt** Português *(UNSIGNED)*: `Escolha entre 45 idiomas do Beuk. Escritas não latinas incluem transliteração automática.`
+- **nl** Nederlands *(UNSIGNED)*: `Kies uit 45 boektalen van Beuk. Niet-Latijnse schriften krijgen automatisch transliteratie.`
+- **hi** हिन्दी *(UNSIGNED)*: `45 पुस्तक भाषाओं में से चुनें। गैर-लैटिन लिपियों के नामों में लिप्यंतरण स्वतः शामिल होता है।`
+- **mr** मराठी *(UNSIGNED)*: `४५ पुस्तक भाषांमधून निवडा. लॅटिनबाह्य लिपींतील नावांना आपोआप लिप्यंतरण मिळते.`
+- **ja** 日本語 *(UNSIGNED)*: `45言語から選択。非ラテン文字では人名・地名に音訳が自動で付きます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从 45 种图书语言中选择。非拉丁文字名称自动包含音译。`
+
+Unchanged, because they never said "all": pl, ru, tr, ar.
+
+## 87. Import: formulas set as text (2 keys, new, 2026-12-25 — all 14 non-English packs UNSIGNED)
+
+The import report's line for the formulas of a Word file, an EPUB or a web page (BEUK:formulas). English is Claude's, for V to
+confirm in the PR. All 14 other languages below are drafts written by Claude by hand: not approved, not read by a native
+speaker. No translation service or API was called. Polish, Russian, Turkish, Arabic, Japanese and Chinese use one wording
+for both keys.
+
+### `ir.k.formulas`
+
+- **en** (source, Claude's): {n} formula is set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmula va como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formule est mise en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formel steht als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formula è resa come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmula fica como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formule staat als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखा गया है: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्र एका ओळीत मजकूर म्हणून ठेवले आहे: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`
+
+### `ir.k.formulasPlural`
+
+- **en** (source, Claude's): {n} formulas are set as text on one line: a fraction as a/b, a root with √
+- **es** Español *(UNSIGNED)*: `{n} fórmulas van como texto en una sola línea: una fracción como a/b, una raíz con √`
+- **fr** Français *(UNSIGNED)*: `{n} formules sont mises en texte sur une ligne : une fraction en a/b, une racine avec √`
+- **de** Deutsch *(UNSIGNED)*: `{n} Formeln stehen als Text in einer Zeile: ein Bruch als a/b, eine Wurzel mit √`
+- **it** Italiano *(UNSIGNED)*: `{n} formule sono rese come testo su una riga: una frazione come a/b, una radice con √`
+- **pt** Português *(UNSIGNED)*: `{n} fórmulas ficam como texto numa só linha: uma fração como a/b, uma raiz com √`
+- **nl** Nederlands *(UNSIGNED)*: `{n} formules staan als tekst op één regel: een breuk als a/b, een wortel met √`
+- **pl** Polski *(UNSIGNED)*: `Wzory zapisane jako tekst w jednym wierszu: {n} — ułamek jako a/b, pierwiastek ze znakiem √`
+- **ru** Русский *(UNSIGNED)*: `Формулы, записанные текстом в одну строку: {n} — дробь как a/b, корень со знаком √`
+- **tr** Türkçe *(UNSIGNED)*: `{n} formül tek satırda metin olarak yazıldı: kesir a/b biçiminde, kök √ ile`
+- **ar** العربية *(UNSIGNED)*: `صيغ كُتبت نصًا في سطر واحد: {n} — الكسر على هيئة a/b والجذر بالعلامة √`
+- **hi** हिन्दी *(UNSIGNED)*: `{n} सूत्र एक पंक्ति में पाठ के रूप में रखे गए हैं: भिन्न a/b की तरह, मूल √ के साथ`
+- **mr** मराठी *(UNSIGNED)*: `{n} सूत्रे एका ओळीत मजकूर म्हणून ठेवली आहेत: अपूर्णांक a/b असा, मूळ √ सह`
+- **ja** 日本語 *(UNSIGNED)*: `数式 {n} 件を 1 行の文字にしました:分数は a/b、根号は √`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{n} 个公式排成一行文字:分数写作 a/b,根号用 √`

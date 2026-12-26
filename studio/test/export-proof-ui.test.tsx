@@ -216,7 +216,7 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
     expect(vstate()).toBeNull();
     // the pages are 1.0's own: the print module's model counts them
     const { printSeam } = await import('../src/print/print');
-    const m = printSeam.model()!;
+    const m = (await printSeam.model())!;
     expect(String(viewer()!.pos)).toBe(t('bv.coverPosPlural', { n: m.pages.length }));
     expect(document.querySelectorAll('#modalBookViewer .bv-leafroot .piv-page').length).toBeGreaterThan(0);
     // the export screen stays open under it; Escape closes only the viewer

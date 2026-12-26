@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Db } from '../../db.js';
+import { lastPdfPages } from '../../jobs/pages.js';
 import { hydrateDoc, PIC_REF_PREFIX, picRefOf } from '../../pictures.js';
 import { clientDir } from '../../warmth/pages.js';
 import { readBook } from '../read.js';
@@ -55,6 +56,13 @@ function picRefCounts(doc: unknown): Map<string, number> {
   return counts;
 }
 
+/** The book with its cover's page count filled in, when the writer has typed none. */
+export function withWrapPages(doc: unknown, pages: number): unknown {
+  const recipe = (doc as { coverRecipe?: unknown } | null)?.coverRecipe as { wrap?: { pages?: unknown } } | null | undefined;
+  if (!recipe || typeof recipe !== 'object' || (recipe.wrap && Number(recipe.wrap.pages) > 0)) return doc;
+  return { ...(doc as object), coverRecipe: { ...recipe, wrap: { ...recipe.wrap, pages } } };
+}
+
 export type WrapLimits = { maxBytes: number; timeoutMs: number; heapMb: number };
 
 export async function buildWrap(
@@ -69,9 +77,14 @@ export async function buildWrap(
 ): Promise<{ bytes: Buffer; filename: string; contentType: string }> {
   let doc: unknown;
   if ('manuscriptId' in input) {
-    const r = await db.query<{ doc: unknown }>('select doc from manuscripts where id = $1 and user_id = $2', [input.manuscriptId, userId]);
+    const r = await db.query<{ doc: unknown; updated_at: string }>('select doc, updated_at from manuscripts where id = $1 and user_id = $2', [input.manuscriptId, userId]);
     if (!r.rows[0]) throw new WrapRequestError('manuscript not found', 404);
     doc = r.rows[0].doc;
+    /* The spine follows the page count, and the count is the finished PDF's
+       when there is one of the book as it is on the shelf (made after its last
+       save); else the studio's estimate, as before. */
+    const pages = await lastPdfPages(db, userId, input.manuscriptId, { since: r.rows[0].updated_at });
+    if (pages) doc = withWrapPages(doc, pages);
   } else {
     doc = input.book;
   }

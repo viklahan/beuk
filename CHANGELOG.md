@@ -4,6 +4,127 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-26 — Nine more Indian languages for your book
+
+You can now write a book in Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri (in Meetei Mayek), Sanskrit, Santali (in
+Ol Chiki) or Sindhi. Bring in a manuscript and Beuk recognises the language from its text, or choose it in Settings. Each
+has a font for its letters on screen, in the EPUB and in the PDF, and Kashmiri and Sindhi books run from right to left.
+A Manipuri book in Bengali letters is still taken for a Bengali one.
+
+Chapter headings use the language's own word, and the contents page too, except in Bodo and Dogri, where it still says
+"Contents". No native reader has checked these words yet, so please tell us if one is wrong. The other words a book
+prints itself, such as "Part" and "Notes", are still in English. The Workshop makes no names in these languages yet.
+Dictation on your own device knows Sanskrit and Sindhi, but not the other seven.
+
+## 2026-12-26 — Books in Indian languages come in with their own chapters
+
+Bring in a book in any of India's 22 official languages, and Beuk now reads its headings as it reads English ones. A line
+such as "प्रकरण २" or "অধ্যায় ২" above a title gives that chapter its number, instead of staying behind as the last line of
+the chapter before. In a plain text file, "अध्याय १: …" starts a chapter. The number can be in your own digits, in 1, 2, 3,
+or in words. The preface, the appendices, the bibliography and the index come in as front and back pages, not as
+numbered chapters. The same words inside a sentence stay in the sentence.
+
+A text file that sets each chapter's heading between two rules of "════" now comes in chapter by chapter in Urdu, Kashmiri and
+Sindhi too, and so does one in Arabic, Persian or Hebrew. It used to come in as one long chapter.
+
+Beuk also no longer names a language it is not sure of. A Sanskrit or Konkani book was called Hindi, a Sindhi one Urdu, and
+a Santali one could be called Czech. Each is now called what it is. If the book's language is not one Beuk makes books in,
+Beuk says it cannot tell, and you choose. A Marathi file that Word had marked as English is read as Marathi.
+
+On the finished page, a chapter with a title has its number after the book's own word for "Chapter" in the nine new
+languages above. In the other Indian languages the word before the number is still the English "Chapter".
+
+An EPUB from Beuk with a chapter called only "Chapter One" can be brought in again and keeps that number. It used to come
+back with a second one, "Chapter 1" over "Chapter One".
+
+## 2026-12-26 — An appendix keeps its first heading
+
+An "Appendix A" with a smaller heading straight under it lost that heading when the book was brought in: a mark of Beuk's
+own was printed after "Appendix A" in its place. The appendix now keeps its name, and the heading stands under it as you
+wrote it. Bring the manuscript in again if a book of yours was caught by this.
+
+## 2026-12-26 — Formulas come in with your book
+
+A formula in a Word manuscript used to disappear when the book was brought in, and Beuk said nothing was missing. In an EPUB
+or a web page its letters were run together, so that a fraction became one long number. A formula now comes in as text on one
+line, where you put it: a fraction as a/b, powers and indexes raised and lowered, a root with √. The import report says how
+many formulas were set this way, and counts their letters with the rest of the book.
+
+## 2026-12-26 — An EPUB's index comes in with the book
+
+An index at the end of an EPUB used to be left out when the book was brought in. It is part of what you wrote, so it now comes
+in as a page at the back, as it does from a Word file. The index of first lines that Beuk makes for a poetry book is still
+made afresh, not copied.
+
+## 2026-12-26 — Printed tables keep names whole, and captions beside them
+
+In a printed book, a narrow column beside long sentences could break a name in the middle, "Henri" on one line and "k" on the
+next. A column now keeps room for its longest word, and a word is broken only where the page has no room for it. A table with
+long words in its header no longer runs past the edge of the text at the usual type size.
+
+The caption above a table, and a numbered one above a formula, now stays on the same page as what it names.
+
+## 2026-12-26 — Titles are not divided
+
+Titles and headings are no longer hyphenated, in print, in the EPUB or on screen, also when the text of the book is. A soft
+hyphen you typed yourself still counts. A single word wider than its line is broken at the line's edge, so that it stays on
+the page: type a soft hyphen in it to choose the place.
+
+## 2026-12-26 — Urdu titles and tables have room between their lines
+
+In an Urdu book, a title of two lines, or a table cell of two, could print over itself. Titles and tables now have the room
+between their lines that the text already had, in print, in the EPUB and on screen. Such a book can be a few pages longer.
+
+## 2026-12-26 — Chinese and Japanese words print
+
+A Chinese or Japanese word quoted in your book used to come out of the PDF as a row of empty boxes. Its characters are now
+drawn, in the forms used in mainland China.
+
+## 2026-12-26 — Old-font books come out in better order
+
+Books typed in old Hindi, Marathi and Sanskrit fonts now keep verse, contents pages, narrow columns, notes in the margin and
+lists of clauses in better order, and more of the rarer letters are read. As before, please read the words Beuk marks.
+
+## 2026-12-25 — Finely set pages, and a preview that shows them
+
+Your print-ready PDF is now set a paragraph and a chapter at a time: even word spaces, fewer divided words, facing pages
+that end level. It is on for every book. To set a book the old way again, turn off Fine typesetting in the print settings.
+
+The Print Interior View and the hardcover now show the pages the PDF will have, set by the same engine, and follow your
+edits when you pause. Where a page can still differ, the view says which one and why.
+In an Arabic book, the running head now reads from the right there too, as it always has in the PDF.
+
+**The page count can change, and the spine with it.** The cover maker now uses the real count instead of an estimate.
+If your last PDF had another number of pages, the new one tells you both numbers: make the cover again before you upload.
+
+**Large Print now prints at its true size.** A long word in a chapter title, wider than the page's column, could shrink a
+whole Large Print book: one 6 × 9 in novel came out at 15.5 pt instead of 18. That is mended. Such a book gets longer,
+on a small page much longer, so look at its price and cover again. If you have already published a Large Print
+edition from Beuk, please check the size of its text.
+
+## 2026-12-25 — Books typed in old Hindi and Marathi fonts
+
+Bring a Word file or PDF typed in an old font such as Kruti Dev or Shree-Lipi, and Beuk now notices, reads the drawn
+letters and rewrites the book as real Hindi or Marathi text, in chapters, with the right language set. It then compares
+the letters with the drawings in your file and lists the words to check, each beside its picture. No reading is
+perfect, so please read those places. Where a page has two columns, staggered verses, margin notes or a table, check the
+order of the lines too. A file whose letters cannot be read is refused with the reason. The reading is done in your browser.
+
+## 2026-12-25 — How well is your book typeset?
+
+The new [typesetting grader](/grade) takes any book PDF and gives it a grade in seconds, with the numbers behind it and
+pictures of the worst lines and pages, marked. It is free and needs no account. The file is read in your browser and is
+never uploaded. It also sees when lines were filled by moving the letters apart or together, or by making them
+wider or narrower, and counts that as soon as it is enough to notice.
+
+## 2026-12-25 — One number to a chapter
+
+A manuscript that heads its chapters "1. The Call to Duty", "I. The Call to Duty" or just "1" is now read as numbered: the
+chapter takes the writer's number, and Beuk no longer puts its own in front ("Chapter 2 · 1. The Call to Duty"). What
+stands before the first chapter, such as a note to the reader, becomes a front page instead of a second Chapter 1.
+Titles whose number belongs to the words, such as "1 John" and "2 John", stay whole. Books already on your shelf stay as
+they are.
+
 ## 2026-12-25 — Add your key, without the scroll
 
 "Add your key" now opens your account page right at the key, also when you have to sign in on the way. A long shelf, export archive, device list or record of calls

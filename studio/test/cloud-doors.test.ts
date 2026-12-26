@@ -93,6 +93,11 @@ describe('the entry doors', () => {
     expect(go).toHaveBeenCalledWith('/account#ai-key');
     expect(click).not.toHaveBeenCalled();
   });
+  it('?signin&then=invite: the owner comes back to the invite page after signing in', () => {
+    at('/studio/?signin&then=invite');
+    studioDoor(mk(), out, null, vi.fn());
+    expect(takeDoorReturn()).toBe('/account/invite');
+  });
   it('?then= takes only a known name: an address, a path or an object key leads nowhere', () => {
     for (const bad of ['https://evil.example', '//evil.example', '/account', 'javascript:alert(1)', 'constructor', '']) {
       at('/studio/?signin&then=' + encodeURIComponent(bad));

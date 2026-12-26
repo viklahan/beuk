@@ -63,8 +63,8 @@ describe("wave 5b: the print settings are 1.0's data (constraint 58)", () => {
       const one = exportRun((cc) => ser(cc))!;
       const mine = printSerialized(st);
       for (const k of PRINT_KEYS) expect(mine[k], `${f.name} ${k}`).toEqual(one[k]);
-      // printTocLinks (BEUK:toclinks) and printPoemStart (BEUK:poemprint) are written only when set: absent here, every other key always
-      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printTocLinks' && k !== 'printPoemStart'));
+      // printTocLinks (BEUK:toclinks), printPoemStart (BEUK:poemprint) and printTypeset (BEUK:typeset) are written only when set: absent here, every other key always
+      expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printTocLinks' && k !== 'printPoemStart' && k !== 'printTypeset'));
       y.destroy();
     }
   }, 240_000);
@@ -78,7 +78,23 @@ describe("wave 5b: the print settings are 1.0's data (constraint 58)", () => {
     const one = exportRun((cc) => ser(cc))!;
     expect(one.printTocLinks).toBe(true);
     expect(printSerialized(st).printTocLinks).toBe(true);
-    expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printPoemStart'));
+    expect(Object.keys(one).filter((k) => (PRINT_KEYS as readonly string[]).includes(k))).toEqual(PRINT_KEYS.filter((k) => k !== 'printPoemStart' && k !== 'printTypeset'));
+    y.destroy();
+  });
+
+  it('fine typesetting (BEUK:typeset): on for a book that says nothing, and then nothing is written; off, printTypeset: false is written, and read back', () => {
+    const f = withSections()[0]!;
+    const y = onDesk(structuredClone(f.book));
+    exportRun(() => undefined);
+    const st = exportState() as unknown as Rec;
+    expect(st.printTypeset).toBe(true);
+    expect('printTypeset' in exportRun((cc) => ser(cc))!).toBe(false);
+    expect(printSerialized(st).printTypeset).toBeUndefined();
+    st.printTypeset = false;
+    expect(exportRun((cc) => ser(cc))!.printTypeset).toBe(false);
+    expect(printSerialized(st).printTypeset).toBe(false);
+    expect(arrivePrint(c, { printTypeset: false }, {}).printTypeset).toBe(false);
+    expect(arrivePrint(c, { printTypeset: 'no' }, {}).printTypeset).toBe(true);
     y.destroy();
   });
 

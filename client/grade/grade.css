@@ -1,0 +1,121 @@
+/* /grade, the typesetting grader (src/routes/grade-page.ts, client/grade/grade.js), on the site's own shell
+   (/site/site.css). Its one motif is a page as a typesetter sees it: the thin lines the text stands on. The drop
+   target is such a page, and the grade stands on such a line. Red (--mark) is kept for faults alone. */
+.grade-page{
+  --mark:#b8341f;
+  --rule:rgba(20,96,122,.13);
+  --lead:24px;
+  --baseline:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lead) - 1px),var(--rule) calc(var(--lead) - 1px),var(--rule) var(--lead));
+}
+.grade-page [hidden]{display:none}
+.grade-page button{font-family:inherit}
+/* a heading that takes the focus so it is read out, not so it can be used */
+.grade-page h2[tabindex]:focus{outline:none}
+.grade-page section{padding:44px 0}
+.grade-page .wrap{padding-left:22px;padding-right:22px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:560px){.grade-page .wrap{padding-left:16px;padding-right:16px}}
+
+/* ---------- asking for the file ---------- */
+.ask{padding-top:52px !important}
+.ask-in{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.ask h1{font-size:clamp(36px,5.4vw,62px);letter-spacing:-.018em;line-height:1.06;max-width:11em;text-wrap:balance}
+.ask .lede{font-size:18.5px;color:var(--muted);max-width:33em;margin:22px 0 0}
+.ask .private{font-size:15.5px;max-width:34em;margin:22px 0 0;padding-left:16px;border-left:3px solid var(--amber)}
+.sheet{position:relative;justify-self:center;width:100%;max-width:372px;aspect-ratio:3/4;background:var(--card);border:1px solid var(--line);box-shadow:0 26px 50px -28px rgba(13,74,95,.5);padding:44px 38px 58px;transition:box-shadow .2s,transform .2s}
+.sheet-block{height:100%;background:var(--baseline);border:1px dashed var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:12px}
+.sheet-drop{font-family:var(--book);font-size:21px;line-height:1.35;margin:0;max-width:9em;background:var(--card);padding:2px 8px}
+.sheet .btn{cursor:pointer}
+.sheet .file{position:absolute;width:1px;height:1px;opacity:0}
+.sheet .file:focus-visible+.btn{outline:3px solid var(--accent);outline-offset:3px}
+.sheet .file:disabled+.btn{display:none}
+.no-script{margin:0;background:var(--card);padding:6px;font-size:15px}
+.over .sheet{transform:translateY(-4px);box-shadow:0 0 0 4px var(--amber),0 30px 54px -26px rgba(13,74,95,.6)}
+@media(max-width:820px){
+  .ask{padding-top:32px !important}
+  .ask-in{grid-template-columns:1fr;gap:30px}
+  .sheet{max-width:none;aspect-ratio:auto;padding:20px}
+  .sheet-block{padding:38px 12px}
+}
+/* once a file is in, the headline steps back and the drop target goes */
+.has-file .ask-in{grid-template-columns:1fr}
+.has-file .ask .lede,.has-file .ask .private,.has-file .sheet{display:none}
+.has-file .ask{padding:30px 0 0 !important}
+.has-file .ask h1{font-size:clamp(22px,2.6vw,28px);max-width:none;color:var(--muted)}
+
+/* ---------- reading it ---------- */
+.busy-line{font-family:var(--book);font-size:20px;margin:0 0 14px}
+.busy progress{width:100%;max-width:520px;height:8px;display:block;accent-color:var(--accent)}
+.plain{background:none;border:0;padding:8px 0;margin-top:12px;font:inherit;font-weight:700;color:var(--accent2);text-decoration:underline;cursor:pointer}
+
+/* ---------- the grade ---------- */
+.report{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:52px;align-items:start}
+.card-sheet{background:var(--card);border:1px solid var(--line);box-shadow:0 26px 50px -28px rgba(13,74,95,.5);padding:28px 30px 26px}
+.card-title{font-family:var(--book);font-style:italic;font-size:19px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.stand{height:240px;margin:14px 0 18px;background:var(--baseline);border-bottom:2px solid var(--accent);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+/* the letter stands on the line: with line-height 1, Literata keeps .066 of its size below the baseline */
+.letter{font-family:var(--book);font-weight:700;font-size:270px;line-height:1;letter-spacing:-.04em;color:var(--accent2);margin:0 0 -18px;white-space:nowrap}
+/* Literata's minus is a hairline at this size */
+.letter sup{font-family:var(--ui);font-size:.4em;line-height:0;vertical-align:1.05em;letter-spacing:0;margin-left:.06em}
+.card-score{font-size:17px;margin:0;font-weight:700}
+.card-verdict{margin:4px 0 0;color:var(--muted);font-size:16px}
+.report-side h2,.shows h2,.nums h2{font-size:clamp(22px,2.8vw,28px)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{padding:14px 0;border-bottom:1px solid var(--line)}
+.parts li:first-child{padding-top:0}
+.part-head{display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:16.5px;line-height:1.4}
+.part-head span:last-child{font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--bg2);margin-top:8px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar i.low{background:var(--mark)}
+.part-why{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.name-field{display:block;margin:24px 0 0;font-weight:700;font-size:14.5px}
+.name-field input{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;font-size:16px;padding:11px 13px;border:1px solid #9db0a6;border-radius:8px;background:var(--card);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts .btn,.acts .btn-ghost{font:inherit;font-weight:800;font-size:15px;padding:12px 20px;cursor:pointer}
+.acts .btn{border:1px solid var(--cta)}
+.acts .btn-ghost{border:1.5px solid var(--accent)}
+.about{color:var(--muted);font-size:14.5px;margin:18px 0 0}
+@media(max-width:820px){.report{grid-template-columns:1fr;gap:28px}.stand{height:200px}.letter{font-size:224px;margin-bottom:-15px}}
+
+/* ---------- the numbers ---------- */
+.nums table{border-collapse:collapse;width:100%;margin-top:16px;font-variant-numeric:tabular-nums}
+.nums th,.nums td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:baseline;line-height:1.4;font-size:16px}
+.nums thead th{font-size:14px;color:var(--muted);font-weight:700}
+.nums tbody th{font-weight:400}
+.nums td:nth-child(2){font-weight:700}
+.nums td small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
+.nums td:last-child{color:var(--muted);padding-right:0}
+.nums .aside{font-size:14px;color:var(--muted);margin:12px 0 0;max-width:44em}
+@media(max-width:560px){.nums th,.nums td{font-size:15px;padding-right:10px}.nums tbody th{width:46%}}
+
+/* ---------- the pictures ---------- */
+.shows>p{color:var(--muted);margin:6px 0 0}
+.line-list,.page-list{display:grid;gap:26px 28px;margin-top:22px}
+.line-list{grid-template-columns:1fr 1fr}
+.page-list{grid-template-columns:repeat(3,1fr);align-items:start}
+.page-list.wide{grid-template-columns:1fr 1fr}
+.shows figure{margin:0;min-width:0}
+.shows canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line)}
+.spread{display:grid;grid-template-columns:1fr 1fr}
+.spread canvas+canvas{border-left:0}
+.shows figcaption{font-size:14.5px;line-height:1.45;margin-top:8px;color:var(--ink)}
+@media(max-width:820px){.line-list,.page-list.wide{grid-template-columns:1fr}.page-list{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.page-list{grid-template-columns:1fr}}
+
+/* ---------- no grade ---------- */
+.nograde{max-width:680px}
+.nograde h2{font-size:clamp(26px,3.6vw,36px)}
+.nograde p{font-size:17.5px;margin:14px 0 22px}
+
+/* ---------- what it looks at ---------- */
+.how h2{font-size:clamp(24px,3.2vw,32px)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;margin-top:22px}
+.how h3{font-size:19px}
+.how p,.how li{font-size:16px;color:var(--ink);max-width:36em}
+.how p{margin:8px 0 0}
+.how.two{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}
+.how ul{margin:12px 0 0;padding-left:20px}
+.how li{margin-bottom:8px}
+@media(max-width:760px){.how-grid,.how.two{grid-template-columns:1fr}}
+.from-beuk .btn-ghost{margin-top:8px;font-size:15.5px;padding:12px 22px}

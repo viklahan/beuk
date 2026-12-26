@@ -31,6 +31,8 @@ export const PDFX_PROFILE = {
   iccProfileId: 'f7b89b0445878f17ebb85d7515da9a98',
   outputConditionIdentifier: 'CGATS TR 003',
   registryName: 'http://www.color.org',
+  /** The OutputIntent's /Info, as tools/PDFX_def.ps words it. */
+  info: 'SWOP2006_Coated3v2.icc - SWOP proofing and printing on U.S. Grade 3 coated publication paper (CGATS TR 003)',
   /** Total area coverage of the profile (registry entry: "TAC: 300%"). */
   tacPercent: 300,
 } as const;
@@ -72,6 +74,7 @@ export function checkPdfxProfile(config: Pick<Config, 'pdfxDefPath'>, requireFil
     problems.push(`the definition's OutputConditionIdentifier is not (${PDFX_PROFILE.outputConditionIdentifier})`);
   if (!def.includes(`/RegistryName (${PDFX_PROFILE.registryName})`))
     problems.push(`the definition's RegistryName is not (${PDFX_PROFILE.registryName})`);
+  if (!def.includes(`/Info (${PDFX_PROFILE.info.replace(/[()]/g, '\\$&')})`)) problems.push("the definition's OutputIntent Info is not the wording src/press/ writes");
   if (!/\/DestOutputProfile \{beukICCProfile\}/.test(def)) problems.push('the OutputIntent does not embed the profile as DestOutputProfile');
 
   let fileVerified = false;

@@ -21,7 +21,7 @@ import type { ShelfStatus } from '../src/help/status.js';
 import { legalSitePage, pendingNotice, renderLegalBody, type LegalDoc } from '../src/legal/render.js';
 import { consentPage, errorPage, returnPage, signInPage } from '../src/oauth/pages.js';
 import { resetEmail } from '../src/routes/account.js';
-import { invitePage } from '../src/routes/invite.js';
+import { inviteClosedPage, invitePage } from '../src/routes/invite.js';
 import type { Course, Lesson, SchoolContent } from '../src/school/content.js';
 import { renderCourse, renderLesson, renderSchoolHome, renderSchoolNotFound, schoolPage, type SchoolCtx } from '../src/school/render.js';
 import { renderGonePage, renderNotFoundPage as readerNotFound, renderReaderPage, type ReaderPageInput } from '../src/shares/reader.js';
@@ -308,7 +308,9 @@ function samples(): Record<string, Sample> {
     const m = await inviteEmail(FULL(), '  Marcus Vane ', 'Hi.');
     return `${m.subject}\n${m.text}\n${m.html}\n${m.attachments.map((a) => `${a.filename}:${a.cid}:${a.contentType}`).join(',')}`;
   };
-  s['invite/page'] = () => invitePage(FULL());
+  s['invite/page'] = () => invitePage(FULL(), { me: 'owner@beuk.example', mail: { configured: true, from: 'Beuk <hello@beuk.example>' } });
+  s['invite/page-mail-off'] = () => invitePage(BARE(), { me: 'owner@beuk.example', mail: { configured: false, from: null } });
+  s['invite/closed'] = () => inviteClosedPage(FULL(), null) + inviteClosedPage(FULL(), 'writer@beuk.example');
 
   /* src/help/render.ts */
   for (const [name, st] of Object.entries(STATUSES)) s[`help/home/${name}`] = () => renderHome(hctx(FULL(), st));

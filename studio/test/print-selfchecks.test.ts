@@ -338,6 +338,20 @@ describe("1.0's print self-checks, on print's module", () => {
     expect(openEl.querySelector('.piv-folio')).not.toBeNull();
     const blankEl = sp.querySelector('.piv-page[data-page="' + blank.n + '"]')!;
     expect([blankEl.querySelector('.piv-runhead'), blankEl.querySelector('.piv-folio')]).toEqual([null, null]);
+    // a head reads in the book's direction, as the print document's root has it, whatever the interface's
+    const later = piv.model!.pages.find((p) => p.section === ch1 && p.n > first.n) ?? first;
+    st.printOmitChapterHead = false;
+    const meta = st.meta as { language?: string }, was = meta.language;
+    for (const [lang, dir] of [['ar', 'rtl'], ['en', 'ltr']]) {
+      meta.language = lang;
+      document.documentElement.dir = dir === 'rtl' ? 'ltr' : 'rtl';
+      piv.spread = Math.floor(later.n / 2);
+      a.renderPrintView();
+      expect(document.querySelector<HTMLElement>('#pivSpread .piv-page[data-page="' + later.n + '"] .piv-runhead')!.dir).toBe(dir);
+      expect(String((a as unknown as { buildPrintHtml(): string }).buildPrintHtml()).includes('<html lang="' + lang + '" dir="rtl">')).toBe(dir === 'rtl');
+    }
+    document.documentElement.removeAttribute('dir');
+    meta.language = was;
   });
 
   it('print.displayleaf', () => {

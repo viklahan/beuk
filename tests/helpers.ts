@@ -160,6 +160,7 @@ export function testConfig(overrides?: Partial<Config>): Config {
     epubcheckJar: null,
     javaBin: 'java',
     gsBin: null,
+    pdfxEngine: 'ghostscript',
     pdfxDefPath: path.resolve(import.meta.dirname, '..', 'tools', 'PDFX_def.ps'),
     pdfxIccDir: null,
     pdfxInkDpi: 100,

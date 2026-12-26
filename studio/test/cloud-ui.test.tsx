@@ -374,4 +374,34 @@ describe('the seams light up (constraint 89)', () => {
     await waitFor(() => expect($('printReadyNote').textContent).not.toBe(t('store.serverNeedShelf')), { timeout: 20_000 });
     expect([t('pr.running'), t('pr.stillRunning')].some((w) => $('printReadyNote').textContent === w) || /^The print-ready PDF could not be made: /.test($('printReadyNote').textContent || '')).toBe(true);
   }, 90_000);
+
+  // BEUK:typeset: the renderer's x-beuk-typeset header, read into the job's result (tests/jobs.test.ts), said where the PDF is given
+  it('the finished print-ready PDF says beside its link which chapters were set the old way and why, and a page count that moved', async () => {
+    await studio(off);
+    await signUp(email(), false);
+    await waitFor(() => expect(cloudFacts.linkState).toBe('declined'));
+    await waitFor(() => expect($('btnExport').getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    cloudFacts.linkState = 'unlinked';
+    const through = globalThis.fetch;
+    const answer = {
+      id: 'job-1', kind: 'pdfx', status: 'done', artifactExportId: 'exp-9',
+      result: { inspection: { pageCount: 312 }, previousPageCount: 340, typeset: { set: 5, off: null, left: [{ section: 'ps-1', reason: 'columns' }, { section: 'ps-2', reason: 'empty' }], stats: {} } },
+    };
+    // (this server has no Ghostscript, so it takes no such job: its two answers about the job are stood in for)
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const path = String(input instanceof Request ? input.url : input), json = (job: Rec, status: number) => Promise.resolve(new Response(JSON.stringify({ job }), { status, headers: { 'content-type': 'application/json' } }));
+      if (/\/api\/jobs\/pdfx$/.test(path)) return json({ id: 'job-1', kind: 'pdfx', status: 'queued' }, 202);
+      return /\/api\/jobs\/job-1$/.test(path) ? json(answer, 200) : through(input, init);
+    });
+    await click($('btnExport'));
+    await waitFor(() => expect(document.querySelectorAll('#trimGrid [data-trim]').length).toBeGreaterThan(10));
+    await click($('btnPrintReadyPdf'));
+    await waitFor(() => expect($('printReadyNote').textContent).toContain(t('pr.ready')), { timeout: 60_000 });
+    expect($('printReadyNote').querySelector('[data-pr-download]')).toBeTruthy();
+    const lines = Array.from($('printReadyNote').querySelectorAll('[data-pr-line]')).map((x) => x.textContent || '');
+    expect(lines[0]).toBe(t('ft.moved', { was: 340, now: 312 }));
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain(`(${t('ft.why.layout')})`);
+    expect(lines[1]).not.toContain('ps-1'); // the chapter's name, not the print file's
+  }, 120_000);
 });

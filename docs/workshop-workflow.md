@@ -14,8 +14,8 @@ key; it was taken out before this shipped.
    era, premise…) and one **Generate** button, which makes five candidates.
 3. **Story presets** (for titles, chapter names and prompts) fill Genre, Era and Premise from a sample setup and
    generate at once; you see them in your interface language, and the generator is given the English it was made for.
-   **Options** holds the generator's language (any of Beuk's 45 book
-   languages; it starts on the book's language), genre, era and the seed.
+   **Options** holds the generator's language (45 of Beuk's 54 book
+   languages; it starts on the book's language, or on English where it has no words of that language yet), genre, era and the seed.
 4. **Accept or dismiss.** Candidates live in the panel only. **Accept** writes the item into the book; **Dismiss**
    drops it from the list. Names and titles shown once for a book, language, era and kind are not shown again on this
    device (the list is kept in the browser, never in the book); "Allow them again" clears it.

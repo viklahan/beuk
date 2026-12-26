@@ -36,10 +36,12 @@ function timed<T>(name: string, fn: () => T): T {
 function printBook(): { book: PrintBook; trimLabel: string } | null {
   const built = printRun((pc) => {
     const model = timed('printModel', () => pc.api.buildPrintViewModel() as Model);
-    return { model, pc };
+    // BEUK:typeset: the pages are the PDF's, or the viewer says where they may not be
+    const said = pc.api.typesetSay(model) as { state: string; text: string };
+    return { model, pc, note: said.state === 'same' || said.state === 'off' ? undefined : said.text };
   });
   if (!built || !built.model.pages.length) return null;
-  const { model, pc } = built;
+  const { model, pc, note } = built;
   const g = model.g, bpx = g.bleedPx || 0;
   const pages: PrintPage[] = model.pages.map((p) => ({
     n: p.n, blank: !!p.blank, sectionId: p.section ? str(p.section.id) || 'sec-' + model.pages.indexOf(p) : '',
@@ -60,7 +62,7 @@ function printBook(): { book: PrintBook; trimLabel: string } | null {
     if (!out) throw new Error('the print pages are not available');
     return out;
   };
-  return { book: { pageW: g.pageW + bpx, pageH: g.pageH + 2 * bpx, pages, pageEl }, trimLabel: str(g.trim?.label) };
+  return { book: { pageW: g.pageW + bpx, pageH: g.pageH + 2 * bpx, pages, pageEl, note }, trimLabel: str(g.trim?.label) };
 }
 
 /** The book's title, author and cover, and (with `withSections`) the e-book's sections; `has`: the book has a section in it. */
@@ -139,6 +141,10 @@ export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' =
      land; the viewer builds once, so it bakes first (an e-book opening starts the bake for a later switch to print). */
   const bake = Promise.resolve(printRun((pc) => pc.api.pivBakeAcross() as Promise<unknown>)).catch(() => undefined);
   if (mode === 'print') await bake;
+  /* BEUK:typeset: the viewer's pages are drawn from one model, built once, so the engine sets the book first (what the
+     print view or the hardcover already set is there at once) */
+  const setPages = () => Promise.resolve(printRun((pc) => pc.api.typesetFill() as Promise<unknown>)).catch(() => undefined);
+  if (mode === 'print') await setPages();
   /* the print model likewise: only when the viewer opens on print; an e-book opening builds it on the first switch */
   const pr = mode === 'print' ? printBook() : null;
   /* Agora 0B: a half built later is null when the export refuses (a chapter on its way in this tab): the reason is said,
@@ -153,6 +159,7 @@ export async function loadViewerBook(untitled: string, mode: 'print' | 'ebook' =
   const printLater = mode === 'print' || !eb.has ? undefined : async () => {
     await bake;
     await loadBookFaces();
+    await setPages();
     return said(printBook());
   };
   return { title: eb.title || untitled, author: eb.author, trimLabel: pr ? pr.trimLabel : '', cover: eb.cover, print: pr ? pr.book : null, ebook: eb.book, ebookLater: later, printLater };

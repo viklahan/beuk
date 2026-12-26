@@ -13,6 +13,7 @@ import { loadPrint, type PrintClosure } from '../src/print/print';
 import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { installStandIns } from './across-fixture';
 import { fixtures } from './fixtures';
+import { stripWholeTitles } from './whole-titles-strip';
 
 /* BEUK:finetune — "Standard" changes nothing. The Typography Studio's Fine-tune (theme.titleScale, theme.titleTracking)
    emits its rules only for a value that is not standard; for "standard", for the field absent, and for any value that is
@@ -88,7 +89,7 @@ function cssMatrix(fine: Rec | null): Record<string, string> {
           if (hd) theme.header = { title: { size: 2.3 }, number: { size: 0.9 } };
           const book = Object.assign({}, base, { theme, activePreset: null, meta: Object.assign({}, base.meta as Rec, { language: lang }) });
           on(book);
-          for (const sc of SCOPES) out[[p.id, style, hd ? 'hd' : '-', lang, sc || '(file)'].join(' ')] = sha(c.api.buildBookCss(sc));
+          for (const sc of SCOPES) out[[p.id, style, hd ? 'hd' : '-', lang, sc || '(file)'].join(' ')] = sha(stripWholeTitles(c.api.buildBookCss(sc), sc));
         }
       }
     }
@@ -114,10 +115,14 @@ async function files(fine: Rec | null): Promise<Record<string, string>> {
     // the package's modification time is the clock's (dcterms:modified), taken out as 1.0's own package compare does
     for (const preset of ['generic', 'kdp'])
       for (const f of c.api.epubFiles(preset))
-        out[name + ' epub-' + preset + ' ' + f.path] = sha(typeof f.content === 'string' ? f.content.replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : Buffer.from(f.content as Uint8Array).toString('base64'));
+        out[name + ' epub-' + preset + ' ' + f.path] = sha(typeof f.content === 'string' ? (f.path.endsWith('blitz.css') ? stripWholeTitles(f.content) : f.content).replace(/<meta property="dcterms:modified">[^<]*<\/meta>/, '') : Buffer.from(f.content as Uint8Array).toString('base64'));
     on(book);
     await (pc.api.preparePrintPress as () => Promise<unknown>)();
-    out[name + ' print'] = sha(String(pc.vars.buildPrintHtml()));
+    // BEUK:typeset (V, 2026-12-25) — the one thing the print document gained since: the line that asks for fine
+    // typesetting. It is there once, and with it taken out every byte is main's.
+    const [before, after, ...more] = String(pc.vars.buildPrintHtml()).split('<meta name="beuk-typeset" content="{}"/>\n');
+    expect(after !== undefined && more.length === 0, 'the fine typesetting line, once').toBe(true);
+    out[name + ' print'] = sha(stripWholeTitles(before! + after!));
   }
   return out;
 }

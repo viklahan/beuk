@@ -2,6 +2,8 @@ import { closureLang, closureT, cloudFacts, coverEnv, exportEnv, fmtDateIntl, pa
 import { exportBegin, exportRun, exportStateListeners, exportUi } from '../export/state';
 import { drawIcons } from '../insights/insights';
 import { guardSheet } from '../preview/preview';
+import { printCounts } from '../typesetting/counts';
+import { typesetHost, typesetSafe } from '../typesetting/studio';
 import { cleanPrintDoc, printFlowSink } from './safe';
 
 /* Step 5 wave 5b (inventory F2, F9): print — 1.0's own code, lifted whole into its own module
@@ -146,6 +148,10 @@ export function loadPrint(): Promise<PrintClosure> {
         local: { editSeq: 0 },
         refreshImagePickers: () => undefined,
         FileReader: undefined,
+        // BEUK:typeset: the one engine frame and page count of the studio, and the check of a set section
+        typesetHost,
+        printCounts,
+        typesetSafe: (set: { html: string; css: string }) => (printSinks.on ? typesetSafe(set) : set),
       }) as unknown as PrintClosure;
       // the sinks (constraint 59): every section's HTML (the print document's, the interior view's pages) through the
       // preview's flow cleaner; a sideways block's raw HTML before 1.0 lays it out on <body>; and the document whole
@@ -170,6 +176,11 @@ export function loadPrint(): Promise<PrintClosure> {
   }
   return loading;
 }
+// BEUK:typeset: who needs the page count (the cover maker's spine) and finds none has the book counted here
+printEnv.countSoon = async (then) => {
+  const pc = await loadPrint();
+  return (await exportRun(() => pc.api.typesetCountSoon(then) as Promise<boolean>)) ?? false;
+};
 // the export session's state is print's (each time a call enters it)
 exportStateListeners.add((st) => loaded?.setState(st));
 
@@ -241,9 +252,11 @@ export const printSeam = {
       await pc.api.preparePrintPress();
       return pc.vars.buildPrintHtml();
     }),
-  /** The Print Interior View's model: every page (its number, blank, section, column) and the spread count. */
+  /** The Print Interior View's model as it stands once the engine has set the book (BEUK:typeset): every page (its
+   *  number, blank, section, column) and the spread count. */
   model: (set: PrintSet = {}) =>
-    withSettings(set, (pc) => {
+    withSettings(set, async (pc) => {
+      await pc.api.typesetFill();
       const m = pc.api.buildPrintViewModel() as { pages: { n: number; blank: boolean; section: { id: string } | null; col: number }[]; spreads: number };
       return { spreads: m.spreads, pages: m.pages.map((p) => [p.n, p.blank ? 1 : 0, p.section ? p.section.id : '', p.col]) };
     }),

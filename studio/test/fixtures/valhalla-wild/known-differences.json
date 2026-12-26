@@ -65,14 +65,14 @@
     {
       "book": "mr-reference",
       "expected": "front:unknown:संपादकीय निवेदन व कालक्रम · Vol. I",
-      "beuk": "body:chapter:संपादकीय निवेदन व कालक्रम · Vol. I",
-      "reason": "The same opening section in Marathi: Beuk numbers it as a chapter, where in English it files it as a Preface. Seen, not investigated; Beuk recognises front-matter names in English only (checked 2026-12-08)."
+      "beuk": "front:preface:संपादकीय निवेदन व कालक्रम · Vol. I",
+      "reason": "The same opening section in Marathi, before the first chapter: since Beuk reads 'प्रकरण १' as a chapter's number (2026-12-25) it files it as a Preface, as it files the English one (before that it was chapter 1). Whether Preface is the right home is not decided."
     },
     {
       "book": "mr-reference",
       "expected": "back:appendix:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
-      "beuk": "body:chapter:मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
-      "reason": "BEUK'S SIDE: the file has 'परिशिष्ट ब' (Appendix B in Marathi) above the heading. Beuk's appendix line rule (APPENDIX_LINE_RE) matches 'Appendix' in English only, so it sets a chapter."
+      "beuk": "back:appendix:परिशिष्ट ब मराठी देवनागरी मुद्रण, युनिकोड सरोगेट व समरूपता चाचणी",
+      "reason": "Not decided, as for the English file: the file has a 'परिशिष्ट ब' (Appendix B) line above the heading. Beuk joins it into the title (since 2026-12-25; before that it set a chapter); Valhalla's expected title is the heading alone. Every word is kept either way."
     }
   ]
 }

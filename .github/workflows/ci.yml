@@ -8,8 +8,11 @@
 #                (tools/blog/test_import_post.py), on Python 3.14
 #   desk-browser the blog desk's tests that need Chromium or Pillow (tests/blog-desk-{browser,pdf,edit,import}.test.ts),
 #                which the server job condition-skips; here a skip is a red
+#   typeset      the typesetting engine's tests that need Chromium and the renderer's own packages
+#                (tests/typeset-{renderer,bidi}.test.ts), which the server job condition-skips; here a skip is a red
 #   selfchecks   tools/page-selfchecks/run.mjs: client/index.html's own checks in headless Chromium, held against
 #                tools/page-selfchecks/known-not-passing.json (run.mjs exits 1 unless the result is exactly the ledger)
+#   changes      which of studio, typecheck, selfchecks and e2e a change needs (tools/ci/scope.mjs)
 #   e2e          studio/e2e/book.mjs, one job per group (E2E_ONLY=<group>), against ONE production build of the
 #                studio (the studio-build job, shared as an artifact)
 #   e2e-agora    studio/e2e/agora-two-writers.mjs, Agora's two writers in real browsers, on the same build
@@ -27,9 +30,10 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
-# A newer push to the same branch or PR cancels the run it supersedes.
+# A newer push to a PR cancels the run it supersedes. On main every push runs to its end: each is judged by its own files
+# (the changes job), so a page merged right after a studio change must not cancel the studio change's run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -39,6 +43,23 @@ env:
   NODE_VERSION: '24' # the Dockerfile's node:24-slim; studio/ needs >=22.22.2, e2e/book.mjs Node 22.18+ / 24
 
 jobs:
+  # Which of the studio jobs this change can reach (tools/ci/scope.mjs says how, and why, in the run's summary).
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      studio: ${{ steps.scope.outputs.studio }}
+      groups: ${{ steps.scope.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the merge commit and its parents: the script compares it with the base
+      - id: scope
+        run: node tools/ci/scope.mjs
+        env:
+          SCOPE_BEFORE: ${{ github.event.before }}
+
   server:
     name: server tests
     runs-on: ubuntu-latest
@@ -144,8 +165,72 @@ jobs:
             exit 1
           fi
 
+  # The typesetting engine in a real browser: the renderer's own server with the engine in it, and the order of the
+  # characters on lines of both directions. In the server job they condition-skip, saying why (deploy/renderer has a
+  # package.json of its own, not installed there). A skip here would be fake-green, so the job fails unless the TAP
+  # summary says "# skipped 0", as the blog desk's does.
+  typeset:
+    name: typesetting engine (browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-resolute
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            deploy/renderer/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: deploy/renderer
+      - uses: ./.github/actions/browser
+      - name: The browser the tests launch
+        run: echo "RENDER_CHROMIUM_BIN=$(node -e 'console.log(require(process.env.PLAYWRIGHT_CORE).chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: engine tests (renderer, line order)
+        run: >-
+          node --no-wasm-code-gc --import tsx --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination="$RUNNER_TEMP/typeset.tap"
+          tests/typeset-renderer.test.ts tests/typeset-bidi.test.ts
+      - name: nothing skipped
+        if: always()
+        run: |
+          tail -n 9 "$RUNNER_TEMP/typeset.tap"
+          if ! grep -qx '# skipped 0' "$RUNNER_TEMP/typeset.tap"; then
+            grep -E '# SKIP' "$RUNNER_TEMP/typeset.tap" || true
+            echo "::error::an engine test was skipped here, where its browser and the renderer's packages are installed"
+            exit 1
+          fi
+
+  # The renderer's image, built and run as the tools overlay runs it (no way out, read-only disk, its memory limit): the
+  # other jobs run the renderer's code on Playwright's browser, so a broken image, a font that no longer downloads or
+  # a new Chromium that prints otherwise would show only on V's box (tools/ci/renderer-image-check.mjs says what is held).
+  renderer-image:
+    name: renderer image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POSTGRES_PASSWORD: not-started # the base file wants one; its database is not started here
+      COMPOSE_FILE: docker-compose.yml:deploy/docker-compose.tools.yml
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build renderer
+      - run: docker compose up --detach --no-build --no-deps --wait renderer
+      - name: a book in every script the image has a face for
+        run: docker compose exec -T renderer node --input-type=module - < tools/ci/renderer-image-check.mjs
+      - name: what the renderer said
+        if: always()
+        run: docker compose logs renderer
+
   studio:
     name: studio suite
+    needs: changes
+    if: needs.changes.outputs.studio == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -180,6 +265,8 @@ jobs:
   # type error in studio/test/ is a red here and not a surprise later. Extraction first (npm run typecheck does it).
   studio-typecheck:
     name: studio typecheck
+    needs: changes
+    if: needs.changes.outputs.studio == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -200,6 +287,8 @@ jobs:
 
   selfchecks:
     name: page self-checks
+    needs: changes
+    if: needs.changes.outputs.studio == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Playwright's own image: Chromium's system libraries and browsers for 1.61.1 are in it, so no apt (the Ubuntu
@@ -237,6 +326,8 @@ jobs:
 
   studio-build:
     name: studio build (for e2e)
+    needs: changes
+    if: needs.changes.outputs.groups != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -264,7 +355,8 @@ jobs:
 
   e2e:
     name: e2e ${{ matrix.group }}
-    needs: studio-build
+    needs: [changes, studio-build]
+    if: needs.changes.outputs.groups != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     # Playwright's image, as the self-checks job (no apt; see there)
@@ -274,61 +366,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every group studio/e2e/book.mjs runs (its `run('<group>')` list at the end of the file), one per job, so a
-        # group that throws cannot hide the groups after it.
-        #
-        # EXCLUDED: none today. CLAUDE.md's honesty rule: a group red on main is stated here and left out of the gate
-        # until it is fixed, then put back.
-        #
-        # Back in (2026-12-01): noEditGate and oneSafety (oneSafety runs oneSafety and onePackedPics). Both threw in
-        # book.mjs's choose() waiting for the Title Page's .ms-editor to be visible: since task 4 (f54bad9a) a generated
-        # page hides it as 1.0's syncEditor does and shows #genEditor. choose() now waits for the section's editor to be
-        # mounted and for it or #genEditor to be shown; both groups green on the Legion queue.
-        #
-        # wave6 is back (2026-12-01): it passed whole on the Legion, 0 failing. One of its checks is a plain timing
-        # check that BEUK_E2E_P95 does not cover: "a report event on Dumas costs under ~50 ms" (V, 2026-11-04). V kept
-        # the bar (2026-12-01) and the import session around each report click was made cheaper: the bar measured
-        # 20.6-22.7 ms on the Legion against main's 40.0-43.8 ms (an interleaved A/B, four rounds); 42.2 ms on this
-        # runner before that change. It gates here as on the Legion. See docs/ENGINEERING.md (CI, e2e).
-        group:
-          - bundle
-          - noEditGate
-          - editAndPersist
-          - oneSafety
-          - model3
-          - historyChecks
-          - tooltipScan
-          - wave1b
-          - wave2a
-          - wave2b
-          - wave2c
-          - wave3a
-          - wave3b
-          - wave4a
-          - wave4b
-          - wave4c
-          - userThemes
-          - wave5a
-          - wave5b
-          - wave5c
-          - wave5d
-          - everyChapter
-          - across
-          - wave6
-          - wave7a
-          - wave7b
-          - lockcopy
-          - namedlinks
-          - authorship
-          - twostep
-          - importlock
-          - insights
-          - notebook
-          - caret
-          - coverpan
-          - latency
-          - screenshots
-          - themes
+        # tools/ci/scope.mjs: every group of studio/e2e/book.mjs (E2E_GROUPS, where one left out is said), or the few
+        # the changed files can reach.
+        group: ${{ fromJSON(needs.changes.outputs.groups) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -387,7 +427,8 @@ jobs:
   # server. Never run before 2026-12-16 (V: "run it"); a job of its own, as each e2e group is.
   e2e-agora:
     name: e2e agora two writers
-    needs: studio-build
+    needs: [changes, studio-build]
+    if: needs.changes.outputs.studio == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:

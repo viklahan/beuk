@@ -600,7 +600,7 @@ export function extractPrintMarkup(html) {
   const measure = divBlock(html, mAt, "the Print Interior View's measurer (#pivMeasure)");
   if (html.indexOf(view) + view.length > mAt) fail('#pivMeasure no longer follows #modalPrintView');
   for (const id of ['printModalBox', 'printSub', 'printFrame', 'btnPrintFull', 'btnClosePrint', 'btnDoPrint']) if (!print.includes('id="' + id + '"')) fail(`the print view's markup no longer has #${id}`);
-  for (const id of ['pivModalBox', 'btnPivFull', 'btnClosePrintView', 'pivSub', 'pivTrim', 'pivJump', 'tglPivRecto', 'tglPivLargePrint', 'tglPivPictureBook', 'tglPivGuides', 'pivNotes',
+  for (const id of ['pivModalBox', 'btnPivFull', 'btnClosePrintView', 'pivSub', 'pivTrim', 'pivJump', 'tglPivRecto', 'tglPivTypeset', 'tglPivLargePrint', 'tglPivPictureBook', 'tglPivGuides', 'pivNotes',
     'pivZoomFit', 'pivZoomActual', 'pivStage', 'pivBox', 'pivSpread', 'pivEmpty', 'btnPivPrev', 'pivCounter', 'btnPivNext'])
     if (!view.includes('id="' + id + '"')) fail(`the Print Interior View's markup no longer has #${id}`);
   if (/<script|\son[a-z]+=/i.test(print + view + measure)) fail("print's markup carries a script or a handler attribute: the studio puts it in place as it is");

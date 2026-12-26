@@ -3,6 +3,7 @@ import account from './site/account.json' with { type: 'json' };
 import blog from './site/blog.json' with { type: 'json' };
 import email from './site/email.json' with { type: 'json' };
 import emailInvite from './site/email-invite.json' with { type: 'json' };
+import grade from './site/grade.json' with { type: 'json' };
 import help from './site/help.json' with { type: 'json' };
 import invite from './site/invite.json' with { type: 'json' };
 import legal from './site/legal.json' with { type: 'json' };
@@ -99,7 +100,7 @@ export interface SiteFile {
 }
 
 /** Every file, in one list: a new page family adds its import above and its file here. */
-export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog] as SiteFile[];
+export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog, grade] as SiteFile[];
 
 /** The loaded strings: one pack per language (every feature's keys merged),
  *  the plural extras, and which languages each feature carries in full. */
@@ -226,7 +227,7 @@ const COOKIE_MAX_AGE_MS = 365 * 86_400_000;
 
 /** Right-to-left scripts, by primary subtag: the book languages the studio marks rtl (LANG_PACKS in
  *  client/index.html; tests/site-strings.test.ts holds the two equal). */
-export const RTL_LANGS: readonly string[] = ['ar', 'fa', 'he', 'ur'];
+export const RTL_LANGS: readonly string[] = ['ar', 'fa', 'he', 'ur', 'ks', 'sd'];
 
 export interface PageLang {
   lang: string;

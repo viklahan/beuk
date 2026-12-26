@@ -247,6 +247,8 @@ test('l10n book: dictation knows exactly the book languages', () => {
     as: "Assamese: Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no as-IN, and Google Cloud Speech-to-Text lists as-IN only for its Chirp models; no browser recogniser for it is verified",
     or: "Odia: Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no or-IN, and Google Cloud Speech-to-Text (cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages, read 2026-11-28) lists or-IN only for its chirp_2 and chirp_3 models; no browser recogniser for it is verified",
     pa: "Punjabi (Gurmukhi): Chrome's own Web Speech demo (google.com/intl/en/chrome/demos/speech.html, read 2026-11-28) offers no Punjabi at all, and Google Cloud Speech-to-Text (cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages, read 2026-11-28) lists pa-Guru-IN only for its Chirp models; no browser recogniser for it is verified",
+    ...Object.fromEntries(['mai', 'kok', 'doi', 'brx', 'sa', 'ks', 'sd', 'sat', 'mni-Mtei'].map((c) => [c,
+      "no locale of it in Chrome's own Web Speech demo as its samples repository holds it (raw.githubusercontent.com/GoogleChrome/webplatform-samples, webspeechdemo.html, read 2026-12-25; an older list than the live page, which could not be read from here); no browser recogniser for it is verified"])),
   };
   for (const c of Object.keys(NO_RECOGNISER)) {
     assert.ok(LANG_PACKS[c], `NO_RECOGNISER names ${c}, which is not a book language any more`);
@@ -271,7 +273,7 @@ test('l10n book: the server counts by characters for exactly the languages the s
 
 test('l10n book: the detector, its function words and the script faces name only real book languages', () => {
   const det = ['detectLanguageInText', 'arabicScriptLang', 'cyrillicLang'].flatMap((f) => stringLiterals(fnNamed(f)));
-  const tagShape = /^[a-z]{2}(-(Hans|Hant|[A-Z]{2}))?$/;
+  const tagShape = /^([a-z]{2}|brx|doi|kok|mai|mni|sat)(-(Hans|Hant|Mtei|[A-Z]{2}))?$/; // (three letters by name: the detector also returns "han", a script)
   const named = new Set(det.filter((s) => tagShape.test(s)));
   for (const c of named) assert.ok(LANG_PACKS[c], `the detector names ${c}, which has no LANG_PACKS entry`);
   for (const c of Object.keys(STOPWORDS)) {
@@ -291,8 +293,8 @@ test('l10n book: the detector, its function words and the script faces name only
       assert.ok(!f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script}: ${f.langs.join(', ')} is a book language now — drop it from AWAITING_LANG`);
       continue;
     }
-    // A face may cover languages Beuk does not list (Sanskrit shares Devanagari with Hindi, Marathi and Nepali).
-    assert.ok(f.langs.some((c) => LANG_PACKS[c]), `SCRIPT_FONTS.${script} covers no book language at all`);
+    // A face lists primary subtags, as scriptStack and bookScripts read them ("mni" for the book language mni-Mtei).
+    assert.ok(f.langs.some((c) => BOOK_CODES.some((b) => b.split('-')[0] === c)), `SCRIPT_FONTS.${script} covers no book language at all`);
   }
 });
 
