@@ -10,12 +10,17 @@
 // Each page's own drawing says all of it: every glyph with any ink inside
 // the area is in it, whole, with its line's baseline. So a glyph whose
 // baseline lies outside the area belongs to the next page (or the one
-// before); it is taken out here and drawn there, in the margin its ink
-// was cut from. A page without such a glyph is not touched, so a book
+// before) and is taken out; and on its own page, where it is drawn whole
+// already, the cut is opened over it into the margin, for text alone:
+// all else keeps the page's cut. A mark that stands clear of its page's
+// area, a Nastaliq letter's dots, is only in the other page's drawing: it
+// goes back into its own word, where the word's own text (/ActualText)
+// covers it. So no letter is drawn twice, and a reader copies each once
+// and in its place. A page beside no such glyph is not touched, so a book
 // whose letters keep to their lines comes out as printed.
 
 import { deflateSync, inflateSync } from 'node:zlib';
-import { PDFArray, PDFDict, PDFName, PDFRawStream, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
 import { openPdf } from './spreads.mjs';
 
 /** Scripts with letters that can leave their line: everything but Latin, Greek and Cyrillic up to the Mongolian
@@ -27,22 +32,31 @@ const CM = new RegExp('^ ?(' + Array(6).fill(NUM).join(') (') + ') cm$');
 const TM = new RegExp('^(' + Array(6).fill(NUM).join(') (') + ') Tm$');
 const RE = new RegExp('^(' + Array(4).fill(NUM).join(') (') + ') re$');
 const times = (c, m) => [c[0] * m[0] + c[1] * m[2], c[0] * m[1] + c[1] * m[3], c[2] * m[0] + c[3] * m[2], c[2] * m[1] + c[3] * m[3], c[4] * m[0] + c[5] * m[2] + m[4], c[4] * m[1] + c[5] * m[3] + m[5]];
-const three = (v) => String(Math.round(v * 1e4) / 1e4);
+const four = (v) => String(Math.round(v * 1e4) / 1e4);
+
+/** What a font's size, its Tf line's number, is worth down the page. */
+const TF = new RegExp('^/(\\S+) (' + NUM + ') Tf$');
+const PAINT = /^(?:f|F|f\*|S|s|B|B\*|b|b\*)$/;
+/** What a run of text or a drawing leaves set for the ones after it. */
+const STATE = / (?:Tf|Tr|gs|rg|RG|w)$/;
 
 /** One page's drawing read: the area it is cut to, where the long sheet
- *  stands under it, and its runs of text whose line lies above or below
- *  the area. Null when it does not read as Chromium writes a page.
+ *  stands under it, its runs of text (`side`: whether their line lies
+ *  above the area, -1, in it or below it, 1; null for turned text), the
+ *  other things drawn in it, and the text in its margins. Null when it
+ *  does not read as Chromium writes a page.
  *  Coordinates run from the page's top left corner, as in the drawing.
  *  Chromium cuts to the area again after each box with a cut of its own
  *  (a picture, a formula); what such a box holds is never looked at. */
-export function readEdges(ops) {
+export function readEdges(ops) { const page = readDrawing(ops); return page?.area && page.sheet ? page : null; }
+function readDrawing(ops) {
   const lines = ops.split('\n');
   let m = [1, 0, 0, 1, 0, 0];
   const stack = [];
-  let base = null, area = null, sheet = null, run = -1, side = 0;
+  let base = null, area = null, sheet = null, run = null, path = -1, font = '', size = 0;
   let depth = 0; // how deep the cut to the area stands that is in force; 0 when none is
   let placed = false; // whether the sheet has been put under it
-  const outside = [];
+  const runs = [], drawn = [], margin = [];
   for (let i = 0; i < lines.length; i++) {
     const op = lines[i];
     if (op === 'q' || op === ' q') { stack.push(m); continue; }
@@ -59,7 +73,10 @@ export function readEdges(ops) {
       }
       continue;
     }
-    if (/^W\*? n$/.test(op) && !depth) {
+    if (path < 0 && / (?:re|m)$/.test(op)) path = i;
+    if (/^W\*? n$/.test(op)) {
+      path = -1;
+      if (depth) continue;
       // the page's cut: the first clip, a rectangle in the page's own measure, and every later one like it
       const r = RE.exec(lines[i - 1]);
       const plain = base && r && m[0] === 1 && m[3] === 1 && !m[1] && !m[2] && !m[4] && !m[5];
@@ -71,97 +88,237 @@ export function readEdges(ops) {
       if (plain && lines[i - 1] === area.cut) { area.at.add(i - 1); depth = stack.length; placed = false; }
       continue;
     }
-    if (op === 'BT') { run = i; side = 0; continue; }
-    if (op === 'ET') { if (side) outside.push({ from: run, to: i, side }); run = -1; continue; }
-    if (run >= 0 && depth && op.endsWith(' Tm')) {
+    if (op === 'n') { path = -1; continue; }
+    if (PAINT.test(op)) { if (depth) drawn.push({ from: path < 0 ? i : path, to: i, m }); path = -1; continue; }
+    if (/ (?:Do|sh)$/.test(op)) { if (depth) drawn.push({ from: i, to: i, m }); continue; }
+    if (op === 'BT') { run = { from: i, to: i, m, side: 0, y: 0, font: '', size: 0 }; continue; }
+    if (op === 'ET') { if (run) { run.to = i; if (depth) runs.push(run); else if (base && run.size) margin.push(run); } run = null; continue; }
+    if (op.endsWith(' Tf')) { const f = TF.exec(op); if (f) { font = f[1]; size = Number(f[2]); } continue; }
+    if (run && op.endsWith(' Tm')) {
       const t = TM.exec(op);
-      if (!t || m[1] || m[2] || Number(t[2])) continue; // turned text has no line across the page (a slant is no turn)
-      const y = Number(t[6]) * m[3] + m[5];
-      side = y < area.top ? -1 : y > area.bottom ? 1 : 0;
+      if (!t || m[1] || m[2] || Number(t[2])) { run.side = null; continue; } // turned text has no line across the page (a slant is no turn)
+      run.y = Number(t[6]) * m[3] + m[5]; run.font = font; run.size = size * m[3];
+      if (depth) run.side = run.y < area.top ? -1 : run.y > area.bottom ? 1 : 0;
     }
   }
-  return base && area && sheet ? { lines, base, area, sheet, outside } : null;
+  return base ? { lines, base, area, sheet, runs, drawn, margin } : null;
 }
 
-const SHOWS = /<[0-9A-Fa-f]*> Tj$/;
-/** The drawing without the runs that are another page's. */
-export function withoutRuns(page, side) {
-  const out = page.lines.slice();
-  for (const r of page.outside) if (r.side === side) for (let i = r.from; i <= r.to; i++) if (SHOWS.test(out[i])) out[i] = null;
+const SPAN = /^\/Span ?<<\/ActualText (.*)>> ?BDC$/;
+const SHOW = new RegExp('^(?:(' + NUM + ') (' + NUM + ') Td )?(<[0-9A-Fa-f]+>) Tj$');
+/** A run's glyphs, each with its place from the run's start, its width
+ *  and the span of text it is in, by number; and the spans, each with the
+ *  line it ends at and the place its line starts from there. `wide`: how
+ *  wide the run's font makes a glyph, in ems. */
+function glyphsOf(lines, r, wide) {
+  const glyphs = [], spans = [], open = [];
+  let x = 0, y = 0, pen = 0, tm = '';
+  for (let i = r.from + 1; i < r.to; i++) {
+    const l = lines[i];
+    if (l.endsWith(' Tm')) { tm = l; x = y = pen = 0; continue; }
+    if (/ ?(?:BDC|BMC)$/.test(l)) { const s = SPAN.exec(l); open.push(s ? spans.push({ text: s[1], end: 0, x: 0, y: 0 }) - 1 : -1); continue; }
+    if (l === 'EMC') { const k = open.pop() ?? -1; if (k >= 0) Object.assign(spans[k], { end: i, x, y }); continue; }
+    const g = SHOW.exec(l);
+    if (!g) continue;
+    if (g[1] != null) { x += Number(g[1]); y += Number(g[2]); pen = x; }
+    for (const code of g[3].match(/[0-9A-Fa-f]{4}/g) ?? []) {
+      const width = wide(parseInt(code, 16)) * r.size / r.m[3];
+      glyphs.push({ code, x: pen, y, width, span: open.at(-1) ?? -1 });
+      pen += width;
+    }
+  }
+  return { tm, glyphs, spans, texts: spans.map((s) => s.text).join(' ') };
+}
+/** The glyphs of `other`'s stray runs (on its `side`) that `page`, whose
+ *  they are, does not have, to be put into the words they belong to: by
+ *  the line of its drawing they go before. Null for a mark whose word is
+ *  not found. */
+export function marksFor(page, other, side) {
+  const of = (p, r) => glyphsOf(p.lines, r, p.widths(r.font));
+  const add = new Map(), near = (a, b) => Math.abs(a - b) < 0.1;
+  const own = page.runs.filter((r) => r.side === 0).map((r) => of(page, r));
+  let lost = 0;
+  for (const run of other.runs) {
+    if (run.side !== side) continue;
+    const from = of(other, run);
+    const twins = own.filter((r) => r.tm === from.tm && r.texts === from.texts);
+    const has = (r, g) => r.glyphs.some((o) => o.code === g.code && o.span === g.span && near(o.x, g.x) && near(o.y, g.y));
+    // (runs of one line start from one place: the right one is where most of the glyphs are)
+    const twin = twins.map((r) => [r, from.glyphs.filter((g) => has(r, g)).length]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    for (const g of from.glyphs) {
+      if (twin && has(twin, g)) continue;
+      const s = twin && twin.spans[g.span];
+      if (!s || !s.end) { lost += 1; continue; }
+      const dx = g.x - s.x, dy = g.y - s.y;
+      add.set(s.end, (add.get(s.end) ?? '') + `${four(dx)} ${four(dy)} Td <${g.code}> Tj\n${four(-dx)} ${four(-dy)} Td\n`);
+    }
+  }
+  return { add, lost };
+}
+
+/** The drawing with the runs of the pages beside it taken out (`drop`:
+ *  the sides they stand on), its own marks put in (`add`, marksFor) and
+ *  its cut opened for its own text from `top` to `bottom`, but not over
+ *  the running head (`head`, headBox). Everything else stays cut to the
+ *  area. */
+export function mended(page, drop, add, top, bottom, head = null) {
+  const { area, lines } = page, out = lines.slice();
+  for (const [i, marks] of add) out[i] = marks + out[i];
+  const open = top < area.top || bottom > area.bottom;
+  if (open) {
+    const l = area.x, r = area.x + area.w, points = [[l, bottom], [l, top]];
+    if (head && head.foot > top && head.right > l && head.left < r) {
+      const a = Math.max(l, head.left), b = Math.min(r, head.right), y = Math.min(area.top, head.foot);
+      points.push([a, top], [a, y], [b, y], [b, top]);
+    }
+    points.push([r, top], [r, bottom]);
+    const cut = points.map((p, k) => p.map(four).join(' ') + (k ? ' l' : ' m')).join('\n') + '\nh';
+    for (const i of area.at) out[i] = cut;
+  }
+  // the area's own cut, in the measure in force there
+  const cut = (m) => {
+    const d = m[0] * m[3] - m[1] * m[2];
+    if (!d) return null;
+    const at = (x, y) => [(m[3] * (x - m[4]) - m[2] * (y - m[5])) / d, (m[0] * (y - m[5]) - m[1] * (x - m[4])) / d].map(four).join(' ');
+    const r = area.x + area.w;
+    return `q\n${at(area.x, area.top)} m\n${at(r, area.top)} l\n${at(r, area.bottom)} l\n${at(area.x, area.bottom)} l\nh\nW n\n`;
+  };
+  const keepCut = (r, after = '') => { const c = cut(r.m); if (c) { out[r.from] = c + out[r.from]; out[r.to] += '\nQ' + after; } };
+  for (const r of page.runs) {
+    const set = () => lines.slice(r.from + 1, r.to).filter((l) => STATE.test(l));
+    if (r.side && drop.includes(r.side)) {
+      // (marked content that opens in the run closes in it; should it not, its marks stay)
+      const inside = lines.slice(r.from, r.to + 1), marks = inside.reduce((n, l) => n + (/ ?(?:BDC|BMC)$/.test(l) ? 1 : l === 'EMC' ? -1 : 0), 0);
+      if (marks) inside.forEach((l, i) => { if (/ Tj$/.test(l)) out[r.from + i] = null; });
+      else { out.fill(null, r.from, r.to + 1); out[r.from] = set().join('\n') || null; }
+    }
+    else if (open && r.side !== 0) keepCut(r, set().map((l) => '\n' + l).join(''));
+  }
+  if (open) for (const r of page.drawn) if (!within(page, r)) keepCut(r);
   return out.filter((l) => l !== null).join('\n');
 }
-/** Those runs alone, to be drawn on the page they belong to: `to`, that
- *  page, read. Only their ink in its margin: the rest is there already.
- *  Nothing for a reader to read out (an empty /ActualText), the page's
- *  own text says it. */
-export function runsFor(page, side, to) {
-  const keep = new Uint8Array(page.lines.length);
-  for (const r of page.outside) if (r.side === side) keep.fill(1, r.from, r.to + 1);
-  const out = [];
-  let text = false;
-  page.lines.forEach((l, i) => {
-    // of another run only what it leaves set: its font, its colour
-    if (l === 'BT') text = true;
-    const other = text && !keep[i];
-    if (l === 'ET') text = false;
-    if (other && !/ (?:Tf|Tr|gs|rg|RG|w)$/.test(l)) return;
-    if (page.area.at.has(i)) {
-      // the margin of the page they belong to, in this page's place on the sheet
-      const dy = to.sheet[5] - page.sheet[5], a = to.area;
-      const top = side > 0 ? a.top - 2000 : a.bottom;
-      out.push([a.x - (to.sheet[4] - page.sheet[4]), top - dy, a.w, 2000].map(three).join(' ') + ' re');
-      return;
+/** Whether a filled shape keeps to the area by itself. */
+function within({ area, lines }, r) {
+  if (!/^(?:f|F|f\*)$/.test(lines[r.to])) return false;
+  for (let i = r.from; i < r.to; i++) {
+    const n = lines[i].split(' ').slice(0, -1).map(Number);
+    const [x, y, w, h] = n, points = lines[i].endsWith(' re') ? [x, y, x + w, y, x, y + h, x + w, y + h] : n;
+    for (let k = 0; k + 1 < points.length; k += 2) {
+      const [, , , , px, py] = times([1, 0, 0, 1, points[k], points[k + 1]], r.m);
+      if (!(px >= area.x && px <= area.x + area.w && py >= area.top && py <= area.bottom)) return false;
     }
-    if (/ (?:BDC|BMC)$|^EMC$| Do$| sh$/.test(l)) return;
-    out.push(/^(?:f|F|f\*|S|s|B|B\*|b|b\*)$/.test(l) ? 'n' : l);
-  });
-  return '/Span <</ActualText <FEFF>>> BDC\n' + out.join('\n') + '\nEMC';
+  }
+  return true;
+}
+
+/** The room a page's running head takes: how far down it goes and from
+ *  where to where across, in the drawing's measure; null where there is
+ *  none. `top`: where the text begins. */
+function headBox(page, top) {
+  let box = null;
+  for (const r of page.margin) {
+    if (!(r.y < top)) continue;
+    const { tm, glyphs } = glyphsOf(page.lines, r, page.widths(r.font)), t = TM.exec(tm);
+    if (!t || !glyphs.length) continue;
+    const x = (v) => (Number(t[5]) + v) * r.m[0] + r.m[4], air = 0.3 * r.size;
+    const left = Math.min(...glyphs.map((g) => x(g.x))) - air, right = Math.max(...glyphs.map((g) => x(g.x + g.width))) + air, foot = r.y + 0.45 * r.size;
+    box = box ? { foot: Math.max(box.foot, foot), left: Math.min(box.left, left), right: Math.max(box.right, right) } : { foot, left, right };
+  }
+  return box;
+}
+
+/** A page's drawing, read, with the stream it is in. */
+function drawingOf(doc, p, read = readEdges) {
+  const at = p.node.get(PDFName.of('Contents')), list = p.node.lookup(PDFName.of('Contents'));
+  for (const ref of list instanceof PDFArray ? list.asArray() : [at]) {
+    const stream = doc.context.lookup(ref);
+    if (!(stream instanceof PDFRawStream)) continue;
+    let ops;
+    try { ops = inflateSync(stream.contents).toString('latin1'); } catch { continue; }
+    const page = read(ops);
+    if (page) return { ...page, ref, dict: stream.dict, widths: widthsOf(p) };
+  }
+  return null;
+}
+/** The room a head takes that will be stamped on a page (heads.mjs), read
+ *  from the page it is typeset on. */
+export function stampedHead(doc, p) {
+  const page = drawingOf(doc, p, readDrawing);
+  return page && headBox(page, p.getSize().height / 2 / -page.base[3]);
+}
+
+const N = PDFName.of;
+const fontOf = (p, name) => {
+  const f = p.node.Resources().lookup(N('Font'), PDFDict).lookup(N(name), PDFDict);
+  return f.lookupMaybe(N('DescendantFonts'), PDFArray)?.lookup(0, PDFDict) ?? f;
+};
+/** How far over and under its line a font says it goes, in ems. */
+function reachOf(p, name) {
+  try {
+    const d = fontOf(p, name).lookup(N('FontDescriptor'), PDFDict);
+    return { up: d.lookup(N('Ascent'), PDFNumber).asNumber() / 1000, down: -d.lookup(N('Descent'), PDFNumber).asNumber() / 1000 };
+  } catch { return { up: 0, down: 0 }; }
+}
+/** How wide a page's fonts make their glyphs, in ems (0 where they do not say). */
+function widthsOf(p) {
+  const known = new Map();
+  return (name) => {
+    if (known.has(name)) return known.get(name);
+    const own = new Map(), ranges = [];
+    let rest = 1;
+    try {
+      const f = fontOf(p, name), w = f.lookupMaybe(N('W'), PDFArray), n = (k) => w.lookup(k, PDFNumber).asNumber();
+      rest = (f.lookupMaybe(N('DW'), PDFNumber)?.asNumber() ?? 1000) / 1000;
+      for (let k = 0; w && k < w.size();) {
+        const from = n(k), next = w.lookup(k + 1);
+        if (next instanceof PDFArray) { next.asArray().forEach((v, j) => own.set(from + j, next.lookup(j, PDFNumber).asNumber() / 1000)); k += 2; }
+        else { ranges.push([from, n(k + 1), n(k + 2) / 1000]); k += 3; }
+      }
+    } catch { rest = 0; }
+    const wide = (g) => own.get(g) ?? ranges.find(([a, b]) => g >= a && g <= b)?.[2] ?? rest;
+    known.set(name, wide);
+    return wide;
+  };
 }
 
 /** Give every page of the book its own ink back. `doc`: the printed book,
- *  before or after other things were stamped on it. Returns how many page
- *  edges were mended. */
-export function mendEdges(doc) {
-  const N = PDFName.of;
+ *  before or after other things were stamped on it. `heads`: the room the
+ *  head takes that is still to be stamped on page k (stampedHead): no ink
+ *  is let into it. Returns how many page edges were mended. */
+export function mendEdges(doc, heads = () => null) {
   const pages = doc.getPages();
-  const held = pages.map((p) => {
-    const at = p.node.get(N('Contents')), list = p.node.lookup(N('Contents'));
-    for (const ref of list instanceof PDFArray ? list.asArray() : [at]) {
-      const stream = doc.context.lookup(ref);
-      if (!(stream instanceof PDFRawStream)) continue;
-      let ops;
-      try { ops = inflateSync(stream.contents).toString('latin1'); } catch { continue; }
-      const page = readEdges(ops);
-      if (page) return { ...page, ref, dict: stream.dict };
-    }
-    return null;
+  const held = pages.map((p) => drawingOf(doc, p));
+  // two pages must meet on the sheet: the one's foot is the other's head
+  const edge = (p, y) => (y - p.sheet[5]) / p.sheet[3];
+  const meet = (a, b) => !!a && !!b && a.sheet[0] === b.sheet[0] && a.base[0] === b.base[0] && Math.abs(edge(a, a.area.bottom) - edge(b, b.area.top)) <= 1;
+  const strays = (k, side) => !!held[k] && held[k].runs.some((r) => r.side === side) && (side > 0 ? meet(held[k], held[k + 1]) : meet(held[k - 1], held[k]));
+  const mendAt = held.map((page, k) => {
+    if (!page) return null;
+    const drop = [1, -1].filter((side) => strays(k, side));
+    let up = strays(k - 1, 1), down = strays(k + 1, -1);
+    // the book's first line and its last have no page beside them to tell of their ink: by what their font says
+    if (!k) up = page.runs.some((r) => r.side === 0 && r.y - reachOf(pages[k], r.font).up * r.size < page.area.top);
+    if (k === held.length - 1) down = page.runs.some((r) => r.side === 0 && r.y + reachOf(pages[k], r.font).down * r.size > page.area.bottom);
+    return drop.length || up || down ? { drop, up, down } : null;
   });
-  let mended = 0;
-  held.forEach((page, k) => {
-    if (!page || !page.outside.length) return;
-    let left = page;
-    for (const side of [1, -1]) {
-      const to = held[k + side];
-      if (!page.outside.some((r) => r.side === side) || !to) continue;
-      // the two pages must meet on the sheet: the one's foot is the other's head
-      const edge = (p, y) => (y - p.sheet[5]) / p.sheet[3];
-      const [upper, lower] = side > 0 ? [page, to] : [to, page];
-      if (page.sheet[0] !== to.sheet[0] || page.base[0] !== to.base[0] || Math.abs(edge(upper, upper.area.bottom) - edge(lower, lower.area.top)) > 1) continue;
-      const from = pages[k].node.Resources(), resources = {};
-      for (const kind of ['Font', 'ExtGState']) { const d = from && from.lookupMaybe(N(kind), PDFDict); if (d) resources[kind] = d.clone(doc.context); }
-      const size = pages[k + side].getSize();
-      const form = doc.context.flateStream(runsFor(page, side, to), { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, size.width, size.height], Resources: resources });
-      const name = pages[k + side].node.newXObject('BeukEdge', doc.context.register(form));
-      // from this page's place on the sheet to that one's
-      const s = page.base[0];
-      pages[k + side].pushOperators(pushGraphicsState(), concatTransformationMatrix(1, 0, 0, 1, (to.sheet[4] - page.sheet[4]) * s, (to.sheet[5] - page.sheet[5]) * page.base[3]), drawObject(name), popGraphicsState());
-      left = { ...left, lines: withoutRuns(left, side).split('\n'), outside: [] };
-      if (side > 0) left = { ...(readEdges(left.lines.join('\n')) ?? left) };
-      mended += 1;
+  let edges = 0, lost = 0;
+  mendAt.forEach((at, k) => {
+    if (!at) return;
+    const page = held[k], { area } = page;
+    const top = at.up ? area.top - 2000 : area.top;
+    const bottom = at.down ? area.bottom + 2000 : area.bottom;
+    edges += at.up + at.down;
+    const add = new Map();
+    for (const side of [-1, 1]) {
+      if (!strays(k + side, -side)) continue;
+      const marks = marksFor(page, held[k + side], -side);
+      lost += marks.lost;
+      for (const [i, m] of marks.add) add.set(i, (add.get(i) ?? '') + m);
     }
-    if (left !== page) doc.context.assign(page.ref, PDFRawStream.of(page.dict, new Uint8Array(deflateSync(Buffer.from(left.lines.join('\n'), 'latin1'), { level: 3 }))));
+    doc.context.assign(page.ref, PDFRawStream.of(page.dict, new Uint8Array(deflateSync(Buffer.from(mended(page, at.drop, add, top, bottom, heads(k) ?? headBox(page, area.top)), 'latin1'), { level: 3 }))));
   });
-  return mended;
+  if (lost) console.log('edges: ' + lost + ' mark(s) without a word of their own, not drawn');
+  return edges;
 }
 
 /** The same for a file nothing else is done to: one with nothing to mend

@@ -366,8 +366,9 @@ async function printBook(given, asked, account, last) {
         return r.pdf;
       };
       // Ink that crosses a page's edge goes to its own page (edges.mjs).
-      const mend = mayReachOut(given) ? (doc) => { const n = mendEdges(doc); if (n) console.log('edges: ink given back over ' + n + ' page edge(s)'); return n; } : null;
-      const touched = (starts) => { const w = widen(starts); return w && mend ? (doc) => { w(doc); mend(doc); } : w ?? mend; };
+      const mend = mayReachOut(given) ? (doc, rooms) => { const n = mendEdges(doc, rooms); if (n) console.log('edges: ink given back over ' + n + ' page edge(s)'); return n; } : null;
+      // (first of all: a line looks the same on both pages it is drawn on only until its letters get their width)
+      const touched = (starts) => { const w = widen(starts); return w && mend ? (doc, rooms) => { mend(doc, rooms); w(doc); } : w ?? mend; };
       // The lines the engine set with their letters a hair wider or
       // narrower get that width in the finished file.
       const widen = (starts) => (set && [...set.sections.values()].some((s) => s.scaled.length)

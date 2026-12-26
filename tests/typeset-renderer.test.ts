@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as fn from '../deploy/renderer/footnotes.mjs';
@@ -683,6 +684,53 @@ describe('the ink of the notes', { skip }, () => {
       cut += before + foreign;
     }
     assert.ok(cut > 40, `as Chromium prints it ${cut} dots are out of place: else this shows nothing`);
+  });
+
+  test('text at a page\'s edge is in the file once, and is read as it was printed', async () => {
+    const line = 'مرکز کی گواہی میں خطا بحال';
+    const printed = await paper(twoPages('ur', line)), doc = await opened(printed);
+    assert.ok(mendEdges(doc) > 0);
+    // the glyphs of each page's drawing, forms drawn on it included, and the words their marks say
+    const drawn = async (pdf: Uint8Array) => {
+      const d = await opened(pdf), out: Array<{ glyphs: string[]; forms: number; empty: number }> = [];
+      for (const p of d.getPages()) {
+        const list = p.node.Contents(), refs = list && 'asArray' in list ? (list as { asArray(): unknown[] }).asArray() : [p.node.get(p.node.context.obj('Contents') as never)];
+        const ops = refs.map((r) => inflateSync((d.context.lookup(r as never) as unknown as { contents: Uint8Array }).contents).toString('latin1')).join('\n');
+        out.push({ glyphs: [...ops.matchAll(/<([0-9A-F]+)> Tj/g)].flatMap((m) => m[1].match(/.{4}/g)!), forms: (ops.match(/ Do$/gm) ?? []).length, empty: (ops.match(/ActualText <FEFF>/g) ?? []).length });
+      }
+      return out;
+    };
+    const got = await drawn(await doc.save()), whole = await drawn(await paper(twoPages('ur', line, true)));
+    for (const k of [0, 1]) {
+      assert.deepEqual({ forms: got[k].forms, empty: got[k].empty }, { forms: 0, empty: 0 }, `page ${k + 1}: nothing drawn over the page`);
+      // (a page printed with nothing to cut it has each of its glyphs once)
+      assert.deepEqual(got[k].glyphs.slice().sort(), whole[k].glyphs.slice().sort(), `page ${k + 1}: its own glyphs, each once`);
+    }
+  });
+
+  test('ink let into the margin keeps clear of a running head, and only there', async () => {
+    const raw = await (await opened(await paper(twoPages('ur', 'کی کی کی کی کی کی کی')))).save();
+    const page2 = async (heads?: (k: number) => { foot: number; left: number; right: number }) => {
+      const d = await opened(raw);
+      assert.ok(mendEdges(d, heads) > 0);
+      return picture(await onePage(await d.save(), 1));
+    };
+    const free = await page2();
+    assert.equal(await page2(() => ({ foot: 1, left: 0, right: 1e4 })), free, 'a head well above the text takes nothing');
+    // (in the drawing's own measure, where nothing is as wide as 1e4)
+    const [, all] = await apart(await page2(() => ({ foot: 1e4, left: 0, right: 1e4 })), free, 0, 210);
+    const [, half] = await apart(await page2(() => ({ foot: 1e4, left: 1000, right: 1e4 })), free, 0, 210);
+    assert.ok(all > 20 && half > 0 && half < all, `${all} dots stay cut under a head as wide as the page, ${half} under one over its right end`);
+  });
+
+  test('the first line of a book, with no page before it, gets its ink back too', async () => {
+    const line = 'مرکز کی گواہی میں خطا بحال', first = async (pdf: Uint8Array) => picture(await onePage(pdf, 0));
+    const one = (open: boolean) => paper(twoPages('ur', line, open).replace(/<div class="page"><p style[\s\S]*?<\/div><p>[\s\S]*?<\/div>/, ''));
+    const doc = await opened(await one(false)), whole = await first(await one(true));
+    const [before] = await apart(whole, await first(await doc.save()), 2, 210);
+    assert.ok(mendEdges(doc) > 0);
+    const [after] = await apart(whole, await first(await doc.save()), 2, 210);
+    assert.ok(before > 20 && after * 4 < before, `${before} dots cut before, ${after} after`);
   });
 
   test('a book whose letters keep to their lines has nothing to mend', async () => {
