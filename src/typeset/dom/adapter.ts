@@ -1350,7 +1350,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
       if (g.odd.length && [el, ...all(el, '*')].some((x) => g.odd.includes(getComputedStyle(x).getPropertyValue('page')))) throw new Unsupported('page-size');
       if (s.notes) {
         if (s.notes.heights.some((h) => h == null)) throw new Unsupported('note');
-        for (const x of all(el, '.endnotes.fn-page')) (x as HTMLElement).style.display = 'none';
+        for (const x of atFoot(el, s.notes.notes)) x.style.display = 'none';
       }
       // a title is never divided, unless one word of it is wider than the line (holdLongWords)
       for (const x of all(el, 'h1, h2, h3, h4, h5, h6, .chapter-subtitle') as HTMLElement[]) if (getComputedStyle(x).getPropertyValue('hyphens') === 'auto') x.style.setProperty('hyphens', 'manual');
@@ -1395,7 +1395,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
     if (!paged && !bad) { report.left.push({ id: s.id, reason: 'pages' }); next = start + (s.pages ?? 1); continue; }
     if (!paged || bad || paged.pages[paged.pages.length - 1].notes?.carry.length) { report.left.push({ id: s.id, reason: bad?.reason ?? 'long-note', detail: bad?.detail }); next = start + (s.pages ?? paged?.pages.length ?? 1); continue; }
     for (const f of undo.get(s.id)!) f();
-    if (s.notes) for (const x of all(el, '.endnotes.fn-page')) { (x as HTMLElement).style.removeProperty('display'); if (!x.getAttribute('style')) x.removeAttribute('style'); }
+    if (s.notes) for (const x of atFoot(el, s.notes.notes)) { x.style.removeProperty('display'); if (!x.getAttribute('style')) x.removeAttribute('style'); }
     paged.pages.forEach((p, k) => {
       if (p.short && !p.open) report.stats.short += 1;
       const right = paged.pages[k + 1];
@@ -1434,6 +1434,14 @@ export const LONG_DATA = /data:[^"'()\s<>]{2000,}/g;
 function pack(html: string): { html: string; packed: number } {
   let packed = 0;
   return { html: html.replace(LONG_DATA, () => '\ue000' + packed++ + '\ue000'), packed };
+}
+
+/** What leaves the list at a section's end for the feet of its pages: the whole list, or only those notes where it holds others too. */
+function atFoot(el: Element, ids: string[]): HTMLElement[] {
+  return (all(el, '.endnotes.fn-page') as HTMLElement[]).flatMap((x) => {
+    const own = all(x, '.endnote') as HTMLElement[], go = own.filter((n) => ids.includes(n.id));
+    return go.length === own.length ? [x] : go;
+  });
 }
 
 function countRefs(items: Item[], paged: Paged, item: number, line: number): number {

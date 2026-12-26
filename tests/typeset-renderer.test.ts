@@ -247,6 +247,42 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     }
   });
 
+  test('a note number given twice, a note nothing calls and notes out of their order cost no chapter its setting', async () => {
+    const call = (n: string, id = true) => `<a class="noteref" epub:type="noteref"${id ? ` id="s2-fnref${n}"` : ''} href="#s2-fn${n}"><sup class="endnote-ref">${n}</sup></a>`;
+    const note = (n: string, text: string) => `<p class="endnote" id="s2-fn${n}" epub:type="endnote"><a class="note-back" href="#s2-fnref${n}" title="Back to the reference"><sup>${n}</sup></a> ${text}</p>`;
+    const chapter = (first: string, second: string, notes: string) => CHAPTERS.slice(0, CHAPTERS.indexOf('<section class="print-sec chapter-sec" id="ps-2"')) + `<section class="print-sec chapter-sec" id="ps-2" data-start="recto">
+<h1>Two</h1>
+${paras(4, 1)}
+<p>Firstcalled here.${first} ${SENTENCES[4]}</p>
+${paras(20, 2)}
+<p>Secondcalled there.${second} ${SENTENCES[4]}</p>
+${paras(3, 5)}
+<div class="endnotes fn-page" epub:type="endnotes"><p class="endnotes-h">Endlist</p>${notes}</div>
+</section>`;
+    const on = (pages: string[], word: string) => pages.flatMap((p, k) => (p.includes(word) ? [k] : []));
+    const cases: Array<[string, string, string, string, boolean]> = [
+      // (as the page is made from a manuscript with "[^7]:" twice in a chapter: the second reference has no name)
+      ['two notes of one number, each called', call('7'), call('7', false), note('7', 'Quillnote one.') + note('7', 'Zephyrnote two.'), true],
+      ['the same number again, called once', call('7'), call('8'), note('7', 'Quillnote one.') + note('8', 'Zephyrnote two.') + note('7', 'Thirdnote more.'), true],
+      ['the notes in another order than their calls', call('2'), call('1'), note('1', 'Zephyrnote two.') + note('2', 'Quillnote one.'), true],
+      ['a note nothing calls', call('1'), call('2'), note('1', 'Quillnote one.') + note('5', 'Lonenote apart.') + note('2', 'Zephyrnote two.'), false],
+    ];
+    assert.equal(fn.ownNoteNames(CHAPTERS), CHAPTERS, 'a book whose notes have names of their own is left as it is');
+    for (const [name, first, second, notes, all] of cases) for (const head of [META(), '']) {
+      const { pages, typeset, notes: said } = await print(doc(chapter(first, second, notes), { head: head + NOTES }));
+      const what = `${name}, ${head ? 'set' : 'as the browser breaks it'}`;
+      if (head) { assert.match(typeset!, /^set=[23]; paragraphs/, `${what}: ${typeset}`); assert.ok(!typeset!.includes('left='), `${what}: ${typeset}`); }
+      const a = on(pages, 'Firstcalled'), b = on(pages, 'Secondcalled');
+      assert.ok(a.length === 1 && b.length === 1 && a[0] < b[0], what);
+      assert.deepEqual([on(pages, 'Quillnote'), on(pages, 'Zephyrnote')], [a, b], `${what}: each note once, on the page that calls it`);
+      if (notes.includes('Thirdnote')) assert.deepEqual(on(pages, 'Thirdnote'), a, `${what}: with the other of its number`);
+      if (all) { assert.equal(on(pages, 'Endlist').length, 0, `${what}: no list at the end`); assert.match(said!, /kept=0/); } else {
+        assert.deepEqual([on(pages, 'Lonenote'), on(pages, 'Endlist')], [[pages.length - 1], [pages.length - 1]], `${what}: it stays in the list at the end`);
+        assert.match(said!, /placed=2; kept=1;.*note/);
+      }
+    }
+  });
+
   test('a title is not divided, but for a word that no line holds', async () => {
     const heads = ['Extraordinary circumstances surrounding unparliamentary representation', 'The administration of incomprehensible responsibilities', 'Characteristically uncompromising correspondence notwithstanding'];
     const h2 = (t: string) => `<h2 style="font-size: 2em; text-align: center">${t}</h2>` + paras(2, t.length);

@@ -2465,7 +2465,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
         if (g.odd.length && [el, ...all(el, "*")].some((x) => g.odd.includes(getComputedStyle(x).getPropertyValue("page")))) throw new Unsupported("page-size");
         if (s.notes) {
           if (s.notes.heights.some((h) => h == null)) throw new Unsupported("note");
-          for (const x of all(el, ".endnotes.fn-page")) x.style.display = "none";
+          for (const x of atFoot(el, s.notes.notes)) x.style.display = "none";
         }
         for (const x of all(el, "h1, h2, h3, h4, h5, h6, .chapter-subtitle")) if (getComputedStyle(x).getPropertyValue("hyphens") === "auto") x.style.setProperty("hyphens", "manual");
         divided.set(s.id, holdLongWords(el, g, o, longOf));
@@ -2524,7 +2524,7 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
         continue;
       }
       for (const f of undo.get(s.id)) f();
-      if (s.notes) for (const x of all(el, ".endnotes.fn-page")) {
+      if (s.notes) for (const x of atFoot(el, s.notes.notes)) {
         x.style.removeProperty("display");
         if (!x.getAttribute("style")) x.removeAttribute("style");
       }
@@ -2561,6 +2561,12 @@ body > section { display: flow-root; grid-area: 1 / 1; min-width: 0; }`;
   function pack(html) {
     let packed = 0;
     return { html: html.replace(LONG_DATA, () => "" + packed++ + ""), packed };
+  }
+  function atFoot(el, ids) {
+    return all(el, ".endnotes.fn-page").flatMap((x) => {
+      const own = all(x, ".endnote"), go = own.filter((n) => ids.includes(n.id));
+      return go.length === own.length ? [x] : go;
+    });
   }
   function countRefs(items, paged, item, line) {
     let n = 0;

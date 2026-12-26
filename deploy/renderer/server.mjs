@@ -51,7 +51,7 @@ import { planSections, needsFinishing, withPageMap, startPages, blanksFor, stamp
 import { bleedConfig, applyBleed } from './bleed.mjs';
 import { mayReachOut, mendBook, mendEdges } from './edges.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
-import { footnoteConfig, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
+import { footnoteConfig, ownNoteNames, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
 import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
 
@@ -152,7 +152,7 @@ function readBody(req) {
 }
 
 async function render(body, account = {}) {
-  const given = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  const given = ownNoteNames(Buffer.isBuffer(body) ? body.toString('utf8') : String(body));
   const asked = typesetConfig(given);
   let last = Date.now() + TIMEOUT_MS * (1 + (asked ? TYPESET_GRACE : 0));
   if (asked) {
@@ -329,6 +329,11 @@ async function printBook(given, asked, account, last) {
           fn.results = fn.results.concat(more);
           fn.refIds = fn.refIds.concat(more.flatMap((r) => r.refIds));
           fn.placed += more.reduce((n, r) => n + r.hide.length, 0);
+          for (const r of more) {
+            const left = r.notes.length - r.hide.length;
+            fn.kept += left;
+            if (left) fn.fallbacks.push({ id: r.sec.id, reason: FALLBACK.note, notes: left });
+          }
           for (const s of notes ? notes.secs : []) {
             if (!returned.has(s.sec.id) || set.sections.has(s.sec.id)) continue;
             fn.kept += s.notes.length;
