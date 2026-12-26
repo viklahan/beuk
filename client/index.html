@@ -43403,6 +43403,13 @@
       const indicUrdu = (text) => { const own = (String(text).match(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2\u06D4\u06AA\u067F\u067D\u06BB\u06FD\u06FE\u06C4\u0672]/g) || []).length; return own >= 3 && own * 50 >= (String(text).match(/[\u0620-\u06D3]/g) || []).length; }; /* one letter in fifty: an Arabic book that quotes a line of Urdu is Arabic */
       /* the chapters of a book count up: most of its numbers follow the one before them, or start again at one (a list of contents before the chapters, a new Part) */
       const indicCountsUp = (vals) => { let good = 0; for (let i = 1; i < vals.length; i++) if (vals[i] === vals[i - 1] + 1 || vals[i] === vals[i - 1] || vals[i] === 1) good++; return good * 2 >= vals.length - 1; };
+      /* BEUK:labelgaps (2026-12-26) — chapters that are missing, or one label typed wrong, turn off none of the others: with every second chapter
+         gone the rule above failed, and the preface was Chapter 1. indicGaps: the numbers rise from one (from one again after a Part), and no
+         more are missing than `most` times those that stand there leaves room for ("प्रकरण ४५", a case, is far off). indicLabels, for labels set as
+         headings or right above one: the book has a chapter one, or three or more labels that rise. Case 45 and case 12 are neither. */
+      const indicRise = (vals) => vals.every((v, i) => i === 0 || v > vals[i - 1] || v === 1);
+      const indicGaps = (vals, most) => vals.length >= 2 && vals[0] === 1 && indicRise(vals) && Math.max(...vals) <= vals.length * most;
+      const indicLabels = (vals) => indicCountsUp(vals) || (vals.length >= 2 && vals.indexOf(1) !== -1) || (vals.length >= 3 && indicRise(vals));
       const indicAlone = (heads, others) => heads.length === 1 && heads[0].value !== 1 && others >= 2;
       /* The headings of a book, given as their words in order: which are chapters by their label, and which its Parts (asked of a file's Heading 1s and 2s). `whole`: the
          book's text, where the caller has it: a Sindhi book's headings may hold no letter that is Sindhi's own. */
@@ -43414,7 +43421,7 @@
         const all = hs.filter((h) => h && h.kind === "chapter"), firm = all.filter((h) => !(h.loose && h.stopped)), strict = firm.filter((h) => !h.loose);
         const runs = (list) => list.length >= 2 && list.every((h, i) => i === 0 || h.value === list[i - 1].value + 1 || h.value === 1);
         const ch = runs(all) ? all : firm; /* "# प्रकरण १२ वर्षे चालले.", with no mark and a full stop, is a chapter only where every number of the book follows the one before it */
-        let ok = runs(ch) ? ch : indicCountsUp(strict.map((h) => h.value)) ? strict : [];
+        let ok = runs(ch) ? ch : indicGaps(firm.map((h) => h.value), 2) ? firm : indicLabels(strict.map((h) => h.value)) ? strict : [];
         /* one such heading alone among headings that have no label, and not the first by its number, is a title ("# प्रकरण ४५: साक्षीदार": a case) */
         if (indicAlone(ok, texts.filter((t, i) => t && !hs[i] && !indicRead(t)).length)) ok = [];
         return hs.map((h) => (h && (h.kind === "chapter" ? ok.indexOf(h) !== -1 : h.kind === "appendix" || ok.length >= 2) ? h : null));
@@ -43453,11 +43460,11 @@
         const plain = rows.filter((r) => !r.hash && r.h && r.h.kind === "chapter" && r.apart);
         const above = plain.filter((r) => r.joins);
         let own = [];
-        if (indicCountsUp(above.map((r) => r.h.value)) && !indicAlone(above.map((r) => r.h), heads.length - 1)) own = above;
+        if (indicLabels(above.map((r) => r.h.value)) && !indicAlone(above.map((r) => r.h), heads.length - 1)) own = above;
         const english = rows.filter((r) => CHAPTER_NUM_RE.test(r.t.replace(/^#{1,2}\s+/, "")));
         if (!own.length && english.length < 2 && !heads.some((r) => r.h && r.h.kind === "chapter")) {
           const strict = plain.filter((r) => !r.h.loose), run = plain.length >= 2 && plain.every((r, k) => (blank(r.i + 1) || !r.h.loose) && (k === 0 || r.h.value === plain[k - 1].h.value + 1 || r.h.value === 1));
-          own = run ? plain : strict.length >= 2 && indicCountsUp(strict.map((r) => r.h.value)) ? strict : strict.length === 1 && (strict[0].h.value === 1 || rows.indexOf(strict[0]) < 3) ? strict : [];
+          own = run ? plain : strict.length >= 2 && (indicCountsUp(strict.map((r) => r.h.value)) || indicGaps(strict.map((r) => r.h.value), 3)) ? strict : strict.length === 1 && (strict[0].h.value === 1 || rows.indexOf(strict[0]) < 3) ? strict : [];
           /* the lines closed with a full stop: one is a chapter where its number is the very one missing between two of the book's
              chapters, or the next after the last; and where the lines without a stop are no run by themselves, when all of them together count from one, by one */
           const stops = rows.filter((r, k) => r.stop && !r.long && r.apart && !!next(k) && !next(k).stop), between = rows.filter((r, k) => r.stop && r.long && r.apart && blank(r.i - 1) && blank(r.i + 1) && !!next(k) && !next(k).stop);
@@ -43495,10 +43502,10 @@
           const alike = (r) => fits.filter((o) => (o.h || o.stop).value === (r.h || r.stop).value && !marked.some((m) => (m.i > r.i) !== (m.i > o.i))).length;
           fits.filter((r) => alike(r) === 1).forEach((r) => { r.h = r.h || r.stop; out.set(r.i, r.h); });
         }
-        /* the Parts of a book with no heading marked at all, "ಭಾಗ ೧: …" on plain lines: every such line of the book, counting 1, 2, 3, each standing apart and over a chapter */
+        /* the Parts of a book with no heading marked at all, "ಭಾಗ ೧: …" on plain lines: every such line of the book, rising from 1 (a number may be missing), each standing apart and over a chapter */
         const told = rows.filter((r) => { const h = out.get(r.i); return h && h.kind === "chapter"; });
         const plainParts = rows.filter((r) => !r.hash && !r.joins && r.h && r.h.kind === "part" && !r.h.loose && r.apart && blank(r.i - 1) && blank(r.i + 1));
-        if (!parts.length && told.length >= 2 && plainParts.length >= 2 && plainParts.every((r, k) => r.h.value === k + 1 && told.some((c) => c.i > r.i && (!plainParts[k + 1] || c.i < plainParts[k + 1].i)))) plainParts.forEach((r) => out.set(r.i, r.h));
+        if (!parts.length && told.length >= 2 && plainParts.length >= 2 && indicGaps(plainParts.map((r) => r.h.value), 2) && plainParts.every((r, k) => (k === 0 || r.h.value > plainParts[k - 1].h.value) && told.some((c) => c.i > r.i && (!plainParts[k + 1] || c.i < plainParts[k + 1].i)))) plainParts.forEach((r) => out.set(r.i, r.h));
         /* where the story stands: its chapters by number, or, where they have none, the headings that have a text and no such name */
         const counted = (r) => r.h.kind === "page" && r.h.page.sure === "counted";
         const named = (r, k) => !!r.h && ((r.h.kind === "page" && !counted(r)) || r.h.kind === "appendix") || (k > 0 && rows[k - 1].joins && rows[k - 1].h.kind !== "chapter" && rows[k - 1].h.kind !== "part");
@@ -43769,20 +43776,20 @@
       }
       /* BEUK:plainparts (2026-12-26) — "Part One: Ebb" on a plain line, in a file whose chapters are plain lines too: the Part's name stayed the
          last line of the chapter before it, and the first one, with its text, was taken for a dedication. The same rule as in the languages of
-         India (indicLines): two or more, every such line of the file, counting 1, 2, 3, each standing apart and over a chapter of its own; a title
+         India (indicLines): two or more, every such line of the file, rising from 1, each standing apart and over a chapter of its own; a title
          after a colon or a dash, or none, and no full stop. A file that marks any heading has its Parts there. Returns their line numbers. */
       function plainPartLines(lines) {
         const none = new Set(), found = [];
         if (lines.some((l) => /^\s*#{1,2}\s+\S/.test(l))) return none;
         const RE = new RegExp("^part\\s+(" + CHAPTER_NUM_TOKEN + ")(?![a-z])(?:[.:]?|(?:\\s*[:—–]\\s*|\\s+-\\s+)([^\\s].*))$", "i"), empty = (i) => i < 0 || i >= lines.length || !lines[i].trim();
         const NAMES = [["1", "i", "one"], ["2", "ii", "two"], ["3", "iii", "three"], ["4", "iv", "four"], ["5", "v", "five"], ["6", "vi", "six"], ["7", "vii", "seven"], ["8", "viii", "eight"], ["9", "ix", "nine"], ["10", "x", "ten"], ["11", "xi", "eleven"], ["12", "xii", "twelve"]];
-        const chapters = [];
+        const chapters = [], at = (n) => NAMES.findIndex((row) => row.indexOf(n) !== -1) + 1;
         lines.forEach((l, i) => {
           const t = l.trim(), m = RE.exec(t);
           if (/^chapter\b/i.test(t) && CHAPTER_NUM_RE.test(t)) chapters.push(i);
           if (m && empty(i - 1) && empty(i + 1) && (!m[2] || (wordCountOf(m[2]) <= 12 && !/[.!,;:…]["”’')\]]*$/.test(m[2])))) found.push([i, m[1].toLowerCase()]);
         });
-        const ok = found.length >= 2 && chapters.length >= 2 && found.every(([i, n], k) => !!NAMES[k] && NAMES[k].indexOf(n) !== -1 && chapters.some((c) => c > i && (!found[k + 1] || c < found[k + 1][0])));
+        const ok = found.length >= 2 && chapters.length >= 2 && found.every(([i, n], k) => at(n) > (k ? at(found[k - 1][1]) : 0) && at(n) <= found.length * 2 && (k > 0 || at(n) === 1) && chapters.some((c) => c > i && (!found[k + 1] || c < found[k + 1][0])));
         return ok ? new Set(found.map(([i]) => i)) : none;
       }
       function splitSegments(text) {

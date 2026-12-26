@@ -121,6 +121,14 @@ describe('each rule in English and in the 22 languages', () => {
       expect(all(g)).toEqual([front, ch(1), ch(2), ch(4), ch(5)]);
       expect(figures(g)).toEqual(CLEAR);
     }, 120_000);
+    it(lang + ': also where every second chapter is missing, marked or on plain lines', async () => {
+      const gaps = await book({ 2: [], 4: [] });
+      const plain = await txt([preface, prose, ...[1, 3, 5].flatMap((k) => [label(k) + ': ' + t(k), prose])]);
+      for (const g of [gaps, plain]) {
+        expect(all(g)).toEqual([front, ch(1), ch(3), ch(5)]);
+        expect(figures(g)).toEqual(CLEAR);
+      }
+    }, 120_000);
     it(lang + ': the chapter whose heading lost its mark is found by the missing number', async () => {
       const g = await book({ 3: [label(3) + ': ' + t(3), prose] });
       expect(all(g)).toEqual([front, ch(1), ch(2), ch(3), ch(4), ch(5)]);
@@ -151,6 +159,8 @@ describe('each rule in English and in the 22 languages', () => {
       const g = await txt([part + ' ' + n[0] + ': ' + t(8), prose, label(1) + ': ' + t(1), prose, label(2) + ': ' + t(2), prose, part + ' ' + n[1] + ': ' + t(9), prose, label(3) + ': ' + t(3), prose]);
       expect(all(g)).toEqual([['body:part', n[0], t(8)], ch(1), ch(2), ['body:part', n[1], t(9)], ch(3)]);
       expect(figures(g)).toEqual(CLEAR);
+      const gap = await txt([part + ' ' + n[0] + ': ' + t(8), prose, label(1) + ': ' + t(1), prose, part + ' ' + n[2] + ': ' + t(9), prose, label(2) + ': ' + t(2), prose]);
+      expect(all(gap)).toEqual([['body:part', n[0], t(8)], ch(1), ['body:part', n[2], t(9)], ch(2)]);
     }, 120_000);
   }
 });
@@ -171,6 +181,28 @@ describe('Parts on plain lines in English', () => {
       expect(g.secs.filter((s) => s.type === 'part')).toEqual([]);
       expect(text(g)).toContain(b);
     }
+  }, 120_000);
+});
+
+describe('labels that do not count one by one', () => {
+  const HI5 = ['१', '२', '३', '४', '५', '६', '७', '८', '९'], h = (k: number, title: string) => '# अध्याय ' + HI5[k - 1] + title;
+  const got = async (hs: string[]) => written(await md(['# भूमिका', HI, ...hs.flatMap((x) => [x, HI])])).map((s) => [s.type, s.number || '', s.title]);
+  it('one label out of place turns no other off', async () => {
+    expect(await got([h(1, ': घाट'), h(2, ': गीत'), h(7, ': नाव'), h(3, ': दीया'), h(5, ': पुल')])).toEqual([['preface', '', 'भूमिका'], ['chapter', '१', 'घाट'], ['chapter', '२', 'गीत'], ['chapter', '७', 'नाव'], ['chapter', '३', 'दीया'], ['chapter', '५', 'पुल']]);
+  }, 120_000);
+  it('a gap in headings with no mark after the number', async () => {
+    expect(await got([h(1, ' घाट'), h(2, ' गीत'), h(4, ' नाव')])).toEqual([['preface', '', 'भूमिका'], ['chapter', '१', 'घाट'], ['chapter', '२', 'गीत'], ['chapter', '४', 'नाव']]);
+  }, 120_000);
+  it('an extract that starts later in the book', async () => {
+    expect(await got([h(4, ': घाट'), h(6, ': गीत'), h(9, ': नाव')])).toEqual([['preface', '', 'भूमिका'], ['chapter', '४', 'घाट'], ['chapter', '६', 'गीत'], ['chapter', '९', 'नाव']]);
+  }, 120_000);
+  it('the cases of a detective are titles still, and a case named in the text is text', async () => {
+    const MR = 'त्या दिवशी सकाळी नदीवर धुके होते आणि गावातले लोक अजून उठले नव्हते, म्हणून तो घाटावर एकटाच उभा होता.';
+    const cases = await md(['# प्रकरण ४५: साक्षीदार', MR, '# प्रकरण १२: घाट', MR, '# धुके', MR]);
+    expect(written(cases).map((s) => s.title)).toEqual(['प्रकरण ४५: साक्षीदार', 'प्रकरण १२: घाट', 'धुके']);
+    const g = await txt(['प्रकरण १: धुके', MR, 'प्रकरण ४५: साक्षीदार', MR]);
+    expect(written(g).map((s) => s.title)).not.toContain('साक्षीदार');
+    expect(text(g)).toContain('प्रकरण ४५: साक्षीदार');
   }, 120_000);
 });
 
