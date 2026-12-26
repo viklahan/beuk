@@ -5326,6 +5326,13 @@ repo) on every pull request, on every push to `main`, and by hand
   concurrency is fine on a Linux runner; `test:bench` is the 16 GB Windows
   cap). Both scripts carry `--no-wasm-code-gc`: see "Node 24's wasm crash
   and `--no-wasm-code-gc`" above.
+- **renderer image**: `docker compose build renderer`, then the container as
+  the tools overlay runs it (internal network, read-only disk, memory limit),
+  then `tools/ci/renderer-image-check.mjs` inside it: a book with a chapter in
+  each script the image has a face for must come back as a PDF, every section
+  set by the engine and every face from `fonts.lock`. The other jobs run the
+  renderer's code on Playwright's browser, never the image itself. It runs on
+  every pull request; the same command checks a freshly built image on the box.
 - **studio suite**: `npm ci` at the root (studio tests import server code),
   `npm ci` in `studio/`, then `npx vitest run`. The DOCX oracle venv
   (msoffcrypto-tool 6.1.0) is installed and `BEUK_DOCX_ORACLE=required` is
