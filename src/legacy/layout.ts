@@ -16,7 +16,9 @@ export interface Placed { font: string; code: number; x: number; y: number; end:
 /** A ruled line of the page, level or upright: where it stands, and from where to where it goes. */
 export interface Rule { level: boolean; at: number; from: number; to: number;
   /** The edge of a shaded bar, as behind a heading: it parts what is above from what is below, and frames nothing. */
-  shade?: boolean }
+  shade?: boolean;
+  /** Not a line but a coloured panel behind text: `at` is its top, this its foot. */
+  panel?: number }
 
 /** A line of text. In a row of a table, `cells` holds its cells, each with its own lines. */
 export interface Line { glyphs: Placed[]; left?: number; right?: number; cells?: Placed[][][];
@@ -47,13 +49,14 @@ export interface Body { left: number; right: number }
 
 /** `near` is the body of a page close by, for a page with too few lines to show its own; `body` is null for such a page. */
 export function layOut(placed: Placed[], rules: Rule[], near: Body | null = null): { lines: Line[]; notes: Aside[]; body: Body | null } {
-  rules = offLetters(rules, placed);
-  const ruled = joinRules(rules.filter((r) => !r.shade)), shaded = rules.filter((r) => r.shade);
-  const pieces = piecesOf(runsOf(placed), ruled.filter((r) => !r.level));
+  const panels = rules.filter((r) => r.panel !== undefined);
+  rules = offLetters(rules.filter((r) => r.panel === undefined), placed);
+  const ruled = joinRules(rules.filter((r) => !r.shade)), shaded = rules.filter((r) => r.shade), grounds = panelsOf(panels, ruled, placed);
+  const pieces = piecesOf(runsOf(placed), [...ruled.filter((r) => !r.level), ...grounds.flatMap((b): Rule[] => [b.x0, b.x1].map((at) => ({ level: false, at, from: b.y0, to: b.y1 })))]);
   const notes: Aside[] = [], margin: Margin = { notes, near, body: null };
   // a shade behind every line is a ground, not a bar
   const bars = [...ruled.filter((r) => r.level), ...(shaded.length <= 24 ? shaded : [])].map((r): Piece => ({ glyphs: [], x: r.from, end: r.to, y: r.at, size: 0, top: r.at, foot: r.at, bar: true }));
-  return { lines: order([...boxesOf(pieces, ruled), ...bars], margin), notes, body: margin.body };
+  return { lines: order([...boxesOf(pieces, ruled, grounds), ...bars], margin), notes, body: margin.body };
 }
 
 /** Some printers draw the outline of each letter over it to make it bold. Such strokes lie within the letters, and rule nothing. */
@@ -103,7 +106,8 @@ function piecesOf(runs: Placed[][], upright: Rule[]): Piece[] {
   const rows: { y: number; size: number; runs: Placed[][] }[] = [];
   const at = new Map<number, typeof rows>(), slot = (y: number) => Math.round(y / 4);
   for (const run of runs) {
-    const y = run[0].y, size = Math.max(...run.map((g) => g.size));
+    // the small raised number of a footnote before a word does not give the line of the word
+    const size = Math.max(...run.map((g) => g.size)), y = (run.slice(0, 4).find((g) => !g.space && g.size > 1.2 * run[0].size) ?? run[0]).y;
     let row: (typeof rows)[number] | undefined;
     for (let s = slot(y - 0.2 * size) - 1; s <= slot(y + 0.2 * size) + 1; s++) for (const r of at.get(s) ?? []) {
       if (Math.abs(r.y - y) < 0.2 * Math.min(size, 2 * r.size) && (!row || Math.abs(r.y - y) < Math.abs(row.y - y))) row = r;
@@ -130,6 +134,7 @@ function piecesOf(runs: Placed[][], upright: Rule[]): Piece[] {
       if (cut) { out.push((p = { glyphs: [], x: g.x, end: g.end, y: g.y, size: g.size, top: 0, foot: 0 })); }
       else if (g.x - p!.end > 0.6 * g.size) (p!.gaps ??= []).push([p!.end, g.x]);
       if (!cut && g.x - p!.end > 0.22 * Math.min(g.size, size)) (p!.spaces ??= []).push([p!.end, g.x, size, g.size]);
+      if (g.size > 1.2 * p!.size && p!.glyphs.length <= 3) p!.y = g.y;
       size = g.size; ran = next.get(g);
       p!.glyphs.push(g); p!.end = Math.max(p!.end, g.end); p!.x = Math.min(p!.x, g.x); p!.size = Math.max(p!.size, g.size);
     }
@@ -232,12 +237,24 @@ function raise(pieces: Piece[]): Piece[] {
   return gone.size ? pieces.filter((p) => !gone.has(p)) : pieces;
 }
 
+/** Dashed lines: eight strokes and more of one length on one line, all as far apart. `rules` go one way and are sorted by where they begin. */
+function dashed(rules: Rule[]): Rule[] {
+  const chains: { at: number; long: number; step: number; from: number; last: number; n: number }[] = [];
+  for (const r of rules) {
+    const long = r.to - r.from;
+    if (long > 14) continue;
+    const c = chains.find((c) => Math.abs(c.at - r.at) < 0.8 && Math.abs(c.long - long) < 0.25 * c.long + 0.3 && (c.step ? Math.abs(r.from - c.last - c.step) < 0.15 * c.step : r.from - c.last > long && r.from - c.last < 3.2 * long));
+    if (c) { c.step ||= r.from - c.last; c.last = r.from; c.n++; } else chains.push({ at: r.at, long, step: 0, from: r.from, last: r.from, n: 1 });
+  }
+  return chains.filter((c) => c.n >= 8).map((c): Rule => ({ level: rules[0].level, at: c.at, from: c.from, to: c.last + c.long }));
+}
+
 /** The borders of cells are drawn one by one; end to end they make one rule. */
 function joinRules(rules: Rule[]): Rule[] {
   const out: Rule[] = [];
   for (const level of [true, false]) {
-    const open: Rule[] = [];
-    for (const r of rules.filter((r) => r.level === level).sort((a, b) => a.from - b.from)) {
+    const open: Rule[] = [], own = rules.filter((r) => r.level === level).sort((a, b) => a.from - b.from);
+    for (const r of [...own, ...dashed(own)].sort((a, b) => a.from - b.from)) {
       const o = open.find((o) => Math.abs(o.at - r.at) < 1.6 && r.from < o.to + 3);
       if (o) o.to = Math.max(o.to, r.to); else open.push({ ...r });
     }
@@ -247,10 +264,30 @@ function joinRules(rules: Rule[]): Rule[] {
 }
 
 interface Box { x0: number; x1: number; y0: number; y1: number }
+
+/** Coloured panels that hold a part of the page's text, with other text beside them. Panels edge to edge, or with the rules of a table along them, are its cells. */
+function panelsOf(panels: Rule[], ruled: Rule[], placed: Placed[]): Box[] {
+  const all = panels.map((r): Box => ({ x0: r.from, x1: r.to, y0: r.panel!, y1: r.at }));
+  if (!all.length || all.length > 60) return [];
+  const ink = placed.filter((g) => !g.space), holds = all.map((b) => ink.filter((g) => g.x > b.x0 - 1 && g.end < b.x1 + 2 && g.y + 0.25 * g.size > b.y0 && g.y + 0.25 * g.size < b.y1).length);
+  const met = (a: Box, b: Box) => (Math.abs(a.x1 - b.x0) < 4 || Math.abs(b.x1 - a.x0) < 4) && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.7 * Math.min(a.y1 - a.y0, b.y1 - b.y0);
+  const under = (a: Box, b: Box) => Math.abs(a.x0 - b.x0) < 3 && Math.abs(a.x1 - b.x1) < 3 && (Math.abs(a.y0 - b.y1) < 4 || Math.abs(b.y0 - a.y1) < 4);
+  // a rule along its side that runs on past it: the coloured cell of a ruled table
+  const cell = (b: Box) => ruled.some((r) => {
+    const [x0, x1, y0, y1] = r.level ? [b.x0, b.x1, b.y0, b.y1] : [b.y0, b.y1, b.x0, b.x1];
+    return (Math.abs(r.at - y0) < 3 || Math.abs(r.at - y1) < 3) && Math.min(r.to, x1) - Math.max(r.from, x0) > 0.7 * (x1 - x0) && (r.from < x0 - 10 || r.to > x1 + 10);
+  });
+  const room = Math.max(...ink.map((g) => g.end)) - Math.min(...ink.map((g) => g.x));
+  // a small shaded note in the margin is a note
+  const tiny = (b: Box) => b.x1 - b.x0 < 0.3 * room && new Set(ink.filter((g) => g.x > b.x0 - 1 && g.end < b.x1 + 2 && g.y > b.y0 && g.y < b.y1).map((g) => Math.round(g.y / 3))).size < 6;
+  return all.filter((b, i) => holds[i] > 0 && !tiny(b) && holds[i] < 0.7 * ink.length && !cell(b) && !all.some((o) => o !== b && (met(o, b) || under(o, b)))
+    // a border drawn as a panel under a panel: the inner one counts
+    && !all.some((o, k) => o !== b && holds[k] === holds[i] && o.x0 >= b.x0 && o.x1 <= b.x1 && o.y0 >= b.y0 && o.y1 <= b.y1 && (k > i || o.x0 > b.x0 || o.x1 < b.x1 || o.y0 > b.y0 || o.y1 < b.y1)));
+}
 const inside = (p: Piece, b: Box) => (p.x + p.end) / 2 > b.x0 && (p.x + p.end) / 2 < b.x1 && p.y + 0.25 * p.size > b.y0 && p.y + 0.25 * p.size < b.y1;
 
 /** Rules that touch make a table or a box; it is read by itself, and stands in the page as one thing. */
-function boxesOf(pieces: Piece[], rules: Rule[]): Piece[] {
+function boxesOf(pieces: Piece[], rules: Rule[], grounds: Box[] = []): Piece[] {
   if (rules.length > 3000) return pieces;
   const group = rules.map((_, i) => i), top = (i: number): number => (group[i] === i ? i : (group[i] = top(group[i])));
   const near = 3;
@@ -261,22 +298,26 @@ function boxesOf(pieces: Piece[], rules: Rule[]): Piece[] {
   }
   const sets = new Map<number, Rule[]>();
   rules.forEach((r, i) => sets.set(top(i), [...(sets.get(top(i)) ?? []), r]));
-  const boxes = [...sets.values()].flatMap((set) => {
+  const boxes: { b: Box; set: Rule[]; ground?: boolean }[] = [...sets.values()].flatMap((set) => {
     const level = set.filter((r) => r.level), upright = set.filter((r) => !r.level);
     if (new Set(level.map((r) => Math.round(r.at / 3))).size < 2 || !upright.length) return [];
     // a table open at its sides still has its level rules to say how wide it is
     const b: Box = { x0: Math.min(...set.map((r) => (r.level ? r.from : r.at))), x1: Math.max(...set.map((r) => (r.level ? r.to : r.at))),
       y0: Math.min(...set.map((r) => (r.level ? r.at : r.from))), y1: Math.max(...set.map((r) => (r.level ? r.at : r.to))) };
     return [{ b, set }];
-  }).sort((p, q) => (p.b.x1 - p.b.x0) * (p.b.y1 - p.b.y0) - (q.b.x1 - q.b.x0) * (q.b.y1 - q.b.y0)); // a box in a box first
+  }).concat(grounds.map((b) => ({ b, set: [], ground: true }))).sort((p, q) => (p.b.x1 - p.b.x0) * (p.b.y1 - p.b.y0) - (q.b.x1 - q.b.x0) * (q.b.y1 - q.b.y0)); // a box in a box first
   let left = pieces;
-  for (const { b, set } of boxes) {
+  for (const { b, set, ground } of boxes) {
     const mine = left.filter((p) => inside(p, b));
-    if (!mine.length) continue;
+    // the frame of a panel, or the panel of a frame, that has been read already
+    if (!mine.length || (mine.length === 1 && mine[0].block && ground)) continue;
     // a plain frame holds its text together, unless it is the frame of the whole page
-    const block = cellsOf(mine, set, b) ?? (mine.length < 0.7 * left.length && set.length >= 4 ? flow(mine, b) : null);
-    const rest = left.filter((p) => !mine.includes(p));
+    const block = cellsOf(mine, set, b) ?? (mine.length < 0.7 * left.length && (ground || set.length >= 4) ? flow(mine, b) : null);
     if (!block) continue;
+    // the label of a box sits on its upper edge
+    const label = left.filter((p) => !mine.includes(p) && p.top > b.y1 && p.foot < b.y1 && p.x > b.x0 - 2 && p.end < b.x1 + 2 && p.end - p.x < 0.8 * (b.x1 - b.x0) && p.top - p.foot < 0.5 * (b.y1 - b.y0));
+    if (label.length) { block.unshift(...label.flatMap((p) => p.block ?? [{ glyphs: p.glyphs, left: b.x0, right: b.x1, apart: true }])); mine.push(...label); }
+    const rest = left.filter((p) => !mine.includes(p));
     rest.push({ glyphs: [], block, x: b.x0, end: b.x1, y: b.y1, size: quantile(mine.map((p) => p.size), 0.5), top: b.y1, foot: b.y0 });
     left = rest;
   }
@@ -419,6 +460,26 @@ const firstWord = (row: Piece[]) => {
   return end - row[0].x;
 };
 
+/** The label of a clause, a word or a number in brackets: (चौदह), with the mark of a footnote and a quote before it or not. */
+const isLabel = (row: Piece[]) => /^[\d*†‡]*["'‘’“”]*[([][\u0900-\u097FA-Za-z\d]{1,16}[)\]][.:]?$/.test(spoken(row));
+/** Hanging labels at the left, each on the line of the first words of its clause. */
+function labelled(L: Piece[], R: Piece[]): boolean {
+  const mine = rowsBy(L.filter((p) => !p.block)), theirs = rowsBy(R.filter((p) => !p.block)), own = mine.filter(isLabel);
+  return own.length >= 2 && own.length >= 0.7 * mine.length && own.filter((r) => theirs.some((t) => Math.abs(t[0].y - r[0].y) < 0.12 * r[0].size)).length >= 0.7 * own.length;
+}
+
+/** A narrow left side that goes on beside the text above or below the cut as well: notes in the margin, not a column. */
+function besideAll({ above, parts, below }: { above: Piece[]; parts: Piece[][]; below: Piece[] }): boolean {
+  if (parts.length !== 2 || parts.flat().some((p) => p.block)) return false;
+  const [notes, text] = parts, [x0, x1] = measure(text), rest = [...above, ...below].filter((p) => !p.bar && !p.block), wide = 0.8 * (x1 - x0);
+  if (width(notes) > 0.4 * (x1 - x0) || x1 - x0 < 18 * text[0].size) return false;
+  const full = (s: Piece[]) => rowsBy(s.filter((p) => p.x > x0 - 0.3 * p.size)).filter((r) => Math.abs(r[0].x - x0) < 0.3 * r[0].size && r[r.length - 1].end - r[0].x > wide).length;
+  // the lines of notes begin or end under each other, those of a caption under a picture are centred
+  const all = [...notes, ...rest.filter((p) => p.end < x0)];
+  if (!all.some((p) => [(q: Piece) => q.x, (q: Piece) => q.end].some((edge) => all.filter((q) => Math.abs(edge(q) - edge(p)) < 0.15 * p.size).length > 0.5 * all.length))) return false;
+  return full(text) >= 3 && full(rest) >= 3 && rest.filter((p) => p.end < x0).length >= 2;
+}
+
 /**
  * A stretch of the page in reading order. Two blocks of running text side by side, or running text beside a table, are
  * read one after the other; anything else line by line from the top, each line from left to right.
@@ -426,7 +487,7 @@ const firstWord = (row: Piece[]) => {
 function order(pieces: Piece[], notes: Margin | null, depth = 0): Line[] {
   if (!pieces.some((p) => !p.bar)) return [];
   const cut = depth < 12 ? gutterOf(pieces) : null;
-  if (cut) {
+  if (cut && !(notes && besideAll(cut))) {
     const { above, parts, below } = cut;
     const side = (s: Piece[]) => { const [x0, x1] = measure(s); return order(s, null, depth + 1).map((l) => (l.cells || l.left !== undefined ? l : { ...l, left: x0, right: x1 })); };
     const [body, box] = parts.length === 2 && notes ? parts : [[], []], a = prose(body), last = rowsBy(body.filter((p) => !p.block)).pop();
@@ -443,6 +504,15 @@ function order(pieces: Piece[], notes: Margin | null, depth = 0): Line[] {
   for (let i = 1; i < rows.length; i++) {
     const [a, b] = [rows[i - 1][0], rows[i][0]];
     if (a.block && b.block && b.end < a.x + 1 && Math.min(a.top, b.top) - Math.max(a.foot, b.foot) > 0.5 * Math.min(a.top - a.foot, b.top - b.foot)) { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; i = Math.max(0, i - 2); }
+  }
+  // a box never stands between the lines beside it: it waits for the last of them
+  for (const row of rows.filter((r) => r[0].block)) {
+    const b = row[0], i = rows.indexOf(row), clear = (r: Piece[]) => r.every((p) => p.end < b.x + 0.5 * p.size || p.x > b.end - 2);
+    const level = (r: Piece[]) => !r[0].block && r[0].top < b.top + 0.3 * r[0].size && r[0].foot > b.foot - 0.3 * r[0].size;
+    if (rows.filter((r) => level(r) && clear(r)).length < 2 || !rows.slice(i + 1).some((r) => level(r) && clear(r))) continue;
+    let to = i;
+    while (to + 1 < rows.length && !rows[to + 1][0].block && clear(rows[to + 1])) to++;
+    rows.splice(to, 0, ...rows.splice(i, 1));
   }
   const body = notes ? asideOf(rows, notes) : rows;
   const out: Line[] = [];
@@ -466,6 +536,8 @@ function order(pieces: Piece[], notes: Margin | null, depth = 0): Line[] {
 function wrappedRow(rows: Piece[][], i: number): { cells: Placed[][][]; to: number } | null {
   const head = rows[i];
   if (head.length < 2) return null;
+  // a clause under its number word in brackets: the first words of its lines may stand under each other by chance
+  if (isLabel([head[0]]) && /[\u0904-\u0939][^)\]]*[\u0904-\u0939]/.test(spoken([head[0]])) && head[2] && head[2].x - head[1].end < 0.8 * head[1].size) return null;
   const like = (r: Piece[]) => r.length === head.length && r.every((p, k) => Math.abs(p.x - head[k].x) < 1.2 * p.size || Math.abs(p.end - head[k].end) < 1.2 * p.size);
   // the same columns must come again: one line with a gap in it is no table
   const near = rows.slice(Math.max(0, i - 40), i + 41).filter((r) => !r[0].block);
@@ -596,9 +668,11 @@ function trim(down: Piece[], from: number, to: number, x: number): [number, numb
     const other = rest.filter((p) => side(p) !== side(part[0])), own = rest.filter((p) => side(p) === side(part[0]));
     if (!other.length || !own.length) continue;
     const size = part[0].size;
+    // the last stanza of a poem that runs on below the box beside it
+    const box = end && other.every((p) => p.block) && !part.some((p) => p.block) && Math.abs(part[0].x - quantile(own.map((p) => p.x), 0.5)) < 1.5 * size;
     const gap = end ? Math.min(...own.map((p) => p.foot)) - Math.max(...part.map((p) => p.top)) : Math.min(...part.map((p) => p.foot)) - Math.max(...own.map((p) => p.top));
     const clear = end ? Math.min(...other.map((p) => p.foot)) >= Math.max(...part.map((p) => p.top)) - 0.3 * size : Math.max(...other.map((p) => p.top)) <= Math.min(...part.map((p) => p.foot)) + 0.3 * size;
-    if (clear && (gap > 0.75 * size || !end && size > 1.15 * rest[0].size && gap > 0.2 * size)) { if (end) to -= n; else from += n; break; }
+    if (clear && (gap > (box ? 2 : 0.75) * size || !end && size > 1.15 * rest[0].size && gap > 0.2 * size)) { if (end) to -= n; else from += n; break; }
   }
   return [from, to];
 }
@@ -774,7 +848,7 @@ function zigzag(block: Piece[], x: number): Piece[][] | null {
 /** How surely two sides are read one after the other: 0 where they are the cells of a table, or one side is slight. */
 function sides(block: Piece[], x: number): number {
   const [L, R] = halves(block, x);
-  if (!L.length || !R.length) return 0;
+  if (!L.length || !R.length || labelled(L, R)) return 0;
   // stanzas set further in, each below the one before, never stand beside anything: one column
   const beside = (p: Piece) => L.some((q) => q.top > p.foot + 0.1 * p.size && q.foot < p.top - 0.1 * p.size);
   if (R.filter(beside).length < 0.15 * R.length) return 0;
@@ -819,12 +893,42 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
   const span = Math.max(...all.map((p) => p.end)) - Math.min(...all.map((p) => p.x));
   const wide = all.filter((p) => p.end - p.x > 0.45 * span && p.end - p.x > 12 * p.size);
   const own = wide.length < 4 ? null : { left: quantile(wide.map((p) => p.x), 0.1), right: quantile(wide.map((p) => p.end), 0.9) };
+  // where most full lines are cut before their last word, the measure ends where those words do
+  if (own) {
+    const last = all.filter((p) => p.end > own.right + 0.5 * p.size && p.x < own.right + 1.5 * p.size && p.end < own.right + 5 * p.size && wide.some((q) => q.end < p.x && p.x - q.end < 1.5 * p.size && Math.abs(q.y - p.y) < 0.12 * p.size && Math.abs(q.size - p.size) < 0.08 * p.size));
+    const ends = last.filter((p) => last.filter((q) => Math.abs(q.end - p.end) < 0.08 * p.size).length >= 2 && wide.some((q) => Math.abs(q.end - p.end) < 0.08 * p.size));
+    if (ends.length) own.right = Math.max(...ends.map((p) => p.end));
+  }
   if (own && (!margin.body || own.right - own.left > margin.body.right - margin.body.left)) margin.body = own;
   const like = (b: Body | null) => (b && all.some((p) => Math.abs(p.x - b.left) < 0.3 * p.size) && all.every((p) => p.x > b.right || p.end < b.left || p.end < b.right + 0.5 * p.size) ? b : null);
   const body = own ?? like(margin.near) ?? null;
   if (!body) return rows;
   const { left, right } = body, room = right - left;
-  const sideOf = (p: Piece) => (p.block || p.end - p.x > 0.4 * room ? 0 : p.end < left - 0.2 * p.size ? -1 : p.x > right + 0.2 * p.size ? 1 : 0);
+  // the first or last word of a stretched line, which a wide space sets apart from it, is no note
+  const tied = new Set<Piece>();
+  // but the lines of a note begin under each other, or end so when they stand at the left, and not each has text close beside it
+  // at a space like those of the line
+  const free = (p: Piece) => {
+    const out = p.end < left, row = all.filter((q) => q !== p && Math.abs(q.y - p.y) < 0.12 * p.size && (out ? q.x >= p.end - 0.1 * p.size : q.end <= p.x + 0.1 * p.size)).sort((a, b) => a.x - b.x);
+    const next = out ? row[0] : row[row.length - 1], gap = next && (out ? next.x - p.end : p.x - next.end);
+    if (!next || gap! >= p.size) return true;
+    const ink = row.flatMap((q) => q.glyphs).filter((g) => !g.space), own = ink.slice(1).map((g, i) => g.x - ink[i].end).filter((d) => d > 0.15 * p.size);
+    return own.length > 0 && gap! > 1.3 * Math.max(...own) + 0.05 * p.size;
+  };
+  const under = (p: Piece) => {
+    const out = p.end < left;
+    if (room < 18 * p.size || out && wide.some((q) => Math.abs(q.x - p.x) < 0.3 * p.size)) return false;
+    // where the numbers and bullets of a list hang, the lines of the text begin
+    if (out && all.filter((q) => Math.abs(q.x - p.x) < 0.1 * p.size && q.end - q.x < 1.2 * q.size).length >= 2) return false;
+    const same = all.filter((q) => q.end - q.x < 0.4 * room && (out ? q.end < left && (Math.abs(q.x - p.x) < 0.1 * p.size || Math.abs(q.end - p.end) < 0.1 * p.size) : q.x > right && Math.abs(q.x - p.x) < 0.1 * p.size));
+    return same.length > 1 && same.some(free);
+  };
+  for (const row of rows) if (!row[0].block) {
+    const near = (a: Piece, b: Piece) => !under(a.end < left ? a : b) && b.x - a.end < a.size && Math.abs(a.y - b.y) < 0.12 * a.size && Math.abs(a.size - b.size) < 0.08 * a.size;
+    for (let i = row.length - 2; i >= 0; i--) if (row[i].end < left && near(row[i], row[i + 1]) && (row[i + 1].end > left || tied.has(row[i + 1]))) tied.add(row[i]);
+    for (let i = 1; i < row.length; i++) if (row[i].x > right && near(row[i - 1], row[i]) && (row[i - 1].x < right || tied.has(row[i - 1]))) tied.add(row[i]);
+  }
+  const sideOf = (p: Piece) => (p.block || tied.has(p) || p.end - p.x > 0.4 * room ? 0 : p.end < left - 0.2 * p.size ? -1 : p.x > right + 0.2 * p.size ? 1 : 0);
   const blocks: { side: number; pieces: Piece[] }[] = [];
   // the page numbers of a list of contents: short, one under another at the right, each level with a line. They stay in their lines
   const listed = new Set<Piece>(), short = all.filter((p) => sideOf(p) === 1 && p.end - p.x < 3 * p.size && p.glyphs.filter((g) => !g.space).length <= 5);
@@ -847,9 +951,14 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
     }
   }
   const taken = new Set<Piece>(), text = rowsBy(all.filter((p) => !sideOf(p)));
-  // the number of a clause may hang in the same margin, under a note: it stays with its line
+  // the label of a clause belongs to the line on its own baseline
+  for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].side < 0) {
+    const rest = rowsBy(blocks[i].pieces).filter((r) => !isLabel(r) || !text.some((t) => Math.abs(t[0].y - r[r.length - 1].y) < 0.12 * t[0].size)).flat();
+    if (!rest.length) blocks.splice(i, 1); else blocks[i].pieces = rest;
+  }
+  // the number of a clause or the bullet of an item may hang in the same margin, under a note: it stays with its line
   for (const b of blocks) if (b.side < 0 && b.pieces.length > 1) {
-    const rest = b.pieces.filter((p) => !/^\(?\d{1,3}[.)]$/.test(spoken([p])) || !text.some((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size));
+    const rest = b.pieces.filter((p) => !/^(?:[[(]*\d{1,3}[\u0904-\u0939A-Z]{0,2}[.)\]]+|[•●▪■◆❖❑➢✓])$/.test(spoken([p])) || !text.some((r) => Math.abs(r[0].y - p.y) < 0.5 * p.size));
     if (rest.length) b.pieces = rest;
   }
   // one note close under another: the second stands level with the first line of the next clause
@@ -865,20 +974,28 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
       const anew = clause || (row[0].x > left + 1.2 * row[0].size && right - last.end > firstWord(row) + 0.9 * row[0].size);
       // the lines of a note are not set evenly to the point
       const usual = quantile(steps.filter((d) => d !== down), 0.5) ?? steps[0];
-      return anew && (clause || down > 1.2 * usual);
+      // the number of a sub-section stands in the text of its section, whose note goes on beside it
+      return anew && ((clause && !/^\(/.test(spoken(row))) || down > 1.2 * usual);
     });
     if (at > 0) blocks.splice(i, 1, { side, pieces: own.slice(0, at) }, { side, pieces: own.slice(at) });
   }
   /** Names of speakers, terms of a list: each in the type of the text and level with a line of it, mostly one that begins anew. */
   const labels = (block: Piece[]) => {
     if (block.length < 2) return false;
-    let anew = 0;
+    let anew = 0, numbered = 0, was = -2;
     for (const p of block) {
       const i = text.findIndex((r) => Math.abs(r[0].y - p.y) < 0.12 * p.size && Math.abs(r[0].size - p.size) < 0.08 * p.size);
       if (i < 0) return false;
       const last = text[i - 1]?.[text[i - 1].length - 1];
-      if (p !== block[0] && last && right - last.end > firstWord(text[i]) + 0.9 * p.size) anew++;
+      // the name of a speaker, with its dash or colon, stands before what is said, in one line or many
+      const starts = !last || /[\u0900-\u097F\ue000-\ue0ff][:ः]?[-–—:]$/.test(spoken([p])) || right - last.end > firstWord(text[i]) + 0.9 * p.size;
+      // a second line right under the first, beside a line that goes on, is the note going on
+      if (p !== block[0] && !starts && i === was + 1 && room > 18 * p.size) return false;
+      if (p !== block[0] && last && starts) anew++;
+      if (/^[[(]*\d{1,3}[\u0904-\u0939]?[-–—.)(]/.test(spoken(text[i]))) numbered++;
+      was = i;
     }
+    if (numbered >= 0.5 * block.length) return false;
     return anew >= 0.5 * (block.length - 1);
   };
   // a note in a frame of its own
@@ -895,7 +1012,8 @@ function asideOf(rows: Piece[][], margin: Margin): Piece[][] {
     const said = spoken(b.pieces);
     if (said && /^[।॥|,.;:!?'"‘’“”)\]-]+$/.test(said)) continue;
     // a number well out in the right margin belongs to the page, not to the line
-    if (!(b.side > 0 && b.pieces.every((p) => p.x > right + p.size)) && !b.pieces.some((p) => p.end - p.x > 2.6 * p.size && p.glyphs.filter((g) => !g.space).length > 3)) continue;
+    const worded = (said.match(/[\u0904-\u0939]/g)?.length ?? 0) >= 4 && !/\d[.)]?$/.test(said);
+    if (!worded && !(b.side > 0 && b.pieces.every((p) => p.x > right + p.size)) && !rowsBy(b.pieces).some((r) => r[r.length - 1].end - r[0].x > 2.6 * r[0].size && r.flatMap((p) => p.glyphs).filter((g) => !g.space).length > 3)) continue;
     // the line of the body level with its first line, or the next below
     const top = b.pieces[0].y;
     const beside = all.filter((p) => !sideOf(p) && p.end - p.x > 3 * p.size).sort((p, q) => Math.abs(p.y - top) - Math.abs(q.y - top))[0];
@@ -975,20 +1093,27 @@ export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
   const times = new Map<string, [number, number]>();
   for (const l of lines) for (const c of l.cells ? l.cells.flat() : [l.glyphs]) for (let i = 1; i < c.length; i++) if (!c[i - 1].space) { const k = c[i - 1].font + "\n" + c[i - 1].code, t = times.get(k) ?? [0, 0]; t[1]++; if (c[i].space) t[0]++; times.set(k, t); }
   const filled = new Set([...times].filter(([, [s, all]]) => all < 5 || s > 0.6 * all).map(([k]) => k));
+  // the gap that a letter always leaves after it (some fonts give ka less room than it takes) is no space
+  const steps = new Map<string, number[]>();
+  for (const l of lines) for (const c of l.cells ? l.cells.flat() : [l.glyphs]) for (let i = 1; i < c.length; i++) if (!c[i].space && !c[i - 1].space) { const k = c[i - 1].font + "\n" + c[i - 1].code, d = (c[i].x - c[i - 1].end) / c[i].size, v = steps.get(k); if (v) v.push(d); else steps.set(k, [d]); }
+  const usual = new Map([...steps].filter(([, v]) => v.length >= 5).map(([k, v]) => [k, quantile(v, 0.8)]));
   const spaced = (l: Placed[]): Glyph[] => {
     const out: Glyph[] = [];
-    let end = NaN, ink = NaN;
+    let end = NaN, ink = NaN, thin = false;
     for (let i = 0; i < l.length; i++) {
       const g = l[i], gap = g.x - Math.max(end, ink), next = l[i + 1];
       // an empty code that takes next to no room (a joiner, a filler: real spaces take 0.13 em and more), or stands under the ink of the letter before it, is no space
       if (g.space && next && !next.space && next.x < g.x + 0.11 * g.size) continue;
-      if (g.space && g.end <= ink + 0.12 * g.size && !(i > 0 && ink <= l[i - 1].ink + 0.001 && seen(l, i) && !filled.has(l[i - 1].font + "\n" + l[i - 1].code))) { end = Math.max(end, g.end); continue; }
+      if (g.space && g.end <= ink + 0.12 * g.size && !(i > 0 && ink <= l[i - 1].ink + 0.001 && seen(l, i) && !filled.has(l[i - 1].font + "\n" + l[i - 1].code))) { thin ||= g.end > g.x + 0.15 * g.size && !filled.has(l[i - 1]?.font + "\n" + l[i - 1]?.code); end = Math.max(end, g.end); continue; }
       const already = out.length > 0 && out[out.length - 1].code === -1;
       if (g.space) { if (!already && out.length && (g.end - g.x > 0.08 * g.size || gap > 0.08 * g.size)) out.push({ font: g.font, code: -1, x: g.x, y: g.y, size: g.size, page: g.page }); }
       else {
         if (!already && out.length && gap > 0.17 * g.size) out.push({ font: g.font, code: -1, gap: true, x: end, y: g.y, size: g.size, page: g.page });
-        out.push({ font: g.font, code: g.code, x: g.x, y: g.y, size: g.size, page: g.page });
+        const own = i > 0 && !l[i - 1].space ? usual.get(l[i - 1].font + "\n" + l[i - 1].code) : undefined;
+        thin ||= own !== undefined && (g.x - l[i - 1].end) / g.size > own + 0.1;
+        out.push({ font: g.font, code: g.code, x: g.x, y: g.y, size: g.size, page: g.page, ...(thin && out.length && out[out.length - 1].code !== -1 ? { thin } : {}) });
       }
+      if (!g.space) thin = false;
       end = Number.isNaN(end) || g.space ? g.end : Math.max(end, g.end);
       if (!g.space) ink = Number.isNaN(ink) ? g.ink : Math.max(ink, g.ink);
     }
@@ -1008,22 +1133,33 @@ export function toParagraphs(lines: Line[], beside: Aside[]): Glyph[][] {
   // each page has its own edges; one with short lines only is as wide as the others are
   const pages = new Map<number, typeof done>();
   for (const l of of) { const p = pages.get(l.page); if (p) p.push(l); else pages.set(l.page, [l]); }
-  const edges = new Map([...pages].map(([page, l]) => [page, [quantile(l.map((o) => o.x), 0.1), quantile(l.map((o) => o.end), 0.9)]] as const));
+  // (a few words in the margin beside a few lines are no edge: then the edges are those of the long lines)
+  const edgesOf = (l: typeof done): [number, number] => {
+    const a = quantile(l.map((o) => o.x), 0.1), b = quantile(l.map((o) => o.end), 0.9), long = l.filter((o) => o.end - o.x > 0.6 * (b - a));
+    const at = (v: (o: (typeof done)[number]) => number, edge: number, own: typeof done) => own.filter((o) => Math.abs(v(o) - edge) < 0.3 * o.size).length;
+    const x = quantile(long.map((o) => o.x), 0.1), end = quantile(long.map((o) => o.end), 0.9);
+    const stray = (v: (o: (typeof done)[number]) => number, edge: number, mine: number) => long.length >= 4 && at(v, edge, l) < 2 && at(v, mine, long) >= 4;
+    return [stray((o) => o.x, a, x) ? Math.max(a, x) : a, stray((o) => o.end, b, end) ? Math.min(b, end) : b];
+  };
+  const edges = new Map([...pages].map(([page, l]) => [page, edgesOf(l)] as const));
   const width = quantile([...pages].flatMap(([page, l]) => { const [a, b] = edges.get(page)!; return l.map(() => b - a); }), 0.5);
   const paras: Glyph[][] = [];
   const noteOf = (n: Aside) => { if (n.text) return toParagraphs(n.text, []); const p: Glyph[] = []; for (const l of n.lines) joinTo(p, spaced(l)); return [p]; };
   const atLine = new Map<Placed, Aside[]>();
   for (const n of beside) atLine.set(n.by, [...(atLine.get(n.by) ?? []), n]);
   const verse = verseLines(done, (l) => { const [a, b] = edges.get(l.page) ?? [l.x, l.end]; return [a, Math.max(b, a + width)]; });
-  let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [];
+  const said = (l: Line) => l.cells ? "" : l.glyphs.slice(0, 12).map((g) => g.say ?? "").join("").replace(/\s+/g, "").replace(/[०-९]/g, (d) => String(DIGITS.indexOf(d)));
+  let prev: (typeof done)[number] | null = null, start = 0, after: Glyph[][] = [], number = NaN;
   for (const l of done) {
     const edge = (o: typeof l) => { const [a, b] = edges.get(o.page) ?? [o.x, o.end]; return [o.line.left ?? a, o.line.right ?? Math.max(b, a + width)]; };
     const [left, right] = edge(l), [pl, pr] = prev ? edge(prev) : [0, 0];
-    const goes = prev && !verse.has(l) && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
+    // a bullet begins an item however full the line before is, and so does the number that follows that of the paragraph
+    const starts = said(l.line), n = itemNumber(starts), item = /^[•●▪■◆❖❑➢✓]/.test(starts) || (n !== null && n === number + 1);
+    const goes = prev && !item && !verse.has(l) && !l.line.cells && !prev.line.cells && !l.line.apart && !prev.line.apart && (prev.page !== l.page || (l.line.left === undefined) === (prev.line.left === undefined) || prev.line.left !== undefined && l.line.left === undefined && Math.abs(pl - left) < 0.5 * l.size)
       && pr - prev.end < Math.min(l.first + 0.6 * l.size, 0.3 * (pr - pl)) && Math.abs(prev.size - l.size) < 0.08 * l.size
       && l.x < left + 0.03 * (right - left) + 0.5 * l.size && (prev.page !== l.page || prev.y - l.y < 2.6 * l.size);
     if (goes) joinTo(paras[paras.length - 1], l.out);
-    else { paras.push(...after); after = []; start = paras.length; paras.push(l.out); }
+    else { paras.push(...after); after = []; start = paras.length; paras.push(l.out); number = n ?? NaN; }
     if (beside.length) for (const g of l.line.glyphs) for (const n of atLine.get(g) ?? []) {
       const own = noteOf(n);
       if (n.left) { paras.splice(start, 0, ...own); start += own.length; } else after.push(...own);

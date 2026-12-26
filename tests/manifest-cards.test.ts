@@ -19,7 +19,7 @@ import { test } from 'node:test';
    - the trims = TRIM_SIZES in TRIM_GROUPS order, each with the stores whose
      size lists in STORE_RULES (the Store-ready? check's sourced tables) carry it.
 
-   A 46th book language, a new trim, font, theme or interface pack turns this
+   A 55th book language, a new trim, font, theme or interface pack turns this
    red until the landing page says so too. The tables are read by evaluating
    their literal source from client/index.html (our own file, no network). */
 
@@ -115,7 +115,7 @@ test('manifest 45: the book languages are LANG_PACKS, with what the studio knows
     assert.equal(attr(open, 'data-dq'), p.dq.join(''), `${c}: smart quotes`);
     assert.equal(attr(open, 'data-count'), p.count, `${c}: counted in`);
     assert.equal(attr(open, 'data-rtl') !== null, !!p.rtl, `${c}: right to left`);
-    const face = Object.values(SCRIPT_FONTS).find((f) => f.langs.includes(c))?.family ?? null;
+    const face = Object.values(SCRIPT_FONTS).find((f) => f.langs.includes(c.split('-')[0]))?.family ?? null;
     assert.equal(attr(open, 'data-face'), face, `${c}: the script face its EPUB carries`);
     assert.equal(attr(open, 'data-detect'), DETECTED.has(c) ? 'text' : 'hand', `${c}: recognised from the text`);
     const facts = span(li, 'lf')[0] ?? '';

@@ -14,8 +14,8 @@ A name has to sound as if it belongs to the book's world. The Names kind makes t
 3. Under the bar, Beuk counts the names it has shown you: none of them comes again for this book on this device. It leaves out the names you have saved and the characters already in your Covenant too. **Allow them again** clears the count.
    say: Under the bar, Beuk counts the names it has shown you. None of them comes again, for this book, on this device. It also leaves out the names you've saved and the characters already in your Covenant. Allow them again clears the count.
    do: show "shown so far"; click "Allow them again"; wait 1
-4. **Options** opens **Book language**. The Workshop starts on your book's language and offers all 45. In a language not written in Latin letters, each name also comes spelled out in Latin letters.
-   say: Options opens the book language. The Workshop starts on your book's language and offers all forty-five. In a language that isn't written in Latin letters, each name also comes spelled out in Latin letters.
+4. **Options** opens **Book language**. The Workshop starts on your book's language and offers 45 of Beuk's 54. In one of the other nine it starts in English. In a language not written in Latin letters, each name also comes spelled out in Latin letters.
+   say: Options opens the book language. The Workshop starts on your book's language and offers forty-five of Beuk's fifty-four. In one of the other nine it starts in English. In a language that isn't written in Latin letters, each name also comes spelled out in Latin letters.
    do: click "Options"; wait 1; show "Book language"
 
 ## Takeaway

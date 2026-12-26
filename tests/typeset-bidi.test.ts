@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { planSections } from '../deploy/renderer/spreads.mjs';
 // @ts-expect-error — as above
 import { typesetBook, typesetHtml } from '../deploy/renderer/typeset.mjs';
-import { bidiLevels, lineLevels, turns } from '../src/typeset/bidi.js';
+import { bidiLevels, lineLevels, oneWay, turns } from '../src/typeset/bidi.js';
 
 /* Lines that hold both directions. For every line the order its characters stand in on the page must be the one the same
    paragraph shows undivided when it is broken at the same place. Held to where the browser itself puts every character:
@@ -53,6 +53,32 @@ test('a line is turned only where it would come out otherwise', () => {
   assert.deepEqual(of('ab AB, CD cd', 0, 6, 0), [{ from: 3, to: 6, rtl: true }], 'the comma stands between two Hebrew words');
   assert.deepEqual(of('AB prussian', 0, 7, 1, '-'), [{ from: 3, to: 7, rtl: false }], 'the hyphen goes with the word it divides');
   assert.deepEqual(of('ab prussian', 0, 7, 0, '-'), []);
+});
+
+test('a line that can only come out one way does, wherever its paragraph is cut', () => {
+  // the check in the browser passes such lines by: the claim is held here to every cut of many paragraphs
+  let seed = 7, plain = 0, other = 0;
+  const next = (n: number): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return Math.floor((seed / 0x7fffffff) * n) % n; };
+  const bits = ['ab', 'Cd', 'é', 'e\u0301', 'אב', 'שלום', 'كتاب', 'تہٕ', 'ב\u05b8', '14', '٣٤', '۵', '(', ')', '[', ']', '“', '”', '-', '–', '/', ':', ',', '.', '،', '؟', '%', '$', '+', '\u00ad', '\u200c', '\ufffc', '\u0655', '\u05b8', '\u0301', 'कि', '𞤀𞤣'];
+  for (let k = 0; k < 6000; k++) {
+    // mostly of a few kinds, so that whole lines of one kind come up beside the others
+    const few = Array.from({ length: 2 + next(4) }, () => bits[next(bits.length)]);
+    const words = Array.from({ length: 4 + next(8) }, () => Array.from({ length: 1 + next(3) }, () => few[next(few.length)]).join(''));
+    const t = words.join(' '), cuts = [0, ...[...t.matchAll(/ /g)].map((m) => m.index + 1), t.length];
+    for (const base of [0, 1] as const) {
+      const all = bidiLevels(t, base);
+      for (let i = 0; i < cuts.length - 1; i++) for (let j = i + 1; j < Math.min(cuts.length, i + 5); j++) {
+        const line = t.slice(cuts[i], cuts[j]);
+        if (!oneWay(line, base)) { other += 1; continue; }
+        plain += 1;
+        assert.ok(lineLevels(t, all, cuts[i], cuts[j], base).every((v) => v === base), `${JSON.stringify(line)} in ${JSON.stringify(t)}, ${base}`);
+        assert.ok(lineLevels(line, bidiLevels(line, base), 0, line.length, base).every((v) => v === base), `${JSON.stringify(line)} alone, ${base}`);
+      }
+    }
+  }
+  assert.ok(plain > 5000 && other > 5000, `${plain} and ${other}`);
+  for (const [line, base] of [['AB 14 CD', 1], ['AB (CD) NO', 1], ['AB cd', 1], ['ab', 1], ['AB', 0], ['...', 1], ['', 0], ['ab 14', 0]] as const) assert.equal(oneWay(real(line), base), false, line);
+  for (const [line, base] of [['AB, CD. NO?', 1], ['“ab,” cd – ef', 0]] as const) assert.equal(oneWay(real(line), base), true, line);
 });
 
 /* ------------------------------ in the browser ------------------------------ */
@@ -183,11 +209,9 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
 
   for (const lang of ['ur', 'ks', 'sd', 'ar', 'fa', 'he']) {
     test(`a right-to-left book (${lang})`, async () => {
-      // (one language tag for all: a font may have other letters for Urdu or Kashmiri, and those are measured without them)
-      const html = book(lang === 'he' ? 'he' : 'ar', 'rtl', [...[7, 8, 9, 10, 11, 12].map((seed) => paragraphs(lang, 10, [...MIXED, ...EAST], seed)), paragraphs('en', 6, [...MIXED, WORDS[lang].slice(0, 30)], 3)]);
+      const html = book(lang, 'rtl', [...[7, 8, 9, 10, 11, 12].map((seed) => paragraphs(lang, 10, [...MIXED, ...EAST], seed)), paragraphs('en', 6, [...MIXED, WORDS[lang].slice(0, 30)], 3)]);
       const { seen, report } = await set(html);
-      // (a font whose letters come out wider than they were measured costs a section its setting: safe, and another matter)
-      assert.deepEqual(report.left.filter((x) => !/^wid/.test(x.reason)), []);
+      assert.deepEqual(report.left, []);
       assert.ok(seen.mixed > 150, `${seen.mixed} lines of both directions`);
       assert.equal(seen.wrong.length, 0, `${seen.wrong.length} of ${seen.lines} lines, such as\n${seen.wrong.slice(0, 5).join('\n')}`);
       assert.deepEqual(seen.astray, [], 'a hyphen at the wrong end of its word');
@@ -203,8 +227,7 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
     test(`a left-to-right book that quotes ${lang}`, async () => {
       const w = WORDS[lang].split(' '), quotes = Array.from({ length: 12 }, (_, k) => w.slice(k, k + 3 + (k % 5)).join(' ') + (k % 3 ? '' : ' 14-16, ' + w[k + 1]));
       const { seen, report } = await set(book('en', 'ltr', [11, 12, 13, 14, 15, 16, 17].map((seed) => paragraphs('en', 10, [...quotes, ...quotes, ...EAST, '48.20 kg'], seed))));
-      // (a font whose letters come out wider than they were measured costs a section its setting: safe, and another matter)
-      assert.deepEqual(report.left.filter((x) => !/^wid/.test(x.reason)), []);
+      assert.deepEqual(report.left, []);
       assert.ok(seen.mixed > 100, `${seen.mixed} lines of both directions`);
       assert.equal(seen.wrong.length, 0, `${seen.wrong.length} of ${seen.lines} lines, such as\n${seen.wrong.slice(0, 5).join('\n')}`);
       assert.deepEqual(seen.astray, []);
@@ -219,6 +242,19 @@ describe('lines of both directions, in the browser', { skip, timeout: 180_000 },
     const { seen } = await set(book('ar', 'rtl', long));
     assert.ok(seen.hyphens > 8, `${seen.hyphens} hyphens`);
     assert.deepEqual(seen.astray, []);
+    assert.deepEqual(seen.wrong, []);
+  });
+
+  for (const lang of ['ur', 'ks', 'sd', 'fa']) test(`words are measured in the book's own language (${lang}): the browser takes another font, or other letters, for it`, async () => {
+    // measured without it, Urdu came out a fifth too wide or too narrow and its sections went back to the browser
+    const { seen, report } = await set(book(lang, 'rtl', [1, 2, 3].map((seed) => paragraphs(lang, 8, MIXED, seed))).replace("'Noto Naskh Arabic', 'DejaVu Sans', 'DejaVu Serif', serif", "'EB Garamond', 'Noto Naskh Arabic', serif"));
+    assert.deepEqual(report.left, []);
+    assert.deepEqual(seen.wrong, []);
+  });
+
+  test('a passage in another language is measured in that one', async () => {
+    const { seen, report } = await set(book('ar', 'rtl', Array.from({ length: 12 }, (_, k) => `<p>${WORDS.ar} <span lang="ur">${WORDS.ur}</span> ${WORDS.ar} <em lang="ur">${WORDS.ks}</em> ${WORDS.ar.split(' ').slice(k % 7).join(' ')}</p>`).join('\n')));
+    assert.deepEqual(report.left, []);
     assert.deepEqual(seen.wrong, []);
   });
 

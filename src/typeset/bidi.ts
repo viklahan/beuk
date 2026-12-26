@@ -61,6 +61,20 @@ export const rightToLeft = (text: string): boolean => RTL.test(text);
 /** Holds the marks that set directions by hand, which are not worked out here. */
 export const explicitMarks = (text: string): boolean => /[\u2028-\u202e\u2066-\u2069]/.test(text);
 
+/* Signs with no direction of their own and no part in a number; no brackets, which take after what is inside them.
+ * (Arabic's own question mark, semicolon and full stop count as its letters: only in a line of those.) */
+const SIGNS = ' \\t\\n\\r\\f\\u00a0\\u00ad\\u200c\\u200d.,;:!?/\'"\\u2013\\u2014\\u2018-\\u201e\\u2026\\u2010-';
+const RIGHT = '\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff';
+const ONE_WAY = [
+  new RegExp(`^(?=[^]*(?![${RIGHT}])[\\p{Lu}\\p{Ll}\\p{Lo}])(?:(?![${RIGHT}])\\p{L}|[\\u0300-\\u036f${SIGNS}])+$`, 'u'),
+  new RegExp(`^(?=[^]*(?=[${RIGHT}])\\p{Lo})(?:(?=[${RIGHT}])[\\p{L}\\p{Mn}]|[\\u0300-\\u036f\\u060c\\u061b\\u061f\\u06d4${SIGNS}])+$`, 'u'),
+];
+/** Whether a line can only come out one way, whatever stands before and after it in its paragraph: it holds letters of the
+ *  paragraph's own direction and none of the other, no digit and no bracket. Every sign then stands beside a letter of
+ *  that direction or at the line's edge, and takes the paragraph's either way (N1, N2). Told by the letters alone, not by
+ *  the levels worked out below. */
+export const oneWay = (line: string, base: 0 | 1): boolean => !/[\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(line) && ONE_WAY[base].test(line);
+
 /** The level of every character (UTF-16 unit) of a paragraph: even levels run left to right, odd ones right to left.
  *  `base`: the paragraph's own direction, 1 from right to left. What takes no part (soft hyphens, joiners) gets the level
  *  of the character before it. */

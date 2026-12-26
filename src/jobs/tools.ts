@@ -420,6 +420,9 @@ export function parseTypesetHeader(value: string | null | undefined): TypesetRep
   return out.set < 0 ? null : out;
 }
 
+/** How many times JOB_TIMEOUT_MS a book set by the typesetting engine is waited for. */
+const TYPESET_WAIT = 2.4;
+
 /**
  * Render a print-html interior to PDF in the isolated renderer service
  * (deploy/renderer/server.mjs): the HTML bytes are POSTed to
@@ -435,9 +438,10 @@ export async function renderPrintPdf(
   outputPath: string,
 ): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null; typeset: TypesetReport | null }>> {
   const html = await readFile(inputPath);
-  // A book that asks for the typesetting engine may keep the renderer a quarter longer (RENDER_TYPESET_GRACE: its plain
-  // print still has the whole time when the engine gives way), so it is waited for a quarter longer here too.
-  const waitMs = Math.round(config.jobTimeoutMs * (html.includes('<meta name="beuk-typeset"') ? 1.25 : 1));
+  // A book that asks for the typesetting engine may keep the renderer three times as long (RENDER_TYPESET_GRACE: its
+  // plain print still has the whole time when the engine gives way), 270 s with the defaults, so it is waited for longer
+  // here too: 288 s. (Node's fetch gives up on an answer that has not begun after 300 s, whatever is asked here.)
+  const waitMs = Math.round(config.jobTimeoutMs * (html.includes('<meta name="beuk-typeset"') ? TYPESET_WAIT : 1));
   let response: Response;
   try {
     response = await fetch(config.rendererUrl!, {

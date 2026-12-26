@@ -2,11 +2,11 @@
 title: Tools that follow the book
 blurb: The Workshop, Dictate and the chapter starters work in your book's language; Insights and the submission manuscript keep some English.
 ---
-Some of Beuk's tools write or listen, and they start in your book's language. A few read in fewer languages than 45, and it helps to know which before you lean on them.
+Some of Beuk's tools write or listen, and they start in your book's language. A few read in fewer languages than 54, and it helps to know which before you lean on them.
 
 ## Steps
-1. The **Workshop** starts on your book's language and offers all 45 under **Options**, **Book language**. Names in a script that isn't Latin come spelled out in Latin letters too. The Workshop course has the rest.
-   say: The Workshop starts on your book's language, and offers all forty-five under Options, Book language. Names in a script that isn't Latin come spelled out in Latin letters too. The Workshop course has the rest.
+1. The **Workshop** starts on your book's language and offers 45 of the 54 under **Options**, **Book language**; in one of the other nine it starts in English. Names in a script that isn't Latin come spelled out in Latin letters too. The Workshop course has the rest.
+   say: The Workshop starts on your book's language, and offers forty-five of the fifty-four under Options, Book language; in one of the other nine it starts in English. Names in a script that isn't Latin come spelled out in Latin letters too. The Workshop course has the rest.
    do: tab "Workshop"; wait 1; click "Options"; wait 1; show "Book language"
 2. **Dictate**, on the chapter's toolbar, listens in your book's language. Right-click it, or press and hold, to choose another: your browser listens for one language at a time and can't tell which one you're speaking.
    say: Dictate, on the chapter's toolbar, listens in your book's language. Right-click it, or press and hold, to choose another. Your browser listens for one language at a time, and can't tell which one you're speaking.

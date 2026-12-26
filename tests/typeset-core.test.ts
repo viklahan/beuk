@@ -9,7 +9,7 @@ import { compilePatterns, Hyphenators, type Patterns } from '../src/typeset/hyph
 import { compose, composeSparing, fitLine, pairCost, type Break, type Paragraph } from '../src/typeset/lines.js';
 import { pageNotes } from '../src/typeset/notes.js';
 import { COST, paginate, type Item, type Paged } from '../src/typeset/pages.js';
-import { PENALTY, foreignScript, longWordBreaks, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
+import { PENALTY, TIER, foreignScript, joinedScript, longWordBreaks, prepare, wordBreaks, type Run } from '../src/typeset/text.js';
 
 /* The typesetting engine's core (src/typeset): plain numbers in, plain numbers out, so no browser is needed. The two
    choosers — every line of a paragraph, every page of a section — are held to an exhaustive search on small cases:
@@ -113,6 +113,30 @@ test('line breaking: a language of long words, none divided, is set loose, never
     if (l.to - l.from === 1) assert.ok(mono(0, words[at]) + 4 + mono(0, words[at + 1]) > 200 - 4 || mono(0, words[at - 1] ?? '') + 4 + mono(0, words[at]) > 200 - 4, words[at]);
     at += l.to - l.from;
   }
+});
+
+test('line breaking: where every line is loose, the loosest still counts', () => {
+  // words nothing divides, in a narrow column (Tamil and Malayalam): with every line past the same mark the engine saw
+  // no difference between six times the natural space and twenty
+  const o = typesetOptions({ hyphens: { on: false } });
+  let easy = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const rnd = random(seed), words = Array.from({ length: 24 }, () => 'x'.repeat(rnd(3, 8)));
+    const { breaks } = prepare([text(words.join(' '))], o, mono);
+    const c = compose({ breaks, widths: [200], space: 4, em: 12, justify: true, scalable: false }, o);
+    // how many times its natural space a line has; one word alone has none to give
+    const loose = (from: number, to: number) => { const free = 200 - (breaks[to].end - breaks[from].next); return to - from > 1 ? 1 + free / (4 * (to - from - 1)) : 1e3 + free; };
+    // the least the loosest line can be, by trying every way to divide the paragraph
+    const least = new Array<number>(breaks.length).fill(Infinity);
+    least[0] = 0;
+    for (let k = 1; k < breaks.length; k++) for (let j = 0; j < k; j++) {
+      if (breaks[k].end - breaks[j].next > 200) continue;
+      least[k] = Math.min(least[k], Math.max(least[j], k === breaks.length - 1 ? 0 : loose(j, k)));
+    }
+    const got = Math.max(...c.settings.get(c.best)!.lines.slice(0, -1).map((l) => loose(l.from, l.to))), want = least[breaks.length - 1];
+    if (want < 10) { easy += 1; assert.ok(got < 10, `seed ${seed}: a line of ${got.toFixed(1)} times its space where ${want.toFixed(1)} would do`); }
+  }
+  assert.ok(easy > 20, `${easy} paragraphs`);
 });
 
 test('line breaking: a word too long for any line stands alone, marked, and the rest is set around it', () => {
@@ -230,6 +254,71 @@ test('letters with spacing of their own never flex, and an inline picture is one
   assert.equal(breaks[1].lettersEnd, 2);
 });
 
+test('a code may break after its hyphen, only for a line over twice its spaces; what only looks like one never does', () => {
+  const at = (w: string) => wordBreaks(w, DEFAULTS, () => null).map(([k, hyphen, penalty]) => [w.slice(0, k) + (hyphen ? '-|' : '|') + w.slice(k), penalty]);
+  assert.deepEqual(at('VIE-04'), [], 'nothing tells it from USD-05');
+  assert.deepEqual(at('(VIE-04-TLX),'), [['(VIE-|04-TLX),', PENALTY.last], ['(VIE-04-|TLX),', PENALTY.last]]);
+  assert.deepEqual(at('VIE-04-TLX-191'), [['VIE-|04-TLX-191', PENALTY.last], ['VIE-04-|TLX-191', PENALTY.last], ['VIE-04-TLX-|191', PENALTY.last]]);
+  assert.deepEqual(at('¿BRN-05-REF-17?'), [['¿BRN-|05-REF-17?', PENALTY.last], ['¿BRN-05-|REF-17?', PENALTY.last], ['¿BRN-05-REF-|17?', PENALTY.last]]);
+  assert.equal(TIER(PENALTY.last), 2);
+  assert.deepEqual(at('माता-पिता'), [['माता-|पिता', PENALTY.compound]], 'a letter with its vowel sign is a letter');
+});
+
+/** Dates, ranges, offsets, addresses, and the same in other digits: none may end a line at its hyphen. */
+const NO_CODES = ['12-Nov-1962', '14-Oct-1962', '12-NOV-1962', 'NOV-1962', 'NOV-04', '04-NOV', 'NOV-04-1962', '12-DEZ-62', 'DEZ-04', 'MAI-04', '1962-NOV-04', '1914-18', '1914-18a', '1962-11-04',
+  '10am-12pm', '10AM-12PM', '5kg-10kg', '5KG-10KG', '20-28px', '1990s-2000s', '1990S-2000S', '15th-16th', '15TH-16TH', 'A4-A6', 'AA4-AA6', 'B12-14', 'PP12-19', 'pp.12-19', 'Nr.12-15', 'XII-14', '10h-12h', '$10-$12', 'VOL-12-14',
+  'UTC-05:00', 'UTC-05', 'GMT-05', 'GMT-05.', '(UTC-05)', 'EST-05', 'CET-01', 'UTC-05-VIE-04', 'USD-50', 'TEMP-196', 'COVID-19', '14-B', 'B-14', 'VIE-4', 'VIE-04',
+  'COT-05', 'PET-05', 'USD-05', 'TEMP-05', 'LAT-05', 'MONDAY-04', 'LUNDI-04', 'EURO-08', 'XII-04', 'TEL-0431555', 'ISBN-0306406152', 'SALDO-EUR-50', 'TEMP-MIN-12', 'SUMMER-OF-69', 'IV-XII-62', 'FY-07-FY-08',
+  'BAL-EUR-50', 'BAL-EUR-50-VIE-04', 'VOL-07-VOL-08', 'TLX-191-TLX-196', 'MON-12-NOV', 'MON-12-NOV-62', 'NOV-12-DEC-14', 'MON-12-FRI-16', 'DIE-12-DEZ', 'LUN-04-AVR', 'MAR-12-ENE', 'GIO-04-LUG', 'MONDAY-04-NOVEMBER', 'LUNDI-04-AOUT-62', 'III-12-VII-15', 'GMT-05-VIE-04', 'VIE-1914-BRN-1918', 'TEMP-05-RAIN-12',
+  'john-99@example.org', 'JOHN-04@EXAMPLE.ORG', 'https://a.org/report-12.pdf', 'HTTPS://A.ORG/VIE-04', 'www.a.org/AB-04', 'WWW.VIE-04.ORG', 'id=12-ab', 'ID=VIE-04', 'VIE-04/BRN-05', 'vie-04', 'Vie-04',
+  '१२-नवंबर-१९६२', '१४-अप्रैल', 'नवंबर-१९६२', '१०-१२', 'VIE-०४', 'UTC-०५', '௧௨-நவம்பர்-௧௯௬௨', '12-நவம்பர்-1962', 'நவம்பர்-1962', '۱۲-نومبر-۱۹۶۲', '12-نومبر-1962', 'نومبر-1962', 'VIE-۰۴', '٣٤-كتاب', 'ਪੰਜਾਬ-2024', '14-ਅਪ੍ਰੈਲ'];
+
+test('a date, a range, an offset or an address never ends a line at its hyphen, in a paragraph of any language', () => {
+  const around: Record<string, string> = {
+    en: 'the ferry had left the harbour before anyone on the quay thought to ask', hi: 'घाट पर किसी के पूछने से पहले ही नाव बंदरगाह छोड़ चुकी थी और हवा',
+    ta: 'கப்பல் துறைமுகத்தை விட்டுப் புறப்படுவதற்கு முன் யாரும் கேட்கவில்லை', ur: 'کشتی بندرگاہ سے نکل چکی تھی اس سے پہلے کہ گھاٹ پر کوئی پوچھتا',
+  };
+  const wrong: string[] = [];
+  let codes = 0;
+  for (const [lang, words] of Object.entries(around)) {
+    const hyphenate = hyphenatorFor(lang), w = words.split(' ');
+    const lines = (odd: string): Set<string> => {
+      // the word at several places of the paragraph, in every narrow column: each line's end, where one falls inside it
+      const ends = new Set<string>();
+      for (const from of [1, 3, 6]) {
+        const before = w.slice(0, from).join(' ') + ' ', t = before + odd + ' ' + words;
+        const { breaks, at } = prepare([text(t, { hyphenate })], DEFAULTS, mono);
+        // ("SALDO-|EUR-50" is a compound's break, between letters, and no concern of this rule)
+        const cut = (k: number) => { const i = at[k] - before.length; return i > 0 && i < odd.length && /[-‐]/.test(odd[i - 1]) && !/[A-Z]-[A-Z]/.test(odd.slice(i - 2, i + 1)) ? odd.slice(0, i) + '|' + odd.slice(i) : ''; };
+        breaks.forEach((_, k) => { if (k && k < breaks.length - 1 && cut(k)) ends.add('offered ' + cut(k)); });
+        for (let width = 90; width <= 330; width += 12) {
+          const c = composeSparing({ breaks, widths: [width], space: 4, em: 12, justify: true, scalable: false }, DEFAULTS);
+          for (const l of c.settings.get(c.best)!.lines.slice(0, -1)) if (cut(l.to)) ends.add('set ' + cut(l.to));
+        }
+      }
+      return ends;
+    };
+    for (const odd of NO_CODES) for (const e of lines(odd)) wrong.push(`${lang}: ${e}`);
+    if ([...lines('VIE-04-TLX-191')].some((e) => e.startsWith('set '))) codes += 1;
+  }
+  assert.deepEqual(wrong, []);
+  assert.equal(codes, 4, 'a code still does, where nothing else helps');
+});
+
+test('an Indic word keeps two written syllables on each side of a hyphen unless its line stands over 1.5 times its spaces', () => {
+  // every place a pattern could give, so that what is held back is the engine's doing
+  const cost = (w: string, k: number) => wordBreaks(w, DEFAULTS, () => () => [k]).map((x) => x[2])[0];
+  // one syllable of three and four characters: क्षि, स्त्री; two of two: कम
+  assert.equal(cost('क्षितिजावर', 4), PENALTY.akshara, 'one syllable, though four characters');
+  assert.equal(cost('स्त्रीजीवन', 6), PENALTY.akshara, 'one syllable, though six');
+  assert.equal(cost('महाराष्ट्र', 4), PENALTY.akshara, 'one syllable after it');
+  assert.equal(cost('महाराष्ट्रात', 3), PENALTY.hyphen);
+  assert.equal(cost('தமிழ்நாடு', 5), PENALTY.hyphen, 'a pulli joins no letters');
+  assert.equal(cost('മലയാളത്തിൽ', 1), PENALTY.akshara);
+  assert.equal(cost('extraordinary', 5), PENALTY.hyphen, 'and nothing changes elsewhere');
+  assert.equal(TIER(PENALTY.akshara), 1);
+});
+
 test('a word written with vowel signs is handed over whole to be divided', () => {
   const asked: string[] = [];
   wordBreaks('“கலங்கரை,”', DEFAULTS, () => Object.assign((w: string) => { asked.push(w); return []; }));
@@ -240,6 +329,10 @@ test('scripts the engine has no rules for are named; those with spaces between w
   assert.equal(foreignScript('Où est-il ? Ἀχιλλεύς, Наташа — 1914.'), null);
   assert.equal(foreignScript('he said שלום'), null);
   assert.equal(foreignScript('नमस्ते, வணக்கம், سلام'), null);
+  assert.equal(foreignScript('ᱥᱟᱱᱛᱟᱲᱤ ᱯᱟᱹᱨᱥᱤ᱾'), null, 'Ol Chiki');
+  assert.equal(foreignScript('ꯃꯩꯇꯩꯂꯣꯟ ꯂꯣꯟ꯫'), null, 'Meetei Mayek');
+  assert.equal(joinedScript('ꯃꯩꯇꯩꯂꯣꯟ'), true, 'its vowel signs stand on their letters');
+  assert.equal(joinedScript('ᱥᱟᱱᱛᱟᱲᱤ'), false, 'its letters stand free');
   assert.equal(foreignScript('สวัสดี'), 'Thai');
   assert.equal(foreignScript('今日'), 'Han');
 });
@@ -458,7 +551,23 @@ test('notes: the page breaker shares a page\'s foot exactly as the renderer\'s o
       assert.deepEqual({ frags: g.frags, area: g.area, displaced: g.displaced, continued: g.continued }, w, `case ${n}, page ${p + 1}`);
       carry = g.carry;
     });
+    // no note begins before an earlier one, nor stands above one at a foot; and all of each is there, once
+    const seen = want.flatMap((w) => w.frags as Array<{ note: number; from: number; to: number }>);
+    const begun = seen.filter((f) => f.from === 0).map((f) => f.note);
+    assert.deepEqual(begun, begun.slice().sort((a, b) => a - b), `case ${n}: begun in order`);
+    for (const w of want) { const at = (w.frags as Array<{ note: number }>).map((f) => f.note); assert.deepEqual(at, at.slice().sort((a, b) => a - b), `case ${n}: in order at the foot`); }
+    if (heights.every((h) => h % line === 0)) for (let k = 0; k < count; k++) assert.equal(seen.filter((f) => f.note === k).reduce((s, f) => s + f.to - f.from, 0), heights[k] / line, `case ${n}: all of note ${k}`);
   }
+});
+
+test('notes: one that waits to begin comes before the next page\'s own, however long the text running on above it', () => {
+  const r = { heights: [200, 40, 60, 20], line: 10, sep: 10, cap: 100 }; // nine lines a page
+  const at = (carry: Array<{ note: number; from: number }>, own: number[]) => { const g = pageNotes(carry, own, r); return [g.frags.map((f) => [f.note, f.from, f.to]), g.carry.map((c) => [c.note, c.from])]; };
+  // each begins on this page, in order, and the long one goes on above them
+  assert.deepEqual(at([{ note: 0, from: 7 }, { note: 1, from: 0 }], [2]), [[[0, 7, 9], [1, 0, 2], [2, 0, 5]], [[0, 9], [1, 2], [2, 5]]]);
+  // four lines a page: with no room for one of them, those after it wait
+  r.cap = 50;
+  assert.deepEqual(at([{ note: 0, from: 7 }, { note: 1, from: 0 }, { note: 2, from: 0 }], [3]), [[[0, 7, 9], [1, 0, 2]], [[0, 9], [1, 2], [2, 0], [3, 0]]]);
 });
 
 test('page breaking: a note stands on its reference\'s page, and the text above makes room for it', () => {

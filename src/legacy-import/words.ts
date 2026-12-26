@@ -27,7 +27,8 @@ export interface Placed {
 
 /**
  * Every word with its text. The converter says which letters each word of its text came from (Rescue.made); here every
- * run of letters in the document gets the word that was made of it.
+ * run of letters in the document gets the word that was made of it. Two words set with a hair of space between them are
+ * two runs, where the converter took them apart.
  *
  * What the converter left out (a rule drawn with dashes, the half letter that draws a bullet) has no word: its text is
  * empty, unless it stands in an ordinary font, where it is what it says.
@@ -38,17 +39,22 @@ export function placeWords(doc: LegacyDocument, result: Rescue): Placed[] {
   const kinds = new Map(result.solution.fonts.map((f): [string, Kind] => [f.id, f.kind]));
   const labels = (run: Glyph[]) => run.map((g) => codes.get(g.font + "\n" + g.code)?.label ?? "");
   const out: Placed[] = [];
-  let next = 0;
+  const byParagraph = new Map<number, NonNullable<Rescue["made"]>>();
+  for (const m of result.made) { const l = byParagraph.get(m.paragraph); if (l) l.push(m); else byParagraph.set(m.paragraph, [m]); }
   doc.paragraphs.forEach((p, paragraph) => {
-    let from = -1;
-    const runs: [number, number][] = [];
-    p.forEach((g, i) => { if (g.code === -1) { if (from >= 0) runs.push([from, i]); from = -1; } else if (from < 0) from = i; });
-    if (from >= 0) runs.push([from, p.length]);
+    const made = byParagraph.get(paragraph) ?? [];
+    // letters that stand together and went into the same word (-1: into none)
+    const runs: { from: number; to: number; of: number }[] = [];
+    let of = 0;
+    for (let i = 0; i < p.length; i++) {
+      if (p[i].code === -1) continue;
+      while (of < made.length && made[of].to <= i) of++;
+      const now = of < made.length && made[of].from <= i ? of : -1, last = runs[runs.length - 1];
+      if (last && last.to === i && last.of === now) last.to++; else runs.push({ from: i, to: i + 1, of: now });
+    }
     for (let r = 0; r < runs.length; ) {
-      while (next < result.made!.length && (result.made![next].paragraph < paragraph || (result.made![next].paragraph === paragraph && result.made![next].to <= runs[r][0]))) next++;
-      const m = result.made![next], here = m?.paragraph === paragraph && m.from <= runs[r][0] ? m : undefined;
-      const over: [number, number][] = [runs[r++]];
-      while (here && r < runs.length && runs[r][0] < here.to) over.push(runs[r++]);
+      const here = made[runs[r].of], over: [number, number][] = [];
+      do over.push([runs[r].from, runs[r].to]); while (++r < runs.length && here && runs[r].of === runs[r - 1].of);
       const texts = here ? parted(here.text.replace(/\s+/g, ""), over.map(([a, b]) => labels(p.slice(a, b)))) : [];
       over.forEach(([a, b], k) => {
         const run = p.slice(a, b);

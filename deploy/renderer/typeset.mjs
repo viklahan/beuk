@@ -108,7 +108,9 @@ export function patternsFor(html) {
  *  the engine too, so whatever the engine does, the plain print still gets
  *  a job's whole time (`timeout`). The job may take that and a `grace`
  *  more, a share of it; whoever waits for it must wait as long (the app's
- *  JOB_TIMEOUT_MS). The engine has more than the grace alone only where the
+ *  JOB_TIMEOUT_MS). A grace of twice the job's time lets a slow or busy
+ *  server finish what it has set; a book on a quick one takes no longer for
+ *  it. The engine has more than the grace alone only where the
  *  plain print is sure to be short: `load` is what the document took to
  *  load, and whole plain prints took 9 to 28 times that (measured on nine
  *  books); 45 times and five seconds is allowed for. With notes at the
