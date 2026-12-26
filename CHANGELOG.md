@@ -24,8 +24,15 @@ spot stays in the text.
 A chapter you numbered with a word in front, such as "మొదటి అధ్యాయం" ("first chapter"), is printed just as you wrote it. The
 page used to say "Chapter మొదటి".
 
-The copyright page, the afterword, the glossary and the page about the author are now known by their names in all 22
-Indian languages. No native reader has checked these names yet, so please tell us if one is wrong or missing.
+The copyright page, the dedication, the opening quotation, the thanks, the afterword, the glossary and the page about the author
+("लेखक परिचय" and "लेखिका परिचय" alike) are now known by their names in the Indian languages. Many of these names are everyday words, such as
+"हक्क" ("rights"). A chapter with such a word as its title stays a chapter. No native reader has checked the names yet, so please
+tell us if one is wrong or missing.
+
+A chapter's number may be written as a word, from one to twenty, in all 22 languages. A Sanskrit book with "अध्यायः एकः" and
+"अध्यायः सप्त" used to lose both chapters.
+
+A Markdown table with an empty line between its rows is a table now. It used to come in as loose lines and a row of hyphens.
 
 ## 2026-12-26 — Formulas come in from OpenDocument and RTF files too
 
