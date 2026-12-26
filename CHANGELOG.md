@@ -14,6 +14,16 @@ Some Word files hold two kinds of notes: Word's own, and notes typed into the te
 the numbers you did not type. Before, a note of Word's could end up in the wrong chapter. If you imported such a file,
 please import it again.
 
+## 2026-12-26 — The title page of a text file gives the book its title
+
+A Markdown or plain text file often opens with the title, your name, the publisher, a town and a year, each on its own line.
+The book now takes its title and author from there. It used to take the file's name as its title, and the page came in as a
+preface. In some books the publisher's line became the subtitle, and it no longer does.
+
+Beuk does this only when another page of the book confirms your name: the copyright page, or the page about the author. If
+neither does, the file's name stays the title and the page stays in the book. The words for "publisher" in the Indian languages
+have not been checked by native readers yet, so please tell us if one is wrong or missing.
+
 ## 2026-12-26 — Carelessly typed headings still make chapters
 
 In a book in an Indian language, a chapter's heading may now have extra spaces in it or a full stop at its end:

@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-26 (section 91 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
+Last updated 2026-12-26 (section 92 added: words for a publishing house in the languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 91 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
 Last updated 2026-12-14 (section 68: Agora Part 1, numbered 64 on its branch, renumbered after main's 64 to 67 when main was merged in; header range 40 to 68, which main had left at 66 after adding 67). Before that:
@@ -36424,3 +36424,26 @@ API was called.
 - **mr** मराठी *(UNSIGNED)*: `एकाच प्रकरणातील दोन टिपांना फाइलमध्ये {mark} हाच क्रमांक आहे: दोन्ही तो क्रमांक ठेवतात, आणि प्रत्येक खूण आपल्याच टिपेकडे जाते`
 - **ja** 日本語 *(UNSIGNED)*: `同じ章の二つの注が、ファイルではどちらも番号 {mark} です。どちらもその番号のままで、それぞれの印は自分の注につながります`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `同一章的两条注释在文件中编号都是 {mark}:两条都保留该编号,每个标记都指向自己的注释`
+
+## 92. Import: a publishing house by its word (new, 2026-12-26 — every word UNSIGNED)
+
+Read, never printed, like sections 88 and 90 (`INDIC_HOUSE_RE` in `client/index.html`, BEUK:titlenamed). Drafts by Claude, written without a
+native reader; no translation service was called. On a book's title page a line with such a word is the publishing house: never the
+author, and not the subtitle where the copyright page names the same house. The beginnings of words are read, so endings do not matter.
+What a native reader should look for: a word here that also stands in people's names or in ordinary titles, and the usual word that
+is missing. "प्रकाश" alone is left out on purpose, as it is a person's name.
+
+| Languages | Words, or their beginnings |
+| --- | --- |
+| hi, mr, ne, mai, kok, doi, brx, sa | प्रकाशन, प्रकाशक, पब्लिकेश…, पब्लिश…, पब्लिशिंग, पुस्तक भवन, पुस्तक घर, पुस्तक मंदिर, पुस्तक माला, बुक्स, छापखाना |
+| bn, as | প্রকাশন, প্রকাশক, প্ৰকাশন, প্ৰকাশক, পাবলিকেশ…, পাবলিশ…, গ্রন্থালয়, গ্ৰন্থালয় |
+| gu | પ્રકાશન, પ્રકાશક, પબ્લિકેશ…, પબ્લિશ… |
+| pa | ਪ੍ਰਕਾਸ਼ਨ, ਪ੍ਰਕਾਸ਼ਕ, ਪਬਲਿਕੇਸ਼…, ਪਬਲੀਕੇਸ਼…, ਪਬਲਿਸ਼…, ਪੁਸਤਕ ਘਰ, ਪੁਸਤਕ ਭਵਨ, ਪੁਸਤਕ ਮਾਲਾ |
+| or | ପ୍ରକାଶନ, ପ୍ରକାଶକ, ପବ୍ଲି… |
+| ta | பதிப்பக…, வெளியீ…, பப்ளிகேஷ…, பப்ளிஷ… |
+| te | ప్రచురణ, పబ్లికేష…, పబ్లిష…, ప్రెస్, ముద్రణ |
+| kn | ಪ್ರಕಾಶನ, ಪ್ರಕಾಶಕ, ಪಬ್ಲಿಕೇಶ…, ಪಬ್ಲಿಷ…, ಪ್ರೆಸ್ |
+| ml | പ്രസിദ്ധീകരണ…, പബ്ലിക്കേഷ…, പബ്ലിഷ…, പ്രസാധ…, ബുക്സ് |
+| ur, ks, sd | اشاعت, پبلیکیش…, پبلیش…, پبلش…, ناشر, بک ڈپو, پریس, پريس, پبليڪيش…, پبلشر |
+| sat | ᱪᱷᱟᱯᱟ, ᱯᱨᱚᱠᱟᱥᱚᱱ |
+| mni | ꯐꯣꯡꯗꯣꯛ, ꯄꯕ꯭ꯂꯤ… |
