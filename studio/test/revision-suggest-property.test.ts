@@ -458,6 +458,10 @@ const TWO_TAB_SEEDS = process.env.BEUK_PROP_TWO_TAB_SEEDS
       // on #254's run 2026-12-14, seeds 1796582352, 560278803, 1628859990, 1016758521: 0 drawn). This one draws, so
       // the check no longer rests on chance.
       2590517336,
+      // 132957707 (drawn on PR #346's run, red on main too): a message held back while a later one from the same tab lands
+      // hides the paragraph, and the one after it, until the held one comes. The test then read a paragraph that was not
+      // there. The relay posts in order, so a real tab does not meet this; the words are all back at the end (checked).
+      132957707,
       // 954479277: the seed the shrunk repro in revision-suggest-anchors.test.ts came from; red on y-tiptap's diff path,
       // so it runs where the step writer is on (always, once STEP_WRITER is on)
       ...(stepWriterOn() ? [954479277] : []),
@@ -625,6 +629,14 @@ describe.each([
           if (i === pi) p0 = pos + 1;
           pos += doc.child(i).nodeSize;
         }
+        if (pi >= doc.childCount) {
+          // hidden while a message it needs is still queued, and for no other reason: Yjs says so itself
+          const held = t.body.store.pendingStructs !== null || t.body.store.pendingDs !== null;
+          expect(held && queue.length > 0, `${where()}; step ${step}: tab ${ti + 1}'s paragraph is gone with nothing held back`).toBe(true);
+          log.push(`tab ${ti + 1} waits for a held message`);
+          await deliver(int(r, 1, 4), `step ${step}, waiting`);
+          continue;
+        }
         const para = doc.child(pi).textContent;
         // every head, every copy (a concurrent drag in both tabs can leave a sentence twice)
         const heads0 = HEADS.flatMap((h) => {
@@ -672,6 +684,10 @@ describe.each([
       while (queue.length) await deliver(4, 'the rest');
       await tick();
       expect(t2.ed.state.doc.toJSON(), `${where()}: both tabs hold the same chapter`).toEqual(t1.ed.state.doc.toJSON());
+      // and nothing stayed hidden or was lost on the way: every sentence and the paragraphs around them
+      const end = t1.ed.state.doc.textContent.replace(/Z/g, '');
+      for (const words of ['Opening words of the chapter.', ...HEADS.slice(0, n), 'Closing words of the chapter.'])
+        expect(end, `${where()}: at the end`).toContain(words);
       for (const t of tabs) drawnAtEnd += placedSuggestions(t.ed.state).size;
     }, 600_000);
   it('some suggestions are still drawn at the end (the check above was not empty)', () => {
