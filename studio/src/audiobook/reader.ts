@@ -3,6 +3,7 @@ import { join, newPerson, peopleOf, type Book, type G, type Mention, type Person
 import { plainText, quoteMarks, readPage, type Para } from './page';
 import { isPlain, sameByCalls, turnsOf, type Reader, type Ref, type Turn } from './turns';
 import { settle, slotsOf, type Choice } from './decide';
+import { oneAndTheSame } from './nouns';
 import { tellerOf } from './teller';
 import { sayIt } from './spoken';
 import { cueOf, farVoice, HANGS_UP, isWritten, lateCue, nearVoice, ownCue, PICKS_UP, RINGS, shownWriting, writtenBy } from './delivery';
@@ -13,11 +14,11 @@ import { CHILD_WORD, OLD_WORD, PERSON_NOUN, YOUNG_WORD, isTitle } from './words'
 
 /** How likely a speaker must be before the reader says "sure", by what points at them. Set on novels the points had not
     seen, so that of the speeches called sure about two in a hundred are wrong. `plain`: "said Anna", right beside the speech. */
-const SURE = { plain: 0.7, name: 0.99, I: 0.85, noun: 0.8, he: 0.97, other: 0.98 };
+const SURE = { plain: 0.9, name: 0.99, I: 0.9, noun: 0.95, he: 0.99, other: 0.993 };
 
 type Piece = { s: number; e: number; who: number; as: LineAs; sure: boolean; why: string; kind: 'told' | 'said' | 'heading' | 'break' | 'letter' };
 /** "She thought" beside an unmarked thought: how often it was "he" and how often "she", for each person. */
-type Heard = Map<number, [number, number]>;
+type Heard = { he: Map<number, [number, number]>; /** The last one whose thoughts were told, in each section. */ mind: Map<number, { who: number; para: number }> };
 type Said = { who: number; p: number; sure: boolean; why: string };
 
 export function readScript(sections: SectionIn[], known: Known[] = []): Script {
@@ -25,7 +26,7 @@ export function readScript(sections: SectionIn[], known: Known[] = []): Script {
   const book = peopleOf(texts.map((t) => readPage(t, marks)), known, sections.map((s) => s.title));
   const teller = tellerOf(book).of;
   let found = turnsOf(book, teller);
-  const same = sameByCalls(book, found.turns);
+  const same = [...oneAndTheSame(book, found.rd, found.turns), ...sameByCalls(book, found.turns)];
   if (same.length) {
     for (const [a, b] of same) join(book, a, b);
     found = turnsOf(book, teller);
@@ -40,7 +41,7 @@ export function readScript(sections: SectionIn[], known: Known[] = []): Script {
     // A speech that runs on is as sure as its beginning, and no surer.
     said.push(t.carried && was && turns[i - 1]!.sec === t.sec && was.who === w.who && w.sure !== was.sure ? { ...w, sure: was.sure, why: was.sure ? w.why.replace(/^A guess: the/, 'The') : guess(w.why) } : w);
   });
-  const heard: Heard = new Map(), pieces = book.reads.map((r) => piecesOf(book, rd, r, turns, said, teller[r.sec]!, heard));
+  const heard: Heard = { he: new Map(), mind: new Map() }, pieces = book.reads.map((r) => piecesOf(book, rd, r, turns, said, teller[r.sec]!, heard));
 
   const { cast, idOf } = castOf(book, pieces, turns, said, teller, heard);
   return {
@@ -67,7 +68,9 @@ function learnSex(book: Book, turns: Turn[], picked: Choice[]): boolean {
   const n = new Map<number, number>();
   turns.forEach((t, i) => {
     const { who, p } = picked[i]!;
-    if (who > 0 && p >= 0.6 && t.tag?.ref.kind === 'he' && !book.people[who]!.lean) n.set(who, (n.get(who) ?? 0) + (t.tag.ref.g === 'm' ? p : -p));
+    // "He said", and what stands beside the words: "You're quiet." He poured.
+    const by = t.tag ?? (t.after[0]?.kind === 'he' ? { ref: t.after[0] } : null);
+    if (who > 0 && p >= 0.6 && by?.ref.kind === 'he' && !book.people[who]!.lean) n.set(who, (n.get(who) ?? 0) + (by.ref.g === 'm' ? p : -p));
   });
   let any = false;
   for (const [who, x] of n) if (Math.abs(x) >= 0.6) { book.people[who]!.lean = x > 0 ? 'm' : 'f'; any = true; }
@@ -236,8 +239,11 @@ function toldPieces(book: Book, r: Read, turns: Turn[], said: Said[], teller: nu
     while (a < b && /\s/.test(plain[a]!)) a++;
     while (b > a && /\s/.test(plain[b - 1]!)) b--;
     if (b - a < 2 || thoughts.some((x) => a < x.e && b > x.s)) return;
-    const w = whoThinks(book, r, turns, said, teller, para, ref, a);
-    if (ref?.kind === 'he' && w.sure) { const x = heard.get(w.who) ?? [0, 0]; x[ref.g === 'm' ? 0 : 1]++; heard.set(w.who, x); }
+    const w = whoThinks(book, r, turns, said, teller, para, ref, a), mind = heard.mind.get(r.sec);
+    // "She told herself": the one whose thoughts were told before, if she may be.
+    if (ref?.kind === 'he' && !w.sure && mind && mind.who && para - mind.para <= 12 && (!book.people[mind.who]!.lean || book.people[mind.who]!.lean === ref.g)) w.who = mind.who;
+    heard.mind.set(r.sec, { who: w.who, para });
+    if (ref?.kind === 'he' && w.sure) { const x = heard.he.get(w.who) ?? [0, 0]; x[ref.g === 'm' ? 0 : 1]++; heard.he.set(w.who, x); }
     thoughts.push({ s: a, e: b, who: w.who, sure: w.sure, why: words ? `The text says \u201c${words}\u201d, so this is ${w.who ? nameOf(book.people[w.who]!) + "'s" : 'the narrator\u2019s'} thought.` : `A thought set in slanting letters, most likely ${w.who ? nameOf(book.people[w.who]!) + "'s" : 'the narrator\u2019s'}.` });
   };
   const at = new Map<number, Mention>(), ends = new Map<number, Mention>();
@@ -284,7 +290,11 @@ function toldPieces(book: Book, r: Read, turns: Turn[], said: Said[], teller: nu
   // *I must go.* set in slanting letters, with no tag.
   for (const m of text.slice(s, e).matchAll(/(?<![\p{L}*_\\])([*_])(?![\s*_])([^*_\n]{6,400}?[.!?\u2026])\1(?![\p{L}*_])/gu)) {
     const inner = m[2]!;
-    if (INNER.test(inner) && inner.split(/\s+/).length >= 3 && !/["\u201c\u201d]/.test(inner)) put(s + m.index, s + m.index + m[0].length, null, '');
+    if (/["\u201c\u201d]/.test(inner)) continue;
+    // *He knows,* she thought. *He has always known.*
+    const same = thoughts.find((x) => x.e <= s + m.index + 1);
+    if (same) { const a = s + m.index, b = a + m[0].length; if (!thoughts.some((x) => a < x.e && b > x.s)) thoughts.push({ s: a, e: b, who: same.who, sure: same.sure, why: `The thought before goes on, so it is still ${same.who ? nameOf(book.people[same.who]!) + "'s" : 'the narrator\u2019s'}.` }); }
+    else if (INNER.test(inner) && inner.split(/\s+/).length >= 3) put(s + m.index, s + m.index + m[0].length, null, '');
   }
   thoughts.sort((a, b) => a.s - b.s);
   let from = s;
@@ -475,8 +485,8 @@ function castOf(book: Book, pieces: Piece[][], turns: Turn[], said: Said[], tell
   for (const p of people) {
     let m = 0, f = 0;
     for (const x of p.forms) { m += x.m; f += x.f; }
-    const [a, b] = heard.get(p.at) ?? [0, 0];
-    he.set(p.at, [m + a, f + b]);
+    const [a, b] = heard.he.get(p.at) ?? [0, 0];
+    he.set(p.at, [m + a + p.he[0], f + b + p.he[1]]);
   }
   turns.forEach((t, i) => {
     const w = said[i]!;

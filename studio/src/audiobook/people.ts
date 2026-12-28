@@ -1,4 +1,4 @@
-import { GIVEN, KIN, LINKER, NOT_NAME, PERSON_NOUN, PLACE_TAIL, PREP, SAY, TITLE_F, TITLE_FIRST, TITLE_M, isTitle, sameTitle, shortFor } from './words';
+import { DEED, GESTURE, GIVEN, KIN, LINKER, NOT_NAME, PERSON_NOUN, PLACE_TAIL, PREP, SAY, TITLE_F, TITLE_FIRST, TITLE_M, isTitle, sameTitle, shortFor } from './words';
 import type { Page } from './page';
 import { tokensOf, type Tok } from './tokens';
 import type { Known } from './types';
@@ -18,6 +18,8 @@ export type Form = {
   spoken: number;
   says: number;
   acts: number;
+  /** Doings only a person does. */
+  deeds: number;
   place: number;
   m: number;
   f: number;
@@ -49,6 +51,8 @@ export type Person = {
   last: Set<string>;
   /** Nouns the telling calls them by: "the doctor". */
   called: Set<string>;
+  /** "He" and "she" told right after the noun, for those without a name. */
+  he: [number, number];
   known?: Known;
 };
 export type Mention = {
@@ -73,7 +77,7 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
   const reads = pages.map((page, sec) => ({ page, sec, title: titles[sec] ?? '', ...tokensOf(page) }));
 
   // --- which capitalised words are names -------------------------------------------------------------------------------
-  const lower = new Map<string, number>(), mid = new Map<string, number>(), head = new Map<string, number>(), said = new Map<string, number>();
+  const lower = new Map<string, number>(), mid = new Map<string, number>(), head = new Map<string, number>(), said = new Map<string, number>(), hailed = new Map<string, number>();
   const bump = (m: Map<string, number>, k: string, n = 1): void => void m.set(k, (m.get(k) ?? 0) + n);
   for (const r of reads) {
     r.toks.forEach((t, i) => {
@@ -83,7 +87,11 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
       bump(t.first ? head : mid, t.low);
       if (t.sp < 0) {
         const p = r.toks[i - 1], n = r.toks[i + 1];
-        if ((p && p.sp < 0 && SAY.has(p.low)) || (n && n.sp < 0 && SAY.has(n.low))) bump(said, t.low);
+        if ((p && p.sp < 0 && SAY.has(p.low)) || (n && n.sp < 0 && (SAY.has(n.low) || (t.first && (DEED.has(n.low) || GESTURE.has(n.low)))))) bump(said, t.low);
+      } else {
+        // "Dez, it's dead."
+        const p = r.toks[i - 1], n = r.toks[i + 1];
+        if ((!p || p.sp !== t.sp || p.para !== t.para || !p.word) && n && n.sp === t.sp && n.w === ',') bump(hailed, t.low);
       }
     });
   }
@@ -97,7 +105,7 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
       else if (knownWords.has(w) && w.length > 2 && !isTitle(w)) v = mi + he > lo || !NOT_NAME.has(w);
       else if (NOT_NAME.has(w)) v = GIVEN.has(w) && sa >= 2 && sa * 4 >= mi;
       else if (mi) v = mi >= lo * 2 || (GIVEN.has(w) && mi >= lo / 2) || (sa >= 2 && mi > lo);
-      else v = lo === 0 && (GIVEN.has(w) || he >= 3 || sa > 0);
+      else v = lo === 0 && (GIVEN.has(w) || he >= 3 || sa > 0 || (he >= 2 && hailed.has(w)));
       memo.set(w, v);
     }
     return v;
@@ -117,7 +125,7 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
       let f = forms.get(key);
       if (!f) {
         const shown = toks.slice(c.a, c.b).map((x) => (x.w.length > 2 && x.w === x.w.toUpperCase() ? cap(x.low) : x.w)).join(' ');
-        f = { key, title: c.title, words: c.words, shown, told: 0, spoken: 0, says: 0, acts: 0, place: 0, m: 0, f: 0, person: 0, calls: 0, roles: [] };
+        f = { key, title: c.title, words: c.words, shown, told: 0, spoken: 0, says: 0, acts: 0, deeds: 0, place: 0, m: 0, f: 0, person: 0, calls: 0, roles: [] };
         forms.set(key, f);
       }
       list.push({ c, form: f });
@@ -144,7 +152,7 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
       if (m || f) form.person += 1;
       const role = roleBeside(r, c.a, c.b);
       if (role) form.roles.push(role);
-      if (n && n.para === here.para && n.word && !n.cap && !PREP.has(n.low) && !LINKER.has(n.low) && (!p || p.para !== here.para || !p.word || !PREP.has(p.low))) form.acts++;
+      if (n && n.para === here.para && n.word && !n.cap && !PREP.has(n.low) && !LINKER.has(n.low) && (!p || p.para !== here.para || !p.word || !PREP.has(p.low))) { form.acts++; if (DEED.has(n.low)) form.deeds++; }
     });
   });
 
@@ -171,9 +179,34 @@ export function peopleOf(pages: Page[], known: Known[], titles: string[] = []): 
     flush();
   });
 
+  // So are two who are given speeches one after the other.
+  const pair = (a: Form, b: Form): void => { if (a !== b) bump(apart, a.key < b.key ? a.key + '|' + b.key : b.key + '|' + a.key); };
+  reads.forEach((r, x) => {
+    let last: Form | null = null, was = -9;
+    const list = found[x]!;
+    for (let i = 0, z = 0; i < list.length; i = z) {
+      const para = r.toks[list[i]!.c.a]!.para, by: Form[] = [];
+      for (z = i; z < list.length && r.toks[list[z]!.c.a]!.para === para; z++) {
+        const { c, form } = list[z]!, p = r.toks[c.a - 1], n = r.toks[c.b];
+        if (r.toks[c.a]!.sp < 0 && !r.toks[c.b - 1]!.poss && ((p && p.para === para && p.sp < 0 && SAY.has(p.low)) || (n && n.para === para && n.sp < 0 && SAY.has(n.low)))) by.push(form);
+      }
+      if (by.length !== 1) continue;
+      if (last && was === para - 1) pair(last, by[0]!);
+      last = by[0]!;
+      was = para;
+    }
+  });
+
   const people = gather([...forms.values()], known, apart);
   const byForm = new Map<string, number>();
   for (const p of people) for (const f of p.forms) byForm.set(f.key, p.at);
+  // "Ana and Bea": one is a person, so the other is.
+  reads.forEach((r, x) => found[x]!.forEach(({ c, form }, k) => {
+    const n = found[x]![k + 1];
+    if (!n || n.c.a !== c.b + 1 || r.toks[c.b]!.low !== 'and' || r.toks[c.a]!.para !== r.toks[n.c.a]!.para) return;
+    const a = people[byForm.get(form.key) ?? 0]!, b = people[byForm.get(n.form.key) ?? 0]!;
+    if (a.at && b.at && a.human !== b.human && !form.place && !n.form.place && (a.human ? b : a).forms.some((f) => f.acts > 0)) a.human = b.human = true;
+  }));
 
   // "The duchess" is whichever duchess this chapter is about.
   const ranks = new Map<number, Person[]>();
@@ -307,6 +340,15 @@ export function isCall(r: Read, a: number, b: number): boolean {
 
 const NO_NOUN = /^(?:to|and|or|but|in|on|at|with|for|from|by|of|up|down|away|out|off|over|back|as|that|if|when|while|again|too|so|then|now|the|a|an|this|he|she|it|they|not|very|was|is|had|into|through|about|how|what|why|where|there|here|more|all|alone|go|come|be|do|know|see|say|tell|think|feel|look|take|get|have|make|than|because|before|after|until|without|across|along|toward|towards|against|under|a-?)$/;
 
+/** Does "and" or "but", with no more than a word or two of time after it, open the clause of the word at token i? */
+function joined(toks: Tok[], i: number, from: number): boolean {
+  for (let k = i - 1; k >= from && k > i - 6; k--) {
+    if (/^(?:and|but)$/.test(toks[k]!.low)) return true;
+    if (!/^(?:then|after|a|an|in|moment|while|minute|soon|at|last|once|now|presently|,)$/.test(toks[k]!.low || toks[k]!.w)) return false;
+  }
+  return false;
+}
+
 /** After a name: does the text go on with "he" or with "she"? */
 export function heOrShe(r: Read, from: number, stop: number): [number, number] {
   const { toks } = r, here = toks[from - 1]!;
@@ -318,6 +360,8 @@ export function heOrShe(r: Read, from: number, stop: number): [number, number] {
     if (!t.word) { if (/^[.!?]$/.test(t.w) && ++stops > 1) break; continue; }
     const w = stops ? 0.6 : 1;
     if (stops && !t.first && !m && !f) { if (/^(?:the|a|an|it|they|i|we|there)$/.test(toks[i - 1]?.low ?? '')) break; }
+    // "Mei began to laugh, and after a while he did too": that is someone else.
+    if (!stops && (t.low === 'he' || t.low === 'she') && /^(?:did|too)$/.test(toks[i + 1]?.low ?? '') && joined(toks, i, from)) { if (t.low === 'he') f += 0.6; else m += 0.6; break; }
     if (t.low === 'he') { m += w; break; }
     if (t.low === 'she') { f += w; break; }
     if (t.low === 'himself') { m += 2; break; }
@@ -353,7 +397,7 @@ export function roleOf(r: Read, a: number, b: number): Mention['role'] {
 const sexOfTitle = (t: string): G => (TITLE_M.has(t) ? 'm' : TITLE_F.has(t) ? 'f' : '');
 export const cap = (w: string): string => w.replace(/^\p{L}/u, (c) => c.toUpperCase());
 
-export const newPerson = (at: number, name: string): Person => ({ at, name, forms: [], sex: '', sexFrom: '', lean: '', told: 0, weight: 0, noun: '', human: at === 0, firm: false, roles: new Set(), last: new Set(), called: new Set() });
+export const newPerson = (at: number, name: string): Person => ({ at, name, forms: [], sex: '', sexFrom: '', lean: '', told: 0, weight: 0, noun: '', human: at === 0, firm: false, roles: new Set(), last: new Set(), called: new Set(), he: [0, 0] });
 
 function gather(all: Form[], known: Known[], apart: Map<string, number>): Person[] {
   const people: Person[] = [newPerson(0, 'Narrator')];
@@ -431,7 +475,7 @@ function gather(all: Form[], known: Known[], apart: Map<string, number>): Person
   for (const f of full) {
     const first = f.words[0]!, last = f.words[f.words.length - 1]!, sex = formSex(f);
     // "Mrs. John Pell" is his wife, not he.
-    const wife = f.title === 'mrs' && GIVEN.get(first) === 'm';
+    const wife = (f.title === 'mrs' && GIVEN.get(first) === 'm') || (!f.title && /^(?:begum|bibi|khanum)$/.test(last));
     const same = slots.find((s) => s.last === last && s.first === first && s.wife === wife && agree(s.sex, sexOfTitle(f.title)) && !apartFrom(f, s.p))
       ?? slots.find((s) => s.last === last && s.first && s.first !== first && alike(first, s.first) && !(f.told >= 5 && (byKey.get(s.first + ' ' + last)?.told ?? 0) >= 5) && s.wife === wife && agree(s.sex, sexOfTitle(f.title)) && (s.w >= 1e6 || (!two([f.key, first, 'sir ' + first], [...s.p.forms.map((x) => x.key), s.first, 'mr ' + last, 'sir ' + s.first])
         && two([s.first], ['mr ' + last]) === two([first], ['mr ' + last]))))
@@ -534,8 +578,8 @@ function gather(all: Form[], known: Known[], apart: Map<string, number>): Person
     if (first && (!p.lean || (p.sexFrom === 'pronoun' && most < 3))) p.lean = first;
     if (!p.lean && most >= 3 && most >= 1.4 * least) p.lean = m > f ? 'm' : 'f';
     p.firm = p.sexFrom === 'title' || p.sexFrom === 'known' || (!!first && first === p.lean) || (most >= 6 && most >= 4 * least);
-    const share = p.told ? place / p.told : 0;
-    p.human = !!p.known || titled || first !== undefined || says > 0 || calls > 1 || (most >= 0.12 * p.told && most >= 1 && most >= 3 * least && share < 0.15 && !/(?:ian|ish|ese|ean)s?$/.test(p.forms[0]?.words.at(-1) ?? ''));
+    const share = p.told ? place / p.told : 0, deeds = p.forms.reduce((s, f) => s + f.deeds, 0);
+    p.human = !!p.known || titled || first !== undefined || says > 0 || calls > 1 || (share < 0.15 && ((calls > 0 && p.told > 0) || (deeds > 0 && deeds >= 0.15 * p.told))) || (most >= 0.12 * p.told && most >= 1 && most >= 3 * least && share < 0.15 && !/(?:ian|ish|ese|ean)s?$/.test(p.forms[0]?.words.at(-1) ?? ''));
     if (p.human && !p.known && !titled && share > 0.3 && says < 3) p.human = calls > 2;
   }
   return people;
@@ -575,8 +619,11 @@ export function join(book: Book, a: number, b: number): void {
   for (const x of q.last) p.last.add(x);
   if (!p.sex || (p.sexFrom === 'pronoun' && q.sexFrom === 'title')) { p.sex = q.sex || p.sex; p.sexFrom = q.sexFrom || p.sexFrom; }
   if (!p.lean || (!p.firm && q.firm)) p.lean = q.lean || p.lean;
+  p.he[0] += q.he[0]; p.he[1] += q.he[1];
   p.firm ||= q.firm; p.human ||= q.human;
   if (q.known && !p.known) { p.known = q.known; p.name = q.name; }
+  if (q.noun) p.called.add(q.name);
+  for (const x of q.called) p.called.add(x);
   if (p.noun && !q.noun) { p.name = q.name; p.noun = ''; }
   if (!p.known && a) p.name = p.forms.length ? bestName(p) : p.name;
   q.forms = []; q.weight = 0; q.told = 0; q.human = false; q.noun = '';

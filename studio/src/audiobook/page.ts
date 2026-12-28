@@ -60,15 +60,15 @@ export function quoteMarks(texts: string[]): Quotes {
 /** Words that lose their first letters, so the mark before them opens nothing. */
 const ELIDED = /^['\u2018](?:tis|twas|twere|twill|twould|em|cause|cos|coz|til|till|bout|round|n|un|im|er|ere|ere's|e|is|ow|ave|ad|ouse|and|nother|cept|fraid|neath|gainst|tisn't|twasn't|s|d|ll|re|ve|[0-9]0s)(?![\p{L}'])/iu;
 
-function speechIn(t: string, s: number, e: number, q: Quotes, inside: '' | 'd' | 's' | 'a'): { speech: Speech[]; left: '' | 'd' | 's' | 'a' } {
+function speechIn(t: string, s: number, e: number, q: Quotes, inside: '' | 'd' | 's' | 'a'): { speech: Speech[]; still: '' | 'd' | 's' | 'a' } {
   const nesting = scan(t, s, e, q, inside, true);
   // A mark that never closed though its nested one did: read again as plain on and off, which fits a forgotten mark better.
-  if (!nesting.left || !nesting.deep) return nesting;
+  if (!nesting.still || !nesting.deep) return nesting;
   const flat = scan(t, s, e, q, inside, false);
-  return flat.left ? nesting : flat;
+  return flat.still ? nesting : flat;
 }
 
-function scan(t: string, s: number, e: number, q: Quotes, inside: '' | 'd' | 's' | 'a', nest: boolean): { speech: Speech[]; left: '' | 'd' | 's' | 'a'; deep: boolean } {
+function scan(t: string, s: number, e: number, q: Quotes, inside: '' | 'd' | 's' | 'a', nest: boolean): { speech: Speech[]; still: '' | 'd' | 's' | 'a'; deep: boolean } {
   const out: Speech[] = [];
   let from = inside ? s : -1, kind = inside, carried = !!inside, depth = inside ? 1 : 0, deep = false;
   const shut = (end: number, open: boolean, markLen: number): void => {
@@ -113,9 +113,9 @@ function scan(t: string, s: number, e: number, q: Quotes, inside: '' | 'd' | 's'
       }
     }
   }
-  const left = from >= 0 ? kind : '';
+  const still = from >= 0 ? kind : '';
   if (from >= 0) shut(e, true, 0);
-  return { speech: out, left, deep };
+  return { speech: out, still, deep };
 }
 
 /** Is there a mark further on that closes a speech for certain (after a stop), before another one opens? */
@@ -205,7 +205,7 @@ export function readPage(text: string, marks: Quotes): Page {
   }
   if (at < text.length) blocks.push({ s: at, e: text.length });
 
-  let fenced = '', any = false, left: '' | 'd' | 's' | 'a' = '';
+  let fenced = '', any = false, still: '' | 'd' | 's' | 'a' = '';
   blocks.forEach((blk, block) => {
     const parts: Span[] = [];
     if (wrapped) {
@@ -230,19 +230,19 @@ export function readPage(text: string, marks: Quotes): Page {
         if (fence[1]) fenced = fence[1].toLowerCase();
         else if (raw.trim() === ':::') fenced = '';
       }
-      if (nth === 0) left = '';
-      if (BREAK.test(raw) || (fence && !/\n/.test(raw))) { paras.push({ s, e, kind: 'break', speech: [], block }); left = ''; return; }
+      if (nth === 0) still = '';
+      if (BREAK.test(raw) || (fence && !/\n/.test(raw))) { paras.push({ s, e, kind: 'break', speech: [], block }); still = ''; return; }
       const shown = /^(?:letter|email|message|note|telegram|diary)$/.test(fenced);
-      if (!shown && isHeading(raw, !any)) { paras.push({ s, e, kind: 'heading', speech: [], block }); any = true; left = ''; return; }
+      if (!shown && isHeading(raw, !any)) { paras.push({ s, e, kind: 'heading', speech: [], block }); any = true; still = ''; return; }
       any = true;
       const p: Para = { s, e, kind: shown ? 'letter' : 'prose', speech: [], block };
       if (!shown) {
         const opensAnew = /^\s*["\u201c\u2018'\u00ab]/.test(plain.slice(s, e));
         const dash = marks.dash ? dashSpeech(plain, p) : [];
-        if (dash.length) { p.speech = dash; left = ''; } else {
-          const r = speechIn(plain, s, e, marks, opensAnew ? '' : left);
+        if (dash.length) { p.speech = dash; still = ''; } else {
+          const r = speechIn(plain, s, e, marks, opensAnew ? '' : still);
           p.speech = r.speech;
-          left = r.left;
+          still = r.still;
         }
       }
       paras.push(p);

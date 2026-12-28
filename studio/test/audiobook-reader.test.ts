@@ -141,6 +141,62 @@ describe('who speaks', () => {
   });
 });
 
+describe('a story of a page or two', () => {
+  const talk = (...paras: string[]): Script => read(paras.join('\n\n'));
+
+  it("takes someone's sex from the very next sentence", () => {
+    const s = talk('The plumber knelt by the sink.', '"This is older than me," said the plumber. She held up a length of pipe.', 'Tobias looked at it.', '"Can you mend it?" said Tobias.');
+    expect(cast(s, 'the-plumber').sex).toBe('woman');
+    expect(line(s, 'older than me').who).toBe('the-plumber');
+  });
+
+  it('follows two people who are only ever a role', () => {
+    const s = talk('The tailor pinned the sleeve.', '"Stand still," said the tailor.', '"I am standing still," said the bridegroom.', '"You are breathing."', '"I have to breathe."', '"Not until Saturday," said the tailor.');
+    expect(line(s, 'Stand still').who).toBe('the-tailor');
+    expect(line(s, 'I am standing').who).toBe('the-bridegroom');
+    expect(line(s, 'You are breathing').who).toBe('the-tailor');
+    expect(line(s, 'have to breathe').who).toBe('the-bridegroom');
+  });
+
+  it('finds the person a voice belonged to once they come into sight', () => {
+    const s = talk('"Is that you, Henrik?" said a voice from the cellar.', 'His sister came up the steps with a lamp.', '"It is only me," said Henrik.', '"You frightened me," said his sister.');
+    expect(line(s, 'Is that you').who).toBe(line(s, 'You frightened').who);
+    expect(line(s, 'only me').who).toBe('henrik');
+  });
+
+  it('joins a stranger to the name they give', () => {
+    const s = talk('A boy in a wet coat stood on the step.', '"Who are you?" asked Mrs. Tarrant.', '"My name\u2019s Anders," said the boy.', '"Come in, Anders," said Mrs. Tarrant.', '"Thank you," said Anders.');
+    expect(line(s, 'My name').who).toBe('anders');
+    expect(line(s, 'Thank you').who).toBe('anders');
+    expect(s.cast.filter((c) => c.id !== 'narrator')).toHaveLength(2);
+  });
+
+  it('does not give a speech to the person it calls by name', () => {
+    const s = talk('Signe and Halvor carried the piano between them.', '"Left a little, Halvor."', '"This is left, Signe."', '"Your other left," said Signe.');
+    expect(line(s, 'Left a little').who).toBe('signe');
+    expect(line(s, 'This is left').who).toBe('halvor');
+  });
+
+  it('gives both speeches in one paragraph to one person', () => {
+    const s = talk('"I sold it," said Oona. She did not look up. "I sold it on Monday."', '"You might have asked," said Piet.');
+    expect(line(s, 'on Monday').who).toBe('oona');
+    expect(line(s, 'might have asked').who).toBe('piet');
+  });
+
+  it('keeps a thought that its tag cuts in two with the one who thinks it', () => {
+    const s = talk('Oona watched the door.', '*He knows,* Oona thought. *He has always known.*', '"Is anyone there?" said Piet.');
+    expect(line(s, 'He knows')).toMatchObject({ who: 'oona', as: 'thought' });
+    expect(line(s, 'always known')).toMatchObject({ who: 'oona', as: 'thought' });
+    expect(line(s, 'Oona thought').who).toBe('narrator');
+  });
+
+  it('never gives "he said" to a Mrs. while a man is about', () => {
+    const s = talk('Mrs. Tarrant had let the room to a man named Mr. Lund.', '"You have no luggage, Mr. Lund," she said.', '"No, madam," he said.');
+    expect(line(s, 'no luggage').who).toBe('mrs-tarrant');
+    expect(line(s, 'No, madam').who).toBe('mr-lund');
+  });
+});
+
 describe('the cast', () => {
   const ward = 'Dr. Quill set down her bag. "Who found him?" she asked.\n\n"I did," said Tom Hale.\n\nThe doctor knelt. "And you moved nothing?" the doctor asked.\n\n"Nothing, Doctor," said Tom.\n\n"Good," Marian Quill said. She had never liked Tom.\n\nMrs. Hale came in from the yard. "Is he dead?" she whispered.\n\n"Yes," said Dr. Quill.';
 
