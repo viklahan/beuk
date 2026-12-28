@@ -44088,7 +44088,7 @@
                title opens the front matter; it is not a chapter. */
             if (/^#{1,2}\s+/.test(seg.heading.trim()) && (n === titleKey || (fallbackKey && n === fallbackKey)) && si <= 1) {
               irNote({ kind: "lifted", reason: "title-heading", text: seg.heading });
-              return { bodyText, cls: "lead", titleHead: true };
+              return { bodyText, cls: "lead", titleHead: true, typed: seg.heading };
             }
             return Object.assign({ bodyText, cls: "chapter", head: indicHead || parseChapterHeading(seg.heading), raw: seg.heading }, ih && ih.kind === "appendix" ? { indicAppendix: true } : {});
           }
@@ -44209,9 +44209,11 @@
         /* the page about the author opens on their name ("Mira Okonjo lives by the sea …"): a line under the book's first heading, or in its opening
            lines, that is that very name says who wrote it, and that the words over it are the book's title */
         const about = items.filter((it) => it.cls === "matter" && it.matter.type === "aboutauthor").map((it) => String(it.bodyText || "").trim()).filter(Boolean);
+        /* …but a name that opens two pages or more is the by-line of each ("Morning / Mira Okonjo", "Evening / Mira Okonjo"): of a piece, not of the book */
+        const ofPieces = (name) => items.filter((it) => (it.cls === "chapter" || it.cls === "part") && imSameWords(String(it.bodyText || "").split("\n").find((l) => l.trim()), name)).length > 1;
         const nameIn = (body) => {
           const ls = String(body || "").split("\n").map((l) => l.trim()).filter(Boolean);
-          return ls.length > 4 ? "" : ls.find((l) => /^[\p{L}\p{M}\u200C\u200D .'’\-]+$/u.test(l) && /^\S+(?:\s+\S+){1,4}$/.test(l) && l.length <= 60 && about.some((a) => a.indexOf(l + " ") === 0)) || "";
+          return ls.length > 4 ? "" : ls.find((l) => /^[\p{L}\p{M}\u200C\u200D .'’\-]+$/u.test(l) && /^\S+(?:\s+\S+){1,4}$/.test(l) && l.length <= 60 && about.some((a) => a.indexOf(l + " ") === 0) && !ofPieces(l)) || "";
         };
         const seenOf = (it) => ({ author: identity.author || identity.declaredAuthor || nameIn(it.bodyText), title: (h) => !!nameIn(it.bodyText) || imSameWords(h, identity.title) || imSameWords(h, identity.declared) || frontLines(it).some((l) => imSameWords(l, h)), house: (l) => houseLine(l) });
         /* ==== BEUK:titlenamed ==== (2026-12-26) — a file that declares no title (Markdown, plain text) and opens on its title page: the
@@ -44222,30 +44224,47 @@
            or on a line of its own. With such a line the words the file opens on are the title, and the page is read as a
            file's that declares both (imTitlePageRun). Without one, or where a line of the page is not a title page's,
            nothing is said and the file is read as it was. */
-        const plainOf = (l) => String(l || "").replace(/\\$/, "").replace(/\*+/g, "").trim();
-        const rightsLines = [].concat(...frontItems.filter((it) => it.cls === "matter" && it.matter.type === "copyright").map((it) => String(it.bodyText || "").split("\n").map(plainOf).filter(Boolean)));
+        /* a line as its words: no emphasis, no line-break mark, none of the unseen marks that set a line right to left; a sub-heading as its text */
+        const subLine = new RegExp("^" + irSent("SUB", "(\\d+)") + "$");
+        const subText = (l) => { const m = subLine.exec(String(l || "").trim()); return String(m && IR_REC && IR_REC.subs ? IR_REC.subs[+m[1]] || "" : l || ""); };
+        const plainOf = (l) => imUnmarked(subText(l).replace(/\\$/, "").replace(/\*+/g, ""));
+        const rightsLines = [].concat(...items.filter((it) => it.cls === "matter" && it.matter.type === "copyright").map((it) => String(it.bodyText || "").split("\n").map(plainOf).filter(Boolean)));
         const wordsOf = (l) => " " + String(l || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() + " ";
         /* a line that names the publishing house: by its word, and said again on the copyright page */
         const houseLine = (l) => (IM_PUBLISHER_RE.test(plainOf(l)) || INDIC_HOUSE_RE.test(plainOf(l))) && rightsLines.some((x) => wordsOf(x).indexOf(wordsOf(plainOf(l))) !== -1);
         const writer = (l) => /^[\p{L}\p{M}\u200C\u200D .'’\-]{3,60}$/u.test(l) && /^\S+(?:\s+\S+){1,4}$/.test(l) && imTitleCased(l) && !IM_PUBLISHER_RE.test(l) && !INDIC_HOUSE_RE.test(l) &&
           (about.some((a) => plainOf(a).indexOf(l + " ") === 0) || rightsLines.some((x) => imSameWords(x, l) || (/©|\(c\)|copyright/i.test(x) && wordsOf(x).indexOf(wordsOf(l)) !== -1)));
-        let namedTitle = "", namedAuthor = "";
+        let namedTitle = "", namedAuthor = "", namedSubtitle = "";
+        const bookName = (h) => !/^(?:chapter|part|book|act|volume|interlude|appendix)\b/i.test(h) && !indicChapterNumber(h) && !indicLabel(h) && imTitleShape(h) && !imFurniture(h);
         {
           const at = items.length && items[0].bodyText ? 0 : 1, it = items[at], body = it ? String(it.bodyText || "").split("\n").map(plainOf).filter(Boolean) : [];
           const heads = at === 1 && !!it && it.cls === "chapter" && !it.head.number && /^#{1,2}\s+/.test(String(it.raw || "").trim());
-          const title = heads ? plainOf(String(it.raw).trim().replace(/^#{1,2}\s+/, "")) : at === 0 && it && it.cls === "lead" ? body[0] : "", under = heads ? body : body.slice(1);
+          const same = at === 1 && !!it && it.cls === "lead" && !!it.titleHead && /^#{1,2}\s+/.test(String(it.typed || "").trim()); /* the file's name says the same words: the heading is lifted already */
+          const title = same ? plainOf(String(it.typed).trim().replace(/^#{1,2}\s+/, "")) : heads ? plainOf(String(it.raw).trim().replace(/^#{1,2}\s+/, "")) : at === 0 && it && it.cls === "lead" ? body[0] : "", under = heads || same ? body : body.slice(1);
           const story = items.slice(at + 1).some((x) => x.cls === "chapter" || x.cls === "part" || (x.cls === "matter" && x.matter.kind === "body"));
           if (title && story && !String(identity.title || "").trim() && under.length && under.length <= 8 && under.every((l) => wordCountOf(l) <= 60 && !imByline(l.split(/\s+[·|•]\s+/)[0])) &&
-              !/^(?:chapter|part|book|act|volume)\b/i.test(title) && !indicChapterNumber(title) && !indicLabel(title) && imTitleShape(title) && !imFurniture(title)) {
+              bookName(title)) {
             const k = under.findIndex((l) => !imSameWords(l, title) && writer(l)), above = under.slice(0, Math.max(0, k)).filter((l) => !imSameWords(l, title) && !imFurniture(l));
             /* the words are the title where they stand again, here or on a page before the story; else every line must be such as only a title page has */
             const again = under.some((l) => imSameWords(l, title)) || frontLines(it).some((l) => imSameWords(l, title));
-            if (k >= 0 && above.length <= 1 && (again || under.every((l) => wordCountOf(l) <= 12 && !/[.!?…।॥۔]$/.test(l)))) {
-              const today = heads ? imTitlePageFromHeading(it.raw, it.bodyText, seenOf(it)) : imTitlePageFrom(it.bodyText, true) || (nameIn(it.bodyText) ? imTitlePageFromHeading(body[0], it.bodyText.split("\n").map((l) => l.replace(/\\$/, "").trim()).filter(Boolean).slice(1).join("\n"), seenOf(it)) : null);
+            /* a poem under its poet's name has short lines too: with nothing said again, more than three lines are a title page only with a publishing
+               house among them */
+            const house = under.findIndex((l, i) => i > k && (houseLine(l) || INDIC_HOUSE_RE.test(l) || IM_PUBLISHER_RE.test(l)));
+            if (k >= 0 && above.length <= 1 && !ofPieces(under[k]) && (again || ((under.length <= 3 || house > k) && under.every((l) => wordCountOf(l) <= 12 && !/[.!?…।॥۔]$/.test(l))))) {
+              const today = same ? null : heads ? imTitlePageFromHeading(it.raw, it.bodyText, seenOf(it)) : imTitlePageFrom(it.bodyText, true) || (nameIn(it.bodyText) ? imTitlePageFromHeading(body[0], it.bodyText.split("\n").map((l) => l.replace(/\\$/, "").trim()).filter(Boolean).slice(1).join("\n"), seenOf(it)) : null);
               if (!today || (!today.author && (!today.subtitle || imSameWords(today.subtitle, under[k])))) {
                 namedTitle = title; namedAuthor = under[k];
+                /* a line straight under the author's: three words or more, set like a title, that the copyright page does not have, is the subtitle;
+                   a shorter one may be a town, so it stays in the book's text where nothing (a house over it, a year under it) says so */
+                const next = under[k + 1] || "", known = !next || house === k + 1 || imFurniture(next) || /\p{N}/u.test(next) || rightsLines.some((x) => wordsOf(x).indexOf(wordsOf(next)) !== -1);
+                let unsure = "";
+                if (!above.length && !known && !/[,،]/.test(next) && imTitleShape(next, 16) && imTitleCased(next)) {
+                  if (wordCountOf(next) >= 3) namedSubtitle = next;
+                  else if (!/^[\p{N}\s]+$/u.test(under[k + 2] || "-")) unsure = next;
+                }
+                it.bodyText = String(it.bodyText || "").split("\n").map(subText).join("\n");
                 if (heads) { irNote({ kind: "lifted", reason: "title-heading", text: it.raw }); it.cls = "lead"; it.titleHead = true; }
-                identity = Object.assign({}, identity, { title: namedTitle, author: identity.author || namedAuthor });
+                identity = Object.assign({}, identity, { title: namedTitle, author: identity.author || namedAuthor }, namedSubtitle && !identity.subtitle ? { subtitle: namedSubtitle } : {}, unsure ? { unsure } : {});
               }
             }
           }
@@ -44284,6 +44303,53 @@
           const counts = run.length > 0 && run.every((h) => !h.marked && word(h) === word(run[0])) && !/^(?:the|an?|le|la|el|lo|une?|der|die|da|eine?|il|o)$/.test(word(run[0]));
           if (!broken && !counts && run.length >= (run.every((h) => h.marked) ? 2 : 3)) run.forEach((h) => { h.it.head = { number: h.number, title: h.title.trim(), bare: true }; });
         }
+        /* ==== BEUK:titlehead ==== (2026-12-28) — a Markdown file sets its title as its first heading ("# The Salt Quay"), alone, with the chapters
+           after it; its subtitle, if any, as the heading under that, or as a line. It came in as an empty preface, or as an empty chapter 1,
+           and the book took the file's name; with a subtitle set as a heading, the title's words were in the book nowhere.
+           The first heading is the title only where the headings themselves say so: it is a "#" with no text of its own, and
+             the book numbers its chapters or Parts, and this stands before the first; or
+             the chapters are one level down ("##"), two or more with text, and no other "#" is a chapter.
+           A later "#" with nothing under it, and no number, makes it one of several (Parts without the word): then nothing is said.
+           A line of text under it is its subtitle only over numbered chapters that stand a level below it: elsewhere it may be a
+           chapter's first line, and the page stays as it was. A subtitle that could be a person's name ("Mira Okonjo"; in a script without
+           capitals, up to three words) is not taken for one: nothing says which it is, and it stays where the writer set it. */
+        let headTitle = null;
+        if (IR_REC && IR_REC.format === "md" && !namedTitle && items.length > 2 && items[0].cls === "lead" && !items[0].bodyText && !items[0].titleHead) {
+          const rawOf = (it) => String(it.raw || it.typed || "").trim(), headOf = (it) => plainOf(rawOf(it).replace(/^#{1,2}\s+/, ""));
+          const level = (it) => (/^#\s/.test(rawOf(it)) ? 1 : /^##\s/.test(rawOf(it)) ? 2 : 0);
+          const unnamed = (it) => !!it && it.cls === "chapter" && !it.head.number && !it.appendixLine && !it.pageLabel;
+          const it = items[1], h = headOf(it), rest = items.slice(2);
+          const numbered = rest.filter((x) => (x.cls === "chapter" && x.head.number) || x.cls === "part"), others = rest.filter((x) => unnamed(x) && level(x) === 1);
+          const deep = rest.filter((x) => unnamed(x) && level(x) === 2);
+          const one = !others.some((x) => !x.bodyText || !numbered.length);
+          const lifted = it.cls === "lead" && !!it.titleHead; /* the file's name, or the title it declares, says the same words: lifted above, and what stands under it is still to be read */
+          const declared = String(identity.title || "").trim();
+          if ((unnamed(it) || lifted) && (!declared || imSameWords(declared, h)) && level(it) === 1 && one && bookName(h) && (numbered.length || deep.filter((x) => x.bodyText).length > 1)) {
+            const lines = String(it.bodyText || "").split("\n").filter((l) => l.trim()), below = numbered.length && numbered.every((x) => level(x) === 2);
+            const maybeName = (v) => (/[\p{Lu}\p{Ll}]/u.test(v) ? imNameShape(v) : wordCountOf(v) <= 3);
+            const smaller = (l) => subLine.test(String(l).trim()), took = lifted ? [] : [it.raw];
+            const second = rest[0], under = !lines.length && numbered.length && unnamed(second) && level(second) === 2 && rest[1] && !(unnamed(rest[1]) && !rest[1].bodyText && !imByline(headOf(rest[1]))) ? second : null; /* "## A Story of the River" */
+            const third = under && !under.bodyText && unnamed(rest[1]) && level(rest[1]) === 2 && imByline(headOf(rest[1])) && !rest[1].bodyText ? rest[1] : null; /* and "## By Mira Okonjo" under that */
+            let subtitle = "", author = "", sure = true;
+            const read = (l, set) => {
+              const v = plainOf(l), by = imByline(v);
+              if (by && !author) author = by;
+              else if (imFurniture(v)) return;
+              else if (!subtitle && !author && set && imTitleShape(v, 16) && imTitleCased(v) && !maybeName(v)) subtitle = v;
+              else sure = false;
+            };
+            if (under) {
+              const more = String(under.bodyText || "").split("\n").filter((l) => l.trim());
+              read(headOf(under), true); more.forEach((l) => read(l, false));
+              if (sure && third) read(headOf(third), false);
+              if (sure) { took.push(under.raw, ...more.map(subText)); under.cls = "skip"; if (third) { took.push(third.raw); third.cls = "skip"; } }
+              else { sure = true; subtitle = author = ""; } /* the heading under it is a page of the book: the title alone is taken */
+            } else { lines.forEach((l) => read(l, below || smaller(l))); took.push(...lines.map(subText)); }
+            if (lines.length > 3) sure = false;
+            if (sure) { headTitle = { title: h, subtitle, author, text: took.join("\n"), rest: "" }; it.cls = "skip"; }
+          }
+        }
+        /* ==== /BEUK:titlehead ==== */
         /* BEUK:importzones — a book that numbers its chapters ("Chapter 1")
            says what a chapter is. An unnumbered heading before its first
            numbered chapter is front matter: a piece of the book's title is
@@ -44455,8 +44521,8 @@
         /* BEUK:importmeta — the manuscript's own title page is the
            book's credit: read it, lift it out of the text, and record
            the lift for the import report (undo puts it back). */
-        let titlePage = null, creditTitle = "";
-        if (items.length > 2 && !items[0].bodyText && items[1].cls === "chapter" && /^#{1,2}\s+/.test(String(items[1].raw || "").trim()) &&
+        let titlePage = headTitle, creditTitle = "";
+        if (!titlePage && items.length > 2 && !items[0].bodyText && items[1].cls === "chapter" && /^#{1,2}\s+/.test(String(items[1].raw || "").trim()) &&
             items.slice(2).some(isBodyItem)) {
           titlePage = imTitlePageFromHeading(items[1].raw, items[1].bodyText, seenOf(items[1]));
           if (titlePage) items[1].cls = "skip";
@@ -44547,7 +44613,7 @@
           if (IR_REC) IR_REC.notes = IR_REC.notes.filter((nt) => nt.kind !== "toc-dropped"); /* BEUK:epubwild — the contents page is in the book after all: not set aside too */
         }
         if (titlePage) kept.titlePage = titlePage; /* BEUK:importmeta */
-        else if (namedTitle) kept.titlePage = { title: namedTitle, subtitle: "", author: namedAuthor, text: "", rest: "" }; /* BEUK:titlenamed */
+        else if (namedTitle) kept.titlePage = { title: namedTitle, subtitle: namedSubtitle, author: namedAuthor, text: "", rest: "" }; /* BEUK:titlenamed */
         /* BEUK:titlepage — what the title page's lines say for the book's details */
         if (titleRuns.length) {
           const tp = kept.titlePage = kept.titlePage || { title: creditTitle, subtitle: "", author: "", text: "", rest: "" };
@@ -44613,11 +44679,15 @@
             sink.copyrightTexts.push(content);
             return;
           }
-          const slot = content ? sections.find((s) => s.type === p.type && !String(s.content || "").trim()) : null;
+          /* BEUK:titlehead (2026-12-28) — a page that holds a heading of the file's and no text yet is taken, by that heading: the next page of
+             its type, under a heading of its own, was put in its place, and the first heading's words were in the book nowhere */
+          const other = (s) => claimed.has(s.id) && p._ir && p._ir.via === "heading" && !imSameWords(s.title, p.title);
+          const slot = content ? sections.find((s) => s.type === p.type && !String(s.content || "").trim() && !other(s)) : null;
           if (slot) { slot.content = content; named(slot, p); p._placed = { id: slot.id, mode: "filled", content }; return; }
           const fresh = mkSection(kind, p.type, p.title || p.type);
           fresh.content = content;
           p._placed = { id: fresh.id, mode: "created", content };
+          if (!content) claimed.add(fresh.id);
           const tocIdx = kind === "front" ? sections.findIndex((s) => s.type === "toc") : -1;
           /* BEUK:importzones — back matter sits in the book's order: an appendix before the acknowledgments, a sneak peek before the colophon */
           const rank = (ty) => (MATTER_ORDER.back[ty] == null ? 99 : MATTER_ORDER.back[ty]);
@@ -44751,6 +44821,8 @@
         if (m && (imNameShape(m[1]) || (/^[\p{Lo}\p{Lm}\p{M}\u200c\u200d'’.\- ]{2,80}$/u.test(m[1]) && /^\p{Lo}/u.test(m[1]) && !/\.$/.test(m[1]) && m[1].trim().split(/\s+/).length <= 5))) return m[1].trim();
         return indicByline(v); /* BEUK:indicheads — "రచన: …" */
       }
+      /* BEUK:titlenamed — a line without the unseen marks an editor leaves round a line set right to left: they are no letters of a title or a name */
+      const imUnmarked = (v) => String(v || "").replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").trim();
       const IM_FURNITURE_RE = /^(?:a|an)\s+(?:novel|novella|memoir|story|thriller|mystery|romance|collection|play|fable|tale)$/i;
       const imFurniture = (v) => IM_FURNITURE_RE.test(v) || INDIC_GENRE.has(indicFold(v)); /* "A Novel"; BEUK:indicheads — "నవల" */
       function imTitleShape(line, maxWords) {
@@ -44802,7 +44874,7 @@
         const idx = [];
         lines.forEach((l, i) => { if (l.trim()) idx.push(i); });
         if (!idx.length) return null;
-        const L = (k) => lines[idx[k]].trim();
+        const L = (k) => imUnmarked(lines[idx[k]]);
         if (!imTitleShape(L(0)) || imFurniture(L(0))) return null;
         let by = -1;
         for (let k = 1; k <= Math.min(3, idx.length - 1); k++) { if (imByline(L(k))) { by = k; break; } }
@@ -44886,7 +44958,7 @@
         flags = flags || {};
         const mark = String.fromCharCode(0xe000);
         const breakRe = new RegExp("^" + mark + "SB\\d+" + mark + "$");
-        const bare = (l) => String(l || "").replace(/\*+/g, "").replace(/^[\s_#>]+|[\s_]+$/g, "").replace(/\s+/g, " ").trim();
+        const bare = (l) => imUnmarked(l).replace(/\*+/g, "").replace(/^[\s_#>]+|[\s_]+$/g, "").replace(/\s+/g, " ").trim();
         const titleL = irLoose(identity && identity.title), fileL = irLoose(fallbackTitle), authorL = irLoose(identity && identity.author), subL = irLoose(identity && identity.subtitle);
         const SEG = /\s+[·|•]\s+/;
         const isbnRe = /isbn(?:-1[03])?\s*:?\s*[0-9][0-9\-–— ]*[0-9Xx]/ig;
@@ -44916,6 +44988,7 @@
           const isBreak = breakRe.test(x.raw);
           if (!isBreak && (x.raw.indexOf(mark) !== -1 || /!\[[^\]]*\]\(/.test(x.raw))) break; /* a picture, a table, a sub-heading: not a line of the title page */
           const t = bare(x.raw);
+          if (identity && identity.unsure && imSameWords(t, identity.unsure)) break; /* BEUK:titlenamed — a town, or the subtitle: not said, so it stays in the text */
           if (isBreak || !/[\p{L}\p{N}]/u.test(t)) { run.push(Object.assign({ t, kind: "", orn: true }, x)); continue; }
           const kind = kindOf(t);
           if (!kind && !flags.whole && !plain(t)) break;
@@ -44976,9 +45049,9 @@
          file declares; or one of the lines under it says what kind of book it is ("A Novel", "నవల"). `seen.author`: the author
          as the file or its copyright page names them, to tell their line from a subtitle. */
       function imTitlePageFromHeading(heading, bodyText, seen) {
-        const h = String(heading || "").trim().replace(/^#{1,2}\s+/, "").trim();
+        const h = imUnmarked(String(heading || "").trim().replace(/^#{1,2}\s+/, ""));
         if (/^(?:chapter|part|book|act|volume)\b/i.test(h) || indicChapterNumber(h) || indicLabel(h) || !imTitleShape(h) || imFurniture(h)) return null;
-        const ls = String(bodyText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        const ls = String(bodyText || "").split("\n").map(imUnmarked).filter(Boolean);
         if (ls.length > 1 && imSameWords(ls[0], h)) ls.shift(); /* the title said again under itself, as an EPUB made without headings has it */
         if (!ls.length || ls.length > 3) return null;
         const by = imByline(ls[ls.length - 1]);
@@ -44991,8 +45064,9 @@
         let subtitle = "";
         let house = false;
         for (let i = 0; i < ls.length - (by ? 1 : 0); i++) {
-          if (seen && seen.house && seen.house(ls[i])) { house = true; continue; } /* BEUK:titlenamed — the publishing house is no subtitle, nor is the short line under it: its town, the year */
-          if (imFurniture(ls[i]) || (house && wordCountOf(ls[i]) <= 4)) continue;
+          if (seen && seen.house && seen.house(ls[i])) { house = true; continue; } /* BEUK:titlenamed — the publishing house is no subtitle, nor is the short line under it, its town or the year, once the author has been named above */
+          if (imFurniture(ls[i]) || (house && !by && author && wordCountOf(ls[i]) <= 4)) continue;
+          if (house && by && wordCountOf(ls[i]) < 3) return null; /* a town, or the subtitle: not said */
           if (!subtitle && imTitleShape(ls[i], 16)) { subtitle = ls[i]; continue; }
           return null;
         }
