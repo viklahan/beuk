@@ -31,6 +31,13 @@ Some Word files hold two kinds of notes: Word's own, and notes typed into the te
 the numbers you did not type. Before, a note of Word's could end up in the wrong chapter. If you imported such a file,
 please import it again.
 
+## 2026-12-26 — The Contents page of a printed book has page numbers
+
+Each line of the Contents page in your print-ready PDF now ends with the page it leads to. The numbers are the ones the
+book itself uses, and Beuk checks each one against the finished PDF. If it cannot be sure of them, the page prints with its
+dots alone, and the PDF's report tells you. You will also see them in the Print Interior View. A book with page numbers
+turned off has none in its Contents. The print file you download, and your browser's own Print, still show the dots alone.
+
 ## 2026-12-26 — Aris reads for more, and nags less
 
 Aris, Beuk's own editor, now asks about more than repeats and secrets. Tell her who is hurt, who has died or left, and what

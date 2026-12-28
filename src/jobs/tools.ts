@@ -420,6 +420,22 @@ export function parseTypesetHeader(value: string | null | undefined): TypesetRep
   return out.set < 0 ? null : out;
 }
 
+/** What became of the Contents page's numbers, read from the renderer's
+ *  x-beuk-contents header (deploy/renderer/contents.mjs contentsHeader):
+ *  entries listed, entries numbered (all of them or none), and why none. */
+export interface ContentsReport {
+  entries: number;
+  numbered: number;
+  reason: string | null;
+}
+
+/** Parse an x-beuk-contents header; null when it is absent (no Contents
+ *  page with room for numbers) or not the renderer's own shape. */
+export function parseContentsHeader(value: string | null | undefined): ContentsReport | null {
+  const m = /^entries=(\d{1,6}); numbered=(\d{1,6})(?:; reason=([\w-]{1,30}))?$/.exec((value ?? '').trim());
+  return m ? { entries: Number(m[1]), numbered: Number(m[2]), reason: m[3] ?? null } : null;
+}
+
 /** How many times JOB_TIMEOUT_MS a book set by the typesetting engine is waited for. */
 const TYPESET_WAIT = 2.4;
 
@@ -436,7 +452,7 @@ export async function renderPrintPdf(
   config: Config,
   inputPath: string,
   outputPath: string,
-): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null; typeset: TypesetReport | null }>> {
+): Promise<ToolOutcome<{ pdfBytes: number; footnotes: FootnoteReport | null; typeset: TypesetReport | null; contents: ContentsReport | null }>> {
   const html = await readFile(inputPath);
   // A book that asks for the typesetting engine may keep the renderer three times as long (RENDER_TYPESET_GRACE: its
   // plain print still has the whole time when the engine gives way), 270 s with the defaults, so it is waited for longer
@@ -513,6 +529,7 @@ export async function renderPrintPdf(
       pdfBytes: body.length,
       footnotes: parseFootnoteHeader(response.headers.get('x-beuk-footnotes')),
       typeset: parseTypesetHeader(response.headers.get('x-beuk-typeset')),
+      contents: parseContentsHeader(response.headers.get('x-beuk-contents')),
     },
   };
 }

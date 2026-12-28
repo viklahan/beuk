@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { createHash } from 'node:crypto';
+import { stripTocNumbers } from './toc-numbers-strip';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/generated/packs/en.json';
 import meta from '../src/generated/strings-meta.json';
@@ -213,7 +214,7 @@ describe('Across both pages in print (Task 3)', () => {
             // (what is pinned: a document carrying the fixture's plates, as fill or whole, and no across markup)
             expect(html).toContain(fit === 'whole' ? '<figure class="plate-page plate-whole"><img' : '<figure class="plate-page"><img');
             expect(html).not.toContain('plate-across');
-            got[`${f.name} ${fit}${bleed ? ' bleed' : ''} ${lang}`] = createHash('sha256').update(html).digest('hex');
+            got[`${f.name} ${fit}${bleed ? ' bleed' : ''} ${lang}`] = createHash('sha256').update(stripTocNumbers(html)).digest('hex');
           }
         }
       }

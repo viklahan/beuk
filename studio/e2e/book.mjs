@@ -3482,6 +3482,18 @@ const W4B_HC = async (two) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   call('setDevice', 'hardcover');
   await wait(400);
+  /* BEUK:typeset — both hardbacks show the print engine's pages once it is done with them, and until then the browser's own:
+     each is read when its line no longer says it is setting, or two books at different points of the same work are compared. */
+  const setBy = performance.now() + 60_000;
+  const setting = () => document.getElementById('hcTypeset')?.getAttribute('data-state');
+  while (setting() === 'busy' && performance.now() < setBy) await wait(100);
+  // (drawn afresh under the finished line: a book is sized by the room it has when drawn, and the longer line leaves less)
+  call('setDevice', 'kindle');
+  await wait(200);
+  call('setDevice', 'hardcover');
+  await wait(400);
+  // (a page the engine set stands in a shadow root of its own, which innerText does not read)
+  const textOf = (el) => [...el.querySelectorAll('.piv-page')].map((pg) => pg.innerText + ' ' + [...pg.querySelectorAll('.piv-set > div')].map((h) => h.shadowRoot?.querySelector('body')?.innerText ?? '').join(' ')).join(' ').replace(/\s+/g, ' ');
   const stage = document.getElementById('hcStage');
   const shape = (el) => [...el.querySelectorAll('*')].map((x) => x.tagName + '.' + [...x.classList].sort().join('.')).join(' ');
   const closed = { shape: shape(stage), spine: stage.querySelector('.hc-s-title')?.textContent ?? null, art: !!stage.querySelector('.hc-front img'), counter: document.getElementById('hcCounter').textContent, facts: document.getElementById('hcFacts').textContent, toggle: document.getElementById('hcToggleLabel').textContent, book: document.getElementById('hcBook')?.getAttribute('style') ?? '' };
@@ -3490,7 +3502,7 @@ const W4B_HC = async (two) => {
   const spreads = [];
   for (let i = 0; i < 3; i++) {
     const pages = document.getElementById('hcPages');
-    spreads.push({ counter: document.getElementById('hcCounter').textContent, text: pages ? pages.innerText.replace(/\s+/g, ' ').slice(0, 400) : null, n: pages ? pages.querySelectorAll('.piv-page').length : 0 });
+    spreads.push({ counter: document.getElementById('hcCounter').textContent, text: pages ? textOf(pages).slice(0, 400) : null, set: setting() ?? null, n: pages ? pages.querySelectorAll('.piv-page').length : 0 });
     document.getElementById('hcNext').click();
     await wait(900);
   }
@@ -3529,13 +3541,16 @@ async function wave4bChrome(origin) {
       check(bad.length === 0, `wave4b (${ui}) preview.devices.expanded + preview.devices.display-truth: every profile's frame, size, footer, display type, screen filter, truth note, the menu's value and the desk (no facts line) equal 1.0's${bad.length ? ' — differ: ' + bad.map((d) => d + ' ' + JSON.stringify(two.devices[d]).slice(0, 160) + ' / 1.0 ' + JSON.stringify(oneL.devices[d]).slice(0, 160)).join('; ') : ''}`);
       // the visible chrome around the page and the typeset page itself, on the open section
       const chrome = (p) => p.evaluate(() => ({ counter: document.getElementById('pageCounter').textContent, name: document.getElementById('previewSectionName').textContent, rh: document.getElementById('rhBook').textContent + '|' + document.getElementById('rhChapter').textContent, total: document.getElementById('deskTotal').textContent, basis: document.getElementById('deskBasis').textContent, rail: document.getElementById('deskRail').innerText, flow: document.getElementById('pageFlow').innerHTML, prev: document.getElementById('btnPrevPage').disabled, next: document.getElementById('btnNextPage').disabled, dir: document.getElementById('pageFlow').dir, lang: document.getElementById('pageFlow').getAttribute('lang'), statPages: document.getElementById('statPages')?.textContent ?? null, statsNote: document.getElementById('statsNote')?.textContent ?? null }));
-      await page.bringToFront();
-      await page.waitForTimeout(900);
-      const c2 = await chrome(page);
       await one.bringToFront();
       await one.waitForTimeout(900);
       const c1 = await chrome(one);
-      const cbad = Object.keys(c1).filter((k) => c1[k] !== c2[k]);
+      await page.bringToFront();
+      await page.waitForTimeout(900);
+      // (the sidebar's counts follow the desk in a pause of their own, longer on a busy machine: what they settle on is read)
+      let c2 = await chrome(page);
+      const cdiff = () => Object.keys(c1).filter((k) => c1[k] !== c2[k]);
+      for (const by = Date.now() + 20_000; cdiff().length && Date.now() < by; c2 = await chrome(page)) await page.waitForTimeout(250);
+      const cbad = cdiff();
       check(cbad.length === 0, `wave4b (${ui}) look parity: the page counter, section line, running head, desk total, basis and rail, the page flow's typeset HTML (${c2.flow.length} characters) and the page buttons equal 1.0's; the sidebar's pages are the desk's (${c2.statPages}: "${c2.statsNote}")${cbad.length ? ' — differ: ' + cbad.map((k) => `${k} "${String(c2[k]).slice(0, 80)}" / 1.0 "${String(c1[k]).slice(0, 80)}"`).join('; ') : ''}`);
       // every section's typeset page beside 1.0's (generated.*: the generated pages' preview markup — the half title, the
       // title page, the copyright, the contents, the cover), moved to through the desk rail in both (1.0's deskGoToSection)
@@ -3566,7 +3581,9 @@ async function wave4bChrome(origin) {
       await one.bringToFront();
       const h1 = await one.evaluate(W4B_HC, false);
       const hbad = ['closed', 'spreads', 'back', 'after'].filter((k) => JSON.stringify(h1[k]) !== JSON.stringify(h2[k]));
-      check(hbad.length === 0, `wave4b (${ui}) preview.hardcover.device / page-block / binding-look / trim-proportions / spread-print / turn-jump: the closed hardback (its parts, art ${h2.closed.art}, spine "${h2.closed.spine}", "${h2.closed.counter}"), three open spreads (${h2.spreads.map((s) => s.counter).join(' → ')}) and the turn back ("${h2.back}") equal 1.0's${hbad.length ? ' — differ: ' + hbad.map((k) => k + ' ' + JSON.stringify(h2[k]).slice(0, 200) + ' / 1.0 ' + JSON.stringify(h1[k]).slice(0, 200)).join('; ') : ''}`);
+      // (the Arabic run opens on the prologue: its pages carry words, so two blank books are not "equal")
+      if (ui === 'ar') check(h2.spreads.every((x) => (x.text ?? '').length > 200), `wave4b (${ui}) preview.hardcover.device: the open spreads carry their text (${h2.spreads.map((x) => (x.text ?? '').length).join(', ')} characters read, ${h2.spreads[0].set})`);
+      check(hbad.length === 0, `wave4b (${ui}) preview.hardcover.device / page-block / binding-look / trim-proportions / spread-print / turn-jump: the closed hardback (its parts, art ${h2.closed.art}, spine "${h2.closed.spine}", "${h2.closed.counter}"), three open spreads (${h2.spreads.map((s) => s.counter).join(' → ')}) and the turn back ("${h2.back}") equal 1.0's${hbad.length ? ' — differ: ' + hbad.map((k) => { const a = JSON.stringify(h2[k]), b = JSON.stringify(h1[k]), at = Math.max(0, [...a].findIndex((c, i) => c !== b[i]) - 60); return k + ' (from character ' + at + ') ' + a.slice(at, at + 240) + ' / 1.0 ' + b.slice(at, at + 240); }).join('; ') : ''}`);
       for (const p of [page, one]) await harvestCsp(p);
     } finally {
       await ctx.close();

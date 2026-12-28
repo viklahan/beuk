@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
 // @ts-expect-error — a plain ES module of the renderer, no type declarations
 import * as fn from '../deploy/renderer/footnotes.mjs';
@@ -246,6 +247,42 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     }
   });
 
+  test('a note number given twice, a note nothing calls and notes out of their order cost no chapter its setting', async () => {
+    const call = (n: string, id = true) => `<a class="noteref" epub:type="noteref"${id ? ` id="s2-fnref${n}"` : ''} href="#s2-fn${n}"><sup class="endnote-ref">${n}</sup></a>`;
+    const note = (n: string, text: string) => `<p class="endnote" id="s2-fn${n}" epub:type="endnote"><a class="note-back" href="#s2-fnref${n}" title="Back to the reference"><sup>${n}</sup></a> ${text}</p>`;
+    const chapter = (first: string, second: string, notes: string) => CHAPTERS.slice(0, CHAPTERS.indexOf('<section class="print-sec chapter-sec" id="ps-2"')) + `<section class="print-sec chapter-sec" id="ps-2" data-start="recto">
+<h1>Two</h1>
+${paras(4, 1)}
+<p>Firstcalled here.${first} ${SENTENCES[4]}</p>
+${paras(20, 2)}
+<p>Secondcalled there.${second} ${SENTENCES[4]}</p>
+${paras(3, 5)}
+<div class="endnotes fn-page" epub:type="endnotes"><p class="endnotes-h">Endlist</p>${notes}</div>
+</section>`;
+    const on = (pages: string[], word: string) => pages.flatMap((p, k) => (p.includes(word) ? [k] : []));
+    const cases: Array<[string, string, string, string, boolean]> = [
+      // (as the page is made from a manuscript with "[^7]:" twice in a chapter: the second reference has no name)
+      ['two notes of one number, each called', call('7'), call('7', false), note('7', 'Quillnote one.') + note('7', 'Zephyrnote two.'), true],
+      ['the same number again, called once', call('7'), call('8'), note('7', 'Quillnote one.') + note('8', 'Zephyrnote two.') + note('7', 'Thirdnote more.'), true],
+      ['the notes in another order than their calls', call('2'), call('1'), note('1', 'Zephyrnote two.') + note('2', 'Quillnote one.'), true],
+      ['a note nothing calls', call('1'), call('2'), note('1', 'Quillnote one.') + note('5', 'Lonenote apart.') + note('2', 'Zephyrnote two.'), false],
+    ];
+    assert.equal(fn.ownNoteNames(CHAPTERS), CHAPTERS, 'a book whose notes have names of their own is left as it is');
+    for (const [name, first, second, notes, all] of cases) for (const head of [META(), '']) {
+      const { pages, typeset, notes: said } = await print(doc(chapter(first, second, notes), { head: head + NOTES }));
+      const what = `${name}, ${head ? 'set' : 'as the browser breaks it'}`;
+      if (head) { assert.match(typeset!, /^set=[23]; paragraphs/, `${what}: ${typeset}`); assert.ok(!typeset!.includes('left='), `${what}: ${typeset}`); }
+      const a = on(pages, 'Firstcalled'), b = on(pages, 'Secondcalled');
+      assert.ok(a.length === 1 && b.length === 1 && a[0] < b[0], what);
+      assert.deepEqual([on(pages, 'Quillnote'), on(pages, 'Zephyrnote')], [a, b], `${what}: each note once, on the page that calls it`);
+      if (notes.includes('Thirdnote')) assert.deepEqual(on(pages, 'Thirdnote'), a, `${what}: with the other of its number`);
+      if (all) { assert.equal(on(pages, 'Endlist').length, 0, `${what}: no list at the end`); assert.match(said!, /kept=0/); } else {
+        assert.deepEqual([on(pages, 'Lonenote'), on(pages, 'Endlist')], [[pages.length - 1], [pages.length - 1]], `${what}: it stays in the list at the end`);
+        assert.match(said!, /placed=2; kept=1;.*note/);
+      }
+    }
+  });
+
   test('a title is not divided, but for a word that no line holds', async () => {
     const heads = ['Extraordinary circumstances surrounding unparliamentary representation', 'The administration of incomprehensible responsibilities', 'Characteristically uncompromising correspondence notwithstanding'];
     const h2 = (t: string) => `<h2 style="font-size: 2em; text-align: center">${t}</h2>` + paras(2, t.length);
@@ -480,6 +517,15 @@ describe('the typesetting engine in the real renderer', { skip }, () => {
     assert.equal(words(set.pages), words(plain.pages));
   });
 
+  test('the browser\'s own division is known in full: a syllable of one letter does not hide the place after it', async (t) => {
+    // ഭൂ-പ-ട-ങ്ങൾ: on its narrowest lines the browser shows no place after the പ
+    const lines = Array.from({ length: 24 }, (_, k) => `<p style="text-indent: 0; margin-right: ${k * 3}px">${'ഭൂപടങ്ങൾ '.repeat(40)}</p>`).join('\n');
+    const set = await print(doc(`<section class="print-sec" id="ps-0"><h1>One</h1>${lines}</section>`, { head: META(), attrs: ' lang="ml"' }));
+    if (set.typeset!.includes('undivided=ml')) return t.skip('this browser has no dictionary for Malayalam');
+    assert.match(set.typeset!, /^set=1; paragraphs=24/);
+    assert.match(set.pages.join(''), /ഭൂപ[-‐]ടങ്ങൾ/, 'divided after the letter alone');
+  });
+
   test('what the engine cannot set is today\'s output, and the header says why', async () => {
     const cases: Array<[string, { head: string; attrs: string }, RegExp]> = [
       [CHAPTERS.replace(/<p>[^<]*<\/p>/g, '<p>これは長い物語です。</p>'), { head: META(), attrs: ' lang="en"' }, /^off; reason=script:(Han|Hiragana)$/],
@@ -683,6 +729,66 @@ describe('the ink of the notes', { skip }, () => {
       cut += before + foreign;
     }
     assert.ok(cut > 40, `as Chromium prints it ${cut} dots are out of place: else this shows nothing`);
+  });
+
+  test('text at a page\'s edge is in the file once, and is read as it was printed', async () => {
+    const line = 'مرکز کی گواہی میں خطا بحال';
+    const printed = await paper(twoPages('ur', line)), doc = await opened(printed);
+    assert.ok(mendEdges(doc) > 0);
+    // the glyphs of each page's drawing, forms drawn on it included, and the words their marks say
+    const drawn = async (pdf: Uint8Array) => {
+      const d = await opened(pdf), out: Array<{ glyphs: string[]; forms: number; empty: number }> = [];
+      for (const p of d.getPages()) {
+        const list = p.node.Contents(), refs = list && 'asArray' in list ? (list as { asArray(): unknown[] }).asArray() : [p.node.get(p.node.context.obj('Contents') as never)];
+        const ops = refs.map((r) => inflateSync((d.context.lookup(r as never) as unknown as { contents: Uint8Array }).contents).toString('latin1')).join('\n');
+        out.push({ glyphs: [...ops.matchAll(/<([0-9A-F]+)> Tj/g)].flatMap((m) => m[1].match(/.{4}/g)!), forms: (ops.match(/ Do$/gm) ?? []).length, empty: (ops.match(/ActualText <FEFF>/g) ?? []).length });
+      }
+      return out;
+    };
+    const got = await drawn(await doc.save()), whole = await drawn(await paper(twoPages('ur', line, true)));
+    for (const k of [0, 1]) {
+      assert.deepEqual({ forms: got[k].forms, empty: got[k].empty }, { forms: 0, empty: 0 }, `page ${k + 1}: nothing drawn over the page`);
+      // (a page printed with nothing to cut it has each of its glyphs once)
+      assert.deepEqual(got[k].glyphs.slice().sort(), whole[k].glyphs.slice().sort(), `page ${k + 1}: its own glyphs, each once`);
+    }
+  });
+
+  test('ink let into the margin keeps clear of a running head, and only there', async () => {
+    const raw = await (await opened(await paper(twoPages('ur', 'کی کی کی کی کی کی کی')))).save();
+    const page2 = async (heads?: (k: number) => { foot: number; left: number; right: number }) => {
+      const d = await opened(raw);
+      assert.ok(mendEdges(d, heads) > 0);
+      return picture(await onePage(await d.save(), 1));
+    };
+    const free = await page2();
+    const [gone, , ink] = await apart(free, await page2(() => ({ foot: 1, left: 0, right: 1e4 })), 0, 210);
+    assert.ok(ink > 500 && gone === 0, `a head well above the text takes nothing: ${gone} of ${ink} dots`);
+    // (in the drawing's own measure, where nothing is as wide as 1e4)
+    const [, all] = await apart(await page2(() => ({ foot: 1e4, left: 0, right: 1e4 })), free, 0, 210);
+    const [, half] = await apart(await page2(() => ({ foot: 1e4, left: 1000, right: 1e4 })), free, 0, 210);
+    assert.ok(all > 20 && half > 0 && half < all, `${all} dots stay cut under a head as wide as the page, ${half} under one over its right end`);
+  });
+
+  test('the first line of a book, with no page before it, gets its ink back too', async () => {
+    const line = 'مرکز کی گواہی میں خطا بحال', first = async (pdf: Uint8Array) => picture(await onePage(pdf, 0));
+    const one = (open: boolean) => paper(twoPages('ur', line, open).replace(/<div class="page"><p style[\s\S]*?<\/div><p>[\s\S]*?<\/div>/, ''));
+    const doc = await opened(await one(false)), whole = await first(await one(true));
+    const [before] = await apart(whole, await first(await doc.save()), 2, 210);
+    assert.ok(mendEdges(doc) > 0);
+    const [after] = await apart(whole, await first(await doc.save()), 2, 210);
+    assert.ok(before > 20 && after * 4 < before, `${before} dots cut before, ${after} after`);
+  });
+
+  test('a letter that reaches out at the side of the text keeps its ink, on a page with nothing else to mend', async () => {
+    // (the lines stand well inside the page's head and foot; the same page with its side margins as padding cuts nothing)
+    const page = (open: boolean) => paper(twoPages('ur', 'گراز گراز', false)
+      .replace(/<body([^>]*)>[\s\S]*<\/body>/, '<body$1><p style="padding-top: 60pt">گراز، آسٹریا</p><p style="font-style: italic">گراز، آسٹریا</p></body>')
+      .replace('margin: 40pt 30pt', open ? 'margin: 40pt 0' : 'margin: 40pt 30pt').replace('</style>', open ? 'body { padding: 0 30pt; }</style>' : '</style>'));
+    const doc = await opened(await page(false)), whole = await picture(await page(true));
+    const [before] = await apart(whole, await picture(await doc.save()), 1, 210);
+    assert.equal(mendEdges(doc), 1, 'one side of one page');
+    const [after, extra] = await apart(whole, await picture(await doc.save()), 1, 210);
+    assert.ok(before > 10 && after === 0 && extra === 0, `${before} dots cut before, ${after} after, ${extra} too many`);
   });
 
   test('a book whose letters keep to their lines has nothing to mend', async () => {

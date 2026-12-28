@@ -30,7 +30,7 @@
 import { readFileSync } from 'node:fs';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { PDFArray, PDFName, PDFRawStream } from 'pdf-lib';
-import { sectionSlices } from './footnotes.mjs';
+import { calledNotes, sectionSlices } from './footnotes.mjs';
 
 const META_RE = /<meta name="beuk-typeset" content="([^"]*)"\s*\/?>/;
 const LONG_DATA = /data:[^"'()\s<>]{2000,}/g; // as adapter.ts LONG_DATA
@@ -136,22 +136,23 @@ export async function typesetBook({ html, config, page, plan, notes, skip = new 
   await page.load(html);
   loaded(Date.now() - t);
   const noteOf = new Map((notes ? notes.secs : []).map((s) => [s.sec.id, s]));
+  const slices = new Map(sectionSlices(html).map((s) => [s.id, s]));
   const request = {
     options: config, patterns: patternsFor(html),
     sections: plan.map((s) => {
       const n = noteOf.get(s.id);
+      const called = n ? calledNotes(slices.get(s.id).html, n.notes) : [];
       return {
         id: s.id, start: s.start, skip: skip.get(s.id) || (s.display ? 'display' : null), pages: counts.get(s.id),
-        notes: n ? {
-          refs: n.notes.map((x) => x.ref), notes: n.notes.map((x) => x.id),
-          heights: n.heights.map((h) => (isFinite(h.h) ? h.h * PT : null)),
+        notes: called.length ? {
+          refs: called.map((i) => n.notes[i].ref), notes: called.map((i) => n.notes[i].id),
+          heights: called.map((i) => (isFinite(n.heights[i].h) ? n.heights[i].h * PT : null)),
           line: notes.cfg.noteLine * PT, sep: notes.cfg.sep * PT, cap: notes.cfg.cap * notes.cfg.contentH * PT,
         } : null,
       };
     }),
   };
   const report = await inWorld(page.page, request, ms());
-  const slices = new Map(sectionSlices(html).map((s) => [s.id, s]));
   const sections = new Map();
   for (const s of report.sections) {
     // the pictures go back where they were
@@ -187,14 +188,16 @@ export function typesetNotes(html, set, notes) {
   const slices = new Map(sectionSlices(html).map((s) => [s.id, s]));
   return notes.secs.filter((s) => set.sections.has(s.sec.id)).map((s) => {
     const r = set.sections.get(s.sec.id);
-    const hide = s.notes.map((n) => n.id);
+    const called = calledNotes(s.sec.html, s.notes); // (the engine's own numbers for them: their places here)
+    const hide = called.map((i) => s.notes[i].id);
     return {
-      sec: slices.get(s.sec.id), notes: s.notes, heights: s.heights, hide, refIds: s.notes.map((n) => n.ref),
-      refPage: new Map(s.notes.map((_, i) => [i, { page: r.refPages[i], depth: null }])),
+      sec: slices.get(s.sec.id), notes: s.notes, heights: s.heights, hide, refIds: called.map((i) => s.notes[i].ref),
+      refPage: new Map(called.map((i, k) => [i, { page: r.refPages[k], depth: null }])),
       placement: r.notes.map((p) => (p
-        ? { frags: p.frags.map((f) => ({ ...f, h: f.h / PT })), area: p.area / PT, displaced: p.displaced, continued: p.continued }
+        ? { frags: p.frags.map((f) => ({ ...f, note: called[f.note], h: f.h / PT })), area: p.area / PT, displaced: p.displaced, continued: p.continued }
         : { frags: [], area: 0, displaced: false, continued: false })),
-      css: '#' + s.sec.id + ' .endnotes.fn-page { display: none !important; }',
+      // (a note nothing calls stays in the list)
+      css: hide.length === s.notes.length ? '#' + s.sec.id + ' .endnotes.fn-page { display: none !important; }' : hide.map((id) => '[id="' + id + '"] { display: none !important; }').join('\n'),
     };
   });
 }

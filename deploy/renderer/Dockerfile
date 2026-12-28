@@ -25,13 +25,15 @@ RUN apt-get update \
 # Meetei Mayek (Manipuri) and Ol Chiki (Santali) — and the display
 # faces; SIL OFL 1.1, each with its OFL.txt; and Noto Serif SC for the
 # Chinese and Japanese characters a book quotes, kept to what no other
-# face has by chinese-japanese.conf, which must be there before the
-# cache is built), every file checked
+# face has by chinese-japanese.conf, and Noto Sans Symbols, Noto Music
+# and Noto Sans Math for signs no other face has, kept to those by
+# signs.conf; both must be there before the cache is built), every file checked
 # against its pinned sha256 in fonts.lock; then fontconfig's cache is
 # rebuilt so Chromium finds them by family name. Without them the print
 # interior fell back to DejaVu Serif. Static, not variable: Chromium
 # embeds variable fonts in a PDF as Type 3 (see fonts.lock).
 COPY chinese-japanese.conf /etc/fonts/conf.d/60-beuk-chinese-japanese.conf
+COPY signs.conf /etc/fonts/conf.d/60-beuk-signs.conf
 COPY fonts.lock fetch-fonts.mjs /tmp/fonts/
 RUN node /tmp/fonts/fetch-fonts.mjs /tmp/fonts/fonts.lock /usr/share/fonts/truetype/beuk \
  && fc-cache -f /usr/share/fonts/truetype/beuk \
@@ -39,7 +41,7 @@ RUN node /tmp/fonts/fetch-fonts.mjs /tmp/fonts/fonts.lock /usr/share/fonts/truet
 WORKDIR /renderer
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs edges.mjs typeset.mjs typeset.page.js ./
+COPY server.mjs spreads.mjs footnotes.mjs bleed.mjs heads.mjs edges.mjs contents.mjs typeset.mjs typeset.page.js ./
 COPY hyphenation ./hyphenation/
 USER node
 EXPOSE 3100

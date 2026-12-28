@@ -446,6 +446,9 @@ export class JobRunner {
         // the typesetting engine: sections set, those left and why (the
         // renderer's x-beuk-typeset header); null when the book did not ask
         typeset: rendered.value.typeset,
+        // the Contents page's numbers: all of them, or none and why (the
+        // renderer's x-beuk-contents header); null when it has no room for any
+        contents: rendered.value.contents,
         // how many pages this book's last finished PDF had: another count
         // is another spine, and the writer is told (null: no PDF before)
         previousPageCount,
