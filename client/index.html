@@ -45267,6 +45267,14 @@
         } catch (e) { return { title: "", author: "" }; }
       }
       /* ==== BEUK:rtfimport ==== */
+      /* BEUK:notemarks (2026-12-26) — a file may hold both kinds: notes of the application's own, which it numbers itself,
+         and notes the writer typed out as text ("[^18]" in a sentence, "[^18]: …" under it). The typed number is the
+         writer's and stays; a note the application numbers takes the next number the writer has not typed, so no two
+         notes of the book meet under one number. (The application's 18th took the typed 18's place: its text went to
+         the chapter where "[^18]" is typed, and its own mark was left with no note.) irTypedNoteNumbers: the numbers so
+         typed; irNoteCounter: 1, 2, 3 … without them. A file with none typed is counted exactly as it was. */
+      function irTypedNoteNumbers(text) { return new Set((String(text || "").match(/\[\^\d{1,3}\]/g) || []).map((x) => Number(x.slice(2, -1)))); }
+      function irNoteCounter(typedNums) { let n = 0; return () => { do n++; while (typedNums.has(n)); return String(n); }; }
       /* ================= RTF manuscripts =================
          Word, Scrivener's Compile, TextEdit and LibreOffice all write
          RTF. Beuk reads it with this small reader of its own, written
@@ -53452,14 +53460,6 @@
         s = s.replace(/^([\p{L}\p{N}]+)[.:)]$/u, "$1"); /* a page's "5." or "a)": the point or the bracket after a number or a letter is its dress */
         return s && /^[^\s\]]+$/.test(s) && s.length <= 12 ? s : null;
       }
-      /* BEUK:notemarks (2026-12-26) — a file may hold both kinds: notes of the application's own, which it numbers itself,
-         and notes the writer typed out as text ("[^18]" in a sentence, "[^18]: …" under it). The typed number is the
-         writer's and stays; a note the application numbers takes the next number the writer has not typed, so no two
-         notes of the book meet under one number. (The application's 18th took the typed 18's place: its text went to
-         the chapter where "[^18]" is typed, and its own mark was left with no note.) irTypedNoteNumbers: the numbers so
-         typed; irNoteCounter: 1, 2, 3 … without them. A file with none typed is counted exactly as it was. */
-      function irTypedNoteNumbers(text) { return new Set((String(text || "").match(/\[\^\d{1,3}\]/g) || []).map((x) => Number(x.slice(2, -1)))); }
-      function irNoteCounter(typedNums) { let n = 0; return () => { do n++; while (typedNums.has(n)); return String(n); }; }
       function irNoteMarksGiven(ir, notes, orphans) {
         const linked = notes.filter((nt) => nt && nt.n && !nt.stood).sort((a, b) => Number(a.n) - Number(b.n));
         if (!linked.some((nt) => nt.given != null)) return;
