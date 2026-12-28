@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-28 (section 97 added: the one-click audiobook, 114 keys, English and 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-28 (sections 95 and 96 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude, and words for a publishing house in the languages of India, read on import, every word UNSIGNED; written as 91 and 92 on their branch, 91 is Aris's and 92 is left out, 93 and 94 the page /old-fonts). Before that: 2026-12-26 (section 93: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 93 and 94 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude; numbered 88 and 89 on their branch, 91 is Aris's). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
@@ -40938,3 +40939,2065 @@ is missing. "प्रकाश" alone is left out on purpose, as it is a person
 | ur, ks, sd | اشاعت, پبلیکیش…, پبلیش…, پبلش…, ناشر, بک ڈپو, پریس, پريس, پبليڪيش…, پبلشر |
 | sat | ᱪᱷᱟᱯᱟ, ᱯᱨᱚᱠᱟᱥᱚᱱ |
 | mni | ꯐꯣꯡꯗꯣꯛ, ꯄꯕ꯭ꯂꯤ… |
+
+## 97. The one-click audiobook (114 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
+
+The screen under Export, **The audiobook**: what it will take, the making, the files with their measurements, the voices, the lines to check,
+and what the voices may not be used for. English is Claude's, for V to confirm in the PR. All 14 other languages are drafts written by Claude
+by hand: not approved, not read by a native speaker. No translation service or API was called. The voices' own rules (Attachment A of their
+licence) are shown in English in every language, word for word, and are not translated here. Source: `src/i18n/strings/audiobook.json`, and `exportproof.json` for the group's two.
+
+In the audio script beside it, two sentences lost the clause saying that Beuk records no audio, which is no longer so: `acx.secP` and
+`acx.warn.specs`, in all 15 languages. Nothing else in them changed, and no new words were written.
+
+### `ab.h`
+
+- **en** (source, Claude's): Audiobook
+- **es** Español *(UNSIGNED)*: `Audiolibro`
+- **fr** Français *(UNSIGNED)*: `Livre audio`
+- **de** Deutsch *(UNSIGNED)*: `Hörbuch`
+- **it** Italiano *(UNSIGNED)*: `Audiolibro`
+- **pt** Português *(UNSIGNED)*: `Audiolivro`
+- **nl** Nederlands *(UNSIGNED)*: `Luisterboek`
+- **pl** Polski *(UNSIGNED)*: `Audiobook`
+- **ru** Русский *(UNSIGNED)*: `Аудиокнига`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitap`
+- **ar** العربية *(UNSIGNED)*: `كتاب صوتي`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有声书`
+
+### `ab.desc`
+
+- **en** (source, Claude's): Reads the whole book aloud: one voice for the narrator and one for each character. It is made on this device, and your words are not sent anywhere.
+- **es** Español *(UNSIGNED)*: `Lee en voz alta todo el libro: una voz para el narrador y otra para cada personaje. Se hace en este dispositivo y tus palabras no se envían a ningún sitio.`
+- **fr** Français *(UNSIGNED)*: `Lit tout le livre à voix haute : une voix pour le narrateur et une pour chaque personnage. Tout se fait sur cet appareil et vos mots ne sont envoyés nulle part.`
+- **de** Deutsch *(UNSIGNED)*: `Liest das ganze Buch vor: eine Stimme für den Erzähler und eine für jede Figur. Es entsteht auf diesem Gerät, und Ihre Worte werden nirgendwohin gesendet.`
+- **it** Italiano *(UNSIGNED)*: `Legge ad alta voce tutto il libro: una voce per il narratore e una per ogni personaggio. Viene creato su questo dispositivo e le tue parole non vengono inviate da nessuna parte.`
+- **pt** Português *(UNSIGNED)*: `Lê o livro inteiro em voz alta: uma voz para o narrador e uma para cada personagem. É feito neste dispositivo e as suas palavras não são enviadas para lado nenhum.`
+- **nl** Nederlands *(UNSIGNED)*: `Leest het hele boek voor: één stem voor de verteller en één voor elk personage. Het wordt op dit apparaat gemaakt en je woorden worden nergens naartoe gestuurd.`
+- **pl** Polski *(UNSIGNED)*: `Czyta na głos całą książkę: jeden głos dla narratora i po jednym dla każdej postaci. Powstaje na tym urządzeniu, a Twoje słowa nie są nigdzie wysyłane.`
+- **ru** Русский *(UNSIGNED)*: `Читает вслух всю книгу: один голос у рассказчика и свой у каждого персонажа. Всё делается на этом устройстве, ваши слова никуда не отправляются.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabın tamamını sesli okur: anlatıcıya bir ses, her karaktere ayrı bir ses. Bu cihazda yapılır ve sözleriniz hiçbir yere gönderilmez.`
+- **ar** العربية *(UNSIGNED)*: `يقرأ الكتاب كله بصوت مسموع: صوت للراوي وصوت لكل شخصية. يُصنع على هذا الجهاز، ولا تُرسل كلماتك إلى أي مكان.`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी किताब बोलकर पढ़ता है: कथावाचक की एक आवाज़ और हर पात्र की अपनी आवाज़। यह इसी डिवाइस पर बनती है और आपके शब्द कहीं नहीं भेजे जाते।`
+- **mr** मराठी *(UNSIGNED)*: `संपूर्ण पुस्तक मोठ्याने वाचते: निवेदकाचा एक आवाज आणि प्रत्येक पात्राचा स्वतंत्र आवाज. ते याच डिव्हाइसवर तयार होते आणि तुमचे शब्द कुठेही पाठवले जात नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `本全体を読み上げます。語り手に1つ、登場人物それぞれに1つずつの声が付きます。この端末の中で作られ、あなたの文章はどこにも送信されません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `朗读整本书：旁白用一种声音，每个角色各用一种声音。全部在这台设备上完成，你的文字不会发送到任何地方。`
+
+### `ab.make`
+
+- **en** (source, Claude's): Make the audiobook
+- **es** Español *(UNSIGNED)*: `Crear el audiolibro`
+- **fr** Français *(UNSIGNED)*: `Créer le livre audio`
+- **de** Deutsch *(UNSIGNED)*: `Hörbuch erstellen`
+- **it** Italiano *(UNSIGNED)*: `Crea l’audiolibro`
+- **pt** Português *(UNSIGNED)*: `Criar o audiolivro`
+- **nl** Nederlands *(UNSIGNED)*: `Luisterboek maken`
+- **pl** Polski *(UNSIGNED)*: `Utwórz audiobook`
+- **ru** Русский *(UNSIGNED)*: `Создать аудиокнигу`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitabı oluştur`
+- **ar** العربية *(UNSIGNED)*: `إنشاء الكتاب الصوتي`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक बनाएँ`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक तयार करा`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブックを作る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `制作有声书`
+
+### `ab.carryOn`
+
+- **en** (source, Claude's): Carry on
+- **es** Español *(UNSIGNED)*: `Continuar`
+- **fr** Français *(UNSIGNED)*: `Continuer`
+- **de** Deutsch *(UNSIGNED)*: `Weitermachen`
+- **it** Italiano *(UNSIGNED)*: `Continua`
+- **pt** Português *(UNSIGNED)*: `Continuar`
+- **nl** Nederlands *(UNSIGNED)*: `Doorgaan`
+- **pl** Polski *(UNSIGNED)*: `Kontynuuj`
+- **ru** Русский *(UNSIGNED)*: `Продолжить`
+- **tr** Türkçe *(UNSIGNED)*: `Devam et`
+- **ar** العربية *(UNSIGNED)*: `متابعة`
+- **hi** हिन्दी *(UNSIGNED)*: `जारी रखें`
+- **mr** मराठी *(UNSIGNED)*: `पुढे सुरू ठेवा`
+- **ja** 日本語 *(UNSIGNED)*: `続ける`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `继续`
+
+### `ab.changes`
+
+- **en** (source, Claude's): Make the changes
+- **es** Español *(UNSIGNED)*: `Hacer los cambios`
+- **fr** Français *(UNSIGNED)*: `Faire les changements`
+- **de** Deutsch *(UNSIGNED)*: `Änderungen ausführen`
+- **it** Italiano *(UNSIGNED)*: `Applica le modifiche`
+- **pt** Português *(UNSIGNED)*: `Fazer as alterações`
+- **nl** Nederlands *(UNSIGNED)*: `Wijzigingen maken`
+- **pl** Polski *(UNSIGNED)*: `Wprowadź zmiany`
+- **ru** Русский *(UNSIGNED)*: `Внести изменения`
+- **tr** Türkçe *(UNSIGNED)*: `Değişiklikleri uygula`
+- **ar** العربية *(UNSIGNED)*: `تنفيذ التغييرات`
+- **hi** हिन्दी *(UNSIGNED)*: `बदलाव करें`
+- **mr** मराठी *(UNSIGNED)*: `बदल करा`
+- **ja** 日本語 *(UNSIGNED)*: `変更を反映する`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `应用更改`
+
+### `ab.stop`
+
+- **en** (source, Claude's): Stop
+- **es** Español *(UNSIGNED)*: `Parar`
+- **fr** Français *(UNSIGNED)*: `Arrêter`
+- **de** Deutsch *(UNSIGNED)*: `Anhalten`
+- **it** Italiano *(UNSIGNED)*: `Ferma`
+- **pt** Português *(UNSIGNED)*: `Parar`
+- **nl** Nederlands *(UNSIGNED)*: `Stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj`
+- **ru** Русский *(UNSIGNED)*: `Остановить`
+- **tr** Türkçe *(UNSIGNED)*: `Durdur`
+- **ar** العربية *(UNSIGNED)*: `إيقاف`
+- **hi** हिन्दी *(UNSIGNED)*: `रोकें`
+- **mr** मराठी *(UNSIGNED)*: `थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `停止`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止`
+
+### `ab.save`
+
+- **en** (source, Claude's): Download the audiobook
+- **es** Español *(UNSIGNED)*: `Descargar el audiolibro`
+- **fr** Français *(UNSIGNED)*: `Télécharger le livre audio`
+- **de** Deutsch *(UNSIGNED)*: `Hörbuch herunterladen`
+- **it** Italiano *(UNSIGNED)*: `Scarica l’audiolibro`
+- **pt** Português *(UNSIGNED)*: `Transferir o audiolivro`
+- **nl** Nederlands *(UNSIGNED)*: `Luisterboek downloaden`
+- **pl** Polski *(UNSIGNED)*: `Pobierz audiobook`
+- **ru** Русский *(UNSIGNED)*: `Скачать аудиокнигу`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitabı indir`
+- **ar** العربية *(UNSIGNED)*: `تنزيل الكتاب الصوتي`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक डाउनलोड करें`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक डाउनलोड करा`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブックをダウンロード`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `下载有声书`
+
+### `ab.runs`
+
+- **en** (source, Claude's): The book will run about {t}.
+- **es** Español *(UNSIGNED)*: `El libro durará aproximadamente {t}.`
+- **fr** Français *(UNSIGNED)*: `Le livre durera environ {t}.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch wird etwa {t} dauern.`
+- **it** Italiano *(UNSIGNED)*: `Il libro durerà circa {t}.`
+- **pt** Português *(UNSIGNED)*: `O livro vai durar cerca de {t}.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek duurt ongeveer {t}.`
+- **pl** Polski *(UNSIGNED)*: `Książka będzie trwać około {t}.`
+- **ru** Русский *(UNSIGNED)*: `Книга будет звучать примерно {t}.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap yaklaşık {t} sürecek.`
+- **ar** العربية *(UNSIGNED)*: `ستبلغ مدة الكتاب نحو {t}.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब लगभग {t} चलेगी।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक सुमारे {t} चालेल.`
+- **ja** 日本語 *(UNSIGNED)*: `再生時間は約{t}です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `全书时长约 {t}。`
+
+### `ab.making`
+
+- **en** (source, Claude's): Making it takes about {t} on this device, measured here before.
+- **es** Español *(UNSIGNED)*: `Crearlo tarda aproximadamente {t} en este dispositivo, según lo medido aquí antes.`
+- **fr** Français *(UNSIGNED)*: `Sa création prend environ {t} sur cet appareil, d’après une mesure faite ici.`
+- **de** Deutsch *(UNSIGNED)*: `Das Erstellen dauert auf diesem Gerät etwa {t}, hier zuvor gemessen.`
+- **it** Italiano *(UNSIGNED)*: `Crearlo richiede circa {t} su questo dispositivo, secondo una misura fatta qui.`
+- **pt** Português *(UNSIGNED)*: `Criá-lo demora cerca de {t} neste dispositivo, segundo uma medição feita aqui.`
+- **nl** Nederlands *(UNSIGNED)*: `Het maken duurt op dit apparaat ongeveer {t}, hier eerder gemeten.`
+- **pl** Polski *(UNSIGNED)*: `Tworzenie zajmuje na tym urządzeniu około {t}, według wcześniejszego pomiaru.`
+- **ru** Русский *(UNSIGNED)*: `Создание займёт на этом устройстве примерно {t}, по прежнему замеру.`
+- **tr** Türkçe *(UNSIGNED)*: `Oluşturması bu cihazda yaklaşık {t} sürer; daha önce burada ölçüldü.`
+- **ar** العربية *(UNSIGNED)*: `يستغرق إنشاؤه نحو {t} على هذا الجهاز، وفق قياس سابق هنا.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस पर बनाने में लगभग {t} लगेंगे, जैसा यहाँ पहले मापा गया।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसवर तयार करायला सुमारे {t} लागतात, असे येथे आधी मोजले आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末での作成には約{t}かかります（以前ここで計測した速さから）。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在这台设备上制作约需 {t}（根据之前在此的实测）。`
+
+### `ab.untimed`
+
+- **en** (source, Claude's): How long it takes depends on this device: Beuk times the first lines and then tells you.
+- **es** Español *(UNSIGNED)*: `Lo que tarde depende de este dispositivo: Beuk cronometra las primeras líneas y luego te lo dice.`
+- **fr** Français *(UNSIGNED)*: `La durée dépend de cet appareil : Beuk chronomètre les premières lignes, puis vous le dit.`
+- **de** Deutsch *(UNSIGNED)*: `Wie lange es dauert, hängt von diesem Gerät ab: Beuk misst die ersten Zeilen und sagt es Ihnen dann.`
+- **it** Italiano *(UNSIGNED)*: `Il tempo dipende da questo dispositivo: Beuk cronometra le prime righe e poi te lo dice.`
+- **pt** Português *(UNSIGNED)*: `O tempo depende deste dispositivo: o Beuk cronometra as primeiras linhas e depois diz-lhe.`
+- **nl** Nederlands *(UNSIGNED)*: `Hoelang het duurt, hangt van dit apparaat af: Beuk klokt de eerste regels en vertelt het je dan.`
+- **pl** Polski *(UNSIGNED)*: `Czas zależy od tego urządzenia: Beuk zmierzy pierwsze wersy i wtedy go poda.`
+- **ru** Русский *(UNSIGNED)*: `Время зависит от этого устройства: Beuk засечёт первые строки и тогда скажет.`
+- **tr** Türkçe *(UNSIGNED)*: `Süre bu cihaza bağlı: Beuk ilk satırların süresini ölçer, sonra size söyler.`
+- **ar** العربية *(UNSIGNED)*: `تتوقف المدة على هذا الجهاز: يقيس Beuk زمن الأسطر الأولى ثم يخبرك.`
+- **hi** हिन्दी *(UNSIGNED)*: `कितना समय लगेगा, यह इस डिवाइस पर निर्भर है: Beuk पहली पंक्तियों का समय मापकर आपको बताता है।`
+- **mr** मराठी *(UNSIGNED)*: `किती वेळ लागेल हे या डिव्हाइसवर अवलंबून आहे: Beuk पहिल्या ओळींचा वेळ मोजते आणि मग तुम्हाला सांगते.`
+- **ja** 日本語 *(UNSIGNED)*: `かかる時間は端末によって違います。Beukが最初の数行を計測してからお知らせします。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `所需时间取决于这台设备：Beuk 会先给开头几行计时，然后告诉你。`
+
+### `ab.first`
+
+- **en** (source, Claude's): The first time, the voices are downloaded: {mb} MB. They stay on this device for the next book.
+- **es** Español *(UNSIGNED)*: `La primera vez se descargan las voces: {mb} MB. Se quedan en este dispositivo para el próximo libro.`
+- **fr** Français *(UNSIGNED)*: `La première fois, les voix sont téléchargées : {mb} Mo. Elles restent sur cet appareil pour le prochain livre.`
+- **de** Deutsch *(UNSIGNED)*: `Beim ersten Mal werden die Stimmen heruntergeladen: {mb} MB. Sie bleiben für das nächste Buch auf diesem Gerät.`
+- **it** Italiano *(UNSIGNED)*: `La prima volta vengono scaricate le voci: {mb} MB. Restano su questo dispositivo per il prossimo libro.`
+- **pt** Português *(UNSIGNED)*: `Na primeira vez, as vozes são transferidas: {mb} MB. Ficam neste dispositivo para o próximo livro.`
+- **nl** Nederlands *(UNSIGNED)*: `De eerste keer worden de stemmen gedownload: {mb} MB. Ze blijven op dit apparaat voor het volgende boek.`
+- **pl** Polski *(UNSIGNED)*: `Za pierwszym razem pobierane są głosy: {mb} MB. Zostają na tym urządzeniu na następną książkę.`
+- **ru** Русский *(UNSIGNED)*: `В первый раз скачиваются голоса: {mb} МБ. Они останутся на этом устройстве для следующей книги.`
+- **tr** Türkçe *(UNSIGNED)*: `İlk seferde sesler indirilir: {mb} MB. Sonraki kitap için bu cihazda kalırlar.`
+- **ar** العربية *(UNSIGNED)*: `في المرة الأولى تُنزَّل الأصوات: {mb} ميغابايت. وتبقى على هذا الجهاز للكتاب التالي.`
+- **hi** हिन्दी *(UNSIGNED)*: `पहली बार आवाज़ें डाउनलोड होती हैं: {mb} MB। वे अगली किताब के लिए इसी डिवाइस पर रहती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `पहिल्या वेळी आवाज डाउनलोड होतात: {mb} MB. ते पुढच्या पुस्तकासाठी याच डिव्हाइसवर राहतात.`
+- **ja** 日本語 *(UNSIGNED)*: `初回は声をダウンロードします（{mb} MB）。次の本のためにこの端末に残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `首次使用需要下载声音：{mb} MB。它们会留在这台设备上，供下一本书使用。`
+
+### `ab.left`
+
+- **en** (source, Claude's): About {t} left.
+- **es** Español *(UNSIGNED)*: `Quedan aproximadamente {t}.`
+- **fr** Français *(UNSIGNED)*: `Encore environ {t}.`
+- **de** Deutsch *(UNSIGNED)*: `Noch etwa {t}.`
+- **it** Italiano *(UNSIGNED)*: `Mancano circa {t}.`
+- **pt** Português *(UNSIGNED)*: `Faltam cerca de {t}.`
+- **nl** Nederlands *(UNSIGNED)*: `Nog ongeveer {t}.`
+- **pl** Polski *(UNSIGNED)*: `Zostało około {t}.`
+- **ru** Русский *(UNSIGNED)*: `Осталось примерно {t}.`
+- **tr** Türkçe *(UNSIGNED)*: `Yaklaşık {t} kaldı.`
+- **ar** العربية *(UNSIGNED)*: `بقي نحو {t}.`
+- **hi** हिन्दी *(UNSIGNED)*: `लगभग {t} बाकी।`
+- **mr** मराठी *(UNSIGNED)*: `सुमारे {t} बाकी.`
+- **ja** 日本語 *(UNSIGNED)*: `残り約{t}。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `还剩约 {t}。`
+
+### `ab.timing`
+
+- **en** (source, Claude's): Timing this device…
+- **es** Español *(UNSIGNED)*: `Midiendo la velocidad de este dispositivo…`
+- **fr** Français *(UNSIGNED)*: `Mesure de la vitesse de cet appareil…`
+- **de** Deutsch *(UNSIGNED)*: `Die Geschwindigkeit dieses Geräts wird gemessen …`
+- **it** Italiano *(UNSIGNED)*: `Misuro la velocità di questo dispositivo…`
+- **pt** Português *(UNSIGNED)*: `A medir a velocidade deste dispositivo…`
+- **nl** Nederlands *(UNSIGNED)*: `De snelheid van dit apparaat wordt gemeten…`
+- **pl** Polski *(UNSIGNED)*: `Mierzenie szybkości tego urządzenia…`
+- **ru** Русский *(UNSIGNED)*: `Измеряем скорость этого устройства…`
+- **tr** Türkçe *(UNSIGNED)*: `Bu cihazın hızı ölçülüyor…`
+- **ar** العربية *(UNSIGNED)*: `جارٍ قياس سرعة هذا الجهاز…`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस की गति मापी जा रही है…`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसचा वेग मोजत आहे…`
+- **ja** 日本語 *(UNSIGNED)*: `この端末の速さを計測しています…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在测量这台设备的速度…`
+
+### `ab.fetching`
+
+- **en** (source, Claude's): Downloading the voices: {a} of {b} MB
+- **es** Español *(UNSIGNED)*: `Descargando las voces: {a} de {b} MB`
+- **fr** Français *(UNSIGNED)*: `Téléchargement des voix : {a} sur {b} Mo`
+- **de** Deutsch *(UNSIGNED)*: `Stimmen werden heruntergeladen: {a} von {b} MB`
+- **it** Italiano *(UNSIGNED)*: `Scarico le voci: {a} di {b} MB`
+- **pt** Português *(UNSIGNED)*: `A transferir as vozes: {a} de {b} MB`
+- **nl** Nederlands *(UNSIGNED)*: `Stemmen downloaden: {a} van {b} MB`
+- **pl** Polski *(UNSIGNED)*: `Pobieranie głosów: {a} z {b} MB`
+- **ru** Русский *(UNSIGNED)*: `Скачиваем голоса: {a} из {b} МБ`
+- **tr** Türkçe *(UNSIGNED)*: `Sesler indiriliyor: {a} / {b} MB`
+- **ar** العربية *(UNSIGNED)*: `جارٍ تنزيل الأصوات: {a} من {b} ميغابايت`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें डाउनलोड हो रही हैं: {b} में से {a} MB`
+- **mr** मराठी *(UNSIGNED)*: `आवाज डाउनलोड होत आहेत: {b} पैकी {a} MB`
+- **ja** 日本語 *(UNSIGNED)*: `声をダウンロード中：{a} / {b} MB`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在下载声音：{a} / {b} MB`
+
+### `ab.waking`
+
+- **en** (source, Claude's): Getting the voices ready…
+- **es** Español *(UNSIGNED)*: `Preparando las voces…`
+- **fr** Français *(UNSIGNED)*: `Préparation des voix…`
+- **de** Deutsch *(UNSIGNED)*: `Die Stimmen werden vorbereitet …`
+- **it** Italiano *(UNSIGNED)*: `Preparo le voci…`
+- **pt** Português *(UNSIGNED)*: `A preparar as vozes…`
+- **nl** Nederlands *(UNSIGNED)*: `De stemmen worden klaargezet…`
+- **pl** Polski *(UNSIGNED)*: `Przygotowywanie głosów…`
+- **ru** Русский *(UNSIGNED)*: `Готовим голоса…`
+- **tr** Türkçe *(UNSIGNED)*: `Sesler hazırlanıyor…`
+- **ar** العربية *(UNSIGNED)*: `جارٍ تجهيز الأصوات…`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें तैयार हो रही हैं…`
+- **mr** मराठी *(UNSIGNED)*: `आवाज तयार होत आहेत…`
+- **ja** 日本語 *(UNSIGNED)*: `声を準備しています…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在准备声音…`
+
+### `ab.recording`
+
+- **en** (source, Claude's): {done} of {all} lines recorded.
+- **es** Español *(UNSIGNED)*: `{done} de {all} líneas grabadas.`
+- **fr** Français *(UNSIGNED)*: `{done} lignes enregistrées sur {all}.`
+- **de** Deutsch *(UNSIGNED)*: `{done} von {all} Zeilen aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `{done} righe registrate su {all}.`
+- **pt** Português *(UNSIGNED)*: `{done} de {all} linhas gravadas.`
+- **nl** Nederlands *(UNSIGNED)*: `{done} van {all} regels opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Nagrane wersy: {done} z {all}.`
+- **ru** Русский *(UNSIGNED)*: `Записано строк: {done} из {all}.`
+- **tr** Türkçe *(UNSIGNED)*: `{done} / {all} satır kaydedildi.`
+- **ar** العربية *(UNSIGNED)*: `سُجِّل {done} من {all} سطرًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `{all} में से {done} पंक्तियाँ रिकॉर्ड हुईं।`
+- **mr** मराठी *(UNSIGNED)*: `{all} पैकी {done} ओळी रेकॉर्ड झाल्या.`
+- **ja** 日本語 *(UNSIGNED)*: `{all}行のうち{done}行を録音しました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已录制 {done} / {all} 行。`
+
+### `ab.stopped`
+
+- **en** (source, Claude's): Stopped at {done} of {all} lines. They are kept on this device.
+- **es** Español *(UNSIGNED)*: `Parado en {done} de {all} líneas. Están guardadas en este dispositivo.`
+- **fr** Français *(UNSIGNED)*: `Arrêté à {done} lignes sur {all}. Elles sont gardées sur cet appareil.`
+- **de** Deutsch *(UNSIGNED)*: `Angehalten bei {done} von {all} Zeilen. Sie sind auf diesem Gerät gespeichert.`
+- **it** Italiano *(UNSIGNED)*: `Fermo a {done} righe su {all}. Sono conservate su questo dispositivo.`
+- **pt** Português *(UNSIGNED)*: `Parado em {done} de {all} linhas. Estão guardadas neste dispositivo.`
+- **nl** Nederlands *(UNSIGNED)*: `Gestopt bij {done} van {all} regels. Ze zijn op dit apparaat bewaard.`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymano na {done} z {all} wersów. Są zachowane na tym urządzeniu.`
+- **ru** Русский *(UNSIGNED)*: `Остановлено: {done} из {all} строк. Они сохранены на этом устройстве.`
+- **tr** Türkçe *(UNSIGNED)*: `{done} / {all} satırda durdu. Bu cihazda saklanıyorlar.`
+- **ar** العربية *(UNSIGNED)*: `توقف عند {done} من {all} سطرًا. وهي محفوظة على هذا الجهاز.`
+- **hi** हिन्दी *(UNSIGNED)*: `{all} में से {done} पंक्तियों पर रुका। वे इस डिवाइस पर सुरक्षित हैं।`
+- **mr** मराठी *(UNSIGNED)*: `{all} पैकी {done} ओळींवर थांबले. त्या या डिव्हाइसवर जपून ठेवल्या आहेत.`
+- **ja** 日本語 *(UNSIGNED)*: `{all}行のうち{done}行で停止しました。録音はこの端末に保存されています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已停在 {done} / {all} 行。录音保存在这台设备上。`
+
+### `ab.changed`
+
+- **en** (source, Claude's): Lines to record again: {n}. The rest stays as it is.
+- **es** Español *(UNSIGNED)*: `Líneas por volver a grabar: {n}. El resto se queda como está.`
+- **fr** Français *(UNSIGNED)*: `Lignes à réenregistrer : {n}. Le reste ne change pas.`
+- **de** Deutsch *(UNSIGNED)*: `Neu aufzunehmende Zeilen: {n}. Der Rest bleibt, wie er ist.`
+- **it** Italiano *(UNSIGNED)*: `Righe da registrare di nuovo: {n}. Il resto rimane com’è.`
+- **pt** Português *(UNSIGNED)*: `Linhas a gravar de novo: {n}. O resto fica como está.`
+- **nl** Nederlands *(UNSIGNED)*: `Opnieuw op te nemen regels: {n}. De rest blijft zoals het is.`
+- **pl** Polski *(UNSIGNED)*: `Wersy do ponownego nagrania: {n}. Reszta zostaje bez zmian.`
+- **ru** Русский *(UNSIGNED)*: `Строк записать заново: {n}. Остальное останется как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Yeniden kaydedilecek satır: {n}. Gerisi olduğu gibi kalır.`
+- **ar** العربية *(UNSIGNED)*: `أسطر ستُسجَّل من جديد: {n}. ويبقى الباقي كما هو.`
+- **hi** हिन्दी *(UNSIGNED)*: `फिर से रिकॉर्ड होने वाली पंक्तियाँ: {n}। बाकी वैसी ही रहेंगी।`
+- **mr** मराठी *(UNSIGNED)*: `पुन्हा रेकॉर्ड करायच्या ओळी: {n}. बाकी आहे तसे राहील.`
+- **ja** 日本語 *(UNSIGNED)*: `録音し直す行：{n}。ほかはそのままです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `需要重新录制的行：{n}。其余保持不变。`
+
+### `ab.done`
+
+- **en** (source, Claude's): The audiobook is finished. It runs {t}.
+- **es** Español *(UNSIGNED)*: `El audiolibro está terminado. Dura {t}.`
+- **fr** Français *(UNSIGNED)*: `Le livre audio est terminé. Il dure {t}.`
+- **de** Deutsch *(UNSIGNED)*: `Das Hörbuch ist fertig. Es dauert {t}.`
+- **it** Italiano *(UNSIGNED)*: `L’audiolibro è finito. Dura {t}.`
+- **pt** Português *(UNSIGNED)*: `O audiolivro está pronto. Dura {t}.`
+- **nl** Nederlands *(UNSIGNED)*: `Het luisterboek is klaar. Het duurt {t}.`
+- **pl** Polski *(UNSIGNED)*: `Audiobook jest gotowy. Trwa {t}.`
+- **ru** Русский *(UNSIGNED)*: `Аудиокнига готова. Она длится {t}.`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitap hazır. Süresi {t}.`
+- **ar** العربية *(UNSIGNED)*: `اكتمل الكتاب الصوتي. مدته {t}.`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक तैयार है। यह {t} की है।`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक तयार आहे. ते {t} चालते.`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブックが完成しました。長さは{t}です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有声书已完成，时长 {t}。`
+
+### `ab.keepOpen`
+
+- **en** (source, Claude's): Keep this page open while it works. If you close it, come back and press Carry on.
+- **es** Español *(UNSIGNED)*: `Deja esta página abierta mientras trabaja. Si la cierras, vuelve y pulsa Continuar.`
+- **fr** Français *(UNSIGNED)*: `Laissez cette page ouverte pendant le travail. Si vous la fermez, revenez et appuyez sur Continuer.`
+- **de** Deutsch *(UNSIGNED)*: `Lassen Sie diese Seite offen, solange gearbeitet wird. Wenn Sie sie schließen, kommen Sie zurück und drücken Sie Weitermachen.`
+- **it** Italiano *(UNSIGNED)*: `Tieni aperta questa pagina mentre lavora. Se la chiudi, torna e premi Continua.`
+- **pt** Português *(UNSIGNED)*: `Mantenha esta página aberta enquanto trabalha. Se a fechar, volte e prima Continuar.`
+- **nl** Nederlands *(UNSIGNED)*: `Houd deze pagina open terwijl het werkt. Sluit je haar, kom dan terug en druk op Doorgaan.`
+- **pl** Polski *(UNSIGNED)*: `Nie zamykaj tej strony podczas pracy. Jeśli ją zamkniesz, wróć i naciśnij Kontynuuj.`
+- **ru** Русский *(UNSIGNED)*: `Не закрывайте эту страницу, пока идёт работа. Если закроете, вернитесь и нажмите «Продолжить».`
+- **tr** Türkçe *(UNSIGNED)*: `Çalışırken bu sayfayı açık tutun. Kapatırsanız geri gelip Devam et’e basın.`
+- **ar** العربية *(UNSIGNED)*: `أبقِ هذه الصفحة مفتوحة أثناء العمل. وإن أغلقتها فعُد واضغط «متابعة».`
+- **hi** हिन्दी *(UNSIGNED)*: `काम चलने तक यह पेज खुला रखें। अगर बंद कर दें, तो वापस आकर “जारी रखें” दबाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `काम चालू असेपर्यंत हे पान उघडे ठेवा. बंद केले तर परत येऊन “पुढे सुरू ठेवा” दाबा.`
+- **ja** 日本語 *(UNSIGNED)*: `作業中はこのページを開いたままにしてください。閉じた場合は、戻って「続ける」を押してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `制作期间请保持此页面打开。如果关闭了，回来后按“继续”。`
+
+### `ab.files`
+
+- **en** (source, Claude's): Files
+- **es** Español *(UNSIGNED)*: `Archivos`
+- **fr** Français *(UNSIGNED)*: `Fichiers`
+- **de** Deutsch *(UNSIGNED)*: `Dateien`
+- **it** Italiano *(UNSIGNED)*: `File`
+- **pt** Português *(UNSIGNED)*: `Ficheiros`
+- **nl** Nederlands *(UNSIGNED)*: `Bestanden`
+- **pl** Polski *(UNSIGNED)*: `Pliki`
+- **ru** Русский *(UNSIGNED)*: `Файлы`
+- **tr** Türkçe *(UNSIGNED)*: `Dosyalar`
+- **ar** العربية *(UNSIGNED)*: `الملفات`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइलें`
+- **mr** मराठी *(UNSIGNED)*: `फाइल्स`
+- **ja** 日本語 *(UNSIGNED)*: `ファイル`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件`
+
+### `ab.sWait`
+
+- **en** (source, Claude's): Waiting
+- **es** Español *(UNSIGNED)*: `En espera`
+- **fr** Français *(UNSIGNED)*: `En attente`
+- **de** Deutsch *(UNSIGNED)*: `Wartet`
+- **it** Italiano *(UNSIGNED)*: `In attesa`
+- **pt** Português *(UNSIGNED)*: `À espera`
+- **nl** Nederlands *(UNSIGNED)*: `Wacht`
+- **pl** Polski *(UNSIGNED)*: `Czeka`
+- **ru** Русский *(UNSIGNED)*: `Ожидает`
+- **tr** Türkçe *(UNSIGNED)*: `Bekliyor`
+- **ar** العربية *(UNSIGNED)*: `في الانتظار`
+- **hi** हिन्दी *(UNSIGNED)*: `प्रतीक्षा में`
+- **mr** मराठी *(UNSIGNED)*: `प्रतीक्षेत`
+- **ja** 日本語 *(UNSIGNED)*: `待機中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `等待中`
+
+### `ab.sRecord`
+
+- **en** (source, Claude's): Recording, {n}%
+- **es** Español *(UNSIGNED)*: `Grabando, {n} %`
+- **fr** Français *(UNSIGNED)*: `Enregistrement, {n} %`
+- **de** Deutsch *(UNSIGNED)*: `Aufnahme, {n} %`
+- **it** Italiano *(UNSIGNED)*: `Registrazione, {n}%`
+- **pt** Português *(UNSIGNED)*: `A gravar, {n}%`
+- **nl** Nederlands *(UNSIGNED)*: `Opnemen, {n}%`
+- **pl** Polski *(UNSIGNED)*: `Nagrywanie, {n}%`
+- **ru** Русский *(UNSIGNED)*: `Запись, {n}%`
+- **tr** Türkçe *(UNSIGNED)*: `Kaydediliyor, %{n}`
+- **ar** العربية *(UNSIGNED)*: `جارٍ التسجيل، {n}%`
+- **hi** हिन्दी *(UNSIGNED)*: `रिकॉर्डिंग, {n}%`
+- **mr** मराठी *(UNSIGNED)*: `रेकॉर्डिंग, {n}%`
+- **ja** 日本語 *(UNSIGNED)*: `録音中 {n}%`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `录制中，{n}%`
+
+### `ab.sMaster`
+
+- **en** (source, Claude's): Finishing
+- **es** Español *(UNSIGNED)*: `Terminando`
+- **fr** Français *(UNSIGNED)*: `Finition`
+- **de** Deutsch *(UNSIGNED)*: `Wird fertiggestellt`
+- **it** Italiano *(UNSIGNED)*: `Rifinitura`
+- **pt** Português *(UNSIGNED)*: `A terminar`
+- **nl** Nederlands *(UNSIGNED)*: `Afwerken`
+- **pl** Polski *(UNSIGNED)*: `Wykańczanie`
+- **ru** Русский *(UNSIGNED)*: `Завершение`
+- **tr** Türkçe *(UNSIGNED)*: `Tamamlanıyor`
+- **ar** العربية *(UNSIGNED)*: `اللمسات الأخيرة`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी की जा रही है`
+- **mr** मराठी *(UNSIGNED)*: `पूर्ण होत आहे`
+- **ja** 日本語 *(UNSIGNED)*: `仕上げ中`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `收尾中`
+
+### `ab.sReady`
+
+- **en** (source, Claude's): Ready
+- **es** Español *(UNSIGNED)*: `Listo`
+- **fr** Français *(UNSIGNED)*: `Prêt`
+- **de** Deutsch *(UNSIGNED)*: `Fertig`
+- **it** Italiano *(UNSIGNED)*: `Pronto`
+- **pt** Português *(UNSIGNED)*: `Pronto`
+- **nl** Nederlands *(UNSIGNED)*: `Klaar`
+- **pl** Polski *(UNSIGNED)*: `Gotowy`
+- **ru** Русский *(UNSIGNED)*: `Готово`
+- **tr** Türkçe *(UNSIGNED)*: `Hazır`
+- **ar** العربية *(UNSIGNED)*: `جاهز`
+- **hi** हिन्दी *(UNSIGNED)*: `तैयार`
+- **mr** मराठी *(UNSIGNED)*: `तयार`
+- **ja** 日本語 *(UNSIGNED)*: `完成`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `就绪`
+
+### `ab.sFailed`
+
+- **en** (source, Claude's): Not finished
+- **es** Español *(UNSIGNED)*: `Sin terminar`
+- **fr** Français *(UNSIGNED)*: `Non terminé`
+- **de** Deutsch *(UNSIGNED)*: `Nicht fertig geworden`
+- **it** Italiano *(UNSIGNED)*: `Non finito`
+- **pt** Português *(UNSIGNED)*: `Não terminado`
+- **nl** Nederlands *(UNSIGNED)*: `Niet afgemaakt`
+- **pl** Polski *(UNSIGNED)*: `Nieukończony`
+- **ru** Русский *(UNSIGNED)*: `Не завершено`
+- **tr** Türkçe *(UNSIGNED)*: `Tamamlanmadı`
+- **ar** العربية *(UNSIGNED)*: `لم يكتمل`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरी नहीं हुई`
+- **mr** मराठी *(UNSIGNED)*: `पूर्ण झाली नाही`
+- **ja** 日本語 *(UNSIGNED)*: `未完成`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未完成`
+
+### `ab.numbers`
+
+- **en** (source, Claude's): {t} · loudness {rms} dB · peak {peak} dB · quietest part {floor} dB
+- **es** Español *(UNSIGNED)*: `{t} · volumen {rms} dB · pico {peak} dB · parte más baja {floor} dB`
+- **fr** Français *(UNSIGNED)*: `{t} · volume {rms} dB · crête {peak} dB · partie la plus calme {floor} dB`
+- **de** Deutsch *(UNSIGNED)*: `{t} · Lautstärke {rms} dB · Spitze {peak} dB · leiseste Stelle {floor} dB`
+- **it** Italiano *(UNSIGNED)*: `{t} · volume {rms} dB · picco {peak} dB · parte più bassa {floor} dB`
+- **pt** Português *(UNSIGNED)*: `{t} · volume {rms} dB · pico {peak} dB · parte mais baixa {floor} dB`
+- **nl** Nederlands *(UNSIGNED)*: `{t} · volume {rms} dB · piek {peak} dB · stilste deel {floor} dB`
+- **pl** Polski *(UNSIGNED)*: `{t} · głośność {rms} dB · szczyt {peak} dB · najcichszy fragment {floor} dB`
+- **ru** Русский *(UNSIGNED)*: `{t} · громкость {rms} дБ · пик {peak} дБ · самое тихое место {floor} дБ`
+- **tr** Türkçe *(UNSIGNED)*: `{t} · ses düzeyi {rms} dB · tepe {peak} dB · en sessiz bölüm {floor} dB`
+- **ar** العربية *(UNSIGNED)*: `{t} · مستوى الصوت {rms} dB · الذروة {peak} dB · أهدأ جزء {floor} dB`
+- **hi** हिन्दी *(UNSIGNED)*: `{t} · आवाज़ का स्तर {rms} dB · शिखर {peak} dB · सबसे शांत हिस्सा {floor} dB`
+- **mr** मराठी *(UNSIGNED)*: `{t} · आवाजाची पातळी {rms} dB · शिखर {peak} dB · सर्वात शांत भाग {floor} dB`
+- **ja** 日本語 *(UNSIGNED)*: `{t} · 音量 {rms} dB · ピーク {peak} dB · 最も静かな部分 {floor} dB`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{t} · 响度 {rms} dB · 峰值 {peak} dB · 最安静处 {floor} dB`
+
+### `ab.silent`
+
+- **en** (source, Claude's): {t} · loudness {rms} dB · peak {peak} dB · pauses completely silent
+- **es** Español *(UNSIGNED)*: `{t} · volumen {rms} dB · pico {peak} dB · pausas en completo silencio`
+- **fr** Français *(UNSIGNED)*: `{t} · volume {rms} dB · crête {peak} dB · pauses totalement silencieuses`
+- **de** Deutsch *(UNSIGNED)*: `{t} · Lautstärke {rms} dB · Spitze {peak} dB · Pausen völlig still`
+- **it** Italiano *(UNSIGNED)*: `{t} · volume {rms} dB · picco {peak} dB · pause completamente silenziose`
+- **pt** Português *(UNSIGNED)*: `{t} · volume {rms} dB · pico {peak} dB · pausas em silêncio total`
+- **nl** Nederlands *(UNSIGNED)*: `{t} · volume {rms} dB · piek {peak} dB · pauzes helemaal stil`
+- **pl** Polski *(UNSIGNED)*: `{t} · głośność {rms} dB · szczyt {peak} dB · pauzy całkowicie ciche`
+- **ru** Русский *(UNSIGNED)*: `{t} · громкость {rms} дБ · пик {peak} дБ · в паузах полная тишина`
+- **tr** Türkçe *(UNSIGNED)*: `{t} · ses düzeyi {rms} dB · tepe {peak} dB · aralar tamamen sessiz`
+- **ar** العربية *(UNSIGNED)*: `{t} · مستوى الصوت {rms} dB · الذروة {peak} dB · الوقفات صامتة تمامًا`
+- **hi** हिन्दी *(UNSIGNED)*: `{t} · आवाज़ का स्तर {rms} dB · शिखर {peak} dB · विराम पूरी तरह शांत`
+- **mr** मराठी *(UNSIGNED)*: `{t} · आवाजाची पातळी {rms} dB · शिखर {peak} dB · विराम पूर्णपणे शांत`
+- **ja** 日本語 *(UNSIGNED)*: `{t} · 音量 {rms} dB · ピーク {peak} dB · 間は完全に無音`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{t} · 响度 {rms} dB · 峰值 {peak} dB · 停顿处完全无声`
+
+### `ab.within`
+
+- **en** (source, Claude's): inside the shops’ usual limits
+- **es** Español *(UNSIGNED)*: `dentro de los límites habituales de las tiendas`
+- **fr** Français *(UNSIGNED)*: `dans les limites habituelles des boutiques`
+- **de** Deutsch *(UNSIGNED)*: `innerhalb der üblichen Grenzen der Shops`
+- **it** Italiano *(UNSIGNED)*: `entro i limiti abituali dei negozi`
+- **pt** Português *(UNSIGNED)*: `dentro dos limites habituais das lojas`
+- **nl** Nederlands *(UNSIGNED)*: `binnen de gebruikelijke grenzen van de winkels`
+- **pl** Polski *(UNSIGNED)*: `w zwykłych granicach sklepów`
+- **ru** Русский *(UNSIGNED)*: `в обычных пределах магазинов`
+- **tr** Türkçe *(UNSIGNED)*: `mağazaların olağan sınırları içinde`
+- **ar** العربية *(UNSIGNED)*: `ضمن الحدود المعتادة للمتاجر`
+- **hi** हिन्दी *(UNSIGNED)*: `दुकानों की सामान्य सीमाओं के भीतर`
+- **mr** मराठी *(UNSIGNED)*: `दुकानांच्या नेहमीच्या मर्यादेत`
+- **ja** 日本語 *(UNSIGNED)*: `ストアの一般的な範囲内`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在各商店的常见限制之内`
+
+### `ab.fQuiet`
+
+- **en** (source, Claude's): Too quiet for most shops.
+- **es** Español *(UNSIGNED)*: `Demasiado bajo para la mayoría de las tiendas.`
+- **fr** Français *(UNSIGNED)*: `Trop faible pour la plupart des boutiques.`
+- **de** Deutsch *(UNSIGNED)*: `Zu leise für die meisten Shops.`
+- **it** Italiano *(UNSIGNED)*: `Troppo basso per la maggior parte dei negozi.`
+- **pt** Português *(UNSIGNED)*: `Demasiado baixo para a maioria das lojas.`
+- **nl** Nederlands *(UNSIGNED)*: `Te zacht voor de meeste winkels.`
+- **pl** Polski *(UNSIGNED)*: `Za cichy dla większości sklepów.`
+- **ru** Русский *(UNSIGNED)*: `Слишком тихо для большинства магазинов.`
+- **tr** Türkçe *(UNSIGNED)*: `Çoğu mağaza için fazla kısık.`
+- **ar** العربية *(UNSIGNED)*: `أخفض مما تقبله معظم المتاجر.`
+- **hi** हिन्दी *(UNSIGNED)*: `ज़्यादातर दुकानों के लिए बहुत धीमी।`
+- **mr** मराठी *(UNSIGNED)*: `बहुतेक दुकानांसाठी फार हळू.`
+- **ja** 日本語 *(UNSIGNED)*: `多くのストアには音が小さすぎます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `对多数商店来说声音太小。`
+
+### `ab.fLoud`
+
+- **en** (source, Claude's): Too loud for most shops.
+- **es** Español *(UNSIGNED)*: `Demasiado alto para la mayoría de las tiendas.`
+- **fr** Français *(UNSIGNED)*: `Trop fort pour la plupart des boutiques.`
+- **de** Deutsch *(UNSIGNED)*: `Zu laut für die meisten Shops.`
+- **it** Italiano *(UNSIGNED)*: `Troppo alto per la maggior parte dei negozi.`
+- **pt** Português *(UNSIGNED)*: `Demasiado alto para a maioria das lojas.`
+- **nl** Nederlands *(UNSIGNED)*: `Te hard voor de meeste winkels.`
+- **pl** Polski *(UNSIGNED)*: `Za głośny dla większości sklepów.`
+- **ru** Русский *(UNSIGNED)*: `Слишком громко для большинства магазинов.`
+- **tr** Türkçe *(UNSIGNED)*: `Çoğu mağaza için fazla yüksek.`
+- **ar** العربية *(UNSIGNED)*: `أعلى مما تقبله معظم المتاجر.`
+- **hi** हिन्दी *(UNSIGNED)*: `ज़्यादातर दुकानों के लिए बहुत तेज़।`
+- **mr** मराठी *(UNSIGNED)*: `बहुतेक दुकानांसाठी फार मोठा आवाज.`
+- **ja** 日本語 *(UNSIGNED)*: `多くのストアには音が大きすぎます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `对多数商店来说声音太大。`
+
+### `ab.fPeak`
+
+- **en** (source, Claude's): Its loudest moment is too high for most shops.
+- **es** Español *(UNSIGNED)*: `Su momento más fuerte es demasiado alto para la mayoría de las tiendas.`
+- **fr** Français *(UNSIGNED)*: `Son moment le plus fort est trop élevé pour la plupart des boutiques.`
+- **de** Deutsch *(UNSIGNED)*: `Die lauteste Stelle ist für die meisten Shops zu hoch.`
+- **it** Italiano *(UNSIGNED)*: `Il suo momento più forte è troppo alto per la maggior parte dei negozi.`
+- **pt** Português *(UNSIGNED)*: `O momento mais forte é demasiado alto para a maioria das lojas.`
+- **nl** Nederlands *(UNSIGNED)*: `Het hardste moment is te hard voor de meeste winkels.`
+- **pl** Polski *(UNSIGNED)*: `Najgłośniejszy moment jest za głośny dla większości sklepów.`
+- **ru** Русский *(UNSIGNED)*: `Самый громкий момент слишком громкий для большинства магазинов.`
+- **tr** Türkçe *(UNSIGNED)*: `En yüksek anı çoğu mağaza için fazla yüksek.`
+- **ar** العربية *(UNSIGNED)*: `أعلى لحظة فيه أعلى مما تقبله معظم المتاجر.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसका सबसे तेज़ क्षण ज़्यादातर दुकानों के लिए बहुत ऊँचा है।`
+- **mr** मराठी *(UNSIGNED)*: `यातील सर्वात मोठा क्षण बहुतेक दुकानांसाठी फार मोठा आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `最も大きい瞬間が、多くのストアには高すぎます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `最响的瞬间超过多数商店的限制。`
+
+### `ab.fFloor`
+
+- **en** (source, Claude's): Its quiet parts are not quiet enough for most shops.
+- **es** Español *(UNSIGNED)*: `Sus partes silenciosas no lo son lo suficiente para la mayoría de las tiendas.`
+- **fr** Français *(UNSIGNED)*: `Ses passages calmes ne le sont pas assez pour la plupart des boutiques.`
+- **de** Deutsch *(UNSIGNED)*: `Die leisen Stellen sind für die meisten Shops nicht leise genug.`
+- **it** Italiano *(UNSIGNED)*: `Le sue parti silenziose non lo sono abbastanza per la maggior parte dei negozi.`
+- **pt** Português *(UNSIGNED)*: `As partes silenciosas não o são o suficiente para a maioria das lojas.`
+- **nl** Nederlands *(UNSIGNED)*: `De stille stukken zijn niet stil genoeg voor de meeste winkels.`
+- **pl** Polski *(UNSIGNED)*: `Ciche fragmenty nie są dość ciche dla większości sklepów.`
+- **ru** Русский *(UNSIGNED)*: `Тихие места недостаточно тихие для большинства магазинов.`
+- **tr** Türkçe *(UNSIGNED)*: `Sessiz bölümleri çoğu mağaza için yeterince sessiz değil.`
+- **ar** العربية *(UNSIGNED)*: `أجزاؤه الهادئة ليست هادئة بما يكفي لمعظم المتاجر.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके शांत हिस्से ज़्यादातर दुकानों के लिए पर्याप्त शांत नहीं हैं।`
+- **mr** मराठी *(UNSIGNED)*: `यातील शांत भाग बहुतेक दुकानांसाठी पुरेसे शांत नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `静かな部分が、多くのストアには十分に静かではありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `安静的部分对多数商店来说不够安静。`
+
+### `ab.fLong`
+
+- **en** (source, Claude's): Longer than most shops allow: split the chapter in two.
+- **es** Español *(UNSIGNED)*: `Más largo de lo que admite la mayoría de las tiendas: divide el capítulo en dos.`
+- **fr** Français *(UNSIGNED)*: `Plus long que ce qu’acceptent la plupart des boutiques : coupez le chapitre en deux.`
+- **de** Deutsch *(UNSIGNED)*: `Länger, als die meisten Shops erlauben: Teilen Sie das Kapitel in zwei.`
+- **it** Italiano *(UNSIGNED)*: `Più lungo di quanto ammetta la maggior parte dei negozi: dividi il capitolo in due.`
+- **pt** Português *(UNSIGNED)*: `Mais longo do que a maioria das lojas permite: divida o capítulo em dois.`
+- **nl** Nederlands *(UNSIGNED)*: `Langer dan de meeste winkels toestaan: splits het hoofdstuk in tweeën.`
+- **pl** Polski *(UNSIGNED)*: `Dłuższy, niż dopuszcza większość sklepów: podziel rozdział na dwa.`
+- **ru** Русский *(UNSIGNED)*: `Длиннее, чем допускает большинство магазинов: разделите главу на две.`
+- **tr** Türkçe *(UNSIGNED)*: `Çoğu mağazanın izin verdiğinden uzun: bölümü ikiye ayırın.`
+- **ar** العربية *(UNSIGNED)*: `أطول مما تسمح به معظم المتاجر: قسّم الفصل إلى اثنين.`
+- **hi** हिन्दी *(UNSIGNED)*: `ज़्यादातर दुकानें जितनी अनुमति देती हैं उससे लंबी: अध्याय को दो भागों में बाँटें।`
+- **mr** मराठी *(UNSIGNED)*: `बहुतेक दुकाने परवानगी देतात त्यापेक्षा लांब: प्रकरण दोन भागांत विभागा.`
+- **ja** 日本語 *(UNSIGNED)*: `多くのストアの上限より長くなっています。章を2つに分けてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `超过多数商店允许的时长：请把这一章分成两章。`
+
+### `ab.fForm`
+
+- **en** (source, Claude's): The file did not come out as the shops ask.
+- **es** Español *(UNSIGNED)*: `El archivo no ha salido como piden las tiendas.`
+- **fr** Français *(UNSIGNED)*: `Le fichier n’est pas sorti comme les boutiques le demandent.`
+- **de** Deutsch *(UNSIGNED)*: `Die Datei ist nicht so geworden, wie die Shops es verlangen.`
+- **it** Italiano *(UNSIGNED)*: `Il file non è venuto come chiedono i negozi.`
+- **pt** Português *(UNSIGNED)*: `O ficheiro não ficou como as lojas pedem.`
+- **nl** Nederlands *(UNSIGNED)*: `Het bestand is niet geworden zoals de winkels het vragen.`
+- **pl** Polski *(UNSIGNED)*: `Plik nie wyszedł taki, jakiego wymagają sklepy.`
+- **ru** Русский *(UNSIGNED)*: `Файл получился не таким, как просят магазины.`
+- **tr** Türkçe *(UNSIGNED)*: `Dosya mağazaların istediği gibi çıkmadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يخرج الملف كما تطلب المتاجر.`
+- **hi** हिन्दी *(UNSIGNED)*: `फ़ाइल वैसी नहीं बनी जैसी दुकानें माँगती हैं।`
+- **mr** मराठी *(UNSIGNED)*: `फाइल दुकानांना हवी तशी झाली नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ファイルがストアの求める形になりませんでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文件没有达到商店要求的格式。`
+
+### `ab.lines`
+
+- **en** (source, Claude's): Its lines
+- **es** Español *(UNSIGNED)*: `Sus líneas`
+- **fr** Français *(UNSIGNED)*: `Ses lignes`
+- **de** Deutsch *(UNSIGNED)*: `Die Zeilen`
+- **it** Italiano *(UNSIGNED)*: `Le sue righe`
+- **pt** Português *(UNSIGNED)*: `As linhas`
+- **nl** Nederlands *(UNSIGNED)*: `De regels`
+- **pl** Polski *(UNSIGNED)*: `Wersy`
+- **ru** Русский *(UNSIGNED)*: `Его строки`
+- **tr** Türkçe *(UNSIGNED)*: `Satırları`
+- **ar** العربية *(UNSIGNED)*: `أسطره`
+- **hi** हिन्दी *(UNSIGNED)*: `इसकी पंक्तियाँ`
+- **mr** मराठी *(UNSIGNED)*: `यातील ओळी`
+- **ja** 日本語 *(UNSIGNED)*: `このファイルの行`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其中各行`
+
+### `ab.hearLine`
+
+- **en** (source, Claude's): Hear this line
+- **es** Español *(UNSIGNED)*: `Escuchar esta línea`
+- **fr** Français *(UNSIGNED)*: `Écouter cette ligne`
+- **de** Deutsch *(UNSIGNED)*: `Diese Zeile anhören`
+- **it** Italiano *(UNSIGNED)*: `Ascolta questa riga`
+- **pt** Português *(UNSIGNED)*: `Ouvir esta linha`
+- **nl** Nederlands *(UNSIGNED)*: `Deze regel beluisteren`
+- **pl** Polski *(UNSIGNED)*: `Posłuchaj tego wersu`
+- **ru** Русский *(UNSIGNED)*: `Прослушать эту строку`
+- **tr** Türkçe *(UNSIGNED)*: `Bu satırı dinle`
+- **ar** العربية *(UNSIGNED)*: `الاستماع إلى هذا السطر`
+- **hi** हिन्दी *(UNSIGNED)*: `यह पंक्ति सुनें`
+- **mr** मराठी *(UNSIGNED)*: `ही ओळ ऐका`
+- **ja** 日本語 *(UNSIGNED)*: `この行を聞く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `听这一行`
+
+### `ab.again`
+
+- **en** (source, Claude's): Record again
+- **es** Español *(UNSIGNED)*: `Volver a grabar`
+- **fr** Français *(UNSIGNED)*: `Réenregistrer`
+- **de** Deutsch *(UNSIGNED)*: `Neu aufnehmen`
+- **it** Italiano *(UNSIGNED)*: `Registra di nuovo`
+- **pt** Português *(UNSIGNED)*: `Gravar de novo`
+- **nl** Nederlands *(UNSIGNED)*: `Opnieuw opnemen`
+- **pl** Polski *(UNSIGNED)*: `Nagraj ponownie`
+- **ru** Русский *(UNSIGNED)*: `Записать заново`
+- **tr** Türkçe *(UNSIGNED)*: `Yeniden kaydet`
+- **ar** العربية *(UNSIGNED)*: `التسجيل من جديد`
+- **hi** हिन्दी *(UNSIGNED)*: `फिर से रिकॉर्ड करें`
+- **mr** मराठी *(UNSIGNED)*: `पुन्हा रेकॉर्ड करा`
+- **ja** 日本語 *(UNSIGNED)*: `録音し直す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `重新录制`
+
+### `ab.more`
+
+- **en** (source, Claude's): Show more ({n} left)
+- **es** Español *(UNSIGNED)*: `Mostrar más (quedan {n})`
+- **fr** Français *(UNSIGNED)*: `Afficher plus (encore {n})`
+- **de** Deutsch *(UNSIGNED)*: `Mehr anzeigen (noch {n})`
+- **it** Italiano *(UNSIGNED)*: `Mostra altre ({n} rimaste)`
+- **pt** Português *(UNSIGNED)*: `Mostrar mais (faltam {n})`
+- **nl** Nederlands *(UNSIGNED)*: `Meer tonen (nog {n})`
+- **pl** Polski *(UNSIGNED)*: `Pokaż więcej (zostało {n})`
+- **ru** Русский *(UNSIGNED)*: `Показать ещё (осталось {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Daha fazla göster ({n} kaldı)`
+- **ar** العربية *(UNSIGNED)*: `عرض المزيد (بقي {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `और दिखाएँ ({n} बाकी)`
+- **mr** मराठी *(UNSIGNED)*: `आणखी दाखवा ({n} बाकी)`
+- **ja** 日本語 *(UNSIGNED)*: `さらに表示（残り{n}）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `显示更多（还有 {n} 行）`
+
+### `ab.hush`
+
+- **en** (source, Claude's): Stop playing
+- **es** Español *(UNSIGNED)*: `Dejar de reproducir`
+- **fr** Français *(UNSIGNED)*: `Arrêter la lecture`
+- **de** Deutsch *(UNSIGNED)*: `Wiedergabe stoppen`
+- **it** Italiano *(UNSIGNED)*: `Ferma la riproduzione`
+- **pt** Português *(UNSIGNED)*: `Parar a reprodução`
+- **nl** Nederlands *(UNSIGNED)*: `Afspelen stoppen`
+- **pl** Polski *(UNSIGNED)*: `Zatrzymaj odtwarzanie`
+- **ru** Русский *(UNSIGNED)*: `Остановить воспроизведение`
+- **tr** Türkçe *(UNSIGNED)*: `Çalmayı durdur`
+- **ar** العربية *(UNSIGNED)*: `إيقاف التشغيل`
+- **hi** हिन्दी *(UNSIGNED)*: `बजाना रोकें`
+- **mr** मराठी *(UNSIGNED)*: `वाजवणे थांबवा`
+- **ja** 日本語 *(UNSIGNED)*: `再生を止める`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `停止播放`
+
+### `ab.narrator`
+
+- **en** (source, Claude's): Narrator
+- **es** Español *(UNSIGNED)*: `Narrador`
+- **fr** Français *(UNSIGNED)*: `Narrateur`
+- **de** Deutsch *(UNSIGNED)*: `Erzähler`
+- **it** Italiano *(UNSIGNED)*: `Narratore`
+- **pt** Português *(UNSIGNED)*: `Narrador`
+- **nl** Nederlands *(UNSIGNED)*: `Verteller`
+- **pl** Polski *(UNSIGNED)*: `Narrator`
+- **ru** Русский *(UNSIGNED)*: `Рассказчик`
+- **tr** Türkçe *(UNSIGNED)*: `Anlatıcı`
+- **ar** العربية *(UNSIGNED)*: `الراوي`
+- **hi** हिन्दी *(UNSIGNED)*: `कथावाचक`
+- **mr** मराठी *(UNSIGNED)*: `निवेदक`
+- **ja** 日本語 *(UNSIGNED)*: `語り手`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `旁白`
+
+### `ab.cast`
+
+- **en** (source, Claude's): Voices ({n})
+- **es** Español *(UNSIGNED)*: `Voces ({n})`
+- **fr** Français *(UNSIGNED)*: `Voix ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Stimmen ({n})`
+- **it** Italiano *(UNSIGNED)*: `Voci ({n})`
+- **pt** Português *(UNSIGNED)*: `Vozes ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Stemmen ({n})`
+- **pl** Polski *(UNSIGNED)*: `Głosy ({n})`
+- **ru** Русский *(UNSIGNED)*: `Голоса ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Sesler ({n})`
+- **ar** العربية *(UNSIGNED)*: `الأصوات ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें ({n})`
+- **mr** मराठी *(UNSIGNED)*: `आवाज ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `声（{n}）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `声音（{n}）`
+
+### `ab.castSub`
+
+- **en** (source, Claude's): Press play to hear a line, or choose another voice. Only that person’s lines are recorded again.
+- **es** Español *(UNSIGNED)*: `Pulsa reproducir para oír una línea, o elige otra voz. Solo se vuelven a grabar las líneas de esa persona.`
+- **fr** Français *(UNSIGNED)*: `Appuyez sur lecture pour entendre une ligne, ou choisissez une autre voix. Seules les lignes de cette personne sont réenregistrées.`
+- **de** Deutsch *(UNSIGNED)*: `Drücken Sie auf Wiedergabe, um eine Zeile zu hören, oder wählen Sie eine andere Stimme. Nur die Zeilen dieser Person werden neu aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `Premi play per sentire una riga, oppure scegli un’altra voce. Vengono registrate di nuovo solo le righe di quella persona.`
+- **pt** Português *(UNSIGNED)*: `Prima reproduzir para ouvir uma linha, ou escolha outra voz. Só as linhas dessa pessoa são gravadas de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Druk op afspelen om een regel te horen, of kies een andere stem. Alleen de regels van die persoon worden opnieuw opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Naciśnij odtwarzanie, aby usłyszeć wers, albo wybierz inny głos. Ponownie nagrane zostaną tylko wersy tej osoby.`
+- **ru** Русский *(UNSIGNED)*: `Нажмите воспроизведение, чтобы услышать строку, или выберите другой голос. Заново запишутся только строки этого человека.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir satırı duymak için oynat’a basın ya da başka bir ses seçin. Yalnızca o kişinin satırları yeniden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `اضغط «تشغيل» لسماع سطر، أو اختر صوتًا آخر. تُسجَّل من جديد أسطر ذلك الشخص وحدها.`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई पंक्ति सुनने के लिए चलाएँ दबाएँ, या दूसरी आवाज़ चुनें। सिर्फ़ उस व्यक्ति की पंक्तियाँ फिर से रिकॉर्ड होंगी।`
+- **mr** मराठी *(UNSIGNED)*: `एखादी ओळ ऐकण्यासाठी प्ले दाबा, किंवा दुसरा आवाज निवडा. फक्त त्या व्यक्तीच्या ओळी पुन्हा रेकॉर्ड होतात.`
+- **ja** 日本語 *(UNSIGNED)*: `再生を押すと1行聞けます。別の声を選ぶこともできます。録音し直すのはその人物の行だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按播放可听一行，也可以换一种声音。只会重新录制该人物的行。`
+
+### `ab.castWait`
+
+- **en** (source, Claude's): You can choose voices now. You can hear them once they are downloaded.
+- **es** Español *(UNSIGNED)*: `Ya puedes elegir las voces. Podrás oírlas cuando se hayan descargado.`
+- **fr** Français *(UNSIGNED)*: `Vous pouvez déjà choisir les voix. Vous pourrez les écouter une fois téléchargées.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können die Stimmen jetzt schon wählen. Anhören können Sie sie, sobald sie heruntergeladen sind.`
+- **it** Italiano *(UNSIGNED)*: `Puoi già scegliere le voci. Potrai ascoltarle dopo averle scaricate.`
+- **pt** Português *(UNSIGNED)*: `Já pode escolher as vozes. Poderá ouvi-las depois de transferidas.`
+- **nl** Nederlands *(UNSIGNED)*: `Je kunt nu al stemmen kiezen. Je kunt ze horen zodra ze gedownload zijn.`
+- **pl** Polski *(UNSIGNED)*: `Głosy możesz wybrać już teraz. Posłuchasz ich po pobraniu.`
+- **ru** Русский *(UNSIGNED)*: `Голоса можно выбрать уже сейчас. Прослушать их можно будет после скачивания.`
+- **tr** Türkçe *(UNSIGNED)*: `Sesleri şimdi seçebilirsiniz. İndirildikten sonra dinleyebilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `يمكنك اختيار الأصوات الآن. ويمكنك سماعها بعد تنزيلها.`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें अभी चुनी जा सकती हैं। डाउनलोड होने के बाद आप उन्हें सुन सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `आवाज आताच निवडता येतात. डाउनलोड झाल्यावर ते ऐकता येतील.`
+- **ja** 日本語 *(UNSIGNED)*: `声は今すぐ選べます。ダウンロードが済むと聞けるようになります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `现在就可以选择声音。下载完成后即可试听。`
+
+### `ab.nLines`
+
+- **en** (source, Claude's): Lines: {n}
+- **es** Español *(UNSIGNED)*: `Líneas: {n}`
+- **fr** Français *(UNSIGNED)*: `Lignes : {n}`
+- **de** Deutsch *(UNSIGNED)*: `Zeilen: {n}`
+- **it** Italiano *(UNSIGNED)*: `Righe: {n}`
+- **pt** Português *(UNSIGNED)*: `Linhas: {n}`
+- **nl** Nederlands *(UNSIGNED)*: `Regels: {n}`
+- **pl** Polski *(UNSIGNED)*: `Wersy: {n}`
+- **ru** Русский *(UNSIGNED)*: `Строк: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Satır: {n}`
+- **ar** العربية *(UNSIGNED)*: `الأسطر: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `पंक्तियाँ: {n}`
+- **mr** मराठी *(UNSIGNED)*: `ओळी: {n}`
+- **ja** 日本語 *(UNSIGNED)*: `行数：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `行数：{n}`
+
+### `ab.hear`
+
+- **en** (source, Claude's): Hear {name}
+- **es** Español *(UNSIGNED)*: `Escuchar a {name}`
+- **fr** Français *(UNSIGNED)*: `Écouter {name}`
+- **de** Deutsch *(UNSIGNED)*: `{name} anhören`
+- **it** Italiano *(UNSIGNED)*: `Ascolta {name}`
+- **pt** Português *(UNSIGNED)*: `Ouvir {name}`
+- **nl** Nederlands *(UNSIGNED)*: `{name} beluisteren`
+- **pl** Polski *(UNSIGNED)*: `Posłuchaj: {name}`
+- **ru** Русский *(UNSIGNED)*: `Прослушать: {name}`
+- **tr** Türkçe *(UNSIGNED)*: `Dinle: {name}`
+- **ar** العربية *(UNSIGNED)*: `الاستماع إلى {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को सुनें`
+- **mr** मराठी *(UNSIGNED)*: `{name} यांना ऐका`
+- **ja** 日本語 *(UNSIGNED)*: `{name}の声を聞く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `试听 {name}`
+
+### `ab.voiceOf`
+
+- **en** (source, Claude's): Voice for {name}
+- **es** Español *(UNSIGNED)*: `Voz para {name}`
+- **fr** Français *(UNSIGNED)*: `Voix pour {name}`
+- **de** Deutsch *(UNSIGNED)*: `Stimme für {name}`
+- **it** Italiano *(UNSIGNED)*: `Voce per {name}`
+- **pt** Português *(UNSIGNED)*: `Voz para {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Stem voor {name}`
+- **pl** Polski *(UNSIGNED)*: `Głos dla: {name}`
+- **ru** Русский *(UNSIGNED)*: `Голос для: {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} için ses`
+- **ar** العربية *(UNSIGNED)*: `صوت {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} की आवाज़`
+- **mr** मराठी *(UNSIGNED)*: `{name} यांचा आवाज`
+- **ja** 日本語 *(UNSIGNED)*: `{name}の声`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 的声音`
+
+### `ab.gWomen`
+
+- **en** (source, Claude's): Women
+- **es** Español *(UNSIGNED)*: `Mujeres`
+- **fr** Français *(UNSIGNED)*: `Femmes`
+- **de** Deutsch *(UNSIGNED)*: `Frauen`
+- **it** Italiano *(UNSIGNED)*: `Donne`
+- **pt** Português *(UNSIGNED)*: `Mulheres`
+- **nl** Nederlands *(UNSIGNED)*: `Vrouwen`
+- **pl** Polski *(UNSIGNED)*: `Kobiety`
+- **ru** Русский *(UNSIGNED)*: `Женщины`
+- **tr** Türkçe *(UNSIGNED)*: `Kadınlar`
+- **ar** العربية *(UNSIGNED)*: `نساء`
+- **hi** हिन्दी *(UNSIGNED)*: `महिलाएँ`
+- **mr** मराठी *(UNSIGNED)*: `स्त्रिया`
+- **ja** 日本語 *(UNSIGNED)*: `女性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女性`
+
+### `ab.gMen`
+
+- **en** (source, Claude's): Men
+- **es** Español *(UNSIGNED)*: `Hombres`
+- **fr** Français *(UNSIGNED)*: `Hommes`
+- **de** Deutsch *(UNSIGNED)*: `Männer`
+- **it** Italiano *(UNSIGNED)*: `Uomini`
+- **pt** Português *(UNSIGNED)*: `Homens`
+- **nl** Nederlands *(UNSIGNED)*: `Mannen`
+- **pl** Polski *(UNSIGNED)*: `Mężczyźni`
+- **ru** Русский *(UNSIGNED)*: `Мужчины`
+- **tr** Türkçe *(UNSIGNED)*: `Erkekler`
+- **ar** العربية *(UNSIGNED)*: `رجال`
+- **hi** हिन्दी *(UNSIGNED)*: `पुरुष`
+- **mr** मराठी *(UNSIGNED)*: `पुरुष`
+- **ja** 日本語 *(UNSIGNED)*: `男性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `男性`
+
+### `ab.gOld`
+
+- **en** (source, Claude's): Older people
+- **es** Español *(UNSIGNED)*: `Personas mayores`
+- **fr** Français *(UNSIGNED)*: `Personnes âgées`
+- **de** Deutsch *(UNSIGNED)*: `Ältere Menschen`
+- **it** Italiano *(UNSIGNED)*: `Persone anziane`
+- **pt** Português *(UNSIGNED)*: `Pessoas mais velhas`
+- **nl** Nederlands *(UNSIGNED)*: `Oudere mensen`
+- **pl** Polski *(UNSIGNED)*: `Starsze osoby`
+- **ru** Русский *(UNSIGNED)*: `Пожилые люди`
+- **tr** Türkçe *(UNSIGNED)*: `Yaşlılar`
+- **ar** العربية *(UNSIGNED)*: `كبار السن`
+- **hi** हिन्दी *(UNSIGNED)*: `बुज़ुर्ग`
+- **mr** मराठी *(UNSIGNED)*: `वयस्कर व्यक्ती`
+- **ja** 日本語 *(UNSIGNED)*: `年配の人`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `年长者`
+
+### `ab.gKids`
+
+- **en** (source, Claude's): Children
+- **es** Español *(UNSIGNED)*: `Niños y niñas`
+- **fr** Français *(UNSIGNED)*: `Enfants`
+- **de** Deutsch *(UNSIGNED)*: `Kinder`
+- **it** Italiano *(UNSIGNED)*: `Bambini`
+- **pt** Português *(UNSIGNED)*: `Crianças`
+- **nl** Nederlands *(UNSIGNED)*: `Kinderen`
+- **pl** Polski *(UNSIGNED)*: `Dzieci`
+- **ru** Русский *(UNSIGNED)*: `Дети`
+- **tr** Türkçe *(UNSIGNED)*: `Çocuklar`
+- **ar** العربية *(UNSIGNED)*: `أطفال`
+- **hi** हिन्दी *(UNSIGNED)*: `बच्चे`
+- **mr** मराठी *(UNSIGNED)*: `मुले`
+- **ja** 日本語 *(UNSIGNED)*: `子ども`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `儿童`
+
+### `ab.doubts`
+
+- **en** (source, Claude's): Who says this? ({n} to check)
+- **es** Español *(UNSIGNED)*: `¿Quién dice esto? ({n} por revisar)`
+- **fr** Français *(UNSIGNED)*: `Qui dit cela ? ({n} à vérifier)`
+- **de** Deutsch *(UNSIGNED)*: `Wer sagt das? ({n} zu prüfen)`
+- **it** Italiano *(UNSIGNED)*: `Chi lo dice? ({n} da controllare)`
+- **pt** Português *(UNSIGNED)*: `Quem diz isto? ({n} por verificar)`
+- **nl** Nederlands *(UNSIGNED)*: `Wie zegt dit? ({n} na te kijken)`
+- **pl** Polski *(UNSIGNED)*: `Kto to mówi? (do sprawdzenia: {n})`
+- **ru** Русский *(UNSIGNED)*: `Кто это говорит? (проверить: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bunu kim söylüyor? ({n} kontrol edilecek)`
+- **ar** العربية *(UNSIGNED)*: `من يقول هذا؟ ({n} للمراجعة)`
+- **hi** हिन्दी *(UNSIGNED)*: `यह कौन कहता है? ({n} जाँचने हैं)`
+- **mr** मराठी *(UNSIGNED)*: `हे कोण म्हणते? ({n} तपासायच्या)`
+- **ja** 日本語 *(UNSIGNED)*: `これは誰の言葉？（確認 {n}件）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这句话是谁说的？（{n} 处待确认）`
+
+### `ab.doubtSub`
+
+- **en** (source, Claude's): The narrator reads these lines until you choose who speaks. A dashed frame marks Beuk’s best guess. You can make the audiobook without choosing.
+- **es** Español *(UNSIGNED)*: `El narrador lee estas líneas hasta que elijas quién habla. Un marco discontinuo señala la mejor suposición de Beuk. Puedes hacer el audiolibro sin elegir.`
+- **fr** Français *(UNSIGNED)*: `Le narrateur lit ces répliques jusqu’à ce que vous choisissiez qui parle. Un cadre en pointillé marque la meilleure supposition de Beuk. Vous pouvez faire le livre audio sans choisir.`
+- **de** Deutsch *(UNSIGNED)*: `Der Erzähler liest diese Zeilen, bis Sie wählen, wer spricht. Ein gestrichelter Rahmen zeigt Beuks beste Vermutung. Sie können das Hörbuch auch ohne Auswahl machen.`
+- **it** Italiano *(UNSIGNED)*: `Il narratore legge queste battute finché non scegli chi parla. Una cornice tratteggiata indica l’ipotesi migliore di Beuk. Puoi creare l’audiolibro senza scegliere.`
+- **pt** Português *(UNSIGNED)*: `O narrador lê estas linhas até escolher quem fala. Uma moldura tracejada assinala o melhor palpite do Beuk. Pode fazer o audiolivro sem escolher.`
+- **nl** Nederlands *(UNSIGNED)*: `De verteller leest deze regels tot je kiest wie er spreekt. Een streepjeskader geeft Beuks beste gok aan. Je kunt het luisterboek maken zonder te kiezen.`
+- **pl** Polski *(UNSIGNED)*: `Narrator czyta te kwestie, dopóki nie wybierzesz, kto mówi. Przerywana ramka oznacza najlepszy domysł Beuka. Audiobook można zrobić bez wybierania.`
+- **ru** Русский *(UNSIGNED)*: `Эти реплики читает рассказчик, пока вы не выберете, кто говорит. Пунктирная рамка отмечает лучшую догадку Beuk. Аудиокнигу можно сделать и без выбора.`
+- **tr** Türkçe *(UNSIGNED)*: `Kimin konuştuğunu seçene kadar bu satırları anlatıcı okur. Kesik çizgili çerçeve Beuk’un en iyi tahminini gösterir. Seçmeden de sesli kitabı yapabilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `يقرأ الراوي هذه الأسطر إلى أن تختار من يتكلم. الإطار المتقطع يدل على أفضل تخمين لدى Beuk. يمكنك صنع الكتاب الصوتي دون اختيار.`
+- **hi** हिन्दी *(UNSIGNED)*: `जब तक आप नहीं चुनते कि कौन बोलता है, ये पंक्तियाँ कथावाचक पढ़ता है। टूटी रेखा वाला घेरा Beuk का सबसे अच्छा अनुमान दिखाता है। बिना चुने भी ऑडियोबुक बनाई जा सकती है।`
+- **mr** मराठी *(UNSIGNED)*: `कोण बोलते ते तुम्ही निवडेपर्यंत या ओळी निवेदक वाचतो. तुटक रेषेची चौकट Beuk चा सर्वात चांगला अंदाज दाखवते. न निवडताही ऑडिओबुक बनवता येते.`
+- **ja** 日本語 *(UNSIGNED)*: `誰が話すかを選ぶまで、これらの行は語り手が読みます。破線の枠はBeukのいちばん有力な推測です。選ばなくてもオーディオブックは作れます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在您选择说话的人之前，这些话由旁白来读。虚线框表示 Beuk 最有把握的猜测。不选择也可以制作有声书。`
+
+### `ab.who`
+
+- **en** (source, Claude's): Who speaks
+- **es** Español *(UNSIGNED)*: `Quién habla`
+- **fr** Français *(UNSIGNED)*: `Qui parle`
+- **de** Deutsch *(UNSIGNED)*: `Wer spricht`
+- **it** Italiano *(UNSIGNED)*: `Chi parla`
+- **pt** Português *(UNSIGNED)*: `Quem fala`
+- **nl** Nederlands *(UNSIGNED)*: `Wie er spreekt`
+- **pl** Polski *(UNSIGNED)*: `Kto mówi`
+- **ru** Русский *(UNSIGNED)*: `Кто говорит`
+- **tr** Türkçe *(UNSIGNED)*: `Kim konuşuyor`
+- **ar** العربية *(UNSIGNED)*: `من يتكلم`
+- **hi** हिन्दी *(UNSIGNED)*: `कौन बोल रहा है`
+- **mr** मराठी *(UNSIGNED)*: `कोण बोलत आहे`
+- **ja** 日本語 *(UNSIGNED)*: `話している人`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `说话的人`
+
+### `ab.whoElse`
+
+- **en** (source, Claude's): Someone else
+- **es** Español *(UNSIGNED)*: `Otra persona`
+- **fr** Français *(UNSIGNED)*: `Quelqu’un d’autre`
+- **de** Deutsch *(UNSIGNED)*: `Jemand anderes`
+- **it** Italiano *(UNSIGNED)*: `Qualcun altro`
+- **pt** Português *(UNSIGNED)*: `Outra pessoa`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand anders`
+- **pl** Polski *(UNSIGNED)*: `Ktoś inny`
+- **ru** Русский *(UNSIGNED)*: `Кто-то другой`
+- **tr** Türkçe *(UNSIGNED)*: `Başka biri`
+- **ar** العربية *(UNSIGNED)*: `شخص آخر`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई और`
+- **mr** मराठी *(UNSIGNED)*: `दुसरे कोणी`
+- **ja** 日本語 *(UNSIGNED)*: `ほかの人`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `其他人`
+
+### `ab.shops`
+
+- **en** (source, Claude's): Spotify, Google Play and Kobo take audiobooks with computer-made voices if you say so when you upload. Audible (ACX) does not take them. Other shops have their own rules, so check before you upload.
+- **es** Español *(UNSIGNED)*: `Spotify, Google Play y Kobo aceptan audiolibros con voces generadas por ordenador si lo indicas al subirlos. Audible (ACX) no los acepta. Otras tiendas tienen sus propias normas: consúltalas antes de subirlo.`
+- **fr** Français *(UNSIGNED)*: `Spotify, Google Play et Kobo acceptent les livres audio aux voix générées par ordinateur si vous le dites au moment de l’envoi. Audible (ACX) ne les accepte pas. Les autres boutiques ont leurs propres règles : vérifiez-les avant d’envoyer.`
+- **de** Deutsch *(UNSIGNED)*: `Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn Sie es beim Hochladen angeben. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lesen Sie sie vor dem Hochladen.`
+- **it** Italiano *(UNSIGNED)*: `Spotify, Google Play e Kobo accettano audiolibri con voci generate dal computer se lo dichiari al momento del caricamento. Audible (ACX) non li accetta. Altri negozi hanno regole proprie: controllale prima di caricare.`
+- **pt** Português *(UNSIGNED)*: `O Spotify, o Google Play e o Kobo aceitam audiolivros com vozes geradas por computador se o indicar ao carregar. A Audible (ACX) não os aceita. Outras lojas têm regras próprias: confirme antes de carregar.`
+- **nl** Nederlands *(UNSIGNED)*: `Spotify, Google Play en Kobo nemen luisterboeken met computerstemmen aan als je dat bij het uploaden vermeldt. Audible (ACX) neemt ze niet aan. Andere winkels hebben eigen regels: kijk die na voor je uploadt.`
+- **pl** Polski *(UNSIGNED)*: `Spotify, Google Play i Kobo przyjmują audiobooki z głosami generowanymi komputerowo, jeśli zaznaczysz to przy przesyłaniu. Audible (ACX) ich nie przyjmuje. Inne sklepy mają własne zasady: sprawdź je przed przesłaniem.`
+- **ru** Русский *(UNSIGNED)*: `Spotify, Google Play и Kobo принимают аудиокниги с компьютерными голосами, если указать это при загрузке. Audible (ACX) их не принимает. У других магазинов свои правила: проверьте их перед загрузкой.`
+- **tr** Türkçe *(UNSIGNED)*: `Spotify, Google Play ve Kobo, yüklerken belirtirseniz bilgisayar yapımı seslerle hazırlanan sesli kitapları kabul eder. Audible (ACX) kabul etmez. Diğer mağazaların kendi kuralları vardır; yüklemeden önce bakın.`
+- **ar** العربية *(UNSIGNED)*: `يقبل Spotify وGoogle Play وKobo الكتب الصوتية ذات الأصوات المولَّدة بالحاسوب إذا ذكرت ذلك عند الرفع. ولا يقبلها Audible (ACX). وللمتاجر الأخرى قواعدها، فراجعها قبل الرفع.`
+- **hi** हिन्दी *(UNSIGNED)*: `Spotify, Google Play और Kobo कंप्यूटर से बनी आवाज़ों वाली ऑडियोबुक लेते हैं, अगर आप अपलोड करते समय यह बताएँ। Audible (ACX) इन्हें नहीं लेता। दूसरी दुकानों के अपने नियम हैं, इसलिए अपलोड से पहले देख लें।`
+- **mr** मराठी *(UNSIGNED)*: `Spotify, Google Play आणि Kobo संगणकाने तयार केलेल्या आवाजांची ऑडिओबुक घेतात, जर तुम्ही अपलोड करताना तसे सांगितले तर. Audible (ACX) ती घेत नाही. इतर दुकानांचे स्वतःचे नियम आहेत, म्हणून अपलोड करण्यापूर्वी तपासा.`
+- **ja** 日本語 *(UNSIGNED)*: `SpotifyとGoogle PlayとKoboは、アップロード時に申告すれば、コンピューターで作った声のオーディオブックを受け付けます。Audible（ACX）は受け付けません。ほかのストアには独自の規則があるので、アップロード前に確認してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `如果在上传时注明，Spotify、Google Play 和 Kobo 接受使用计算机生成声音的有声书。Audible（ACX）不接受。其他商店有各自的规定，上传前请先查看。`
+
+### `ab.told`
+
+- **en** (source, Claude's): The credits and every file say that the voices are computer-made. This cannot be turned off: the voices’ licence requires it.
+- **es** Español *(UNSIGNED)*: `Los créditos y cada archivo dicen que las voces están generadas por ordenador. No se puede desactivar: lo exige la licencia de las voces.`
+- **fr** Français *(UNSIGNED)*: `Le générique et chaque fichier disent que les voix sont générées par ordinateur. Cela ne peut pas être désactivé : la licence des voix l’exige.`
+- **de** Deutsch *(UNSIGNED)*: `Vorspann, Abspann und jede Datei sagen, dass die Stimmen computererzeugt sind. Das lässt sich nicht abschalten: Die Lizenz der Stimmen verlangt es.`
+- **it** Italiano *(UNSIGNED)*: `I titoli e ogni file dicono che le voci sono generate dal computer. Non si può disattivare: lo richiede la licenza delle voci.`
+- **pt** Português *(UNSIGNED)*: `Os créditos e cada ficheiro dizem que as vozes são geradas por computador. Não pode ser desligado: a licença das vozes exige-o.`
+- **nl** Nederlands *(UNSIGNED)*: `De aftiteling en elk bestand zeggen dat de stemmen door een computer zijn gemaakt. Dat kan niet uit: de licentie van de stemmen eist het.`
+- **pl** Polski *(UNSIGNED)*: `Zapowiedź, zakończenie i każdy plik mówią, że głosy są generowane komputerowo. Nie da się tego wyłączyć: wymaga tego licencja głosów.`
+- **ru** Русский *(UNSIGNED)*: `Во вступлении, в заключении и в каждом файле сказано, что голоса созданы компьютером. Отключить это нельзя: этого требует лицензия голосов.`
+- **tr** Türkçe *(UNSIGNED)*: `Açılış ve kapanış sözleri ile her dosya, seslerin bilgisayar yapımı olduğunu söyler. Bu kapatılamaz: seslerin lisansı bunu şart koşar.`
+- **ar** العربية *(UNSIGNED)*: `تذكر المقدمة والخاتمة وكل ملف أن الأصوات مولَّدة بالحاسوب. لا يمكن إيقاف ذلك: فرخصة الأصوات تشترطه.`
+- **hi** हिन्दी *(UNSIGNED)*: `शुरुआती और अंतिम घोषणा और हर फ़ाइल बताती है कि आवाज़ें कंप्यूटर से बनी हैं। इसे बंद नहीं किया जा सकता: आवाज़ों का लाइसेंस यही माँगता है।`
+- **mr** मराठी *(UNSIGNED)*: `सुरुवातीची व शेवटची घोषणा आणि प्रत्येक फाइल सांगते की आवाज संगणकाने तयार केले आहेत. हे बंद करता येत नाही: आवाजांच्या परवान्यात तशी अट आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `クレジットとすべてのファイルに、声がコンピューターで作られたものだと示されます。声のライセンスで求められているため、オフにはできません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `片头片尾和每个文件都会说明声音由计算机生成。此项无法关闭：声音的许可证有此要求。`
+
+### `ab.rules`
+
+- **en** (source, Claude's): What the voices may not be used for
+- **es** Español *(UNSIGNED)*: `Para qué no se pueden usar las voces`
+- **fr** Français *(UNSIGNED)*: `Ce à quoi les voix ne doivent pas servir`
+- **de** Deutsch *(UNSIGNED)*: `Wofür die Stimmen nicht verwendet werden dürfen`
+- **it** Italiano *(UNSIGNED)*: `Per che cosa non si possono usare le voci`
+- **pt** Português *(UNSIGNED)*: `Para que não podem ser usadas as vozes`
+- **nl** Nederlands *(UNSIGNED)*: `Waarvoor de stemmen niet gebruikt mogen worden`
+- **pl** Polski *(UNSIGNED)*: `Do czego nie wolno używać głosów`
+- **ru** Русский *(UNSIGNED)*: `Для чего нельзя использовать голоса`
+- **tr** Türkçe *(UNSIGNED)*: `Sesler ne için kullanılamaz`
+- **ar** العربية *(UNSIGNED)*: `ما لا يجوز استخدام الأصوات فيه`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ों का उपयोग किसलिए नहीं किया जा सकता`
+- **mr** मराठी *(UNSIGNED)*: `आवाज कशासाठी वापरता येत नाहीत`
+- **ja** 日本語 *(UNSIGNED)*: `声を使ってはいけない目的`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `声音不得用于哪些用途`
+
+### `ab.rulesSub`
+
+- **en** (source, Claude's): By making an audiobook you agree to these rules from the voices’ licence.
+- **es** Español *(UNSIGNED)*: `Al crear un audiolibro aceptas estas normas de la licencia de las voces.`
+- **fr** Français *(UNSIGNED)*: `En créant un livre audio, vous acceptez ces règles de la licence des voix.`
+- **de** Deutsch *(UNSIGNED)*: `Wenn Sie ein Hörbuch erstellen, stimmen Sie diesen Regeln aus der Lizenz der Stimmen zu.`
+- **it** Italiano *(UNSIGNED)*: `Creando un audiolibro accetti queste regole della licenza delle voci.`
+- **pt** Português *(UNSIGNED)*: `Ao criar um audiolivro, aceita estas regras da licença das vozes.`
+- **nl** Nederlands *(UNSIGNED)*: `Door een luisterboek te maken ga je akkoord met deze regels uit de licentie van de stemmen.`
+- **pl** Polski *(UNSIGNED)*: `Tworząc audiobook, zgadzasz się na te zasady z licencji głosów.`
+- **ru** Русский *(UNSIGNED)*: `Создавая аудиокнигу, вы соглашаетесь с этими правилами из лицензии голосов.`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitap oluşturarak seslerin lisansındaki bu kuralları kabul edersiniz.`
+- **ar** العربية *(UNSIGNED)*: `بإنشاء كتاب صوتي توافق على هذه القواعد من رخصة الأصوات.`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक बनाकर आप आवाज़ों के लाइसेंस के इन नियमों से सहमत होते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक तयार करून तुम्ही आवाजांच्या परवान्यातील हे नियम मान्य करता.`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブックを作ると、声のライセンスにある次の規則に同意したことになります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `制作有声书即表示你同意声音许可证中的这些规则。`
+
+### `ab.licence`
+
+- **en** (source, Claude's): Full licence
+- **es** Español *(UNSIGNED)*: `Licencia completa`
+- **fr** Français *(UNSIGNED)*: `Licence complète`
+- **de** Deutsch *(UNSIGNED)*: `Vollständige Lizenz`
+- **it** Italiano *(UNSIGNED)*: `Licenza completa`
+- **pt** Português *(UNSIGNED)*: `Licença completa`
+- **nl** Nederlands *(UNSIGNED)*: `Volledige licentie`
+- **pl** Polski *(UNSIGNED)*: `Pełna licencja`
+- **ru** Русский *(UNSIGNED)*: `Полная лицензия`
+- **tr** Türkçe *(UNSIGNED)*: `Lisansın tamamı`
+- **ar** العربية *(UNSIGNED)*: `الرخصة الكاملة`
+- **hi** हिन्दी *(UNSIGNED)*: `पूरा लाइसेंस`
+- **mr** मराठी *(UNSIGNED)*: `संपूर्ण परवाना`
+- **ja** 日本語 *(UNSIGNED)*: `ライセンス全文`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `完整许可证`
+
+### `ab.notice`
+
+- **en** (source, Claude's): Who made the voices
+- **es** Español *(UNSIGNED)*: `Quién hizo las voces`
+- **fr** Français *(UNSIGNED)*: `Qui a fait les voix`
+- **de** Deutsch *(UNSIGNED)*: `Von wem die Stimmen sind`
+- **it** Italiano *(UNSIGNED)*: `Chi ha creato le voci`
+- **pt** Português *(UNSIGNED)*: `Quem fez as vozes`
+- **nl** Nederlands *(UNSIGNED)*: `Wie de stemmen maakte`
+- **pl** Polski *(UNSIGNED)*: `Kto stworzył głosy`
+- **ru** Русский *(UNSIGNED)*: `Кто создал голоса`
+- **tr** Türkçe *(UNSIGNED)*: `Sesleri kim yaptı`
+- **ar** العربية *(UNSIGNED)*: `من صنع الأصوات`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें किसने बनाईं`
+- **mr** मराठी *(UNSIGNED)*: `आवाज कोणी तयार केले`
+- **ja** 日本語 *(UNSIGNED)*: `声の制作者`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `声音的制作者`
+
+### `ab.forget`
+
+- **en** (source, Claude's): Remove this audiobook from the device
+- **es** Español *(UNSIGNED)*: `Quitar este audiolibro del dispositivo`
+- **fr** Français *(UNSIGNED)*: `Retirer ce livre audio de l’appareil`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Hörbuch vom Gerät entfernen`
+- **it** Italiano *(UNSIGNED)*: `Rimuovi questo audiolibro dal dispositivo`
+- **pt** Português *(UNSIGNED)*: `Remover este audiolivro do dispositivo`
+- **nl** Nederlands *(UNSIGNED)*: `Dit luisterboek van het apparaat verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń ten audiobook z urządzenia`
+- **ru** Русский *(UNSIGNED)*: `Удалить эту аудиокнигу с устройства`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sesli kitabı cihazdan kaldır`
+- **ar** العربية *(UNSIGNED)*: `إزالة هذا الكتاب الصوتي من الجهاز`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ऑडियोबुक डिवाइस से हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `हे ऑडिओबुक डिव्हाइसवरून काढा`
+- **ja** 日本語 *(UNSIGNED)*: `このオーディオブックを端末から削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从设备上移除这本有声书`
+
+### `ab.forgetT`
+
+- **en** (source, Claude's): Remove this audiobook?
+- **es** Español *(UNSIGNED)*: `¿Quitar este audiolibro?`
+- **fr** Français *(UNSIGNED)*: `Retirer ce livre audio ?`
+- **de** Deutsch *(UNSIGNED)*: `Dieses Hörbuch entfernen?`
+- **it** Italiano *(UNSIGNED)*: `Rimuovere questo audiolibro?`
+- **pt** Português *(UNSIGNED)*: `Remover este audiolivro?`
+- **nl** Nederlands *(UNSIGNED)*: `Dit luisterboek verwijderen?`
+- **pl** Polski *(UNSIGNED)*: `Usunąć ten audiobook?`
+- **ru** Русский *(UNSIGNED)*: `Удалить эту аудиокнигу?`
+- **tr** Türkçe *(UNSIGNED)*: `Bu sesli kitap kaldırılsın mı?`
+- **ar** العربية *(UNSIGNED)*: `هل تريد إزالة هذا الكتاب الصوتي؟`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ऑडियोबुक हटाएँ?`
+- **mr** मराठी *(UNSIGNED)*: `हे ऑडिओबुक काढायचे?`
+- **ja** 日本語 *(UNSIGNED)*: `このオーディオブックを削除しますか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `移除这本有声书？`
+
+### `ab.forgetB`
+
+- **en** (source, Claude's): The recordings and the finished files leave this device. Your book, your choice of voices and any file you downloaded stay.
+- **es** Español *(UNSIGNED)*: `Las grabaciones y los archivos terminados se borran de este dispositivo. Tu libro, las voces que elegiste y los archivos que hayas descargado se quedan.`
+- **fr** Français *(UNSIGNED)*: `Les enregistrements et les fichiers terminés quittent cet appareil. Votre livre, votre choix de voix et les fichiers que vous avez téléchargés restent.`
+- **de** Deutsch *(UNSIGNED)*: `Die Aufnahmen und die fertigen Dateien werden von diesem Gerät gelöscht. Ihr Buch, Ihre Stimmenwahl und heruntergeladene Dateien bleiben.`
+- **it** Italiano *(UNSIGNED)*: `Le registrazioni e i file finiti vengono tolti da questo dispositivo. Il tuo libro, le voci che hai scelto e i file che hai scaricato restano.`
+- **pt** Português *(UNSIGNED)*: `As gravações e os ficheiros prontos saem deste dispositivo. O seu livro, as vozes que escolheu e os ficheiros que transferiu ficam.`
+- **nl** Nederlands *(UNSIGNED)*: `De opnamen en de afgewerkte bestanden gaan van dit apparaat af. Je boek, je keuze van stemmen en bestanden die je hebt gedownload blijven.`
+- **pl** Polski *(UNSIGNED)*: `Nagrania i gotowe pliki znikną z tego urządzenia. Książka, wybór głosów i pobrane pliki zostaną.`
+- **ru** Русский *(UNSIGNED)*: `Записи и готовые файлы будут удалены с этого устройства. Ваша книга, выбор голосов и скачанные файлы останутся.`
+- **tr** Türkçe *(UNSIGNED)*: `Kayıtlar ve tamamlanan dosyalar bu cihazdan silinir. Kitabınız, ses seçimleriniz ve indirdiğiniz dosyalar kalır.`
+- **ar** العربية *(UNSIGNED)*: `تُحذف التسجيلات والملفات المكتملة من هذا الجهاز. ويبقى كتابك واختيارك للأصوات وأي ملف نزّلته.`
+- **hi** हिन्दी *(UNSIGNED)*: `रिकॉर्डिंग और तैयार फ़ाइलें इस डिवाइस से हट जाएँगी। आपकी किताब, चुनी हुई आवाज़ें और डाउनलोड की हुई फ़ाइलें रहेंगी।`
+- **mr** मराठी *(UNSIGNED)*: `रेकॉर्डिंग आणि तयार फाइल्स या डिव्हाइसवरून काढल्या जातील. तुमचे पुस्तक, निवडलेले आवाज आणि डाउनलोड केलेल्या फाइल्स राहतील.`
+- **ja** 日本語 *(UNSIGNED)*: `録音と完成したファイルがこの端末から消えます。本、選んだ声、ダウンロード済みのファイルは残ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `录音和已完成的文件会从这台设备上删除。你的书、所选的声音和已下载的文件都会保留。`
+
+### `ab.forgetYes`
+
+- **en** (source, Claude's): Remove
+- **es** Español *(UNSIGNED)*: `Quitar`
+- **fr** Français *(UNSIGNED)*: `Retirer`
+- **de** Deutsch *(UNSIGNED)*: `Entfernen`
+- **it** Italiano *(UNSIGNED)*: `Rimuovi`
+- **pt** Português *(UNSIGNED)*: `Remover`
+- **nl** Nederlands *(UNSIGNED)*: `Verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń`
+- **ru** Русский *(UNSIGNED)*: `Удалить`
+- **tr** Türkçe *(UNSIGNED)*: `Kaldır`
+- **ar** العربية *(UNSIGNED)*: `إزالة`
+- **hi** हिन्दी *(UNSIGNED)*: `हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `काढा`
+- **ja** 日本語 *(UNSIGNED)*: `削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `移除`
+
+### `ab.keep`
+
+- **en** (source, Claude's): Keep it
+- **es** Español *(UNSIGNED)*: `Conservarlo`
+- **fr** Français *(UNSIGNED)*: `Le garder`
+- **de** Deutsch *(UNSIGNED)*: `Behalten`
+- **it** Italiano *(UNSIGNED)*: `Tienilo`
+- **pt** Português *(UNSIGNED)*: `Manter`
+- **nl** Nederlands *(UNSIGNED)*: `Houden`
+- **pl** Polski *(UNSIGNED)*: `Zachowaj`
+- **ru** Русский *(UNSIGNED)*: `Оставить`
+- **tr** Türkçe *(UNSIGNED)*: `Kalsın`
+- **ar** العربية *(UNSIGNED)*: `الاحتفاظ به`
+- **hi** हिन्दी *(UNSIGNED)*: `रहने दें`
+- **mr** मराठी *(UNSIGNED)*: `राहू द्या`
+- **ja** 日本語 *(UNSIGNED)*: `残す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保留`
+
+### `ab.m`
+
+- **en** (source, Claude's): {m} min
+- **es** Español *(UNSIGNED)*: `{m} min`
+- **fr** Français *(UNSIGNED)*: `{m} min`
+- **de** Deutsch *(UNSIGNED)*: `{m} Min.`
+- **it** Italiano *(UNSIGNED)*: `{m} min`
+- **pt** Português *(UNSIGNED)*: `{m} min`
+- **nl** Nederlands *(UNSIGNED)*: `{m} min`
+- **pl** Polski *(UNSIGNED)*: `{m} min`
+- **ru** Русский *(UNSIGNED)*: `{m} мин`
+- **tr** Türkçe *(UNSIGNED)*: `{m} dk`
+- **ar** العربية *(UNSIGNED)*: `{m} د`
+- **hi** हिन्दी *(UNSIGNED)*: `{m} मिनट`
+- **mr** मराठी *(UNSIGNED)*: `{m} मिनिटे`
+- **ja** 日本語 *(UNSIGNED)*: `{m}分`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{m} 分钟`
+
+### `ab.hm`
+
+- **en** (source, Claude's): {h} h {m} min
+- **es** Español *(UNSIGNED)*: `{h} h {m} min`
+- **fr** Français *(UNSIGNED)*: `{h} h {m} min`
+- **de** Deutsch *(UNSIGNED)*: `{h} Std. {m} Min.`
+- **it** Italiano *(UNSIGNED)*: `{h} h {m} min`
+- **pt** Português *(UNSIGNED)*: `{h} h {m} min`
+- **nl** Nederlands *(UNSIGNED)*: `{h} u {m} min`
+- **pl** Polski *(UNSIGNED)*: `{h} godz. {m} min`
+- **ru** Русский *(UNSIGNED)*: `{h} ч {m} мин`
+- **tr** Türkçe *(UNSIGNED)*: `{h} sa {m} dk`
+- **ar** العربية *(UNSIGNED)*: `{h} س {m} د`
+- **hi** हिन्दी *(UNSIGNED)*: `{h} घं {m} मिनट`
+- **mr** मराठी *(UNSIGNED)*: `{h} तास {m} मिनिटे`
+- **ja** 日本語 *(UNSIGNED)*: `{h}時間{m}分`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{h} 小时 {m} 分钟`
+
+### `ab.eRoom`
+
+- **en** (source, Claude's): This device has no room left for the recordings. Free some space, then press Carry on.
+- **es** Español *(UNSIGNED)*: `No queda espacio en este dispositivo para las grabaciones. Libera espacio y pulsa Continuar.`
+- **fr** Français *(UNSIGNED)*: `Il n’y a plus de place sur cet appareil pour les enregistrements. Libérez de l’espace, puis appuyez sur Continuer.`
+- **de** Deutsch *(UNSIGNED)*: `Auf diesem Gerät ist kein Platz mehr für die Aufnahmen. Schaffen Sie etwas Platz und drücken Sie dann Weitermachen.`
+- **it** Italiano *(UNSIGNED)*: `Su questo dispositivo non c’è più spazio per le registrazioni. Libera spazio, poi premi Continua.`
+- **pt** Português *(UNSIGNED)*: `Este dispositivo já não tem espaço para as gravações. Liberte espaço e prima Continuar.`
+- **nl** Nederlands *(UNSIGNED)*: `Er is op dit apparaat geen ruimte meer voor de opnamen. Maak ruimte vrij en druk dan op Doorgaan.`
+- **pl** Polski *(UNSIGNED)*: `Na tym urządzeniu nie ma już miejsca na nagrania. Zwolnij trochę miejsca i naciśnij Kontynuuj.`
+- **ru** Русский *(UNSIGNED)*: `На этом устройстве не осталось места для записей. Освободите место и нажмите «Продолжить».`
+- **tr** Türkçe *(UNSIGNED)*: `Bu cihazda kayıtlar için yer kalmadı. Biraz yer açın, sonra Devam et’e basın.`
+- **ar** العربية *(UNSIGNED)*: `لم يبقَ على هذا الجهاز مكان للتسجيلات. أفرغ بعض المساحة ثم اضغط «متابعة».`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस पर रिकॉर्डिंग के लिए जगह नहीं बची। कुछ जगह खाली करें, फिर “जारी रखें” दबाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसवर रेकॉर्डिंगसाठी जागा उरलेली नाही. थोडी जागा मोकळी करा, मग “पुढे सुरू ठेवा” दाबा.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末には録音を保存する空きがありません。空きを増やしてから「続ける」を押してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这台设备没有空间存放录音了。请腾出一些空间，然后按“继续”。`
+
+### `ab.eFetch`
+
+- **en** (source, Claude's): The voices could not be downloaded. Check your connection, then press Carry on.
+- **es** Español *(UNSIGNED)*: `No se han podido descargar las voces. Comprueba la conexión y pulsa Continuar.`
+- **fr** Français *(UNSIGNED)*: `Les voix n’ont pas pu être téléchargées. Vérifiez votre connexion, puis appuyez sur Continuer.`
+- **de** Deutsch *(UNSIGNED)*: `Die Stimmen konnten nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und drücken Sie dann Weitermachen.`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile scaricare le voci. Controlla la connessione, poi premi Continua.`
+- **pt** Português *(UNSIGNED)*: `Não foi possível transferir as vozes. Verifique a ligação e prima Continuar.`
+- **nl** Nederlands *(UNSIGNED)*: `De stemmen konden niet worden gedownload. Controleer je verbinding en druk dan op Doorgaan.`
+- **pl** Polski *(UNSIGNED)*: `Nie udało się pobrać głosów. Sprawdź połączenie i naciśnij Kontynuuj.`
+- **ru** Русский *(UNSIGNED)*: `Не удалось скачать голоса. Проверьте соединение и нажмите «Продолжить».`
+- **tr** Türkçe *(UNSIGNED)*: `Sesler indirilemedi. Bağlantınızı kontrol edin, sonra Devam et’e basın.`
+- **ar** العربية *(UNSIGNED)*: `تعذّر تنزيل الأصوات. تحقق من اتصالك ثم اضغط «متابعة».`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें डाउनलोड नहीं हो सकीं। अपना कनेक्शन जाँचें, फिर “जारी रखें” दबाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `आवाज डाउनलोड होऊ शकले नाहीत. तुमचे कनेक्शन तपासा, मग “पुढे सुरू ठेवा” दाबा.`
+- **ja** 日本語 *(UNSIGNED)*: `声をダウンロードできませんでした。接続を確認してから「続ける」を押してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法下载声音。请检查网络连接，然后按“继续”。`
+
+### `ab.eMemory`
+
+- **en** (source, Claude's): This device ran out of memory. Close other tabs and programs, then press Carry on.
+- **es** Español *(UNSIGNED)*: `Este dispositivo se ha quedado sin memoria. Cierra otras pestañas y programas y pulsa Continuar.`
+- **fr** Français *(UNSIGNED)*: `Cet appareil n’a plus assez de mémoire. Fermez d’autres onglets et programmes, puis appuyez sur Continuer.`
+- **de** Deutsch *(UNSIGNED)*: `Der Arbeitsspeicher dieses Geräts ist voll. Schließen Sie andere Tabs und Programme und drücken Sie dann Weitermachen.`
+- **it** Italiano *(UNSIGNED)*: `Questo dispositivo ha finito la memoria. Chiudi altre schede e programmi, poi premi Continua.`
+- **pt** Português *(UNSIGNED)*: `Este dispositivo ficou sem memória. Feche outros separadores e programas e prima Continuar.`
+- **nl** Nederlands *(UNSIGNED)*: `Het geheugen van dit apparaat is vol. Sluit andere tabbladen en programma’s en druk dan op Doorgaan.`
+- **pl** Polski *(UNSIGNED)*: `Na tym urządzeniu zabrakło pamięci. Zamknij inne karty i programy i naciśnij Kontynuuj.`
+- **ru** Русский *(UNSIGNED)*: `На этом устройстве закончилась память. Закройте другие вкладки и программы и нажмите «Продолжить».`
+- **tr** Türkçe *(UNSIGNED)*: `Bu cihazın belleği doldu. Diğer sekmeleri ve programları kapatın, sonra Devam et’e basın.`
+- **ar** العربية *(UNSIGNED)*: `نفدت ذاكرة هذا الجهاز. أغلق علامات التبويب والبرامج الأخرى ثم اضغط «متابعة».`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस की मेमोरी भर गई। दूसरे टैब और प्रोग्राम बंद करें, फिर “जारी रखें” दबाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसची मेमरी संपली. इतर टॅब आणि प्रोग्राम बंद करा, मग “पुढे सुरू ठेवा” दाबा.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末のメモリが足りなくなりました。ほかのタブやプログラムを閉じてから「続ける」を押してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这台设备的内存不足。请关闭其他标签页和程序，然后按“继续”。`
+
+### `ab.eOther`
+
+- **en** (source, Claude's): It stopped because of an error ({why}). What is recorded is kept; press Carry on to try again.
+- **es** Español *(UNSIGNED)*: `Se ha parado por un error ({why}). Lo grabado se conserva; pulsa Continuar para intentarlo de nuevo.`
+- **fr** Français *(UNSIGNED)*: `Le travail s’est arrêté à cause d’une erreur ({why}). Ce qui est enregistré est gardé ; appuyez sur Continuer pour réessayer.`
+- **de** Deutsch *(UNSIGNED)*: `Wegen eines Fehlers angehalten ({why}). Das Aufgenommene bleibt erhalten; drücken Sie Weitermachen, um es noch einmal zu versuchen.`
+- **it** Italiano *(UNSIGNED)*: `Si è fermato per un errore ({why}). Ciò che è registrato è conservato; premi Continua per riprovare.`
+- **pt** Português *(UNSIGNED)*: `Parou por causa de um erro ({why}). O que está gravado mantém-se; prima Continuar para tentar de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Het is gestopt door een fout ({why}). Wat is opgenomen, blijft bewaard; druk op Doorgaan om het opnieuw te proberen.`
+- **pl** Polski *(UNSIGNED)*: `Praca zatrzymała się z powodu błędu ({why}). Nagrania są zachowane; naciśnij Kontynuuj, aby spróbować ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Работа остановилась из-за ошибки ({why}). Записанное сохранено; нажмите «Продолжить», чтобы попробовать снова.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir hata yüzünden durdu ({why}). Kaydedilenler duruyor; yeniden denemek için Devam et’e basın.`
+- **ar** العربية *(UNSIGNED)*: `توقف العمل بسبب خطأ ({why}). ما سُجِّل محفوظ؛ اضغط «متابعة» للمحاولة مجددًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `एक त्रुटि के कारण काम रुक गया ({why})। जो रिकॉर्ड हुआ है वह सुरक्षित है; फिर कोशिश करने के लिए “जारी रखें” दबाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `एका त्रुटीमुळे काम थांबले ({why}). रेकॉर्ड झालेले जपून ठेवले आहे; पुन्हा प्रयत्न करण्यासाठी “पुढे सुरू ठेवा” दाबा.`
+- **ja** 日本語 *(UNSIGNED)*: `エラーで停止しました（{why}）。録音済みの分は残っています。「続ける」を押すともう一度試します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `因出错而停止（{why}）。已录制的内容仍然保留；按“继续”重试。`
+
+### `ab.rmMeasured`
+
+- **en** (source, Claude's): Beuk measured every file after it was finished.
+- **es** Español *(UNSIGNED)*: `Beuk midió cada archivo después de terminarlo.`
+- **fr** Français *(UNSIGNED)*: `Beuk a mesuré chaque fichier une fois terminé.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk hat jede Datei gemessen, nachdem sie fertig war.`
+- **it** Italiano *(UNSIGNED)*: `Beuk ha misurato ogni file dopo averlo finito.`
+- **pt** Português *(UNSIGNED)*: `O Beuk mediu cada ficheiro depois de pronto.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk heeft elk bestand gemeten nadat het klaar was.`
+- **pl** Polski *(UNSIGNED)*: `Beuk zmierzył każdy plik po jego ukończeniu.`
+- **ru** Русский *(UNSIGNED)*: `Beuk измерил каждый файл после завершения.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk her dosyayı tamamlandıktan sonra ölçtü.`
+- **ar** العربية *(UNSIGNED)*: `قاس Beuk كل ملف بعد اكتماله.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk ने हर फ़ाइल को पूरा होने के बाद मापा।`
+- **mr** मराठी *(UNSIGNED)*: `Beuk ने प्रत्येक फाइल पूर्ण झाल्यावर मोजली.`
+- **ja** 日本語 *(UNSIGNED)*: `Beukは完成したすべてのファイルを計測しました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `每个文件完成后，Beuk 都做了测量。`
+
+### `ab.rmAsk`
+
+- **en** (source, Claude's): The usual limits: loudness {lo} to {hi} dB, peak at most {peak} dB, quiet parts at most {floor} dB, no file over {min} minutes, MP3 at 192 kbps, 44.1 kHz, mono.
+- **es** Español *(UNSIGNED)*: `Los límites habituales: volumen de {lo} a {hi} dB, pico de {peak} dB como máximo, partes silenciosas de {floor} dB como máximo, ningún archivo de más de {min} minutos, MP3 a 192 kbps, 44,1 kHz, mono.`
+- **fr** Français *(UNSIGNED)*: `Les limites habituelles : volume de {lo} à {hi} dB, crête de {peak} dB au plus, passages calmes de {floor} dB au plus, aucun fichier de plus de {min} minutes, MP3 à 192 kbit/s, 44,1 kHz, mono.`
+- **de** Deutsch *(UNSIGNED)*: `Die üblichen Grenzen: Lautstärke {lo} bis {hi} dB, Spitze höchstens {peak} dB, leise Stellen höchstens {floor} dB, keine Datei über {min} Minuten, MP3 mit 192 kbit/s, 44,1 kHz, mono.`
+- **it** Italiano *(UNSIGNED)*: `I limiti abituali: volume da {lo} a {hi} dB, picco al massimo {peak} dB, parti silenziose al massimo {floor} dB, nessun file oltre {min} minuti, MP3 a 192 kbps, 44,1 kHz, mono.`
+- **pt** Português *(UNSIGNED)*: `Os limites habituais: volume de {lo} a {hi} dB, pico no máximo {peak} dB, partes silenciosas no máximo {floor} dB, nenhum ficheiro com mais de {min} minutos, MP3 a 192 kbps, 44,1 kHz, mono.`
+- **nl** Nederlands *(UNSIGNED)*: `De gebruikelijke grenzen: volume {lo} tot {hi} dB, piek hoogstens {peak} dB, stille stukken hoogstens {floor} dB, geen bestand langer dan {min} minuten, MP3 op 192 kbps, 44,1 kHz, mono.`
+- **pl** Polski *(UNSIGNED)*: `Zwykłe granice: głośność od {lo} do {hi} dB, szczyt najwyżej {peak} dB, ciche fragmenty najwyżej {floor} dB, żaden plik dłuższy niż {min} minut, MP3 192 kb/s, 44,1 kHz, mono.`
+- **ru** Русский *(UNSIGNED)*: `Обычные пределы: громкость от {lo} до {hi} дБ, пик не выше {peak} дБ, тихие места не выше {floor} дБ, ни один файл не длиннее {min} минут, MP3 192 кбит/с, 44,1 кГц, моно.`
+- **tr** Türkçe *(UNSIGNED)*: `Olağan sınırlar: ses düzeyi {lo} ile {hi} dB arası, tepe en çok {peak} dB, sessiz bölümler en çok {floor} dB, hiçbir dosya {min} dakikadan uzun değil, MP3 192 kbps, 44,1 kHz, mono.`
+- **ar** العربية *(UNSIGNED)*: `الحدود المعتادة: مستوى الصوت من {lo} إلى {hi} dB، والذروة {peak} dB على الأكثر، والأجزاء الهادئة {floor} dB على الأكثر، ولا ملف أطول من {min} دقيقة، وصيغة MP3 بمعدل 192 kbps و44.1 kHz أحادي القناة.`
+- **hi** हिन्दी *(UNSIGNED)*: `सामान्य सीमाएँ: आवाज़ का स्तर {lo} से {hi} dB, शिखर अधिकतम {peak} dB, शांत हिस्से अधिकतम {floor} dB, कोई फ़ाइल {min} मिनट से लंबी नहीं, MP3 192 kbps, 44.1 kHz, मोनो।`
+- **mr** मराठी *(UNSIGNED)*: `नेहमीच्या मर्यादा: आवाजाची पातळी {lo} ते {hi} dB, शिखर जास्तीत जास्त {peak} dB, शांत भाग जास्तीत जास्त {floor} dB, कोणतीही फाइल {min} मिनिटांपेक्षा लांब नाही, MP3 192 kbps, 44.1 kHz, मोनो.`
+- **ja** 日本語 *(UNSIGNED)*: `一般的な範囲：音量 {lo}〜{hi} dB、ピーク {peak} dB以下、静かな部分 {floor} dB以下、1ファイル{min}分以内、MP3 192 kbps、44.1 kHz、モノラル。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `常见限制：响度 {lo} 至 {hi} dB，峰值不超过 {peak} dB，安静部分不超过 {floor} dB，单个文件不超过 {min} 分钟，MP3 192 kbps、44.1 kHz、单声道。`
+
+### `ab.bar.no-book`
+
+- **en** (source, Claude's): Part of the book has not arrived on this device yet. Open this again in a moment.
+- **es** Español *(UNSIGNED)*: `Parte del libro aún no ha llegado a este dispositivo. Vuelve a abrir esto en un momento.`
+- **fr** Français *(UNSIGNED)*: `Une partie du livre n’est pas encore arrivée sur cet appareil. Rouvrez ceci dans un instant.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Teil des Buches ist noch nicht auf diesem Gerät angekommen. Öffnen Sie dies gleich noch einmal.`
+- **it** Italiano *(UNSIGNED)*: `Una parte del libro non è ancora arrivata su questo dispositivo. Riapri tra un momento.`
+- **pt** Português *(UNSIGNED)*: `Parte do livro ainda não chegou a este dispositivo. Abra isto de novo daqui a pouco.`
+- **nl** Nederlands *(UNSIGNED)*: `Een deel van het boek is nog niet op dit apparaat aangekomen. Open dit zo meteen opnieuw.`
+- **pl** Polski *(UNSIGNED)*: `Część książki nie dotarła jeszcze na to urządzenie. Otwórz to ponownie za chwilę.`
+- **ru** Русский *(UNSIGNED)*: `Часть книги ещё не дошла до этого устройства. Откройте это снова через минуту.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabın bir bölümü henüz bu cihaza ulaşmadı. Birazdan yeniden açın.`
+- **ar** العربية *(UNSIGNED)*: `لم يصل جزء من الكتاب إلى هذا الجهاز بعد. افتح هذا مجددًا بعد قليل.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब का कुछ हिस्सा अभी इस डिवाइस पर नहीं पहुँचा है। थोड़ी देर में इसे फिर खोलें।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकाचा काही भाग अजून या डिव्हाइसवर आलेला नाही. थोड्या वेळाने हे पुन्हा उघडा.`
+- **ja** 日本語 *(UNSIGNED)*: `本の一部がまだこの端末に届いていません。少し待ってからもう一度開いてください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `书的一部分还没有到达这台设备。请稍后再打开。`
+
+### `ab.bar.language`
+
+- **en** (source, Claude's): Audiobooks can be made from books in English only, for now.
+- **es** Español *(UNSIGNED)*: `Por ahora solo se pueden crear audiolibros de libros en inglés.`
+- **fr** Français *(UNSIGNED)*: `Pour l’instant, seuls les livres en anglais peuvent devenir des livres audio.`
+- **de** Deutsch *(UNSIGNED)*: `Hörbücher gibt es vorerst nur für Bücher auf Englisch.`
+- **it** Italiano *(UNSIGNED)*: `Per ora si possono creare audiolibri solo da libri in inglese.`
+- **pt** Português *(UNSIGNED)*: `Por agora, só é possível criar audiolivros de livros em inglês.`
+- **nl** Nederlands *(UNSIGNED)*: `Voorlopig kunnen alleen van Engelstalige boeken luisterboeken worden gemaakt.`
+- **pl** Polski *(UNSIGNED)*: `Na razie audiobooki można tworzyć tylko z książek po angielsku.`
+- **ru** Русский *(UNSIGNED)*: `Пока аудиокниги можно создавать только из книг на английском языке.`
+- **tr** Türkçe *(UNSIGNED)*: `Şimdilik yalnızca İngilizce kitaplardan sesli kitap yapılabilir.`
+- **ar** العربية *(UNSIGNED)*: `في الوقت الحالي لا يمكن إنشاء كتب صوتية إلا من كتب بالإنجليزية.`
+- **hi** हिन्दी *(UNSIGNED)*: `अभी सिर्फ़ अंग्रेज़ी किताबों की ऑडियोबुक बन सकती है।`
+- **mr** मराठी *(UNSIGNED)*: `सध्या फक्त इंग्रजी पुस्तकांचीच ऑडिओबुक तयार करता येतात.`
+- **ja** 日本語 *(UNSIGNED)*: `今のところ、オーディオブックにできるのは英語の本だけです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `目前只能用英文书制作有声书。`
+
+### `ab.bar.title`
+
+- **en** (source, Claude's): Give the book a title first. The audiobook’s opening credits say it.
+- **es** Español *(UNSIGNED)*: `Ponle antes un título al libro. Se dice en los créditos iniciales del audiolibro.`
+- **fr** Français *(UNSIGNED)*: `Donnez d’abord un titre au livre. Le générique de début le dit.`
+- **de** Deutsch *(UNSIGNED)*: `Geben Sie dem Buch zuerst einen Titel. Er wird im Vorspann genannt.`
+- **it** Italiano *(UNSIGNED)*: `Dai prima un titolo al libro. Viene detto nei titoli di testa dell’audiolibro.`
+- **pt** Português *(UNSIGNED)*: `Dê primeiro um título ao livro. É dito nos créditos de abertura do audiolivro.`
+- **nl** Nederlands *(UNSIGNED)*: `Geef het boek eerst een titel. Die wordt aan het begin van het luisterboek genoemd.`
+- **pl** Polski *(UNSIGNED)*: `Najpierw nadaj książce tytuł. Pada on w zapowiedzi audiobooka.`
+- **ru** Русский *(UNSIGNED)*: `Сначала дайте книге название. Оно звучит во вступлении аудиокниги.`
+- **tr** Türkçe *(UNSIGNED)*: `Önce kitaba bir ad verin. Sesli kitabın açılışında söylenir.`
+- **ar** العربية *(UNSIGNED)*: `أعطِ الكتاب عنوانًا أولًا. فهو يُقال في مقدمة الكتاب الصوتي.`
+- **hi** हिन्दी *(UNSIGNED)*: `पहले किताब को शीर्षक दें। ऑडियोबुक की शुरुआती घोषणा में वह बोला जाता है।`
+- **mr** मराठी *(UNSIGNED)*: `आधी पुस्तकाला शीर्षक द्या. ऑडिओबुकच्या सुरुवातीच्या घोषणेत ते बोलले जाते.`
+- **ja** 日本語 *(UNSIGNED)*: `先に本のタイトルを付けてください。オーディオブックの冒頭で読み上げられます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请先给书加上标题。有声书的片头会念出它。`
+
+### `ab.bar.author`
+
+- **en** (source, Claude's): Add the author’s name first. The audiobook’s opening credits say it.
+- **es** Español *(UNSIGNED)*: `Añade antes el nombre del autor. Se dice en los créditos iniciales del audiolibro.`
+- **fr** Français *(UNSIGNED)*: `Ajoutez d’abord le nom de l’auteur. Le générique de début le dit.`
+- **de** Deutsch *(UNSIGNED)*: `Tragen Sie zuerst den Namen des Autors ein. Er wird im Vorspann genannt.`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi prima il nome dell’autore. Viene detto nei titoli di testa dell’audiolibro.`
+- **pt** Português *(UNSIGNED)*: `Acrescente primeiro o nome do autor. É dito nos créditos de abertura do audiolivro.`
+- **nl** Nederlands *(UNSIGNED)*: `Vul eerst de naam van de auteur in. Die wordt aan het begin van het luisterboek genoemd.`
+- **pl** Polski *(UNSIGNED)*: `Najpierw dodaj nazwisko autora. Pada ono w zapowiedzi audiobooka.`
+- **ru** Русский *(UNSIGNED)*: `Сначала добавьте имя автора. Оно звучит во вступлении аудиокниги.`
+- **tr** Türkçe *(UNSIGNED)*: `Önce yazarın adını ekleyin. Sesli kitabın açılışında söylenir.`
+- **ar** العربية *(UNSIGNED)*: `أضف اسم المؤلف أولًا. فهو يُقال في مقدمة الكتاب الصوتي.`
+- **hi** हिन्दी *(UNSIGNED)*: `पहले लेखक का नाम जोड़ें। ऑडियोबुक की शुरुआती घोषणा में वह बोला जाता है।`
+- **mr** मराठी *(UNSIGNED)*: `आधी लेखकाचे नाव जोडा. ऑडिओबुकच्या सुरुवातीच्या घोषणेत ते बोलले जाते.`
+- **ja** 日本語 *(UNSIGNED)*: `先に著者名を入れてください。オーディオブックの冒頭で読み上げられます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `请先填写作者姓名。有声书的片头会念出它。`
+
+### `ab.bar.empty`
+
+- **en** (source, Claude's): The book has no text to read yet.
+- **es** Español *(UNSIGNED)*: `El libro aún no tiene texto que leer.`
+- **fr** Français *(UNSIGNED)*: `Le livre n’a pas encore de texte à lire.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch hat noch keinen Text zum Vorlesen.`
+- **it** Italiano *(UNSIGNED)*: `Il libro non ha ancora testo da leggere.`
+- **pt** Português *(UNSIGNED)*: `O livro ainda não tem texto para ler.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek heeft nog geen tekst om voor te lezen.`
+- **pl** Polski *(UNSIGNED)*: `Książka nie ma jeszcze tekstu do przeczytania.`
+- **ru** Русский *(UNSIGNED)*: `В книге пока нет текста для чтения.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitapta henüz okunacak metin yok.`
+- **ar** العربية *(UNSIGNED)*: `ليس في الكتاب نص يُقرأ بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब में अभी पढ़ने के लिए कोई पाठ नहीं है।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकात अजून वाचण्यासाठी मजकूर नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `この本にはまだ読み上げる文章がありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书还没有可朗读的文字。`
+
+### `ab.bar.storage`
+
+- **en** (source, Claude's): This browser cannot keep the recordings on this device. A private window is the usual reason.
+- **es** Español *(UNSIGNED)*: `Este navegador no puede guardar las grabaciones en este dispositivo. Suele pasar en una ventana privada.`
+- **fr** Français *(UNSIGNED)*: `Ce navigateur ne peut pas garder les enregistrements sur cet appareil. C’est souvent le cas d’une fenêtre privée.`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Browser kann die Aufnahmen nicht auf diesem Gerät speichern. Meist liegt das an einem privaten Fenster.`
+- **it** Italiano *(UNSIGNED)*: `Questo browser non può conservare le registrazioni su questo dispositivo. Di solito succede in una finestra privata.`
+- **pt** Português *(UNSIGNED)*: `Este navegador não consegue guardar as gravações neste dispositivo. Uma janela privada é a razão habitual.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze browser kan de opnamen niet op dit apparaat bewaren. Meestal komt dat door een privévenster.`
+- **pl** Polski *(UNSIGNED)*: `Ta przeglądarka nie może zachować nagrań na tym urządzeniu. Zwykle powodem jest okno prywatne.`
+- **ru** Русский *(UNSIGNED)*: `Этот браузер не может хранить записи на этом устройстве. Обычно причина в приватном окне.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu tarayıcı kayıtları bu cihazda saklayamıyor. Bunun nedeni genellikle gizli penceredir.`
+- **ar** العربية *(UNSIGNED)*: `لا يستطيع هذا المتصفح حفظ التسجيلات على هذا الجهاز. والسبب المعتاد هو النافذة الخاصة.`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ब्राउज़र रिकॉर्डिंग इस डिवाइस पर नहीं रख सकता। आम तौर पर इसकी वजह निजी विंडो होती है।`
+- **mr** मराठी *(UNSIGNED)*: `हा ब्राउझर रेकॉर्डिंग या डिव्हाइसवर ठेवू शकत नाही. सहसा खाजगी विंडो हे त्याचे कारण असते.`
+- **ja** 日本語 *(UNSIGNED)*: `このブラウザーでは録音をこの端末に保存できません。プライベートウィンドウが原因のことが多いです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此浏览器无法在这台设备上保存录音。通常是因为使用了无痕窗口。`
+
+### `ab.bar.busy`
+
+- **en** (source, Claude's): An audiobook is being made in another tab. Wait until it finishes, or stop it there.
+- **es** Español *(UNSIGNED)*: `Se está creando un audiolibro en otra pestaña. Espera a que termine o páralo allí.`
+- **fr** Français *(UNSIGNED)*: `Un livre audio est en cours de création dans un autre onglet. Attendez la fin ou arrêtez-le là-bas.`
+- **de** Deutsch *(UNSIGNED)*: `In einem anderen Tab wird gerade ein Hörbuch erstellt. Warten Sie, bis es fertig ist, oder halten Sie es dort an.`
+- **it** Italiano *(UNSIGNED)*: `Un’altra scheda sta creando un audiolibro. Aspetta che finisca o fermalo lì.`
+- **pt** Português *(UNSIGNED)*: `Está a ser criado um audiolivro noutro separador. Espere que termine ou pare-o lá.`
+- **nl** Nederlands *(UNSIGNED)*: `In een ander tabblad wordt een luisterboek gemaakt. Wacht tot het klaar is, of stop het daar.`
+- **pl** Polski *(UNSIGNED)*: `W innej karcie powstaje audiobook. Poczekaj, aż się skończy, albo zatrzymaj go tam.`
+- **ru** Русский *(UNSIGNED)*: `В другой вкладке уже создаётся аудиокнига. Дождитесь конца или остановите её там.`
+- **tr** Türkçe *(UNSIGNED)*: `Başka bir sekmede sesli kitap oluşturuluyor. Bitmesini bekleyin ya da orada durdurun.`
+- **ar** العربية *(UNSIGNED)*: `يجري إنشاء كتاب صوتي في علامة تبويب أخرى. انتظر حتى ينتهي أو أوقفه هناك.`
+- **hi** हिन्दी *(UNSIGNED)*: `दूसरे टैब में एक ऑडियोबुक बन रही है। उसके पूरा होने तक रुकें, या उसे वहीं रोक दें।`
+- **mr** मराठी *(UNSIGNED)*: `दुसऱ्या टॅबमध्ये ऑडिओबुक तयार होत आहे. ते पूर्ण होईपर्यंत थांबा, किंवा तिथे थांबवा.`
+- **ja** 日本語 *(UNSIGNED)*: `別のタブでオーディオブックを作成中です。終わるまで待つか、そのタブで停止してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `另一个标签页正在制作有声书。请等它完成，或在那里停止。`
+
+### `ab.room`
+
+- **en** (source, Claude's): It needs about {gb} GB of free space on this device while it works.
+- **es** Español *(UNSIGNED)*: `Necesita unos {gb} GB libres en este dispositivo mientras trabaja.`
+- **fr** Français *(UNSIGNED)*: `Il faut environ {gb} Go libres sur cet appareil pendant le travail.`
+- **de** Deutsch *(UNSIGNED)*: `Während der Arbeit braucht es etwa {gb} GB freien Platz auf diesem Gerät.`
+- **it** Italiano *(UNSIGNED)*: `Mentre lavora servono circa {gb} GB liberi su questo dispositivo.`
+- **pt** Português *(UNSIGNED)*: `Precisa de cerca de {gb} GB livres neste dispositivo enquanto trabalha.`
+- **nl** Nederlands *(UNSIGNED)*: `Tijdens het werk is ongeveer {gb} GB vrije ruimte op dit apparaat nodig.`
+- **pl** Polski *(UNSIGNED)*: `Podczas pracy potrzeba około {gb} GB wolnego miejsca na tym urządzeniu.`
+- **ru** Русский *(UNSIGNED)*: `Во время работы нужно примерно {gb} ГБ свободного места на этом устройстве.`
+- **tr** Türkçe *(UNSIGNED)*: `Çalışırken bu cihazda yaklaşık {gb} GB boş yer gerekir.`
+- **ar** العربية *(UNSIGNED)*: `يحتاج إلى نحو {gb} غيغابايت من المساحة الخالية على هذا الجهاز أثناء العمل.`
+- **hi** हिन्दी *(UNSIGNED)*: `काम के दौरान इस डिवाइस पर लगभग {gb} GB खाली जगह चाहिए।`
+- **mr** मराठी *(UNSIGNED)*: `काम चालू असताना या डिव्हाइसवर सुमारे {gb} GB मोकळी जागा लागते.`
+- **ja** 日本語 *(UNSIGNED)*: `作業中、この端末に約{gb} GBの空きが必要です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `制作期间，这台设备需要约 {gb} GB 可用空间。`
+
+### `ab.drop`
+
+- **en** (source, Claude's): Remove the voices from this device
+- **es** Español *(UNSIGNED)*: `Quitar las voces de este dispositivo`
+- **fr** Français *(UNSIGNED)*: `Retirer les voix de cet appareil`
+- **de** Deutsch *(UNSIGNED)*: `Die Stimmen von diesem Gerät entfernen`
+- **it** Italiano *(UNSIGNED)*: `Rimuovi le voci da questo dispositivo`
+- **pt** Português *(UNSIGNED)*: `Remover as vozes deste dispositivo`
+- **nl** Nederlands *(UNSIGNED)*: `De stemmen van dit apparaat verwijderen`
+- **pl** Polski *(UNSIGNED)*: `Usuń głosy z tego urządzenia`
+- **ru** Русский *(UNSIGNED)*: `Удалить голоса с этого устройства`
+- **tr** Türkçe *(UNSIGNED)*: `Sesleri bu cihazdan kaldır`
+- **ar** العربية *(UNSIGNED)*: `إزالة الأصوات من هذا الجهاز`
+- **hi** हिन्दी *(UNSIGNED)*: `आवाज़ें इस डिवाइस से हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `आवाज या डिव्हाइसवरून काढा`
+- **ja** 日本語 *(UNSIGNED)*: `この端末から声を削除`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `从这台设备上移除声音`
+
+### `ab.toast`
+
+- **en** (source, Claude's): The audiobook is finished. Open Export to hear it.
+- **es** Español *(UNSIGNED)*: `El audiolibro está terminado. Abre Exportar para escucharlo.`
+- **fr** Français *(UNSIGNED)*: `Le livre audio est terminé. Ouvrez Exporter pour l’écouter.`
+- **de** Deutsch *(UNSIGNED)*: `Das Hörbuch ist fertig. Öffnen Sie Exportieren, um es anzuhören.`
+- **it** Italiano *(UNSIGNED)*: `L’audiolibro è finito. Apri Esporta per ascoltarlo.`
+- **pt** Português *(UNSIGNED)*: `O audiolivro está pronto. Abra Exportar para o ouvir.`
+- **nl** Nederlands *(UNSIGNED)*: `Het luisterboek is klaar. Open Exporteren om het te beluisteren.`
+- **pl** Polski *(UNSIGNED)*: `Audiobook jest gotowy. Otwórz Eksportuj, aby go posłuchać.`
+- **ru** Русский *(UNSIGNED)*: `Аудиокнига готова. Откройте «Экспорт», чтобы её послушать.`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitap hazır. Dinlemek için Dışa aktar’ı açın.`
+- **ar** العربية *(UNSIGNED)*: `اكتمل الكتاب الصوتي. افتح «تصدير» للاستماع إليه.`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक तैयार है। सुनने के लिए एक्सपोर्ट खोलें।`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक तयार आहे. ऐकण्यासाठी एक्सपोर्ट उघडा.`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブックが完成しました。「書き出す」を開くと聞けます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有声书已完成。打开“导出”即可收听。`
+
+### `ab.fine`
+
+- **en** (source, Claude's): Finer sound, slower to make.
+- **es** Español *(UNSIGNED)*: `Sonido más fino, más lento de hacer.`
+- **fr** Français *(UNSIGNED)*: `Son plus fin, plus long à créer.`
+- **de** Deutsch *(UNSIGNED)*: `Feinerer Klang, dauert länger.`
+- **it** Italiano *(UNSIGNED)*: `Suono più fine, più lento da creare.`
+- **pt** Português *(UNSIGNED)*: `Som mais fino, mais lento de fazer.`
+- **nl** Nederlands *(UNSIGNED)*: `Fijner geluid, duurt langer.`
+- **pl** Polski *(UNSIGNED)*: `Dokładniejszy dźwięk, wolniejsze tworzenie.`
+- **ru** Русский *(UNSIGNED)*: `Более тонкий звук, но дольше.`
+- **tr** Türkçe *(UNSIGNED)*: `Daha ince ses, yapımı daha uzun sürer.`
+- **ar** العربية *(UNSIGNED)*: `صوت أدق، ويستغرق وقتًا أطول.`
+- **hi** हिन्दी *(UNSIGNED)*: `और बारीक आवाज़, बनने में ज़्यादा समय।`
+- **mr** मराठी *(UNSIGNED)*: `अधिक बारीक आवाज, तयार व्हायला जास्त वेळ.`
+- **ja** 日本語 *(UNSIGNED)*: `よりきめ細かい音、作成は遅くなります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `更细腻的声音，制作更慢。`
+
+### `ab.fineSub`
+
+- **en** (source, Claude's): Every line is recorded again.
+- **es** Español *(UNSIGNED)*: `Se vuelven a grabar todas las líneas.`
+- **fr** Français *(UNSIGNED)*: `Toutes les répliques sont réenregistrées.`
+- **de** Deutsch *(UNSIGNED)*: `Jede Zeile wird neu aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `Ogni battuta viene registrata di nuovo.`
+- **pt** Português *(UNSIGNED)*: `Todas as linhas são gravadas de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Elke regel wordt opnieuw opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Każda kwestia zostanie nagrana ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Все реплики записываются заново.`
+- **tr** Türkçe *(UNSIGNED)*: `Her satır yeniden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `يُعاد تسجيل كل سطر.`
+- **hi** हिन्दी *(UNSIGNED)*: `हर पंक्ति फिर से रिकॉर्ड होती है।`
+- **mr** मराठी *(UNSIGNED)*: `प्रत्येक ओळ पुन्हा रेकॉर्ड होते.`
+- **ja** 日本語 *(UNSIGNED)*: `すべての行を録音し直します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `每一行都会重新录制。`
+
+### `ab.fineTakes`
+
+- **en** (source, Claude's): About {a} for the whole book on this device, against {b}. Every line is recorded again.
+- **es** Español *(UNSIGNED)*: `Unos {a} para todo el libro en este dispositivo, frente a {b}. Se vuelven a grabar todas las líneas.`
+- **fr** Français *(UNSIGNED)*: `Environ {a} pour tout le livre sur cet appareil, contre {b}. Toutes les répliques sont réenregistrées.`
+- **de** Deutsch *(UNSIGNED)*: `Etwa {a} für das ganze Buch auf diesem Gerät, statt {b}. Jede Zeile wird neu aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `Circa {a} per tutto il libro su questo dispositivo, contro {b}. Ogni battuta viene registrata di nuovo.`
+- **pt** Português *(UNSIGNED)*: `Cerca de {a} para o livro inteiro neste dispositivo, em vez de {b}. Todas as linhas são gravadas de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Ongeveer {a} voor het hele boek op dit apparaat, tegen {b}. Elke regel wordt opnieuw opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Około {a} na całą książkę na tym urządzeniu, zamiast {b}. Każda kwestia zostanie nagrana ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Примерно {a} на всю книгу на этом устройстве вместо {b}. Все реплики записываются заново.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu cihazda bütün kitap için yaklaşık {a}; diğeri {b}. Her satır yeniden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `نحو {a} للكتاب كله على هذا الجهاز، مقابل {b}. يُعاد تسجيل كل سطر.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस डिवाइस पर पूरी किताब के लिए लगभग {a}, वरना {b}। हर पंक्ति फिर से रिकॉर्ड होती है।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसवर संपूर्ण पुस्तकासाठी सुमारे {a}, नाहीतर {b}. प्रत्येक ओळ पुन्हा रेकॉर्ड होते.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末では本全体で約{a}（通常は{b}）。すべての行を録音し直します。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在这台设备上制作整本书约需{a}，普通声音约需{b}。每一行都会重新录制。`
+
+### `ab.reading`
+
+- **en** (source, Claude's): Reading your book…
+- **es** Español *(UNSIGNED)*: `Leyendo tu libro…`
+- **fr** Français *(UNSIGNED)*: `Lecture de votre livre…`
+- **de** Deutsch *(UNSIGNED)*: `Ihr Buch wird gelesen…`
+- **it** Italiano *(UNSIGNED)*: `Lettura del libro…`
+- **pt** Português *(UNSIGNED)*: `A ler o seu livro…`
+- **nl** Nederlands *(UNSIGNED)*: `Je boek wordt gelezen…`
+- **pl** Polski *(UNSIGNED)*: `Czytanie książki…`
+- **ru** Русский *(UNSIGNED)*: `Чтение книги…`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabınız okunuyor…`
+- **ar** العربية *(UNSIGNED)*: `جارٍ قراءة كتابك…`
+- **hi** हिन्दी *(UNSIGNED)*: `आपकी किताब पढ़ी जा रही है…`
+- **mr** मराठी *(UNSIGNED)*: `तुमचे पुस्तक वाचले जात आहे…`
+- **ja** 日本語 *(UNSIGNED)*: `本を読んでいます…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在读您的书…`
+
+### `ab.bar.reader`
+
+- **en** (source, Claude's): The book could not be read here: the part of Beuk that does it did not start, or it stopped. Reload the page and open this again. Your book is unchanged.
+- **es** Español *(UNSIGNED)*: `No se pudo leer el libro aquí: la parte de Beuk que lo hace no arrancó o se detuvo. Recarga la página y vuelve a abrir esto. Tu libro no ha cambiado.`
+- **fr** Français *(UNSIGNED)*: `Le livre n’a pas pu être lu ici : la partie de Beuk qui s’en charge n’a pas démarré ou s’est arrêtée. Rechargez la page et rouvrez ceci. Votre livre est inchangé.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Laden Sie die Seite neu und öffnen Sie dies noch einmal. Ihr Buch ist unverändert.`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile leggere il libro qui: la parte di Beuk che lo fa non si è avviata o si è fermata. Ricarica la pagina e riapri questa sezione. Il tuo libro non è cambiato.`
+- **pt** Português *(UNSIGNED)*: `Não foi possível ler o livro aqui: a parte do Beuk que o faz não arrancou ou parou. Recarregue a página e volte a abrir isto. O seu livro não mudou.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kon hier niet worden gelezen: het deel van Beuk dat dit doet, is niet gestart of is gestopt. Laad de pagina opnieuw en open dit nog eens. Je boek is ongewijzigd.`
+- **pl** Polski *(UNSIGNED)*: `Nie udało się tu przeczytać książki: odpowiedzialna za to część Beuka nie uruchomiła się albo się zatrzymała. Odśwież stronę i otwórz to ponownie. Twoja książka się nie zmieniła.`
+- **ru** Русский *(UNSIGNED)*: `Книгу не удалось прочитать здесь: часть Beuk, которая это делает, не запустилась или остановилась. Перезагрузите страницу и откройте это снова. Ваша книга не изменилась.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap burada okunamadı: Beuk’un bunu yapan bölümü başlamadı ya da durdu. Sayfayı yenileyip burayı tekrar açın. Kitabınız değişmedi.`
+- **ar** العربية *(UNSIGNED)*: `تعذّرت قراءة الكتاب هنا: الجزء المسؤول عن ذلك في Beuk لم يبدأ أو توقف. أعد تحميل الصفحة وافتح هذا من جديد. لم يتغير كتابك.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब यहाँ पढ़ी नहीं जा सकी: Beuk का यह काम करने वाला हिस्सा शुरू नहीं हुआ या रुक गया। पेज फिर से लोड करें और इसे दोबारा खोलें। आपकी किताब वैसी ही है।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक इथे वाचता आले नाही: हे काम करणारा Beuk चा भाग सुरू झाला नाही किंवा थांबला. पान पुन्हा लोड करा आणि हे पुन्हा उघडा. तुमचे पुस्तक जसेच्या तसे आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `ここでは本を読めませんでした。読み取りを行うBeukの部分が起動しなかったか、停止しました。ページを再読み込みして、もう一度開いてください。本は変わっていません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法在这里读取这本书：Beuk 负责此事的部分没有启动，或已停止。请重新加载页面，再打开这里。您的书没有改变。`
+
+### `ab.untold`
+
+- **en** (source, Claude's): Woman or man? ({n} to choose)
+- **es** Español *(UNSIGNED)*: `¿Mujer u hombre? ({n} por elegir)`
+- **fr** Français *(UNSIGNED)*: `Femme ou homme ? ({n} à choisir)`
+- **de** Deutsch *(UNSIGNED)*: `Frau oder Mann? (noch {n} zu wählen)`
+- **it** Italiano *(UNSIGNED)*: `Donna o uomo? ({n} da scegliere)`
+- **pt** Português *(UNSIGNED)*: `Mulher ou homem? ({n} por escolher)`
+- **nl** Nederlands *(UNSIGNED)*: `Vrouw of man? (nog {n} te kiezen)`
+- **pl** Polski *(UNSIGNED)*: `Kobieta czy mężczyzna? (do wyboru: {n})`
+- **ru** Русский *(UNSIGNED)*: `Женщина или мужчина? (осталось выбрать: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Kadın mı, erkek mi? (seçilecek: {n})`
+- **ar** العربية *(UNSIGNED)*: `امرأة أم رجل؟ (المتبقي للاختيار: {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `महिला या पुरुष? ({n} चुनने बाकी)`
+- **mr** मराठी *(UNSIGNED)*: `स्त्री की पुरुष? ({n} निवडायचे बाकी)`
+- **ja** 日本語 *(UNSIGNED)*: `女性ですか、男性ですか?(残り{n}人)`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女性还是男性？（还有 {n} 人待选）`
+
+### `ab.untoldSub`
+
+- **en** (source, Claude's): The text does not say what these people are, so their voices are a guess. Choose, and each gets a voice that fits. Those who speak most come first. The rest can stay as they are.
+- **es** Español *(UNSIGNED)*: `El texto no dice qué son estas personas, así que sus voces son una suposición. Elige, y cada una tendrá una voz adecuada. Primero van las que más hablan. El resto puede quedarse como está.`
+- **fr** Français *(UNSIGNED)*: `Le texte ne dit pas ce que sont ces personnes : leurs voix sont donc devinées. Choisissez, et chacune aura une voix qui lui va. Celles qui parlent le plus viennent d’abord. Les autres peuvent rester ainsi.`
+- **de** Deutsch *(UNSIGNED)*: `Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wählen Sie, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.`
+- **it** Italiano *(UNSIGNED)*: `Il testo non dice che cosa sono queste persone, quindi le loro voci sono un’ipotesi. Scegli, e ognuna avrà una voce adatta. Prima vengono quelle che parlano di più. Le altre possono restare così.`
+- **pt** Português *(UNSIGNED)*: `O texto não diz o que são estas pessoas, por isso as vozes são um palpite. Escolha, e cada uma terá uma voz adequada. Primeiro vêm as que mais falam. As outras podem ficar como estão.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst zegt niet wat deze personen zijn, dus hun stemmen zijn een gok. Kies, en elk krijgt een passende stem. Wie het meest spreekt, staat vooraan. De rest kan zo blijven.`
+- **pl** Polski *(UNSIGNED)*: `Tekst nie mówi, kim są te osoby, więc ich głosy są zgadywane. Wybierz, a każda dostanie pasujący głos. Najpierw stoją te, które mówią najwięcej. Reszta może zostać tak, jak jest.`
+- **ru** Русский *(UNSIGNED)*: `В тексте не сказано, кто эти люди, поэтому их голоса подобраны наугад. Выберите, и каждый получит подходящий голос. Сначала идут те, кто говорит больше всех. Остальных можно оставить как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Metin bu kişilerin ne olduğunu söylemiyor, bu yüzden sesleri tahmindir. Seçin, her biri uygun bir ses alsın. En çok konuşanlar başta gelir. Gerisi olduğu gibi kalabilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يذكر النص من هم هؤلاء الأشخاص، لذا فأصواتهم تخمين. اختر، وسيحصل كل منهم على صوت مناسب. يأتي الأكثر كلامًا أولًا. ويمكن أن يبقى الباقون كما هم.`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ यह नहीं बताता कि ये लोग कौन हैं, इसलिए उनकी आवाज़ें अंदाज़ा हैं। चुनें, और हर एक को मेल खाती आवाज़ मिलेगी। सबसे ज़्यादा बोलने वाले पहले आते हैं। बाकी वैसे ही रह सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ही माणसे कोण आहेत हे मजकूर सांगत नाही, म्हणून त्यांचे आवाज अंदाजाने दिले आहेत. निवडा, म्हणजे प्रत्येकाला साजेसा आवाज मिळेल. सर्वाधिक बोलणारे आधी येतात. बाकीचे आहेत तसे राहू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `本文からはこの人たちの性別がわからないため、声は推測で選ばれています。選ぶと、それぞれに合う声が付きます。よく話す人が先に並びます。残りはそのままでもかまいません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文中没有说明这些人的性别，所以他们的声音是猜的。选择后，每个人都会得到合适的声音。说话最多的排在前面。其余的可以保持原样。`
+
+### `ab.untoldWho`
+
+- **en** (source, Claude's): Who is {name}?
+- **es** Español *(UNSIGNED)*: `¿Quién es {name}?`
+- **fr** Français *(UNSIGNED)*: `Qui est {name} ?`
+- **de** Deutsch *(UNSIGNED)*: `Wer ist {name}?`
+- **it** Italiano *(UNSIGNED)*: `Chi è {name}?`
+- **pt** Português *(UNSIGNED)*: `Quem é {name}?`
+- **nl** Nederlands *(UNSIGNED)*: `Wie is {name}?`
+- **pl** Polski *(UNSIGNED)*: `Kim jest {name}?`
+- **ru** Русский *(UNSIGNED)*: `Кто это: {name}?`
+- **tr** Türkçe *(UNSIGNED)*: `{name} kim?`
+- **ar** العربية *(UNSIGNED)*: `من {name}؟`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} कौन है?`
+- **mr** मराठी *(UNSIGNED)*: `{name} कोण आहे?`
+- **ja** 日本語 *(UNSIGNED)*: `{name}はどんな人ですか?`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 是谁？`
+
+### `ab.kWoman`
+
+- **en** (source, Claude's): Woman
+- **es** Español *(UNSIGNED)*: `Mujer`
+- **fr** Français *(UNSIGNED)*: `Femme`
+- **de** Deutsch *(UNSIGNED)*: `Frau`
+- **it** Italiano *(UNSIGNED)*: `Donna`
+- **pt** Português *(UNSIGNED)*: `Mulher`
+- **nl** Nederlands *(UNSIGNED)*: `Vrouw`
+- **pl** Polski *(UNSIGNED)*: `Kobieta`
+- **ru** Русский *(UNSIGNED)*: `Женщина`
+- **tr** Türkçe *(UNSIGNED)*: `Kadın`
+- **ar** العربية *(UNSIGNED)*: `امرأة`
+- **hi** हिन्दी *(UNSIGNED)*: `महिला`
+- **mr** मराठी *(UNSIGNED)*: `स्त्री`
+- **ja** 日本語 *(UNSIGNED)*: `女性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女性`
+
+### `ab.kMan`
+
+- **en** (source, Claude's): Man
+- **es** Español *(UNSIGNED)*: `Hombre`
+- **fr** Français *(UNSIGNED)*: `Homme`
+- **de** Deutsch *(UNSIGNED)*: `Mann`
+- **it** Italiano *(UNSIGNED)*: `Uomo`
+- **pt** Português *(UNSIGNED)*: `Homem`
+- **nl** Nederlands *(UNSIGNED)*: `Man`
+- **pl** Polski *(UNSIGNED)*: `Mężczyzna`
+- **ru** Русский *(UNSIGNED)*: `Мужчина`
+- **tr** Türkçe *(UNSIGNED)*: `Erkek`
+- **ar** العربية *(UNSIGNED)*: `رجل`
+- **hi** हिन्दी *(UNSIGNED)*: `पुरुष`
+- **mr** मराठी *(UNSIGNED)*: `पुरुष`
+- **ja** 日本語 *(UNSIGNED)*: `男性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `男性`
+
+### `ab.kGirl`
+
+- **en** (source, Claude's): Girl
+- **es** Español *(UNSIGNED)*: `Niña`
+- **fr** Français *(UNSIGNED)*: `Fille`
+- **de** Deutsch *(UNSIGNED)*: `Mädchen`
+- **it** Italiano *(UNSIGNED)*: `Bambina`
+- **pt** Português *(UNSIGNED)*: `Menina`
+- **nl** Nederlands *(UNSIGNED)*: `Meisje`
+- **pl** Polski *(UNSIGNED)*: `Dziewczynka`
+- **ru** Русский *(UNSIGNED)*: `Девочка`
+- **tr** Türkçe *(UNSIGNED)*: `Kız çocuk`
+- **ar** العربية *(UNSIGNED)*: `فتاة`
+- **hi** हिन्दी *(UNSIGNED)*: `लड़की`
+- **mr** मराठी *(UNSIGNED)*: `मुलगी`
+- **ja** 日本語 *(UNSIGNED)*: `女の子`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女孩`
+
+### `ab.kBoy`
+
+- **en** (source, Claude's): Boy
+- **es** Español *(UNSIGNED)*: `Niño`
+- **fr** Français *(UNSIGNED)*: `Garçon`
+- **de** Deutsch *(UNSIGNED)*: `Junge`
+- **it** Italiano *(UNSIGNED)*: `Bambino`
+- **pt** Português *(UNSIGNED)*: `Menino`
+- **nl** Nederlands *(UNSIGNED)*: `Jongen`
+- **pl** Polski *(UNSIGNED)*: `Chłopiec`
+- **ru** Русский *(UNSIGNED)*: `Мальчик`
+- **tr** Türkçe *(UNSIGNED)*: `Erkek çocuk`
+- **ar** العربية *(UNSIGNED)*: `فتى`
+- **hi** हिन्दी *(UNSIGNED)*: `लड़का`
+- **mr** मराठी *(UNSIGNED)*: `मुलगा`
+- **ja** 日本語 *(UNSIGNED)*: `男の子`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `男孩`
+
+### `ab.addNew`
+
+- **en** (source, Claude's): Add someone…
+- **es** Español *(UNSIGNED)*: `Añadir a alguien…`
+- **fr** Français *(UNSIGNED)*: `Ajouter quelqu’un…`
+- **de** Deutsch *(UNSIGNED)*: `Jemanden hinzufügen…`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi qualcuno…`
+- **pt** Português *(UNSIGNED)*: `Acrescentar alguém…`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand toevoegen…`
+- **pl** Polski *(UNSIGNED)*: `Dodaj kogoś…`
+- **ru** Русский *(UNSIGNED)*: `Добавить кого-то…`
+- **tr** Türkçe *(UNSIGNED)*: `Birini ekle…`
+- **ar** العربية *(UNSIGNED)*: `إضافة شخص…`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी को जोड़ें…`
+- **mr** मराठी *(UNSIGNED)*: `कोणाला तरी जोडा…`
+- **ja** 日本語 *(UNSIGNED)*: `人を追加…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `添加人物…`
+
+### `ab.addName`
+
+- **en** (source, Claude's): Name or role
+- **es** Español *(UNSIGNED)*: `Nombre o papel`
+- **fr** Français *(UNSIGNED)*: `Nom ou rôle`
+- **de** Deutsch *(UNSIGNED)*: `Name oder Rolle`
+- **it** Italiano *(UNSIGNED)*: `Nome o ruolo`
+- **pt** Português *(UNSIGNED)*: `Nome ou papel`
+- **nl** Nederlands *(UNSIGNED)*: `Naam of rol`
+- **pl** Polski *(UNSIGNED)*: `Imię lub rola`
+- **ru** Русский *(UNSIGNED)*: `Имя или роль`
+- **tr** Türkçe *(UNSIGNED)*: `Ad veya rol`
+- **ar** العربية *(UNSIGNED)*: `الاسم أو الدور`
+- **hi** हिन्दी *(UNSIGNED)*: `नाम या भूमिका`
+- **mr** मराठी *(UNSIGNED)*: `नाव किंवा भूमिका`
+- **ja** 日本語 *(UNSIGNED)*: `名前または役割`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `姓名或身份`
+
+### `ab.addKind`
+
+- **en** (source, Claude's): This person is
+- **es** Español *(UNSIGNED)*: `Esta persona es`
+- **fr** Français *(UNSIGNED)*: `Cette personne est`
+- **de** Deutsch *(UNSIGNED)*: `Diese Person ist`
+- **it** Italiano *(UNSIGNED)*: `Questa persona è`
+- **pt** Português *(UNSIGNED)*: `Esta pessoa é`
+- **nl** Nederlands *(UNSIGNED)*: `Deze persoon is`
+- **pl** Polski *(UNSIGNED)*: `Ta osoba to`
+- **ru** Русский *(UNSIGNED)*: `Этот человек`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kişi`
+- **ar** العربية *(UNSIGNED)*: `هذا الشخص`
+- **hi** हिन्दी *(UNSIGNED)*: `यह व्यक्ति है`
+- **mr** मराठी *(UNSIGNED)*: `ही व्यक्ती आहे`
+- **ja** 日本語 *(UNSIGNED)*: `この人は`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此人是`
+
+### `ab.kNone`
+
+- **en** (source, Claude's): Not said
+- **es** Español *(UNSIGNED)*: `No se dice`
+- **fr** Français *(UNSIGNED)*: `Non précisé`
+- **de** Deutsch *(UNSIGNED)*: `Keine Angabe`
+- **it** Italiano *(UNSIGNED)*: `Non detto`
+- **pt** Português *(UNSIGNED)*: `Não dito`
+- **nl** Nederlands *(UNSIGNED)*: `Niet gezegd`
+- **pl** Polski *(UNSIGNED)*: `Nie podano`
+- **ru** Русский *(UNSIGNED)*: `Не сказано`
+- **tr** Türkçe *(UNSIGNED)*: `Belirtilmemiş`
+- **ar** العربية *(UNSIGNED)*: `غير مذكور`
+- **hi** हिन्दी *(UNSIGNED)*: `नहीं बताया गया`
+- **mr** मराठी *(UNSIGNED)*: `सांगितलेले नाही`
+- **ja** 日本語 *(UNSIGNED)*: `書かれていない`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未说明`
+
+### `ab.add`
+
+- **en** (source, Claude's): Add
+- **es** Español *(UNSIGNED)*: `Añadir`
+- **fr** Français *(UNSIGNED)*: `Ajouter`
+- **de** Deutsch *(UNSIGNED)*: `Hinzufügen`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi`
+- **pt** Português *(UNSIGNED)*: `Acrescentar`
+- **nl** Nederlands *(UNSIGNED)*: `Toevoegen`
+- **pl** Polski *(UNSIGNED)*: `Dodaj`
+- **ru** Русский *(UNSIGNED)*: `Добавить`
+- **tr** Türkçe *(UNSIGNED)*: `Ekle`
+- **ar** العربية *(UNSIGNED)*: `إضافة`
+- **hi** हिन्दी *(UNSIGNED)*: `जोड़ें`
+- **mr** मराठी *(UNSIGNED)*: `जोडा`
+- **ja** 日本語 *(UNSIGNED)*: `追加`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `添加`
+
+### `ab.listen`
+
+- **en** (source, Claude's): Lines to listen to ({n})
+- **es** Español *(UNSIGNED)*: `Líneas que conviene escuchar ({n})`
+- **fr** Français *(UNSIGNED)*: `Répliques à écouter ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Zeilen zum Anhören ({n})`
+- **it** Italiano *(UNSIGNED)*: `Battute da ascoltare ({n})`
+- **pt** Português *(UNSIGNED)*: `Linhas a ouvir ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Regels om te beluisteren ({n})`
+- **pl** Polski *(UNSIGNED)*: `Kwestie do odsłuchania ({n})`
+- **ru** Русский *(UNSIGNED)*: `Реплики, которые стоит прослушать ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Dinlenecek satırlar ({n})`
+- **ar** العربية *(UNSIGNED)*: `أسطر يُستحسن سماعها ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `सुनने लायक पंक्तियाँ ({n})`
+- **mr** मराठी *(UNSIGNED)*: `ऐकण्यासारख्या ओळी ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `聞いて確かめる行({n})`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `需要听一听的句子（{n}）`
+
+### `ab.listenSub`
+
+- **en** (source, Claude's): Some words may be missing from these recordings. Listen, and record the line again if they are.
+- **es** Español *(UNSIGNED)*: `En estas grabaciones pueden faltar palabras. Escucha y, si faltan, vuelve a grabar la línea.`
+- **fr** Français *(UNSIGNED)*: `Il manque peut-être des mots dans ces enregistrements. Écoutez et, si c’est le cas, réenregistrez la réplique.`
+- **de** Deutsch *(UNSIGNED)*: `In diesen Aufnahmen fehlen vielleicht Wörter. Hören Sie sie an und nehmen Sie die Zeile neu auf, wenn es so ist.`
+- **it** Italiano *(UNSIGNED)*: `In queste registrazioni potrebbero mancare delle parole. Ascolta e, se mancano, registra di nuovo la battuta.`
+- **pt** Português *(UNSIGNED)*: `Podem faltar palavras nestas gravações. Ouça e, se faltarem, grave a linha de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `In deze opnamen ontbreken misschien woorden. Luister, en neem de regel opnieuw op als dat zo is.`
+- **pl** Polski *(UNSIGNED)*: `W tych nagraniach może brakować słów. Posłuchaj i nagraj kwestię ponownie, jeśli tak jest.`
+- **ru** Русский *(UNSIGNED)*: `В этих записях могут отсутствовать слова. Прослушайте и, если это так, запишите реплику ещё раз.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kayıtlarda eksik kelimeler olabilir. Dinleyin, eksikse satırı yeniden kaydedin.`
+- **ar** العربية *(UNSIGNED)*: `قد تنقص كلمات من هذه التسجيلات. استمع، وأعد تسجيل السطر إن كانت ناقصة.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन रिकॉर्डिंग में कुछ शब्द छूटे हो सकते हैं। सुनें, और छूटे हों तो पंक्ति फिर से रिकॉर्ड करें।`
+- **mr** मराठी *(UNSIGNED)*: `या रेकॉर्डिंगमध्ये काही शब्द राहिले असू शकतात. ऐका, आणि राहिले असतील तर ओळ पुन्हा रेकॉर्ड करा.`
+- **ja** 日本語 *(UNSIGNED)*: `これらの録音では、言葉が抜けているかもしれません。聞いてみて、抜けていれば録音し直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些录音中可能缺了词。请听一听，如果缺了就重新录制这一行。`
+
+### `ab.sounds`
+
+- **en** (source, Claude's): It sounds right
+- **es** Español *(UNSIGNED)*: `Suena bien`
+- **fr** Français *(UNSIGNED)*: `Cela sonne juste`
+- **de** Deutsch *(UNSIGNED)*: `Es klingt richtig`
+- **it** Italiano *(UNSIGNED)*: `Suona bene`
+- **pt** Português *(UNSIGNED)*: `Soa bem`
+- **nl** Nederlands *(UNSIGNED)*: `Het klinkt goed`
+- **pl** Polski *(UNSIGNED)*: `Brzmi dobrze`
+- **ru** Русский *(UNSIGNED)*: `Звучит правильно`
+- **tr** Türkçe *(UNSIGNED)*: `Doğru duyuluyor`
+- **ar** العربية *(UNSIGNED)*: `يبدو صحيحًا`
+- **hi** हिन्दी *(UNSIGNED)*: `सही सुनाई देता है`
+- **mr** मराठी *(UNSIGNED)*: `बरोबर ऐकू येते`
+- **ja** 日本語 *(UNSIGNED)*: `正しく聞こえる`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `听起来没问题`
+
+### `ab.checks`
+
+- **en** (source, Claude's): Lines worth a check ({n})
+- **es** Español *(UNSIGNED)*: `Líneas que conviene revisar ({n})`
+- **fr** Français *(UNSIGNED)*: `Répliques à vérifier au besoin ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Zeilen, die einen Blick wert sind ({n})`
+- **it** Italiano *(UNSIGNED)*: `Battute da ricontrollare ({n})`
+- **pt** Português *(UNSIGNED)*: `Linhas que vale a pena rever ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Regels die een blik waard zijn ({n})`
+- **pl** Polski *(UNSIGNED)*: `Kwestie warte sprawdzenia ({n})`
+- **ru** Русский *(UNSIGNED)*: `Реплики, которые стоит проверить ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bakmaya değer satırlar ({n})`
+- **ar** العربية *(UNSIGNED)*: `أسطر تستحق المراجعة ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `एक बार देखने लायक पंक्तियाँ ({n})`
+- **mr** मराठी *(UNSIGNED)*: `एकदा पाहण्यासारख्या ओळी ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `確認するとよい行（{n}）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `值得看一看的句子（{n}）`
+
+### `ab.checkSub`
+
+- **en** (source, Claude's): These lines already have a voice, but Beuk was not certain whose it should be. You can leave them as they are.
+- **es** Español *(UNSIGNED)*: `Estas líneas ya tienen voz, pero Beuk no estaba seguro de a quién corresponde. Puedes dejarlas como están.`
+- **fr** Français *(UNSIGNED)*: `Ces répliques ont déjà une voix, mais Beuk n’était pas certain de qui il s’agit. Vous pouvez les laisser ainsi.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Zeilen haben schon eine Stimme, aber Beuk war nicht sicher, wessen es sein soll. Sie können sie so lassen.`
+- **it** Italiano *(UNSIGNED)*: `Queste battute hanno già una voce, ma Beuk non era certo di chi dovesse essere. Puoi lasciarle così.`
+- **pt** Português *(UNSIGNED)*: `Estas linhas já têm voz, mas o Beuk não tinha a certeza de quem deveria ser. Pode deixá-las como estão.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze regels hebben al een stem, maar Beuk wist niet zeker van wie. Je kunt ze laten zoals ze zijn.`
+- **pl** Polski *(UNSIGNED)*: `Te kwestie mają już głos, ale Beuk nie miał pewności, czyj powinien to być. Możesz zostawić je tak, jak są.`
+- **ru** Русский *(UNSIGNED)*: `У этих реплик уже есть голос, но Beuk не был уверен, чей он должен быть. Их можно оставить как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu satırların zaten bir sesi var, ama Beuk kimin olması gerektiğinden emin değildi. Olduğu gibi bırakabilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لهذه الأسطر صوت بالفعل، لكن Beuk لم يكن متأكدًا لمن ينبغي أن يكون. يمكنك تركها كما هي.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन पंक्तियों की आवाज़ पहले से है, पर Beuk को पक्का नहीं था कि वह किसकी होनी चाहिए। इन्हें ऐसे ही रहने दे सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता.`
+- **ja** 日本語 *(UNSIGNED)*: `これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。`
+
+### `ab.names`
+
+- **en** (source, Claude's): How names are said
+- **es** Español *(UNSIGNED)*: `Cómo se dicen los nombres`
+- **fr** Français *(UNSIGNED)*: `Comment se disent les noms`
+- **de** Deutsch *(UNSIGNED)*: `Wie Namen gesprochen werden`
+- **it** Italiano *(UNSIGNED)*: `Come si dicono i nomi`
+- **pt** Português *(UNSIGNED)*: `Como se dizem os nomes`
+- **nl** Nederlands *(UNSIGNED)*: `Hoe namen worden uitgesproken`
+- **pl** Polski *(UNSIGNED)*: `Jak wymawiać imiona i nazwy`
+- **ru** Русский *(UNSIGNED)*: `Как произносить имена`
+- **tr** Türkçe *(UNSIGNED)*: `Adlar nasıl söylenir`
+- **ar** العربية *(UNSIGNED)*: `كيف تُنطق الأسماء`
+- **hi** हिन्दी *(UNSIGNED)*: `नाम कैसे बोले जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `नावे कशी उच्चारायची`
+- **ja** 日本語 *(UNSIGNED)*: `名前の読み方`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `名字怎么念`
+
+### `ab.namesSub`
+
+- **en** (source, Claude's): Beuk already knows how to say some tricky names. If one still sounds wrong, write it the way it sounds, like “Shivawn” for Siobhan, and press play. It changes every time the name comes up, and only those lines are recorded again.
+- **es** Español *(UNSIGNED)*: `Beuk ya sabe decir algunos nombres difíciles. Si alguno sigue sonando mal, escríbelo como suena, por ejemplo “Shivawn” para Siobhan, y pulsa reproducir. Cambia cada vez que aparece el nombre, y solo esas líneas se vuelven a grabar.`
+- **fr** Français *(UNSIGNED)*: `Beuk sait déjà dire certains noms difficiles. Si l’un d’eux sonne encore faux, écrivez-le comme il se prononce, par exemple « Shivawn » pour Siobhan, puis appuyez sur lecture. Il change partout où le nom apparaît, et seules ces lignes sont enregistrées à nouveau.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk weiß bei manchen schwierigen Namen schon, wie sie klingen. Klingt einer noch falsch, schreiben Sie ihn so, wie er klingt, etwa „Shivawn“ für Siobhan, und drücken Sie auf Abspielen. Er ändert sich überall, wo der Name vorkommt, und nur diese Zeilen werden neu aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `Beuk sa già dire alcuni nomi difficili. Se uno suona ancora sbagliato, scrivilo come si pronuncia, per esempio “Shivawn” per Siobhan, e premi play. Cambia ogni volta che il nome compare, e solo quelle righe vengono registrate di nuovo.`
+- **pt** Português *(UNSIGNED)*: `O Beuk já sabe dizer alguns nomes difíceis. Se algum ainda soar errado, escreva-o como ele soa, por exemplo “Shivawn” para Siobhan, e toque em reproduzir. Muda sempre que o nome aparece, e só essas linhas são gravadas de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk weet van sommige lastige namen al hoe ze klinken. Klinkt er een nog verkeerd, schrijf hem dan zoals hij klinkt, zoals ‘Shivawn’ voor Siobhan, en druk op afspelen. Hij verandert overal waar de naam voorkomt, en alleen die regels worden opnieuw opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Beuk zna już wymowę niektórych trudnych imion. Jeśli któreś nadal brzmi źle, zapisz je tak, jak brzmi, na przykład „Shivawn” dla Siobhan, i naciśnij odtwarzanie. Zmieni się wszędzie, gdzie występuje, i tylko te wiersze zostaną nagrane ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Beuk уже знает, как звучат некоторые трудные имена. Если какое-то всё ещё звучит неверно, напишите его так, как оно звучит, например «Shivawn» для Siobhan, и нажмите воспроизведение. Оно изменится везде, где встречается, и заново запишутся только эти строки.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk bazı zor adların nasıl söylendiğini zaten bilir. Biri hâlâ yanlış geliyorsa duyulduğu gibi yazın, örneğin Siobhan için “Shivawn”, sonra oynat düğmesine basın. Adın geçtiği her yerde değişir ve yalnızca o satırlar yeniden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `يعرف Beuk بالفعل كيف تُنطق بعض الأسماء الصعبة. إذا ظلّ أحدها يبدو خاطئًا، فاكتبه كما يُسمع، مثل “Shivawn” لاسم Siobhan، ثم اضغط زر التشغيل. يتغيّر في كل موضع يرد فيه الاسم، ولا يُعاد تسجيل سوى تلك الأسطر.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk कुछ मुश्किल नामों का उच्चारण पहले से जानता है। अगर कोई नाम अब भी ग़लत सुनाई दे, तो उसे वैसे लिखें जैसा वह सुनाई देता है, जैसे Siobhan के लिए “Shivawn”, और चलाएँ दबाएँ। नाम जहाँ-जहाँ आता है, हर जगह बदल जाएगा, और सिर्फ़ वही पंक्तियाँ फिर से रिकॉर्ड होंगी।`
+- **mr** मराठी *(UNSIGNED)*: `काही अवघड नावांचा उच्चार Beuk ला आधीच माहीत आहे. एखादे नाव अजूनही चुकीचे ऐकू येत असेल, तर ते जसे ऐकू येते तसे लिहा, जसे Siobhan साठी “Shivawn”, आणि प्ले दाबा. ते नाव जिथे जिथे येते तिथे बदलेल, आणि फक्त त्याच ओळी पुन्हा रेकॉर्ड होतील.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk は、読みにくい名前のいくつかをすでに知っています。まだ違って聞こえる名前は、Siobhan なら「Shivawn」のように、聞こえるとおりに書いて再生を押してください。その名前が出てくるすべての箇所が変わり、その行だけが録音し直されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 已经知道一些难念的名字该怎么念。如果某个名字听起来仍然不对，请按读音写出来，例如把 Siobhan 写成“Shivawn”，然后点播放。书中每次出现这个名字都会改过来，只有这些句子会重新录制。`
+
+### `ab.namesNone`
+
+- **en** (source, Claude's): No names found in this book.
+- **es** Español *(UNSIGNED)*: `No se han encontrado nombres en este libro.`
+- **fr** Français *(UNSIGNED)*: `Aucun nom trouvé dans ce livre.`
+- **de** Deutsch *(UNSIGNED)*: `In diesem Buch wurden keine Namen gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Nessun nome trovato in questo libro.`
+- **pt** Português *(UNSIGNED)*: `Nenhum nome encontrado neste livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Geen namen gevonden in dit boek.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono imion w tej książce.`
+- **ru** Русский *(UNSIGNED)*: `В этой книге имён не найдено.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitapta ad bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثر على أسماء في هذا الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में कोई नाम नहीं मिला।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात नावे सापडली नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `この本に名前は見つかりませんでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书里没有找到名字。`
+
+### `ab.nTimes`
+
+- **en** (source, Claude's): In the book: {n}
+- **es** Español *(UNSIGNED)*: `En el libro: {n}`
+- **fr** Français *(UNSIGNED)*: `Dans le livre : {n}`
+- **de** Deutsch *(UNSIGNED)*: `Im Buch: {n}`
+- **it** Italiano *(UNSIGNED)*: `Nel libro: {n}`
+- **pt** Português *(UNSIGNED)*: `No livro: {n}`
+- **nl** Nederlands *(UNSIGNED)*: `In het boek: {n}`
+- **pl** Polski *(UNSIGNED)*: `W książce: {n}`
+- **ru** Русский *(UNSIGNED)*: `В книге: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Kitapta: {n}`
+- **ar** العربية *(UNSIGNED)*: `في الكتاب: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब में: {n}`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकात: {n}`
+- **ja** 日本語 *(UNSIGNED)*: `本の中：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `书中：{n}`
+
+### `ab.nameKnown`
+
+- **en** (source, Claude's): said like “{as}”
+- **es** Español *(UNSIGNED)*: `se dice como “{as}”`
+- **fr** Français *(UNSIGNED)*: `se dit comme « {as} »`
+- **de** Deutsch *(UNSIGNED)*: `gesprochen wie „{as}“`
+- **it** Italiano *(UNSIGNED)*: `si dice come “{as}”`
+- **pt** Português *(UNSIGNED)*: `dito como “{as}”`
+- **nl** Nederlands *(UNSIGNED)*: `klinkt als ‘{as}’`
+- **pl** Polski *(UNSIGNED)*: `wymawiane jak „{as}”`
+- **ru** Русский *(UNSIGNED)*: `произносится как «{as}»`
+- **tr** Türkçe *(UNSIGNED)*: `“{as}” gibi söylenir`
+- **ar** العربية *(UNSIGNED)*: `يُنطق مثل “{as}”`
+- **hi** हिन्दी *(UNSIGNED)*: `“{as}” जैसा बोला जाता है`
+- **mr** मराठी *(UNSIGNED)*: `“{as}” असा उच्चार`
+- **ja** 日本語 *(UNSIGNED)*: `「{as}」と読みます`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `念作“{as}”`
+
+### `ab.nameAs`
+
+- **en** (source, Claude's): How {name} sounds
+- **es** Español *(UNSIGNED)*: `Cómo suena {name}`
+- **fr** Français *(UNSIGNED)*: `Comment se prononce {name}`
+- **de** Deutsch *(UNSIGNED)*: `So klingt {name}`
+- **it** Italiano *(UNSIGNED)*: `Come suona {name}`
+- **pt** Português *(UNSIGNED)*: `Como soa {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Hoe {name} klinkt`
+- **pl** Polski *(UNSIGNED)*: `Jak brzmi {name}`
+- **ru** Русский *(UNSIGNED)*: `Как звучит {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} nasıl duyulur`
+- **ar** العربية *(UNSIGNED)*: `كيف يُنطق {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} कैसा सुनाई देता है`
+- **mr** मराठी *(UNSIGNED)*: `{name} कसे ऐकू येते`
+- **ja** 日本語 *(UNSIGNED)*: `{name} の読み方`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 的读音`
+
+### `expg.audiobook`
+
+- **en** (source, Claude's): Audiobook
+- **es** Español *(UNSIGNED)*: `Audiolibro`
+- **fr** Français *(UNSIGNED)*: `Livre audio`
+- **de** Deutsch *(UNSIGNED)*: `Hörbuch`
+- **it** Italiano *(UNSIGNED)*: `Audiolibro`
+- **pt** Português *(UNSIGNED)*: `Audiolivro`
+- **nl** Nederlands *(UNSIGNED)*: `Luisterboek`
+- **pl** Polski *(UNSIGNED)*: `Audiobook`
+- **ru** Русский *(UNSIGNED)*: `Аудиокнига`
+- **tr** Türkçe *(UNSIGNED)*: `Sesli kitap`
+- **ar** العربية *(UNSIGNED)*: `كتاب صوتي`
+- **hi** हिन्दी *(UNSIGNED)*: `ऑडियोबुक`
+- **mr** मराठी *(UNSIGNED)*: `ऑडिओबुक`
+- **ja** 日本語 *(UNSIGNED)*: `オーディオブック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有声书`
+
+### `expg.audiobookSub`
+
+- **en** (source, Claude's): Made on this device, with a voice for each character.
+- **es** Español *(UNSIGNED)*: `Hecho en este dispositivo, con una voz para cada personaje.`
+- **fr** Français *(UNSIGNED)*: `Créé sur cet appareil, avec une voix par personnage.`
+- **de** Deutsch *(UNSIGNED)*: `Auf diesem Gerät erstellt, mit einer Stimme für jede Figur.`
+- **it** Italiano *(UNSIGNED)*: `Creato su questo dispositivo, con una voce per ogni personaggio.`
+- **pt** Português *(UNSIGNED)*: `Feito neste dispositivo, com uma voz para cada personagem.`
+- **nl** Nederlands *(UNSIGNED)*: `Op dit apparaat gemaakt, met een stem voor elk personage.`
+- **pl** Polski *(UNSIGNED)*: `Tworzony na tym urządzeniu, z głosem dla każdej postaci.`
+- **ru** Русский *(UNSIGNED)*: `Создаётся на этом устройстве, с голосом для каждого персонажа.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu cihazda, her karaktere bir sesle yapılır.`
+- **ar** العربية *(UNSIGNED)*: `يُصنع على هذا الجهاز، بصوت لكل شخصية.`
+- **hi** हिन्दी *(UNSIGNED)*: `इसी डिवाइस पर बनी, हर पात्र की अपनी आवाज़ के साथ।`
+- **mr** मराठी *(UNSIGNED)*: `याच डिव्हाइसवर तयार, प्रत्येक पात्राच्या स्वतंत्र आवाजासह.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末で、登場人物ごとの声で作ります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在这台设备上制作，每个角色各有声音。`

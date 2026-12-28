@@ -3,6 +3,7 @@ import { AgoraExportSection } from '../agora/AgoraExportSection';
 import { isAgoraExportAllowed } from '../agora/state';
 import { isAgoraExportVisible, useAgoraState } from '../agora/state';
 import { ArcSection, arcShown } from '../arc/ArcPanel';
+import { AudiobookSection } from '../audiobook/AudiobookSection';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { createPortal } from 'react-dom';
 import { useBook } from '../book/BookProvider';
@@ -61,7 +62,7 @@ export function useExportWait(ydoc: Y.Doc | null): string | null {
    state of the open book and only a preset chosen is written. Every HTML string 1.0 writes into the dialogs goes
    through the Style session's cleaner (guardRoots).
 
-   The screen, short (V, 2026-11-23): once the markup is placed its parts are moved, the very nodes, into six groups with
+   The screen, short (V, 2026-11-23): once the markup is placed its parts are moved, the very nodes, into seven groups with
    one open at a time (src/export/groups.ts), and the proof of the whole book is offered above them (src/export/Proof.tsx:
    an offer, never a gate). 1.0's markup and handlers are as they were. */
 
@@ -228,6 +229,7 @@ export function ExportModal() {
   const [arcSec, setArcSec] = useState<HTMLElement | null>(null);
   const [outlineExportSec, setOutlineExportSec] = useState<HTMLElement | null>(null);
   const [projectArchiveSec, setProjectArchiveSec] = useState<HTMLElement | null>(null);
+  const [audiobookSec, setAudiobookSec] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (arcSec) arcSec.hidden = !arcShown();
   });
@@ -400,6 +402,15 @@ export function ExportModal() {
             box.append(paSec);
           }
           setProjectArchiveSec(paSec);
+          // the one-click audiobook, a group of its own (groups.ts)
+          let abSec = box.querySelector<HTMLElement>('#audiobookSec');
+          if (!abSec) {
+            abSec = document.createElement('div');
+            abSec.id = 'audiobookSec';
+            abSec.className = 'fmt-sec';
+            box.append(abSec);
+          }
+          setAudiobookSec(abSec);
         });
       })
       .catch(() => undefined);
@@ -459,6 +470,7 @@ export function ExportModal() {
       {agoraSec ? createPortal(<AgoraExportSection onCloseExport={() => stackClose('modal')} />, agoraSec) : null}
       {arcSec ? createPortal(<ArcSection />, arcSec) : null}
       {outlineExportSec ? createPortal(<OutlineExportSection />, outlineExportSec) : null}
+      {audiobookSec ? createPortal(<AudiobookSection />, audiobookSec) : null}
       {projectArchiveSec ? createPortal(<ProjectArchiveSection />, projectArchiveSec) : null}
     </>
   );

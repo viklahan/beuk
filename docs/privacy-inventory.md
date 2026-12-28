@@ -191,7 +191,7 @@ docs/email-setup.md.
 | Backblaze B2 | the server, if off-site backups are configured | encrypted backup snapshots | §6 |
 | Alert webhook (e.g. Slack or Discord), only if ALERT_WEBHOOK_URL is set | the server, when a backup incident opens or closes, or on a test | the server's address (APP_BASE_URL), the time, the red backup check names and their scrubbed detail. No writer data | src/ops/alerts.ts |
 | An outside uptime monitor (not set up; V's choice) | the monitor, on a timer | it fetches /api/health or /api/status/public: no writer data in either | docs/uptime-monitoring.md |
-| CDN scripts | **none**: script-src is 'self' 'unsafe-inline' 'wasm-unsafe-eval' (WebAssembly compile only, for on-device dictation's engine served from /studio/dictation-model/); the libraries are vendored under /assets/vendor/ | — | Caddyfile CSP comment + header; client/index.html:36-42 |
+| CDN scripts | **none**: script-src is 'self' 'unsafe-inline' 'wasm-unsafe-eval' (WebAssembly compile only, for on-device dictation's engine served from /studio/dictation-model/ and the audiobook maker's served from /studio/audiobook-voices/); the libraries are vendored under /assets/vendor/ | — | Caddyfile CSP comment + header; client/index.html:36-42 |
 
 ## 8b. "Download all my data"
 
@@ -324,6 +324,19 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   (studio/src/dictation/worker.ts): no audio and no transcript is sent
   anywhere by this engine. Project Settings' **Remove speech model**
   deletes the cache and the dictLocalModel.v1 marker.
+- **The audiobook maker** (studio/src/audiobook/): only when the writer
+  presses its button. The voices (about 218 MB, the same files for every
+  writer) are fetched from Beuk's own /studio/audiobook-voices/ into the
+  Cache API bucket `beuk-audiobook-voices-3cadd1e-1`. The IndexedDB database
+  `beuk-audiobook` holds, per book, the recorded lines, the finished MP3
+  files, the book's text divided into who says what (made on the device when
+  the Audiobook part of Export is opened), and the writer's choices (which
+  voice speaks for whom, who is a woman or a man, people added by name,
+  corrected speakers, lines to say again). Reading the book, speaking, mastering and
+  measuring all run in the browser: no text and no sound is sent anywhere.
+  **Remove this audiobook from the device** deletes the book's lines, files and
+  divided text;
+  **Remove the voices from this device** deletes the voices.
 - **Backup files** (.beuk-backup.json) and exports are files the writer
   downloads; Beuk does not see where they go.
 

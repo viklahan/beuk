@@ -2,7 +2,7 @@ import type { UiKey } from '../i18n/strings';
 
 /* The export screen, short (V, 2026-11-23: "the export screen is getting longer and longer"): 1.0's export modal is one
    long column of every format. Here its parts are MOVED — the very nodes, never made again, so every id, every listener
-   1.0's initExport put on them and every later write by 1.0's code still lands — into six groups, each under a header
+   1.0's initExport put on them and every later write by 1.0's code still lands — into seven groups, each under a header
    that is a real button. All are closed when the screen opens and one is open at a time. Store-ready and Close stay
    outside, always in view, and so does the proof's place (src/export/Proof.tsx) under the title.
 
@@ -18,7 +18,7 @@ import type { UiKey } from '../i18n/strings';
      preflightJumpTo), 1.0's focus of the new share link's field (FOCUSES: betaCopy). What 1.0 draws as the screen
      opens opens nothing. */
 
-export type GroupId = 'ebook' | 'print' | 'files' | 'audio' | 'boxset' | 'archive';
+export type GroupId = 'ebook' | 'print' | 'files' | 'audiobook' | 'audio' | 'boxset' | 'archive';
 type GroupDef = { id: GroupId; title: UiKey; sub: UiKey; icon: string; claims: readonly string[] };
 
 /** The groups, in the screen's order. A part of the modal (a child of its .modal) belongs to the first group one of
@@ -30,6 +30,8 @@ export const EXPORT_GROUPS: readonly GroupDef[] = [
     claims: ['[data-i18n="exp.epubH"]', '#platformGrid', '#platformDetail', '#exportTree', '#platformCheck', '#btnBuildEpub', '#btnValidate', '#btnA11y'] },
   { id: 'print', title: 'expg.print', sub: 'expg.printSub', icon: 'printer', claims: ['#btnPreflight', '#btnOpenPrintView'] },
   { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen', '#outlineExportSec'] },
+  // #audiobookSec: the one-click audiobook (src/audiobook/AudiobookSection.tsx), before the script for a narrator
+  { id: 'audiobook', title: 'expg.audiobook', sub: 'expg.audiobookSub', icon: 'audio-lines', claims: ['#audiobookSec'] },
   { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#btnAcxOpen'] },
   { id: 'boxset', title: 'expg.boxset', sub: 'expg.boxsetSub', icon: 'library-big', claims: ['#btnBuildBoxSet'] },
   // #agoraExportSec: Agora collaborative circle entry (before Beta readers, mounted only when Agora is enabled);

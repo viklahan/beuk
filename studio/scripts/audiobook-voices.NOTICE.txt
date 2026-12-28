@@ -1,0 +1,38 @@
+What is in this folder, whose it is, and what Beuk changed
+==========================================================
+
+THE VOICES (onnx/, voice_styles/)
+Supertonic 3, Copyright (c) 2026 Supertone Inc., https://huggingface.co/Supertone/supertonic-3
+Licence: BigScience Open RAIL-M, in LICENSE beside this file. It comes with use restrictions (its Attachment A), which
+bind everyone who uses the voices. Beuk is not connected with Supertone Inc. and is not endorsed by it.
+
+MODIFIED FILES. Beuk changed how the weights of the four files in onnx/ are stored: each 32-bit number was rounded to 16
+bits, so the download is half the size, and the file is laid out in Beuk's own way (names ending in .bkv). Beuk's studio
+turns them back into 32-bit numbers on the reader's device before it uses them. Nothing else in them was changed. The
+files in voice_styles/, tts.json and unicode_indexer.json are as published. Beuk also mixes two published voices, and
+changes the pitch and pace of some, on the writer's device to make more characters.
+
+THE RUNTIME (ort-wasm-simd-threaded.wasm)
+ONNX Runtime Web, Copyright (c) Microsoft Corporation, MIT License, https://github.com/microsoft/onnxruntime
+Unmodified, from the npm package onnxruntime-web.
+
+THE MP3 ENCODER (mp3.wasm)
+LAME 3.100, https://lame.sourceforge.io, Copyright (c) 1999-2017 The LAME Project and its contributors.
+Licence: GNU Library General Public License, version 2 (or, at your choice, any later version), in LGPL-2.0.txt beside
+this file. Compiled to WebAssembly by arseneyr and unmodified here, from the npm package wasm-media-encoders 0.7.0,
+whose source and build steps are at https://github.com/arseneyr/wasm-media-encoders (tag v0.7.0); LAME's own source is
+that repository's submodule, https://github.com/arseneyr/lame. It is a separate file that Beuk loads by its address: put another build with the same interface at that address
+and Beuk uses it (Beuk checks the file's SHA-256 against studio/scripts/audiobook-voices.manifest.json, which is part of
+Beuk's source and says what to change).
+
+MIT License (ONNX Runtime Web; the wasm-media-encoders wrapper, Copyright (c) 2020-2024 arseneyr)
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

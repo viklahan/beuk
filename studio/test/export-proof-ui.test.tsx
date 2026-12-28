@@ -21,7 +21,7 @@ import { fixtures } from './fixtures';
 import { installCanvas } from './print-fixture';
 
 /* The export screen in the studio (V, 2026-11-23): a proof of the whole book offered first — an offer, never a gate —
-   then the formats in six groups with only the chosen one open (src/export/groups.ts, src/export/Proof.tsx).
+   then the formats in seven groups with only the chosen one open (src/export/groups.ts, src/export/Proof.tsx).
    - Both proof buttons open the book viewer (src/viewer/, 2026-11-29) on the dialog stack: "Turn the print pages" as
      print (1.0's own print pages, the closed cover first), "Read the whole book on screen" as an e-book (the standalone
      page's own sections). Its states are said in words: preparing, nothing to show, the error. Browsing writes nothing.
@@ -101,7 +101,7 @@ async function openExport() {
 }
 
 describe('the export screen: a proof first, then the formats in groups', { timeout: 120_000 }, () => {
-  it('opens short: the proof offered above Store-ready, six closed groups under real buttons, Close below; nothing waits on the proof', async () => {
+  it('opens short: the proof offered above Store-ready, seven closed groups under real buttons, Close below; nothing waits on the proof', async () => {
     await studioWith(LANTERN());
     await openExport();
     const box = document.querySelector('#modalExport .modal')!;
@@ -127,7 +127,7 @@ describe('the export screen: a proof first, then the formats in groups', { timeo
       'btnDownloadHtml', 'btnDownloadDocx', 'btnMsOpen', 'btnAcxOpen', 'btnBoxSetAdd', 'btnBuildBoxSet', 'btnCloseExport']) {
       expect(($(id) as HTMLButtonElement).disabled, id).toBe(false);
     }
-    // the keyboard's way through the open screen: the proof, Store-ready, the six headers that show, Close (a closed group's controls are not in it)
+    // the keyboard's way through the open screen: the proof, Store-ready, the headers that show, Close (a closed group's controls are not in it)
     const { focusablesIn } = await import('../src/shell/Dialog');
     const shownHeads = EXPORT_GROUPS.filter((g) => !(document.querySelector(`[data-exg="${g.id}"]`) as HTMLElement).hidden).map((g) => 'exgHead-' + g.id);
     expect(focusablesIn(box as HTMLElement).map((e) => e.id)).toEqual(['btnProofRead', 'btnProofPrint', 'btnStoreReady', ...shownHeads, 'btnCloseExport']);
@@ -772,8 +772,8 @@ describe('the words of the export screen (drafts in 12 languages, for V to sign 
   const PACKS = path.join(import.meta.dirname, '..', 'src', 'generated', 'packs');
   const pack = (code: string): Record<string, string> => JSON.parse(readFileSync(path.join(PACKS, `${code}.json`), 'utf8'));
   const holes = (s: string): string[] => [...s.matchAll(/\{[A-Za-z]+\}/g)].map((m) => m[0]).sort();
-  it('there are 20, all in the English pack, and nothing else is under expg. or proof.; the interior view adds 2 (piv.live*)', () => {
-    expect(KEYS.length).toBe(20);
+  it('there are 22, all in the English pack, and nothing else is under expg. or proof.; the interior view adds 2 (piv.live*)', () => {
+    expect(KEYS.length).toBe(22);
     expect(Object.keys(en).filter((k) => k.startsWith('expg.') || k.startsWith('proof.')).sort()).toEqual([...KEYS].sort());
     expect(Object.keys(en).filter((k) => k.startsWith('piv.live')).sort()).toEqual([...PIV_KEYS].sort());
     const e = en as Record<string, string>;
@@ -783,7 +783,7 @@ describe('the words of the export screen (drafts in 12 languages, for V to sign 
   it('every interface language has every key, as text of its own, with the English placeholders', () => {
     const e = pack('en');
     // the same letters as English in some languages (the word is the same there)
-    const SAME: Record<string, string[]> = { it: ['expg.ebook'], pl: ['expg.ebook'] };
+    const SAME: Record<string, string[]> = { it: ['expg.ebook'], pl: ['expg.ebook', 'expg.audiobook'] };
     for (const code of meta.order) {
       const p = pack(code);
       for (const k of [...KEYS, ...PIV_KEYS]) {

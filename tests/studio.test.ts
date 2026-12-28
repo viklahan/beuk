@@ -108,6 +108,18 @@ test('/studio/dictation-model/ (BEUK:dictlocal): the on-device speech model and 
   assert.equal(missing.status, 404);
 });
 
+test('/studio/audiobook-voices/: the audiobook maker\'s voices are immutable; without them a 404, never the page', async (t) => {
+  const dir = fakeBuild(t);
+  mkdirSync(path.join(dir, 'audiobook-voices', 'v', 'onnx'), { recursive: true });
+  writeFileSync(path.join(dir, 'audiobook-voices', 'v', 'onnx', 'vocoder.bkv'), 'BKV1');
+  const s = await serve({ dir });
+  t.after(s.close);
+  const r = await fetch(s.base + '/studio/audiobook-voices/v/onnx/vocoder.bkv');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.equal((await fetch(s.base + '/studio/audiobook-voices/v/onnx/text_encoder.bkv', manual)).status, 404);
+});
+
 test('the old /next address is gone: the studio routes answer nothing there, in either mode (no redirect, no build file)', async (t) => {
   const dir = fakeBuild(t);
   for (const classic of [false, true]) {

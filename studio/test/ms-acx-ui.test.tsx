@@ -126,8 +126,8 @@ describe('the submission manuscript and the ACX script in the studio (F5, F6)', 
     // the export screen's groups (src/export/groups.ts, 2026-11-23) keep 1.0's order inside each: the manuscript follows
     // Word in "Manuscript and other files", the ACX script is the next group; the print interior, which 1.0 has after
     // them, now stands earlier, in the Print group, so the box set follows. The outline export (2026-12-09) closes the
-    // "Manuscript and other files" group, after the manuscript
-    expect(order.slice(order.indexOf('exp.docxH'), order.indexOf('exp.docxH') + 5)).toEqual(['exp.docxH', 'ms.secH', '#outlineExportSec', 'acx.secH', 'exp.boxsetH']);
+    // "Manuscript and other files" group, after the manuscript; the audiobook (2026-12-28) is a group before the script's
+    expect(order.slice(order.indexOf('exp.docxH'), order.indexOf('exp.docxH') + 6)).toEqual(['exp.docxH', 'ms.secH', '#outlineExportSec', '#audiobookSec', 'acx.secH', 'exp.boxsetH']);
     expect(order.indexOf('exp.printH')).toBe(order.indexOf('exp.preflightH') + 1);
     expect([$('btnDownloadDocx'), $('btnMsOpen'), $('btnAcxOpen')].map((b) => b.closest('[data-exg]')?.getAttribute('data-exg'))).toEqual(['files', 'files', 'audio']);
     // one control, one meaning: each label once in the studio

@@ -4,6 +4,29 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-28 — An audiobook from your book, with one button
+
+Under Export there is now "Audiobook". One button reads your whole book aloud and gives you the files: one MP3 for each
+chapter, the opening and closing credits, a sample for the shops, all in one zip. The narrator and each character have a
+voice of their own, chosen by who they are. You can hear any voice and change it. Where Beuk was not sure who speaks a line,
+it asks, and one tap answers; if it is someone Beuk did not find, you can add them. Where your text does not say whether
+someone is a woman or a man, it asks that too, before you press the button. A line that came out badly can be said again, and
+a recording that seems too short for its words is shown to you to listen to.
+
+Names are listed too. Beuk already knows how to say 115 that computer voices get wrong, like Siobhan and Ines. For any other,
+write it the way it sounds, press play to hear it, and it is said that way through the whole book. This is the same list
+as the pronunciation guide in the audio script, so you only fill it in once.
+
+It all happens on your device, and your book is sent nowhere. The first time, the voices are downloaded (218 MB); after that
+it works offline. It takes a while: Beuk times the first lines and tells you how long the book will take on your device. You
+can stop, close the tab and carry on later. When you change a line, only that line is recorded again. A finer, slower sound
+can be chosen with the voices.
+
+Every file is measured when it is finished, and you see the numbers beside what the shops ask for. The voices are
+computer-made, and the credits and every file say so; that cannot be turned off. Spotify, Google Play
+and Kobo take such books if you say so when you upload. Audible does not. For now it reads books in English only. It has not been tried on a real phone. The
+new words on this screen are drafts in the other fourteen languages, not yet read by a native speaker.
+
 ## 2026-12-28 — Joining two paragraphs keeps the space between them
 
 If you delete the first word of a paragraph and later join that paragraph to the one before it, the space that stood after the
