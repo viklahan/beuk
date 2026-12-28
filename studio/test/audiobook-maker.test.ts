@@ -140,6 +140,11 @@ describe('the cast', () => {
     expect(Object.values(v)).not.toContain(w.new);
     expect(castVoices(later, { cal: 'poppy' }, v).cal).toBe('poppy');
   });
+  it('voices shared in a big cast stay where they are when one more person comes, or one says more', () => {
+    const many = Array.from({ length: 40 }, (_, i) => c('m' + i, 'man', 'adult', 100 - i)), v = castVoices(many);
+    const again = castVoices([...many.map((p, i) => ({ ...p, lines: i })), c('new', 'man', 'adult', 500)], {}, v);
+    for (const p of many) expect([p.id, again[p.id]]).toEqual([p.id, v[p.id]]);
+  });
   it('a big cast still gets fitting voices, shared as little as can be', () => {
     const many = Array.from({ length: 30 }, (_, i) => c('m' + i, 'man', 'adult', 100 - i)), v = castVoices(many);
     expect(many.every((p) => V.get(v[p.id]!)!.sex === 'man')).toBe(true);
@@ -259,6 +264,35 @@ describe('the reading', () => {
     const p = new Maker();
     await p.open();
     expect(p.look.cast.find((c) => c.name === 'the postman')).toMatchObject({ lines: 1, voice: her().voice });
+  });
+  it('a guess too weak to cast is the narrator’s, told plainly, until the writer picks: then that line alone is made again', async () => {
+    onDesk(book({}, [['s1', 'One', '“Come in,” said Tom.\n\n“Who goes there?” (perhaps Nell)\n\n“Only me,” said Tom.\n\n“Not you.”']]));
+    const m = new Maker();
+    await m.open();
+    const cast = () => m.look.cast.map((c) => c.id), of = (who: string) => m.look.cast.find((c) => c.id === who)!;
+    // no voice is promised to someone with no line of their own; they can still be picked
+    expect(cast()).toEqual(['narrator', 'tom']);
+    expect(m.look.people.map((p) => p.id)).toContain('nell');
+    const d = () => m.look.doubts.find((x) => x.faint)!;
+    expect(d()).toMatchObject({ faint: true, sure: false, who: 'nell' });
+    expect(d().near[0]).toBe('nell');
+    expect(m.look.doubts.map((x) => x.faint)).toEqual([true, false]);
+    expect(m.linesOf('s1').find((l) => l.text.includes('Who goes'))).toMatchObject({ who: 'narrator', as: 'plain' });
+    const told = of('narrator').lines;
+    await m.make();
+    expect(m.look.phase).toBe('done'); // the button waited for none of it
+    expect(said.find((j) => j.text === 'Who goes there?')!.voice).toBe(of('narrator').voice);
+    const voices = { narrator: of('narrator').voice, tom: of('tom').voice };
+    said.length = 0;
+    await m.setWho(d().names, 'nell');
+    expect(d()).toMatchObject({ sure: true, who: 'nell' });
+    expect(of('nell')).toMatchObject({ lines: 1, untold: true });
+    expect(of('narrator').lines).toBe(told - 1);
+    expect(m.linesOf('s1').find((l) => l.text.includes('Who goes'))).toMatchObject({ who: 'nell', as: 'phone' });
+    await m.make();
+    expect(said.map((j) => [j.text, j.voice])).toEqual([['Who goes there?', of('nell').voice]]);
+    expect({ narrator: of('narrator').voice, tom: of('tom').voice }).toEqual(voices);
+    expect(of('nell').voice).not.toBe(voices.narrator);
   });
   it('one guess through one paragraph is one question; another paragraph is another', async () => {
     onDesk(book({}, [['s1', 'One', '“Well, that’s that.” He looked up. “Then.”\n\n“Not yet.”']]));

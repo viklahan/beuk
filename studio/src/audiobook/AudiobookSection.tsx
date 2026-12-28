@@ -153,7 +153,8 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
           {look.rows.some((r) => r.done) || busy ? <Files t={t} rows={look.rows} maker={maker} player={player} /> : null}
           {making ? <Untold t={t} look={look} maker={maker} player={player} /> : null}
           <People t={t} look={look} maker={maker} player={player} />
-          {look.doubts.length ? <Doubts t={t} look={look} maker={maker} /> : null}
+          <Doubts t={t} look={look} maker={maker} faint />
+          <Doubts t={t} look={look} maker={maker} faint={false} />
           {player.failed ? <p className="ab-error" role="alert">{whyOf(t, player.failed)}</p> : null}
           <p className="ab-note">{t('ab.shops')}</p>
           <p className="ab-note">{t('ab.told')}</p>
@@ -259,7 +260,7 @@ function Lines({ t, maker, section, player }: { t: T; maker: Maker; section: str
           <li key={l.id}>
             <p lang="en" dir="ltr">{l.spoken}</p>
             <div className="ab-tools">
-              <Others t={t} cast={maker.look.cast} not={[]} value={l.who} label={t('ab.who')} lines={[l.name]} maker={maker} />
+              <Others t={t} cast={maker.look.people} not={[]} value={l.who} label={t('ab.who')} lines={[l.name]} maker={maker} />
               <Hear t={t} id={section + l.id} label={t('ab.hearLine')} player={player} get={() => maker.hearLine(section, l.id)} />
               <button className="tb-btn" type="button" onClick={() => void maker.again(section, l.id)}><Icon name="RefreshCw" />{t('ab.again')}</button>
             </div>
@@ -286,7 +287,7 @@ const GROUPS: { k: UiKey; is: (v: Voice) => boolean }[] = [
   { k: 'ab.gOld', is: (v) => v.age === 'old' },
   { k: 'ab.gKids', is: (v) => v.age === 'child' },
 ];
-const nameOf = (t: T, c: Cast): string => (c.id === NARRATOR ? t('ab.narrator') : c.name);
+const nameOf = (t: T, c: Pick<Cast, 'id' | 'name'>): string => (c.id === NARRATOR ? t('ab.narrator') : c.name);
 
 function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
   const can = maker.canHear();
@@ -372,7 +373,7 @@ function Untold({ t, look, maker, player }: { t: T; look: Look; maker: Maker; pl
 
 const ADD = '+';
 /** Everyone else in one menu, and at its end a person the reader did not find. */
-function Others({ t, cast, not, value, label, lines, maker }: { t: T; cast: Person[]; not: readonly string[]; value: string; label: string; lines: readonly string[]; maker: Maker }) {
+function Others({ t, cast, not, value, label, lines, maker }: { t: T; cast: Look['people']; not: readonly string[]; value: string; label: string; lines: readonly string[]; maker: Maker }) {
   const [adding, setAdding] = useState(false), [name, setName] = useState(''), [kind, setKind] = useState<Kind | ''>('');
   const group = useId(), menu = useRef<HTMLSelectElement>(null), back = useRef(false);
   useEffect(() => {
@@ -421,26 +422,28 @@ function Others({ t, cast, not, value, label, lines, maker }: { t: T; cast: Pers
   );
 }
 
-function Doubts({ t, look, maker }: { t: T; look: Look; maker: Maker }) {
+/** The lines the narrator reads until the writer picks; and, apart and quieter, those that have a voice already. */
+function Doubts({ t, look, maker, faint }: { t: T; look: Look; maker: Maker; faint: boolean }) {
   const [shown, setShown] = useState(20);
-  const open = look.doubts.filter((d) => !d.sure).length, by = new Map(look.cast.map((c) => [c.id, c]));
+  const doubts = look.doubts.filter((d) => d.faint === faint), open = doubts.filter((d) => !d.sure).length, by = new Map(look.people.map((c) => [c.id, c]));
+  if (!doubts.length) return null;
   return (
-    <details className="ab-more" id="abDoubts">
-      <summary>{t('ab.doubts', { n: open })}</summary>
-      <p>{t('ab.doubtSub')}</p>
+    <details className="ab-more" id={faint ? 'abDoubts' : 'abChecks'}>
+      <summary>{t(faint ? 'ab.doubts' : 'ab.checks', { n: open })}</summary>
+      <p>{t(faint ? 'ab.doubtSub' : 'ab.checkSub')}</p>
       <ul className="ab-doubts">
-        {look.doubts.slice(0, shown).map((d) => (
+        {doubts.slice(0, shown).map((d) => (
           <li key={d.names[0]}>
             <p lang="en" dir="ltr"><span>{tail(d.before)}</span> {d.parts.map((p, i) => (p.asked ? <b key={i}>{p.text.trim()} </b> : <span key={i}>{p.text.trim()} </span>))}<span>{head(d.after)}</span></p>
             <p className="ab-note">{d.section}{d.why ? <> · <span lang="en" dir="ltr">{d.why}</span></> : null}</p>
             <div className="ab-tools" role="group" aria-label={t('ab.who')}>
               {d.near.map((id) => by.get(id)).filter((c) => !!c).map((c) => <button key={c.id} className="tb-btn" type="button" aria-pressed={d.sure && d.who === c.id} data-guess={!d.sure && d.who === c.id ? '' : undefined} onClick={() => void maker.setWho(d.names, c.id)}>{nameOf(t, c)}</button>)}
-              <Others t={t} cast={look.cast} not={d.near} value="" label={t('ab.whoElse')} lines={d.names} maker={maker} />
+              <Others t={t} cast={look.people} not={d.near} value="" label={t('ab.whoElse')} lines={d.names} maker={maker} />
             </div>
           </li>
         ))}
       </ul>
-      {look.doubts.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: look.doubts.length - shown })}</button> : null}
+      {doubts.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: doubts.length - shown })}</button> : null}
     </details>
   );
 }

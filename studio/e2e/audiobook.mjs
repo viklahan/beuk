@@ -132,19 +132,20 @@ try {
   check(untold.join() === 'mara,tom,pip', `asked first: who is a woman, a man, a girl, a boy (${untold.join(', ')}; most lines first)`);
   for (const [who, kind] of [['mara', 'Woman'], ['tom', 'Man'], ['pip', 'Boy']]) await page.locator(`#abUntold li[data-who="${who}"]`).getByRole('button', { name: kind, exact: true }).click();
   await page.waitForFunction(() => /\(0 /.test(document.querySelector('#abUntold > summary')?.textContent ?? ''), null, { timeout: 10_000 });
-  await page.click('#abDoubts > summary');
-  const post = page.locator('#abDoubts li', { hasText: 'One, two, three' });
+  check(/I should go home/.test((await page.textContent('#abDoubts')) ?? '') && /The narrator reads these lines/.test((await page.textContent('#abDoubts')) ?? ''), 'a guess too weak to cast is the narrator’s, and says so');
+  await page.click('#abChecks > summary');
+  const post = page.locator('#abChecks li', { hasText: 'One, two, three' });
   await post.locator('select').selectOption('+');
   await post.locator('input[type="text"]').fill('The postman');
   await post.getByLabel('Man', { exact: true }).check();
   await shot(page, '1-who');
   await post.getByRole('button', { name: 'Add', exact: true }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('#abDoubts li [aria-pressed="true"]')].some((b) => b.textContent === 'The postman'), null, { timeout: 10_000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('#abChecks li [aria-pressed="true"]')].some((b) => b.textContent === 'The postman'), null, { timeout: 10_000 });
   await page.click('#abCast > summary');
   const voices = await page.$$eval('#abCast li', (l) => Object.fromEntries(l.map((x) => [x.querySelector('b').textContent, x.querySelector('select').selectedOptions[0].parentElement.label])));
   check(voices['The postman'] === voices.Tom && voices.Pip !== voices.Tom && voices.Mara !== voices.Tom, `each has a voice that fits, the postman too (${JSON.stringify(voices)})`);
   await page.click('#abCast > summary');
-  await page.click('#abDoubts > summary');
+  await page.click('#abChecks > summary');
   await shot(page, '1-before');
   const t0 = Date.now();
   await page.click('#abMake');
@@ -248,7 +249,7 @@ try {
       await page.waitForTimeout(400);
       await shot(page, `5-${theme}-${tag}`);
       await page.click('#abCast > summary');
-      if (await page.locator('#abDoubts').count()) await page.click('#abDoubts > summary');
+      for (const id of ['#abDoubts', '#abChecks']) if (await page.locator(id).count()) await page.click(id + ' > summary');
       await shot(page, `6-${theme}-${tag}-cast`);
     }
   await ctx.close();

@@ -24,7 +24,7 @@ export type Bar = 'no-book' | 'language' | 'title' | 'author' | 'empty' | 'stora
 export type Person = Cast & { voice: string; untold: boolean; kind: Kind | null; settled: boolean };
 /** Lines the reader was not sure of. Those one guess runs through in one paragraph (“That’s that,” said Tom, “then.”)
  *  stand together, with what is told between them, and are settled together. */
-export type Doubt = { names: string[]; parts: { text: string; asked: boolean }[]; who: string; sure: boolean; why: string; section: string; before: string; after: string; /** who may have said it, the likeliest first */ near: string[] };
+export type Doubt = { names: string[]; /** too weak a guess to cast: the narrator reads it until the writer picks (Line.faint) */ faint: boolean; parts: { text: string; asked: boolean }[]; who: string; sure: boolean; why: string; section: string; before: string; after: string; /** who may have said it, the likeliest first */ near: string[] };
 export type Look = {
   phase: Phase;
   bar: Bar;
@@ -34,6 +34,8 @@ export type Look = {
   rows: Row[];
   cast: Person[];
   doubts: Doubt[];
+  /** Everyone who may be picked for a line, those with no line of their own yet too: they are in no voice list. */
+  people: Pick<Cast, 'id' | 'name'>[];
   listen: Listen[];
   /** Bytes still to fetch, and how far the download is. */
   toFetch: number;
@@ -88,7 +90,7 @@ function doubtsOf(s: ScriptSection, was: readonly Line[], names: readonly string
     if (now.who !== NARRATOR) add(now.who);
     for (let d = 1, most = near.length + 2; d <= NEAR && near.length < most; d++) for (const i of [a - d, b + d]) if (s.lines[i]?.spoken) add(s.lines[i]!.who);
     out.push({
-      names: run.map((i) => names[i]!), parts: s.lines.slice(a, b + 1).map((l, k) => ({ text: l.text, asked: run.includes(a + k) })), who: now.who,
+      names: run.map((i) => names[i]!), parts: s.lines.slice(a, b + 1).map((l, k) => ({ text: l.text, asked: run.includes(a + k) })), faint: !!was[a]!.faint, who: now.sure ? now.who : guess,
       sure: run.every((i) => s.lines[i]!.sure), why: was[a]!.why, section: s.title, before: s.lines[a - 1]?.text ?? '', after: s.lines[b + 1]?.text ?? '', near,
     });
     run = [];
@@ -97,7 +99,7 @@ function doubtsOf(s: ScriptSection, was: readonly Line[], names: readonly string
     const lead = /^\s*/.exec(l.text)![0], breaks = (x: string): number => (x.match(/\n[^\S\n]*(?=\n)/g) ?? []).length;
     para += breaks(lead);
     if (!l.sure && l.spoken) {
-      if (run.length && (runPara !== para || was[run[0]!]!.who !== l.who)) end();
+      if (run.length && (runPara !== para || was[run[0]!]!.who !== l.who || !!was[run[0]!]!.faint !== !!l.faint)) end();
       run.push(i);
       runPara = para;
     }
@@ -120,7 +122,7 @@ function breather(): () => Promise<void> | void {
 }
 
 export class Maker {
-  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], listen: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false };
+  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], people: [], listen: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false };
   private readonly heard = new Set<() => void>();
   private plan: BookPlan | null = null;
   private script: Script | null = null;
@@ -211,13 +213,20 @@ export class Maker {
       s.lines.forEach((l, i) => {
         const said = this.row.who[names[i]!];
         if (said && known.has(said)) (l.who = said), (l.sure = true);
+        else if (l.faint) {
+          // the narrator's until the writer picks, told plainly: whose thought or telephone would it be?
+          l.who = NARRATOR;
+          if (l.as !== 'whisper' && l.as !== 'shout') l.as = 'plain';
+        }
         if (l.spoken) count.set(l.who, (count.get(l.who) ?? 0) + 1);
       });
       doubts.push(...doubtsOf(s, was, names));
     }
     // counted anew: a corrected line is another person's
     script.cast = script.cast.map((c) => ({ ...c, lines: count.get(c.id) ?? 0 }));
-    const voices = castVoices(script.cast, chosen, this.row.given);
+    // someone with no line to say (every guess too weak, nothing picked) needs no voice
+    const cast = script.cast.filter((c) => c.id === NARRATOR || c.lines > 0 || this.row.added[c.id]);
+    const voices = castVoices(cast, chosen, this.row.given);
     const untold = new Set([...asRead.cast.filter((c) => c.sex === 'unknown' && c.id !== NARRATOR).map((c) => c.id), ...Object.keys(this.row.added)]);
     this.row = { ...this.row, given: { ...this.row.given, ...voices } };
     const work: FileWork[] = [], { again, fine } = this.row;
@@ -238,7 +247,7 @@ export class Maker {
         state: fresh ? 'ready' : 'wait', checked: fresh?.checked ?? null, faults: fresh ? faults(fresh.checked) : [], mp3: fresh?.mp3 ?? null, starts: fresh?.starts ?? [],
       });
     }
-    this.say({ rows, doubts, cast: script.cast.filter((c) => c.id === NARRATOR || c.lines > 0 || this.row.added[c.id]).map((c) => ({ ...c, voice: voices[c.id]!, untold: untold.has(c.id), kind: kind[c.id] ?? null, settled: !!kind[c.id] || !!chosen[c.id] || !!this.row.added[c.id] })) });
+    this.say({ rows, doubts, people: script.cast.map(({ id, name }) => ({ id, name })), cast: cast.map((c) => ({ ...c, voice: voices[c.id]!, untold: untold.has(c.id), kind: kind[c.id] ?? null, settled: !!kind[c.id] || !!chosen[c.id] || !!this.row.added[c.id] })) });
     this.count();
     this.listenTo();
   }

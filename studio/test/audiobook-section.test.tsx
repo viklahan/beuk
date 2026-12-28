@@ -26,7 +26,7 @@ vi.mock('../src/book/BookProvider', () => ({ useBook: () => ({ book: { id: 'b' }
 
 const row = (over: Partial<Row> = {}): Row => ({ id: 's1', name: '01 One', title: 'One', kind: 'section', pieces: 10, done: 0, state: 'wait', checked: null, faults: [], mp3: null, starts: [], ...over });
 const look = (over: Partial<Look> = {}): Look => ({
-  phase: 'new', bar: null, title: 'The Bell', minutes: 400, rows: [row()], cast: [], doubts: [], listen: [], toFetch: 217_800_000, fetched: 0, pieces: 10, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false,
+  phase: 'new', bar: null, title: 'The Bell', minutes: 400, rows: [row()], cast: [], doubts: [], people: [], listen: [], toFetch: 217_800_000, fetched: 0, pieces: 10, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false,
   ...over,
 });
 const person = (id: string, voice: string) => ({ id, name: id, aliases: [], sex: 'man' as const, age: 'adult' as const, evidence: '', lines: 3, voice, untold: false, kind: null, settled: false });
@@ -119,8 +119,14 @@ describe('the audiobook’s screen', () => {
     expect(document.getElementById('abMake')).toBeNull();
   });
   it('a line it was not sure of: one tap says who speaks', () => {
-    const doubt = { names: ['s1:x', 's1:y'], parts: [{ text: '“It starts here,”', asked: true }, { text: 'said Tom,', asked: false }, { text: '“not there.”', asked: true }], who: 'tom', sure: false, why: '', section: 'One', before: '', after: '', near: ['tom', 'mara', 'narrator'] };
-    show({ cast: [person('narrator', 'arthur'), person('tom', 'walter'), person('mara', 'ivy'), person('hale', 'toby')], doubts: [doubt] });
+    const doubt = { faint: true, names: ['s1:x', 's1:y'], parts: [{ text: '“It starts here,”', asked: true }, { text: 'said Tom,', asked: false }, { text: '“not there.”', asked: true }], who: 'tom', sure: false, why: '', section: 'One', before: '', after: '', near: ['tom', 'mara', 'narrator'] };
+    show({ cast: [person('narrator', 'arthur'), person('tom', 'walter'), person('mara', 'ivy'), person('hale', 'toby')], people: [person('narrator', 'arthur'), person('tom', 'walter'), person('mara', 'ivy'), person('hale', 'toby')], doubts: [{ ...doubt, faint: false, names: ['s1:z'] }, doubt] });
+    // those the narrator reads for now; and apart, those that have a voice already
+    expect(document.querySelector('#abDoubts summary')!.textContent).toBe('Who says this? (1 to check)');
+    expect(document.getElementById('abDoubts')!.textContent).toMatch(/The narrator reads these lines until you choose/);
+    expect(document.querySelector('#abChecks summary')!.textContent).toBe('Lines worth a check (1)');
+    expect(document.getElementById('abDoubts')!.compareDocumentPosition(document.getElementById('abChecks')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelectorAll('#abMake')).toHaveLength(1);
     expect(Array.from(document.querySelectorAll('#abDoubts b')).map((b) => b.textContent!.trim())).toEqual(['“It starts here,”', '“not there.”']);
     fireEvent.click(Array.from(document.querySelectorAll('#abDoubts button')).find((b) => b.textContent === 'mara')!);
     expect(fake.calls).toContainEqual(['setWho', ['s1:x', 's1:y'], 'mara']);

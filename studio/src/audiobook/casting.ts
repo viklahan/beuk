@@ -32,10 +32,16 @@ export function castVoices(cast: readonly Cast[], chosen: Given = {}, given: Giv
   const told = byId.get(chosen[NARRATOR] ?? '') ?? byId.get(given[NARRATOR] ?? '') ?? voices.find((v) => v.narrator) ?? voices[0]!;
   take(NARRATOR, told);
   for (const c of people) if (byId.has(chosen[c.id] ?? '')) take(c.id, byId.get(chosen[c.id]!)!);
+  // voices that went to someone new since: whoever had one of these before makes way
+  const picked = new Set(Object.entries(out).filter(([who, v]) => given[who] !== v).map(([, v]) => v));
+  const held = new Set([...Object.values(out), ...people.map((c) => given[c.id])]);
+  // in a crowd someone may hold a voice that fits only so-so: it stays theirs as long as no better one is free
+  const fits = (c: Cast, v: Voice): boolean => misfit(c, v) < 2 || !voices.some((x) => !held.has(x.id) && misfit(c, x) < misfit(c, v));
   for (const c of people) {
     const v = byId.get(given[c.id] ?? '');
-    // kept unless the book now says something else of the person, or the writer has given their voice to another
-    if (!out[c.id] && v && misfit(c, v) < 2 && !used.has(v.id)) take(c.id, v);
+    // kept, shared or not, unless the book now says something else of the person, or the writer has given their voice to
+    // another: one new person in a big cast must not move the others
+    if (!out[c.id] && v && misfit(c, v) < 4 && fits(c, v) && !picked.has(v.id)) take(c.id, v);
   }
   for (const c of people) {
     if (out[c.id]) continue;

@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-28 (section 97 added: the one-click audiobook, 106 keys, English and 14 UNSIGNED drafts by Claude).
+Last updated 2026-12-28 (section 97 added: the one-click audiobook, 108 keys, English and 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-28 (sections 95 and 96 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude, and words for a publishing house in the languages of India, read on import, every word UNSIGNED; written as 91 and 92 on their branch, 91 is Aris's and 92 is left out, 93 and 94 the page /old-fonts). Before that: 2026-12-26 (section 93: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 93 and 94 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude; numbered 88 and 89 on their branch, 91 is Aris's). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
@@ -40940,7 +40940,7 @@ is missing. "प्रकाश" alone is left out on purpose, as it is a person
 | sat | ᱪᱷᱟᱯᱟ, ᱯᱨᱚᱠᱟᱥᱚᱱ |
 | mni | ꯐꯣꯡꯗꯣꯛ, ꯄꯕ꯭ꯂꯤ… |
 
-## 97. The one-click audiobook (106 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
+## 97. The one-click audiobook (108 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
 
 The screen under Export, **The audiobook**: what it will take, the making, the files with their measurements, the voices, the lines to check,
 and what the voices may not be used for. English is Claude's, for V to confirm in the PR. All 14 other languages are drafts written by Claude
@@ -40970,7 +40970,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Reads the whole book aloud: one voice for the narrator and one for each character. It is made on this device, and your words are not sent anywhere.
 - **es** Español *(UNSIGNED)*: `Lee en voz alta todo el libro: una voz para el narrador y otra para cada personaje. Se hace en este dispositivo y tus palabras no se envían a ningún sitio.`
 - **fr** Français *(UNSIGNED)*: `Lit tout le livre à voix haute : une voix pour le narrateur et une pour chaque personnage. Tout se fait sur cet appareil et vos mots ne sont envoyés nulle part.`
-- **de** Deutsch *(UNSIGNED)*: `Liest das ganze Buch vor: eine Stimme für den Erzähler und eine für jede Figur. Es entsteht auf diesem Gerät, und deine Worte werden nirgendwohin gesendet.`
+- **de** Deutsch *(UNSIGNED)*: `Liest das ganze Buch vor: eine Stimme für den Erzähler und eine für jede Figur. Es entsteht auf diesem Gerät, und Ihre Worte werden nirgendwohin gesendet.`
 - **it** Italiano *(UNSIGNED)*: `Legge ad alta voce tutto il libro: una voce per il narratore e una per ogni personaggio. Viene creato su questo dispositivo e le tue parole non vengono inviate da nessuna parte.`
 - **pt** Português *(UNSIGNED)*: `Lê o livro inteiro em voz alta: uma voz para o narrador e uma para cada personagem. É feito neste dispositivo e as suas palavras não são enviadas para lado nenhum.`
 - **nl** Nederlands *(UNSIGNED)*: `Leest het hele boek voor: één stem voor de verteller en één voor elk personage. Het wordt op dit apparaat gemaakt en je woorden worden nergens naartoe gestuurd.`
@@ -41114,7 +41114,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): How long it takes depends on this device: Beuk times the first lines and then tells you.
 - **es** Español *(UNSIGNED)*: `Lo que tarde depende de este dispositivo: Beuk cronometra las primeras líneas y luego te lo dice.`
 - **fr** Français *(UNSIGNED)*: `La durée dépend de cet appareil : Beuk chronomètre les premières lignes, puis vous le dit.`
-- **de** Deutsch *(UNSIGNED)*: `Wie lange es dauert, hängt von diesem Gerät ab: Beuk misst die ersten Zeilen und sagt es dir dann.`
+- **de** Deutsch *(UNSIGNED)*: `Wie lange es dauert, hängt von diesem Gerät ab: Beuk misst die ersten Zeilen und sagt es Ihnen dann.`
 - **it** Italiano *(UNSIGNED)*: `Il tempo dipende da questo dispositivo: Beuk cronometra le prime righe e poi te lo dice.`
 - **pt** Português *(UNSIGNED)*: `O tempo depende deste dispositivo: o Beuk cronometra as primeiras linhas e depois diz-lhe.`
 - **nl** Nederlands *(UNSIGNED)*: `Hoelang het duurt, hangt van dit apparaat af: Beuk klokt de eerste regels en vertelt het je dan.`
@@ -41294,7 +41294,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Keep this page open while it works. If you close it, come back and press Carry on.
 - **es** Español *(UNSIGNED)*: `Deja esta página abierta mientras trabaja. Si la cierras, vuelve y pulsa Continuar.`
 - **fr** Français *(UNSIGNED)*: `Laissez cette page ouverte pendant le travail. Si vous la fermez, revenez et appuyez sur Continuer.`
-- **de** Deutsch *(UNSIGNED)*: `Lass diese Seite offen, solange gearbeitet wird. Wenn du sie schließt, komm zurück und drücke Weitermachen.`
+- **de** Deutsch *(UNSIGNED)*: `Lassen Sie diese Seite offen, solange gearbeitet wird. Wenn Sie sie schließen, kommen Sie zurück und drücken Sie Weitermachen.`
 - **it** Italiano *(UNSIGNED)*: `Tieni aperta questa pagina mentre lavora. Se la chiudi, torna e premi Continua.`
 - **pt** Português *(UNSIGNED)*: `Mantenha esta página aberta enquanto trabalha. Se a fechar, volte e prima Continuar.`
 - **nl** Nederlands *(UNSIGNED)*: `Houd deze pagina open terwijl het werkt. Sluit je haar, kom dan terug en druk op Doorgaan.`
@@ -41546,7 +41546,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Longer than most shops allow: split the chapter in two.
 - **es** Español *(UNSIGNED)*: `Más largo de lo que admite la mayoría de las tiendas: divide el capítulo en dos.`
 - **fr** Français *(UNSIGNED)*: `Plus long que ce qu’acceptent la plupart des boutiques : coupez le chapitre en deux.`
-- **de** Deutsch *(UNSIGNED)*: `Länger, als die meisten Shops erlauben: Teile das Kapitel in zwei.`
+- **de** Deutsch *(UNSIGNED)*: `Länger, als die meisten Shops erlauben: Teilen Sie das Kapitel in zwei.`
 - **it** Italiano *(UNSIGNED)*: `Più lungo di quanto ammetta la maggior parte dei negozi: dividi il capitolo in due.`
 - **pt** Português *(UNSIGNED)*: `Mais longo do que a maioria das lojas permite: divida o capítulo em dois.`
 - **nl** Nederlands *(UNSIGNED)*: `Langer dan de meeste winkels toestaan: splits het hoofdstuk in tweeën.`
@@ -41708,7 +41708,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Press play to hear a line, or choose another voice. Only that person’s lines are recorded again.
 - **es** Español *(UNSIGNED)*: `Pulsa reproducir para oír una línea, o elige otra voz. Solo se vuelven a grabar las líneas de esa persona.`
 - **fr** Français *(UNSIGNED)*: `Appuyez sur lecture pour entendre une ligne, ou choisissez une autre voix. Seules les lignes de cette personne sont réenregistrées.`
-- **de** Deutsch *(UNSIGNED)*: `Drücke auf Wiedergabe, um eine Zeile zu hören, oder wähle eine andere Stimme. Nur die Zeilen dieser Person werden neu aufgenommen.`
+- **de** Deutsch *(UNSIGNED)*: `Drücken Sie auf Wiedergabe, um eine Zeile zu hören, oder wählen Sie eine andere Stimme. Nur die Zeilen dieser Person werden neu aufgenommen.`
 - **it** Italiano *(UNSIGNED)*: `Premi play per sentire una riga, oppure scegli un’altra voce. Vengono registrate di nuovo solo le righe di quella persona.`
 - **pt** Português *(UNSIGNED)*: `Prima reproduzir para ouvir uma linha, ou escolha outra voz. Só as linhas dessa pessoa são gravadas de novo.`
 - **nl** Nederlands *(UNSIGNED)*: `Druk op afspelen om een regel te horen, of kies een andere stem. Alleen de regels van die persoon worden opnieuw opgenomen.`
@@ -41726,7 +41726,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): You can choose voices now. You can hear them once they are downloaded.
 - **es** Español *(UNSIGNED)*: `Ya puedes elegir las voces. Podrás oírlas cuando se hayan descargado.`
 - **fr** Français *(UNSIGNED)*: `Vous pouvez déjà choisir les voix. Vous pourrez les écouter une fois téléchargées.`
-- **de** Deutsch *(UNSIGNED)*: `Du kannst die Stimmen jetzt schon wählen. Anhören kannst du sie, sobald sie heruntergeladen sind.`
+- **de** Deutsch *(UNSIGNED)*: `Sie können die Stimmen jetzt schon wählen. Anhören können Sie sie, sobald sie heruntergeladen sind.`
 - **it** Italiano *(UNSIGNED)*: `Puoi già scegliere le voci. Potrai ascoltarle dopo averle scaricate.`
 - **pt** Português *(UNSIGNED)*: `Já pode escolher as vozes. Poderá ouvi-las depois de transferidas.`
 - **nl** Nederlands *(UNSIGNED)*: `Je kunt nu al stemmen kiezen. Je kunt ze horen zodra ze gedownload zijn.`
@@ -41885,21 +41885,21 @@ licence) are shown in English in every language, word for word, and are not tran
 
 ### `ab.doubtSub`
 
-- **en** (source, Claude's): Beuk was not sure who speaks these lines. Choose the right person; a dashed frame marks its guess.
-- **es** Español *(UNSIGNED)*: `Beuk no estaba seguro de quién dice estas líneas. Elige a la persona correcta; un marco discontinuo señala su suposición.`
-- **fr** Français *(UNSIGNED)*: `Beuk n’était pas sûr de qui dit ces lignes. Choisissez la bonne personne ; un cadre en pointillé marque sa supposition.`
-- **de** Deutsch *(UNSIGNED)*: `Beuk war nicht sicher, wer diese Zeilen spricht. Wähle die richtige Person; ein gestrichelter Rahmen zeigt die Vermutung.`
-- **it** Italiano *(UNSIGNED)*: `Beuk non era sicuro di chi dica queste righe. Scegli la persona giusta; una cornice tratteggiata indica la sua ipotesi.`
-- **pt** Português *(UNSIGNED)*: `O Beuk não teve a certeza de quem diz estas linhas. Escolha a pessoa certa; uma moldura tracejada assinala o palpite.`
-- **nl** Nederlands *(UNSIGNED)*: `Beuk wist niet zeker wie deze regels zegt. Kies de juiste persoon; een streepjeskader geeft de gok aan.`
-- **pl** Polski *(UNSIGNED)*: `Beuk nie miał pewności, kto wypowiada te wersy. Wybierz właściwą osobę; przerywana ramka oznacza domysł.`
-- **ru** Русский *(UNSIGNED)*: `Beuk не уверен, кто произносит эти строки. Выберите нужного человека; пунктирная рамка отмечает догадку.`
-- **tr** Türkçe *(UNSIGNED)*: `Beuk bu satırları kimin söylediğinden emin olamadı. Doğru kişiyi seçin; kesik çizgili çerçeve tahminini gösterir.`
-- **ar** العربية *(UNSIGNED)*: `لم يكن Beuk متأكدًا ممن يقول هذه الأسطر. اختر الشخص الصحيح؛ الإطار المتقطع يدل على تخمينه.`
-- **hi** हिन्दी *(UNSIGNED)*: `Beuk को पक्का नहीं था कि ये पंक्तियाँ कौन बोलता है। सही व्यक्ति चुनें; टूटी रेखा वाला घेरा उसका अनुमान दिखाता है।`
-- **mr** मराठी *(UNSIGNED)*: `या ओळी कोण बोलते याची Beuk ला खात्री नव्हती. योग्य व्यक्ती निवडा; तुटक रेषेची चौकट त्याचा अंदाज दाखवते.`
-- **ja** 日本語 *(UNSIGNED)*: `Beukには、これらの行を誰が話しているか確信がありませんでした。正しい人物を選んでください。破線の枠はBeukの推測です。`
-- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 不确定这些话是谁说的。请选择正确的人物；虚线框表示它的猜测。`
+- **en** (source, Claude's): The narrator reads these lines until you choose who speaks. A dashed frame marks Beuk’s best guess. You can make the audiobook without choosing.
+- **es** Español *(UNSIGNED)*: `El narrador lee estas líneas hasta que elijas quién habla. Un marco discontinuo señala la mejor suposición de Beuk. Puedes hacer el audiolibro sin elegir.`
+- **fr** Français *(UNSIGNED)*: `Le narrateur lit ces répliques jusqu’à ce que vous choisissiez qui parle. Un cadre en pointillé marque la meilleure supposition de Beuk. Vous pouvez faire le livre audio sans choisir.`
+- **de** Deutsch *(UNSIGNED)*: `Der Erzähler liest diese Zeilen, bis Sie wählen, wer spricht. Ein gestrichelter Rahmen zeigt Beuks beste Vermutung. Sie können das Hörbuch auch ohne Auswahl machen.`
+- **it** Italiano *(UNSIGNED)*: `Il narratore legge queste battute finché non scegli chi parla. Una cornice tratteggiata indica l’ipotesi migliore di Beuk. Puoi creare l’audiolibro senza scegliere.`
+- **pt** Português *(UNSIGNED)*: `O narrador lê estas linhas até escolher quem fala. Uma moldura tracejada assinala o melhor palpite do Beuk. Pode fazer o audiolivro sem escolher.`
+- **nl** Nederlands *(UNSIGNED)*: `De verteller leest deze regels tot je kiest wie er spreekt. Een streepjeskader geeft Beuks beste gok aan. Je kunt het luisterboek maken zonder te kiezen.`
+- **pl** Polski *(UNSIGNED)*: `Narrator czyta te kwestie, dopóki nie wybierzesz, kto mówi. Przerywana ramka oznacza najlepszy domysł Beuka. Audiobook można zrobić bez wybierania.`
+- **ru** Русский *(UNSIGNED)*: `Эти реплики читает рассказчик, пока вы не выберете, кто говорит. Пунктирная рамка отмечает лучшую догадку Beuk. Аудиокнигу можно сделать и без выбора.`
+- **tr** Türkçe *(UNSIGNED)*: `Kimin konuştuğunu seçene kadar bu satırları anlatıcı okur. Kesik çizgili çerçeve Beuk’un en iyi tahminini gösterir. Seçmeden de sesli kitabı yapabilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `يقرأ الراوي هذه الأسطر إلى أن تختار من يتكلم. الإطار المتقطع يدل على أفضل تخمين لدى Beuk. يمكنك صنع الكتاب الصوتي دون اختيار.`
+- **hi** हिन्दी *(UNSIGNED)*: `जब तक आप नहीं चुनते कि कौन बोलता है, ये पंक्तियाँ कथावाचक पढ़ता है। टूटी रेखा वाला घेरा Beuk का सबसे अच्छा अनुमान दिखाता है। बिना चुने भी ऑडियोबुक बनाई जा सकती है।`
+- **mr** मराठी *(UNSIGNED)*: `कोण बोलते ते तुम्ही निवडेपर्यंत या ओळी निवेदक वाचतो. तुटक रेषेची चौकट Beuk चा सर्वात चांगला अंदाज दाखवते. न निवडताही ऑडिओबुक बनवता येते.`
+- **ja** 日本語 *(UNSIGNED)*: `誰が話すかを選ぶまで、これらの行は語り手が読みます。破線の枠はBeukのいちばん有力な推測です。選ばなくてもオーディオブックは作れます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在您选择说话的人之前，这些话由旁白来读。虚线框表示 Beuk 最有把握的猜测。不选择也可以制作有声书。`
 
 ### `ab.who`
 
@@ -41942,7 +41942,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Spotify, Google Play and Kobo take audiobooks with computer-made voices if you say so when you upload. Audible (ACX) does not take them. Other shops have their own rules, so check before you upload.
 - **es** Español *(UNSIGNED)*: `Spotify, Google Play y Kobo aceptan audiolibros con voces generadas por ordenador si lo indicas al subirlos. Audible (ACX) no los acepta. Otras tiendas tienen sus propias normas: consúltalas antes de subirlo.`
 - **fr** Français *(UNSIGNED)*: `Spotify, Google Play et Kobo acceptent les livres audio aux voix générées par ordinateur si vous le dites au moment de l’envoi. Audible (ACX) ne les accepte pas. Les autres boutiques ont leurs propres règles : vérifiez-les avant d’envoyer.`
-- **de** Deutsch *(UNSIGNED)*: `Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn du es beim Hochladen angibst. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lies sie vor dem Hochladen.`
+- **de** Deutsch *(UNSIGNED)*: `Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn Sie es beim Hochladen angeben. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lesen Sie sie vor dem Hochladen.`
 - **it** Italiano *(UNSIGNED)*: `Spotify, Google Play e Kobo accettano audiolibri con voci generate dal computer se lo dichiari al momento del caricamento. Audible (ACX) non li accetta. Altri negozi hanno regole proprie: controllale prima di caricare.`
 - **pt** Português *(UNSIGNED)*: `O Spotify, o Google Play e o Kobo aceitam audiolivros com vozes geradas por computador se o indicar ao carregar. A Audible (ACX) não os aceita. Outras lojas têm regras próprias: confirme antes de carregar.`
 - **nl** Nederlands *(UNSIGNED)*: `Spotify, Google Play en Kobo nemen luisterboeken met computerstemmen aan als je dat bij het uploaden vermeldt. Audible (ACX) neemt ze niet aan. Andere winkels hebben eigen regels: kijk die na voor je uploadt.`
@@ -41996,7 +41996,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): By making an audiobook you agree to these rules from the voices’ licence.
 - **es** Español *(UNSIGNED)*: `Al crear un audiolibro aceptas estas normas de la licencia de las voces.`
 - **fr** Français *(UNSIGNED)*: `En créant un livre audio, vous acceptez ces règles de la licence des voix.`
-- **de** Deutsch *(UNSIGNED)*: `Wenn du ein Hörbuch erstellst, stimmst du diesen Regeln aus der Lizenz der Stimmen zu.`
+- **de** Deutsch *(UNSIGNED)*: `Wenn Sie ein Hörbuch erstellen, stimmen Sie diesen Regeln aus der Lizenz der Stimmen zu.`
 - **it** Italiano *(UNSIGNED)*: `Creando un audiolibro accetti queste regole della licenza delle voci.`
 - **pt** Português *(UNSIGNED)*: `Ao criar um audiolivro, aceita estas regras da licença das vozes.`
 - **nl** Nederlands *(UNSIGNED)*: `Door een luisterboek te maken ga je akkoord met deze regels uit de licentie van de stemmen.`
@@ -42086,7 +42086,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): The recordings and the finished files leave this device. Your book, your choice of voices and any file you downloaded stay.
 - **es** Español *(UNSIGNED)*: `Las grabaciones y los archivos terminados se borran de este dispositivo. Tu libro, las voces que elegiste y los archivos que hayas descargado se quedan.`
 - **fr** Français *(UNSIGNED)*: `Les enregistrements et les fichiers terminés quittent cet appareil. Votre livre, votre choix de voix et les fichiers que vous avez téléchargés restent.`
-- **de** Deutsch *(UNSIGNED)*: `Die Aufnahmen und die fertigen Dateien werden von diesem Gerät gelöscht. Dein Buch, deine Stimmenwahl und heruntergeladene Dateien bleiben.`
+- **de** Deutsch *(UNSIGNED)*: `Die Aufnahmen und die fertigen Dateien werden von diesem Gerät gelöscht. Ihr Buch, Ihre Stimmenwahl und heruntergeladene Dateien bleiben.`
 - **it** Italiano *(UNSIGNED)*: `Le registrazioni e i file finiti vengono tolti da questo dispositivo. Il tuo libro, le voci che hai scelto e i file che hai scaricato restano.`
 - **pt** Português *(UNSIGNED)*: `As gravações e os ficheiros prontos saem deste dispositivo. O seu livro, as vozes que escolheu e os ficheiros que transferiu ficam.`
 - **nl** Nederlands *(UNSIGNED)*: `De opnamen en de afgewerkte bestanden gaan van dit apparaat af. Je boek, je keuze van stemmen en bestanden die je hebt gedownload blijven.`
@@ -42176,7 +42176,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): This device has no room left for the recordings. Free some space, then press Carry on.
 - **es** Español *(UNSIGNED)*: `No queda espacio en este dispositivo para las grabaciones. Libera espacio y pulsa Continuar.`
 - **fr** Français *(UNSIGNED)*: `Il n’y a plus de place sur cet appareil pour les enregistrements. Libérez de l’espace, puis appuyez sur Continuer.`
-- **de** Deutsch *(UNSIGNED)*: `Auf diesem Gerät ist kein Platz mehr für die Aufnahmen. Schaffe etwas Platz und drücke dann Weitermachen.`
+- **de** Deutsch *(UNSIGNED)*: `Auf diesem Gerät ist kein Platz mehr für die Aufnahmen. Schaffen Sie etwas Platz und drücken Sie dann Weitermachen.`
 - **it** Italiano *(UNSIGNED)*: `Su questo dispositivo non c’è più spazio per le registrazioni. Libera spazio, poi premi Continua.`
 - **pt** Português *(UNSIGNED)*: `Este dispositivo já não tem espaço para as gravações. Liberte espaço e prima Continuar.`
 - **nl** Nederlands *(UNSIGNED)*: `Er is op dit apparaat geen ruimte meer voor de opnamen. Maak ruimte vrij en druk dan op Doorgaan.`
@@ -42194,7 +42194,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): The voices could not be downloaded. Check your connection, then press Carry on.
 - **es** Español *(UNSIGNED)*: `No se han podido descargar las voces. Comprueba la conexión y pulsa Continuar.`
 - **fr** Français *(UNSIGNED)*: `Les voix n’ont pas pu être téléchargées. Vérifiez votre connexion, puis appuyez sur Continuer.`
-- **de** Deutsch *(UNSIGNED)*: `Die Stimmen konnten nicht heruntergeladen werden. Prüfe deine Verbindung und drücke dann Weitermachen.`
+- **de** Deutsch *(UNSIGNED)*: `Die Stimmen konnten nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und drücken Sie dann Weitermachen.`
 - **it** Italiano *(UNSIGNED)*: `Non è stato possibile scaricare le voci. Controlla la connessione, poi premi Continua.`
 - **pt** Português *(UNSIGNED)*: `Não foi possível transferir as vozes. Verifique a ligação e prima Continuar.`
 - **nl** Nederlands *(UNSIGNED)*: `De stemmen konden niet worden gedownload. Controleer je verbinding en druk dan op Doorgaan.`
@@ -42212,7 +42212,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): This device ran out of memory. Close other tabs and programs, then press Carry on.
 - **es** Español *(UNSIGNED)*: `Este dispositivo se ha quedado sin memoria. Cierra otras pestañas y programas y pulsa Continuar.`
 - **fr** Français *(UNSIGNED)*: `Cet appareil n’a plus assez de mémoire. Fermez d’autres onglets et programmes, puis appuyez sur Continuer.`
-- **de** Deutsch *(UNSIGNED)*: `Der Arbeitsspeicher dieses Geräts ist voll. Schließe andere Tabs und Programme und drücke dann Weitermachen.`
+- **de** Deutsch *(UNSIGNED)*: `Der Arbeitsspeicher dieses Geräts ist voll. Schließen Sie andere Tabs und Programme und drücken Sie dann Weitermachen.`
 - **it** Italiano *(UNSIGNED)*: `Questo dispositivo ha finito la memoria. Chiudi altre schede e programmi, poi premi Continua.`
 - **pt** Português *(UNSIGNED)*: `Este dispositivo ficou sem memória. Feche outros separadores e programas e prima Continuar.`
 - **nl** Nederlands *(UNSIGNED)*: `Het geheugen van dit apparaat is vol. Sluit andere tabbladen en programma’s en druk dan op Doorgaan.`
@@ -42230,7 +42230,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): It stopped because of an error ({why}). What is recorded is kept; press Carry on to try again.
 - **es** Español *(UNSIGNED)*: `Se ha parado por un error ({why}). Lo grabado se conserva; pulsa Continuar para intentarlo de nuevo.`
 - **fr** Français *(UNSIGNED)*: `Le travail s’est arrêté à cause d’une erreur ({why}). Ce qui est enregistré est gardé ; appuyez sur Continuer pour réessayer.`
-- **de** Deutsch *(UNSIGNED)*: `Wegen eines Fehlers angehalten ({why}). Das Aufgenommene bleibt erhalten; drücke Weitermachen, um es noch einmal zu versuchen.`
+- **de** Deutsch *(UNSIGNED)*: `Wegen eines Fehlers angehalten ({why}). Das Aufgenommene bleibt erhalten; drücken Sie Weitermachen, um es noch einmal zu versuchen.`
 - **it** Italiano *(UNSIGNED)*: `Si è fermato per un errore ({why}). Ciò che è registrato è conservato; premi Continua per riprovare.`
 - **pt** Português *(UNSIGNED)*: `Parou por causa de um erro ({why}). O que está gravado mantém-se; prima Continuar para tentar de novo.`
 - **nl** Nederlands *(UNSIGNED)*: `Het is gestopt door een fout ({why}). Wat is opgenomen, blijft bewaard; druk op Doorgaan om het opnieuw te proberen.`
@@ -42284,7 +42284,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Part of the book has not arrived on this device yet. Open this again in a moment.
 - **es** Español *(UNSIGNED)*: `Parte del libro aún no ha llegado a este dispositivo. Vuelve a abrir esto en un momento.`
 - **fr** Français *(UNSIGNED)*: `Une partie du livre n’est pas encore arrivée sur cet appareil. Rouvrez ceci dans un instant.`
-- **de** Deutsch *(UNSIGNED)*: `Ein Teil des Buches ist noch nicht auf diesem Gerät angekommen. Öffne dies gleich noch einmal.`
+- **de** Deutsch *(UNSIGNED)*: `Ein Teil des Buches ist noch nicht auf diesem Gerät angekommen. Öffnen Sie dies gleich noch einmal.`
 - **it** Italiano *(UNSIGNED)*: `Una parte del libro non è ancora arrivata su questo dispositivo. Riapri tra un momento.`
 - **pt** Português *(UNSIGNED)*: `Parte do livro ainda não chegou a este dispositivo. Abra isto de novo daqui a pouco.`
 - **nl** Nederlands *(UNSIGNED)*: `Een deel van het boek is nog niet op dit apparaat aangekomen. Open dit zo meteen opnieuw.`
@@ -42320,7 +42320,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Give the book a title first. The audiobook’s opening credits say it.
 - **es** Español *(UNSIGNED)*: `Ponle antes un título al libro. Se dice en los créditos iniciales del audiolibro.`
 - **fr** Français *(UNSIGNED)*: `Donnez d’abord un titre au livre. Le générique de début le dit.`
-- **de** Deutsch *(UNSIGNED)*: `Gib dem Buch zuerst einen Titel. Er wird im Vorspann genannt.`
+- **de** Deutsch *(UNSIGNED)*: `Geben Sie dem Buch zuerst einen Titel. Er wird im Vorspann genannt.`
 - **it** Italiano *(UNSIGNED)*: `Dai prima un titolo al libro. Viene detto nei titoli di testa dell’audiolibro.`
 - **pt** Português *(UNSIGNED)*: `Dê primeiro um título ao livro. É dito nos créditos de abertura do audiolivro.`
 - **nl** Nederlands *(UNSIGNED)*: `Geef het boek eerst een titel. Die wordt aan het begin van het luisterboek genoemd.`
@@ -42338,7 +42338,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Add the author’s name first. The audiobook’s opening credits say it.
 - **es** Español *(UNSIGNED)*: `Añade antes el nombre del autor. Se dice en los créditos iniciales del audiolibro.`
 - **fr** Français *(UNSIGNED)*: `Ajoutez d’abord le nom de l’auteur. Le générique de début le dit.`
-- **de** Deutsch *(UNSIGNED)*: `Trage zuerst den Namen des Autors ein. Er wird im Vorspann genannt.`
+- **de** Deutsch *(UNSIGNED)*: `Tragen Sie zuerst den Namen des Autors ein. Er wird im Vorspann genannt.`
 - **it** Italiano *(UNSIGNED)*: `Aggiungi prima il nome dell’autore. Viene detto nei titoli di testa dell’audiolibro.`
 - **pt** Português *(UNSIGNED)*: `Acrescente primeiro o nome do autor. É dito nos créditos de abertura do audiolivro.`
 - **nl** Nederlands *(UNSIGNED)*: `Vul eerst de naam van de auteur in. Die wordt aan het begin van het luisterboek genoemd.`
@@ -42392,7 +42392,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): An audiobook is being made in another tab. Wait until it finishes, or stop it there.
 - **es** Español *(UNSIGNED)*: `Se está creando un audiolibro en otra pestaña. Espera a que termine o páralo allí.`
 - **fr** Français *(UNSIGNED)*: `Un livre audio est en cours de création dans un autre onglet. Attendez la fin ou arrêtez-le là-bas.`
-- **de** Deutsch *(UNSIGNED)*: `In einem anderen Tab wird gerade ein Hörbuch erstellt. Warte, bis es fertig ist, oder halte es dort an.`
+- **de** Deutsch *(UNSIGNED)*: `In einem anderen Tab wird gerade ein Hörbuch erstellt. Warten Sie, bis es fertig ist, oder halten Sie es dort an.`
 - **it** Italiano *(UNSIGNED)*: `Un’altra scheda sta creando un audiolibro. Aspetta che finisca o fermalo lì.`
 - **pt** Português *(UNSIGNED)*: `Está a ser criado um audiolivro noutro separador. Espere que termine ou pare-o lá.`
 - **nl** Nederlands *(UNSIGNED)*: `In een ander tabblad wordt een luisterboek gemaakt. Wacht tot het klaar is, of stop het daar.`
@@ -42446,7 +42446,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): The audiobook is finished. Open Export to hear it.
 - **es** Español *(UNSIGNED)*: `El audiolibro está terminado. Abre Exportar para escucharlo.`
 - **fr** Français *(UNSIGNED)*: `Le livre audio est terminé. Ouvrez Exporter pour l’écouter.`
-- **de** Deutsch *(UNSIGNED)*: `Das Hörbuch ist fertig. Öffne Exportieren, um es anzuhören.`
+- **de** Deutsch *(UNSIGNED)*: `Das Hörbuch ist fertig. Öffnen Sie Exportieren, um es anzuhören.`
 - **it** Italiano *(UNSIGNED)*: `L’audiolibro è finito. Apri Esporta per ascoltarlo.`
 - **pt** Português *(UNSIGNED)*: `O audiolivro está pronto. Abra Exportar para o ouvir.`
 - **nl** Nederlands *(UNSIGNED)*: `Het luisterboek is klaar. Open Exporteren om het te beluisteren.`
@@ -42518,7 +42518,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Reading your book…
 - **es** Español *(UNSIGNED)*: `Leyendo tu libro…`
 - **fr** Français *(UNSIGNED)*: `Lecture de votre livre…`
-- **de** Deutsch *(UNSIGNED)*: `Dein Buch wird gelesen…`
+- **de** Deutsch *(UNSIGNED)*: `Ihr Buch wird gelesen…`
 - **it** Italiano *(UNSIGNED)*: `Lettura del libro…`
 - **pt** Português *(UNSIGNED)*: `A ler o seu livro…`
 - **nl** Nederlands *(UNSIGNED)*: `Je boek wordt gelezen…`
@@ -42536,7 +42536,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): The book could not be read here: the part of Beuk that does it did not start, or it stopped. Reload the page and open this again. Your book is unchanged.
 - **es** Español *(UNSIGNED)*: `No se pudo leer el libro aquí: la parte de Beuk que lo hace no arrancó o se detuvo. Recarga la página y vuelve a abrir esto. Tu libro no ha cambiado.`
 - **fr** Français *(UNSIGNED)*: `Le livre n’a pas pu être lu ici : la partie de Beuk qui s’en charge n’a pas démarré ou s’est arrêtée. Rechargez la page et rouvrez ceci. Votre livre est inchangé.`
-- **de** Deutsch *(UNSIGNED)*: `Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Lade die Seite neu und öffne dies noch einmal. Dein Buch ist unverändert.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Laden Sie die Seite neu und öffnen Sie dies noch einmal. Ihr Buch ist unverändert.`
 - **it** Italiano *(UNSIGNED)*: `Non è stato possibile leggere il libro qui: la parte di Beuk che lo fa non si è avviata o si è fermata. Ricarica la pagina e riapri questa sezione. Il tuo libro non è cambiato.`
 - **pt** Português *(UNSIGNED)*: `Não foi possível ler o livro aqui: a parte do Beuk que o faz não arrancou ou parou. Recarregue a página e volte a abrir isto. O seu livro não mudou.`
 - **nl** Nederlands *(UNSIGNED)*: `Het boek kon hier niet worden gelezen: het deel van Beuk dat dit doet, is niet gestart of is gestopt. Laad de pagina opnieuw en open dit nog eens. Je boek is ongewijzigd.`
@@ -42572,7 +42572,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): The text does not say what these people are, so their voices are a guess. Choose, and each gets a voice that fits. Those who speak most come first. The rest can stay as they are.
 - **es** Español *(UNSIGNED)*: `El texto no dice qué son estas personas, así que sus voces son una suposición. Elige, y cada una tendrá una voz adecuada. Primero van las que más hablan. El resto puede quedarse como está.`
 - **fr** Français *(UNSIGNED)*: `Le texte ne dit pas ce que sont ces personnes : leurs voix sont donc devinées. Choisissez, et chacune aura une voix qui lui va. Celles qui parlent le plus viennent d’abord. Les autres peuvent rester ainsi.`
-- **de** Deutsch *(UNSIGNED)*: `Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wähle, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.`
+- **de** Deutsch *(UNSIGNED)*: `Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wählen Sie, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.`
 - **it** Italiano *(UNSIGNED)*: `Il testo non dice che cosa sono queste persone, quindi le loro voci sono un’ipotesi. Scegli, e ognuna avrà una voce adatta. Prima vengono quelle che parlano di più. Le altre possono restare così.`
 - **pt** Português *(UNSIGNED)*: `O texto não diz o que são estas pessoas, por isso as vozes são um palpite. Escolha, e cada uma terá uma voz adequada. Primeiro vêm as que mais falam. As outras podem ficar como estão.`
 - **nl** Nederlands *(UNSIGNED)*: `De tekst zegt niet wat deze personen zijn, dus hun stemmen zijn een gok. Kies, en elk krijgt een passende stem. Wie het meest spreekt, staat vooraan. De rest kan zo blijven.`
@@ -42788,7 +42788,7 @@ licence) are shown in English in every language, word for word, and are not tran
 - **en** (source, Claude's): Some words may be missing from these recordings. Listen, and record the line again if they are.
 - **es** Español *(UNSIGNED)*: `En estas grabaciones pueden faltar palabras. Escucha y, si faltan, vuelve a grabar la línea.`
 - **fr** Français *(UNSIGNED)*: `Il manque peut-être des mots dans ces enregistrements. Écoutez et, si c’est le cas, réenregistrez la réplique.`
-- **de** Deutsch *(UNSIGNED)*: `In diesen Aufnahmen fehlen vielleicht Wörter. Hör sie an und nimm die Zeile neu auf, wenn es so ist.`
+- **de** Deutsch *(UNSIGNED)*: `In diesen Aufnahmen fehlen vielleicht Wörter. Hören Sie sie an und nehmen Sie die Zeile neu auf, wenn es so ist.`
 - **it** Italiano *(UNSIGNED)*: `In queste registrazioni potrebbero mancare delle parole. Ascolta e, se mancano, registra di nuovo la battuta.`
 - **pt** Português *(UNSIGNED)*: `Podem faltar palavras nestas gravações. Ouça e, se faltarem, grave a linha de novo.`
 - **nl** Nederlands *(UNSIGNED)*: `In deze opnamen ontbreken misschien woorden. Luister, en neem de regel opnieuw op als dat zo is.`
@@ -42818,6 +42818,42 @@ licence) are shown in English in every language, word for word, and are not tran
 - **mr** मराठी *(UNSIGNED)*: `बरोबर ऐकू येते`
 - **ja** 日本語 *(UNSIGNED)*: `正しく聞こえる`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `听起来没问题`
+
+### `ab.checks`
+
+- **en** (source, Claude's): Lines worth a check ({n})
+- **es** Español *(UNSIGNED)*: `Líneas que conviene revisar ({n})`
+- **fr** Français *(UNSIGNED)*: `Répliques à vérifier au besoin ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Zeilen, die einen Blick wert sind ({n})`
+- **it** Italiano *(UNSIGNED)*: `Battute da ricontrollare ({n})`
+- **pt** Português *(UNSIGNED)*: `Linhas que vale a pena rever ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Regels die een blik waard zijn ({n})`
+- **pl** Polski *(UNSIGNED)*: `Kwestie warte sprawdzenia ({n})`
+- **ru** Русский *(UNSIGNED)*: `Реплики, которые стоит проверить ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Bakmaya değer satırlar ({n})`
+- **ar** العربية *(UNSIGNED)*: `أسطر تستحق المراجعة ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `एक बार देखने लायक पंक्तियाँ ({n})`
+- **mr** मराठी *(UNSIGNED)*: `एकदा पाहण्यासारख्या ओळी ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `確認するとよい行（{n}）`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `值得看一看的句子（{n}）`
+
+### `ab.checkSub`
+
+- **en** (source, Claude's): These lines already have a voice, but Beuk was not certain whose it should be. You can leave them as they are.
+- **es** Español *(UNSIGNED)*: `Estas líneas ya tienen voz, pero Beuk no estaba seguro de a quién corresponde. Puedes dejarlas como están.`
+- **fr** Français *(UNSIGNED)*: `Ces répliques ont déjà une voix, mais Beuk n’était pas certain de qui il s’agit. Vous pouvez les laisser ainsi.`
+- **de** Deutsch *(UNSIGNED)*: `Diese Zeilen haben schon eine Stimme, aber Beuk war nicht sicher, wessen es sein soll. Sie können sie so lassen.`
+- **it** Italiano *(UNSIGNED)*: `Queste battute hanno già una voce, ma Beuk non era certo di chi dovesse essere. Puoi lasciarle così.`
+- **pt** Português *(UNSIGNED)*: `Estas linhas já têm voz, mas o Beuk não tinha a certeza de quem deveria ser. Pode deixá-las como estão.`
+- **nl** Nederlands *(UNSIGNED)*: `Deze regels hebben al een stem, maar Beuk wist niet zeker van wie. Je kunt ze laten zoals ze zijn.`
+- **pl** Polski *(UNSIGNED)*: `Te kwestie mają już głos, ale Beuk nie miał pewności, czyj powinien to być. Możesz zostawić je tak, jak są.`
+- **ru** Русский *(UNSIGNED)*: `У этих реплик уже есть голос, но Beuk не был уверен, чей он должен быть. Их можно оставить как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu satırların zaten bir sesi var, ama Beuk kimin olması gerektiğinden emin değildi. Olduğu gibi bırakabilirsiniz.`
+- **ar** العربية *(UNSIGNED)*: `لهذه الأسطر صوت بالفعل، لكن Beuk لم يكن متأكدًا لمن ينبغي أن يكون. يمكنك تركها كما هي.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन पंक्तियों की आवाज़ पहले से है, पर Beuk को पक्का नहीं था कि वह किसकी होनी चाहिए। इन्हें ऐसे ही रहने दे सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता.`
+- **ja** 日本語 *(UNSIGNED)*: `これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。`
 
 ### `expg.audiobook`
 

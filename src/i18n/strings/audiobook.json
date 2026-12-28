@@ -54,7 +54,7 @@
       "ab.gOld": "Older people",
       "ab.gKids": "Children",
       "ab.doubts": "Who says this? ({n} to check)",
-      "ab.doubtSub": "Beuk was not sure who speaks these lines. Choose the right person; a dashed frame marks its guess.",
+      "ab.doubtSub": "The narrator reads these lines until you choose who speaks. A dashed frame marks Beuk’s best guess. You can make the audiobook without choosing.",
       "ab.who": "Who speaks",
       "ab.whoElse": "Someone else",
       "ab.shops": "Spotify, Google Play and Kobo take audiobooks with computer-made voices if you say so when you upload. Audible (ACX) does not take them. Other shops have their own rules, so check before you upload.",
@@ -105,7 +105,9 @@
       "ab.add": "Add",
       "ab.listen": "Lines to listen to ({n})",
       "ab.listenSub": "Some words may be missing from these recordings. Listen, and record the line again if they are.",
-      "ab.sounds": "It sounds right"
+      "ab.sounds": "It sounds right",
+      "ab.checks": "Lines worth a check ({n})",
+      "ab.checkSub": "These lines already have a voice, but Beuk was not certain whose it should be. You can leave them as they are."
     },
     "es": {
       "ab.h": "Audiolibro",
@@ -160,7 +162,7 @@
       "ab.gOld": "Personas mayores",
       "ab.gKids": "Niños y niñas",
       "ab.doubts": "¿Quién dice esto? ({n} por revisar)",
-      "ab.doubtSub": "Beuk no estaba seguro de quién dice estas líneas. Elige a la persona correcta; un marco discontinuo señala su suposición.",
+      "ab.doubtSub": "El narrador lee estas líneas hasta que elijas quién habla. Un marco discontinuo señala la mejor suposición de Beuk. Puedes hacer el audiolibro sin elegir.",
       "ab.who": "Quién habla",
       "ab.whoElse": "Otra persona",
       "ab.shops": "Spotify, Google Play y Kobo aceptan audiolibros con voces generadas por ordenador si lo indicas al subirlos. Audible (ACX) no los acepta. Otras tiendas tienen sus propias normas: consúltalas antes de subirlo.",
@@ -211,7 +213,9 @@
       "ab.add": "Añadir",
       "ab.listen": "Líneas que conviene escuchar ({n})",
       "ab.listenSub": "En estas grabaciones pueden faltar palabras. Escucha y, si faltan, vuelve a grabar la línea.",
-      "ab.sounds": "Suena bien"
+      "ab.sounds": "Suena bien",
+      "ab.checks": "Líneas que conviene revisar ({n})",
+      "ab.checkSub": "Estas líneas ya tienen voz, pero Beuk no estaba seguro de a quién corresponde. Puedes dejarlas como están."
     },
     "fr": {
       "ab.h": "Livre audio",
@@ -266,7 +270,7 @@
       "ab.gOld": "Personnes âgées",
       "ab.gKids": "Enfants",
       "ab.doubts": "Qui dit cela ? ({n} à vérifier)",
-      "ab.doubtSub": "Beuk n’était pas sûr de qui dit ces lignes. Choisissez la bonne personne ; un cadre en pointillé marque sa supposition.",
+      "ab.doubtSub": "Le narrateur lit ces répliques jusqu’à ce que vous choisissiez qui parle. Un cadre en pointillé marque la meilleure supposition de Beuk. Vous pouvez faire le livre audio sans choisir.",
       "ab.who": "Qui parle",
       "ab.whoElse": "Quelqu’un d’autre",
       "ab.shops": "Spotify, Google Play et Kobo acceptent les livres audio aux voix générées par ordinateur si vous le dites au moment de l’envoi. Audible (ACX) ne les accepte pas. Les autres boutiques ont leurs propres règles : vérifiez-les avant d’envoyer.",
@@ -317,11 +321,13 @@
       "ab.add": "Ajouter",
       "ab.listen": "Répliques à écouter ({n})",
       "ab.listenSub": "Il manque peut-être des mots dans ces enregistrements. Écoutez et, si c’est le cas, réenregistrez la réplique.",
-      "ab.sounds": "Cela sonne juste"
+      "ab.sounds": "Cela sonne juste",
+      "ab.checks": "Répliques à vérifier au besoin ({n})",
+      "ab.checkSub": "Ces répliques ont déjà une voix, mais Beuk n’était pas certain de qui il s’agit. Vous pouvez les laisser ainsi."
     },
     "de": {
       "ab.h": "Hörbuch",
-      "ab.desc": "Liest das ganze Buch vor: eine Stimme für den Erzähler und eine für jede Figur. Es entsteht auf diesem Gerät, und deine Worte werden nirgendwohin gesendet.",
+      "ab.desc": "Liest das ganze Buch vor: eine Stimme für den Erzähler und eine für jede Figur. Es entsteht auf diesem Gerät, und Ihre Worte werden nirgendwohin gesendet.",
       "ab.make": "Hörbuch erstellen",
       "ab.carryOn": "Weitermachen",
       "ab.changes": "Änderungen ausführen",
@@ -329,7 +335,7 @@
       "ab.save": "Hörbuch herunterladen",
       "ab.runs": "Das Buch wird etwa {t} dauern.",
       "ab.making": "Das Erstellen dauert auf diesem Gerät etwa {t}, hier zuvor gemessen.",
-      "ab.untimed": "Wie lange es dauert, hängt von diesem Gerät ab: Beuk misst die ersten Zeilen und sagt es dir dann.",
+      "ab.untimed": "Wie lange es dauert, hängt von diesem Gerät ab: Beuk misst die ersten Zeilen und sagt es Ihnen dann.",
       "ab.first": "Beim ersten Mal werden die Stimmen heruntergeladen: {mb} MB. Sie bleiben für das nächste Buch auf diesem Gerät.",
       "ab.left": "Noch etwa {t}.",
       "ab.timing": "Die Geschwindigkeit dieses Geräts wird gemessen …",
@@ -339,7 +345,7 @@
       "ab.stopped": "Angehalten bei {done} von {all} Zeilen. Sie sind auf diesem Gerät gespeichert.",
       "ab.changed": "Neu aufzunehmende Zeilen: {n}. Der Rest bleibt, wie er ist.",
       "ab.done": "Das Hörbuch ist fertig. Es dauert {t}.",
-      "ab.keepOpen": "Lass diese Seite offen, solange gearbeitet wird. Wenn du sie schließt, komm zurück und drücke Weitermachen.",
+      "ab.keepOpen": "Lassen Sie diese Seite offen, solange gearbeitet wird. Wenn Sie sie schließen, kommen Sie zurück und drücken Sie Weitermachen.",
       "ab.files": "Dateien",
       "ab.sWait": "Wartet",
       "ab.sRecord": "Aufnahme, {n} %",
@@ -353,7 +359,7 @@
       "ab.fLoud": "Zu laut für die meisten Shops.",
       "ab.fPeak": "Die lauteste Stelle ist für die meisten Shops zu hoch.",
       "ab.fFloor": "Die leisen Stellen sind für die meisten Shops nicht leise genug.",
-      "ab.fLong": "Länger, als die meisten Shops erlauben: Teile das Kapitel in zwei.",
+      "ab.fLong": "Länger, als die meisten Shops erlauben: Teilen Sie das Kapitel in zwei.",
       "ab.fForm": "Die Datei ist nicht so geworden, wie die Shops es verlangen.",
       "ab.lines": "Die Zeilen",
       "ab.hearLine": "Diese Zeile anhören",
@@ -362,8 +368,8 @@
       "ab.hush": "Wiedergabe stoppen",
       "ab.narrator": "Erzähler",
       "ab.cast": "Stimmen ({n})",
-      "ab.castSub": "Drücke auf Wiedergabe, um eine Zeile zu hören, oder wähle eine andere Stimme. Nur die Zeilen dieser Person werden neu aufgenommen.",
-      "ab.castWait": "Du kannst die Stimmen jetzt schon wählen. Anhören kannst du sie, sobald sie heruntergeladen sind.",
+      "ab.castSub": "Drücken Sie auf Wiedergabe, um eine Zeile zu hören, oder wählen Sie eine andere Stimme. Nur die Zeilen dieser Person werden neu aufgenommen.",
+      "ab.castWait": "Sie können die Stimmen jetzt schon wählen. Anhören können Sie sie, sobald sie heruntergeladen sind.",
       "ab.nLines": "Zeilen: {n}",
       "ab.hear": "{name} anhören",
       "ab.voiceOf": "Stimme für {name}",
@@ -372,45 +378,45 @@
       "ab.gOld": "Ältere Menschen",
       "ab.gKids": "Kinder",
       "ab.doubts": "Wer sagt das? ({n} zu prüfen)",
-      "ab.doubtSub": "Beuk war nicht sicher, wer diese Zeilen spricht. Wähle die richtige Person; ein gestrichelter Rahmen zeigt die Vermutung.",
+      "ab.doubtSub": "Der Erzähler liest diese Zeilen, bis Sie wählen, wer spricht. Ein gestrichelter Rahmen zeigt Beuks beste Vermutung. Sie können das Hörbuch auch ohne Auswahl machen.",
       "ab.who": "Wer spricht",
       "ab.whoElse": "Jemand anderes",
-      "ab.shops": "Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn du es beim Hochladen angibst. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lies sie vor dem Hochladen.",
+      "ab.shops": "Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn Sie es beim Hochladen angeben. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lesen Sie sie vor dem Hochladen.",
       "ab.told": "Vorspann, Abspann und jede Datei sagen, dass die Stimmen computererzeugt sind. Das lässt sich nicht abschalten: Die Lizenz der Stimmen verlangt es.",
       "ab.rules": "Wofür die Stimmen nicht verwendet werden dürfen",
-      "ab.rulesSub": "Wenn du ein Hörbuch erstellst, stimmst du diesen Regeln aus der Lizenz der Stimmen zu.",
+      "ab.rulesSub": "Wenn Sie ein Hörbuch erstellen, stimmen Sie diesen Regeln aus der Lizenz der Stimmen zu.",
       "ab.licence": "Vollständige Lizenz",
       "ab.notice": "Von wem die Stimmen sind",
       "ab.forget": "Dieses Hörbuch vom Gerät entfernen",
       "ab.forgetT": "Dieses Hörbuch entfernen?",
-      "ab.forgetB": "Die Aufnahmen und die fertigen Dateien werden von diesem Gerät gelöscht. Dein Buch, deine Stimmenwahl und heruntergeladene Dateien bleiben.",
+      "ab.forgetB": "Die Aufnahmen und die fertigen Dateien werden von diesem Gerät gelöscht. Ihr Buch, Ihre Stimmenwahl und heruntergeladene Dateien bleiben.",
       "ab.forgetYes": "Entfernen",
       "ab.keep": "Behalten",
       "ab.m": "{m} Min.",
       "ab.hm": "{h} Std. {m} Min.",
-      "ab.eRoom": "Auf diesem Gerät ist kein Platz mehr für die Aufnahmen. Schaffe etwas Platz und drücke dann Weitermachen.",
-      "ab.eFetch": "Die Stimmen konnten nicht heruntergeladen werden. Prüfe deine Verbindung und drücke dann Weitermachen.",
-      "ab.eMemory": "Der Arbeitsspeicher dieses Geräts ist voll. Schließe andere Tabs und Programme und drücke dann Weitermachen.",
-      "ab.eOther": "Wegen eines Fehlers angehalten ({why}). Das Aufgenommene bleibt erhalten; drücke Weitermachen, um es noch einmal zu versuchen.",
+      "ab.eRoom": "Auf diesem Gerät ist kein Platz mehr für die Aufnahmen. Schaffen Sie etwas Platz und drücken Sie dann Weitermachen.",
+      "ab.eFetch": "Die Stimmen konnten nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und drücken Sie dann Weitermachen.",
+      "ab.eMemory": "Der Arbeitsspeicher dieses Geräts ist voll. Schließen Sie andere Tabs und Programme und drücken Sie dann Weitermachen.",
+      "ab.eOther": "Wegen eines Fehlers angehalten ({why}). Das Aufgenommene bleibt erhalten; drücken Sie Weitermachen, um es noch einmal zu versuchen.",
       "ab.rmMeasured": "Beuk hat jede Datei gemessen, nachdem sie fertig war.",
       "ab.rmAsk": "Die üblichen Grenzen: Lautstärke {lo} bis {hi} dB, Spitze höchstens {peak} dB, leise Stellen höchstens {floor} dB, keine Datei über {min} Minuten, MP3 mit 192 kbit/s, 44,1 kHz, mono.",
-      "ab.bar.no-book": "Ein Teil des Buches ist noch nicht auf diesem Gerät angekommen. Öffne dies gleich noch einmal.",
+      "ab.bar.no-book": "Ein Teil des Buches ist noch nicht auf diesem Gerät angekommen. Öffnen Sie dies gleich noch einmal.",
       "ab.bar.language": "Hörbücher gibt es vorerst nur für Bücher auf Englisch.",
-      "ab.bar.title": "Gib dem Buch zuerst einen Titel. Er wird im Vorspann genannt.",
-      "ab.bar.author": "Trage zuerst den Namen des Autors ein. Er wird im Vorspann genannt.",
+      "ab.bar.title": "Geben Sie dem Buch zuerst einen Titel. Er wird im Vorspann genannt.",
+      "ab.bar.author": "Tragen Sie zuerst den Namen des Autors ein. Er wird im Vorspann genannt.",
       "ab.bar.empty": "Das Buch hat noch keinen Text zum Vorlesen.",
       "ab.bar.storage": "Dieser Browser kann die Aufnahmen nicht auf diesem Gerät speichern. Meist liegt das an einem privaten Fenster.",
-      "ab.bar.busy": "In einem anderen Tab wird gerade ein Hörbuch erstellt. Warte, bis es fertig ist, oder halte es dort an.",
+      "ab.bar.busy": "In einem anderen Tab wird gerade ein Hörbuch erstellt. Warten Sie, bis es fertig ist, oder halten Sie es dort an.",
       "ab.room": "Während der Arbeit braucht es etwa {gb} GB freien Platz auf diesem Gerät.",
       "ab.drop": "Die Stimmen von diesem Gerät entfernen",
-      "ab.toast": "Das Hörbuch ist fertig. Öffne Exportieren, um es anzuhören.",
+      "ab.toast": "Das Hörbuch ist fertig. Öffnen Sie Exportieren, um es anzuhören.",
       "ab.fine": "Feinerer Klang, dauert länger.",
       "ab.fineSub": "Jede Zeile wird neu aufgenommen.",
       "ab.fineTakes": "Etwa {a} für das ganze Buch auf diesem Gerät, statt {b}. Jede Zeile wird neu aufgenommen.",
-      "ab.reading": "Dein Buch wird gelesen…",
-      "ab.bar.reader": "Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Lade die Seite neu und öffne dies noch einmal. Dein Buch ist unverändert.",
+      "ab.reading": "Ihr Buch wird gelesen…",
+      "ab.bar.reader": "Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Laden Sie die Seite neu und öffnen Sie dies noch einmal. Ihr Buch ist unverändert.",
       "ab.untold": "Frau oder Mann? (noch {n} zu wählen)",
-      "ab.untoldSub": "Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wähle, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.",
+      "ab.untoldSub": "Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wählen Sie, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.",
       "ab.untoldWho": "Wer ist {name}?",
       "ab.kWoman": "Frau",
       "ab.kMan": "Mann",
@@ -422,8 +428,10 @@
       "ab.kNone": "Keine Angabe",
       "ab.add": "Hinzufügen",
       "ab.listen": "Zeilen zum Anhören ({n})",
-      "ab.listenSub": "In diesen Aufnahmen fehlen vielleicht Wörter. Hör sie an und nimm die Zeile neu auf, wenn es so ist.",
-      "ab.sounds": "Es klingt richtig"
+      "ab.listenSub": "In diesen Aufnahmen fehlen vielleicht Wörter. Hören Sie sie an und nehmen Sie die Zeile neu auf, wenn es so ist.",
+      "ab.sounds": "Es klingt richtig",
+      "ab.checks": "Zeilen, die einen Blick wert sind ({n})",
+      "ab.checkSub": "Diese Zeilen haben schon eine Stimme, aber Beuk war nicht sicher, wessen es sein soll. Sie können sie so lassen."
     },
     "it": {
       "ab.h": "Audiolibro",
@@ -478,7 +486,7 @@
       "ab.gOld": "Persone anziane",
       "ab.gKids": "Bambini",
       "ab.doubts": "Chi lo dice? ({n} da controllare)",
-      "ab.doubtSub": "Beuk non era sicuro di chi dica queste righe. Scegli la persona giusta; una cornice tratteggiata indica la sua ipotesi.",
+      "ab.doubtSub": "Il narratore legge queste battute finché non scegli chi parla. Una cornice tratteggiata indica l’ipotesi migliore di Beuk. Puoi creare l’audiolibro senza scegliere.",
       "ab.who": "Chi parla",
       "ab.whoElse": "Qualcun altro",
       "ab.shops": "Spotify, Google Play e Kobo accettano audiolibri con voci generate dal computer se lo dichiari al momento del caricamento. Audible (ACX) non li accetta. Altri negozi hanno regole proprie: controllale prima di caricare.",
@@ -529,7 +537,9 @@
       "ab.add": "Aggiungi",
       "ab.listen": "Battute da ascoltare ({n})",
       "ab.listenSub": "In queste registrazioni potrebbero mancare delle parole. Ascolta e, se mancano, registra di nuovo la battuta.",
-      "ab.sounds": "Suona bene"
+      "ab.sounds": "Suona bene",
+      "ab.checks": "Battute da ricontrollare ({n})",
+      "ab.checkSub": "Queste battute hanno già una voce, ma Beuk non era certo di chi dovesse essere. Puoi lasciarle così."
     },
     "pt": {
       "ab.h": "Audiolivro",
@@ -584,7 +594,7 @@
       "ab.gOld": "Pessoas mais velhas",
       "ab.gKids": "Crianças",
       "ab.doubts": "Quem diz isto? ({n} por verificar)",
-      "ab.doubtSub": "O Beuk não teve a certeza de quem diz estas linhas. Escolha a pessoa certa; uma moldura tracejada assinala o palpite.",
+      "ab.doubtSub": "O narrador lê estas linhas até escolher quem fala. Uma moldura tracejada assinala o melhor palpite do Beuk. Pode fazer o audiolivro sem escolher.",
       "ab.who": "Quem fala",
       "ab.whoElse": "Outra pessoa",
       "ab.shops": "O Spotify, o Google Play e o Kobo aceitam audiolivros com vozes geradas por computador se o indicar ao carregar. A Audible (ACX) não os aceita. Outras lojas têm regras próprias: confirme antes de carregar.",
@@ -635,7 +645,9 @@
       "ab.add": "Acrescentar",
       "ab.listen": "Linhas a ouvir ({n})",
       "ab.listenSub": "Podem faltar palavras nestas gravações. Ouça e, se faltarem, grave a linha de novo.",
-      "ab.sounds": "Soa bem"
+      "ab.sounds": "Soa bem",
+      "ab.checks": "Linhas que vale a pena rever ({n})",
+      "ab.checkSub": "Estas linhas já têm voz, mas o Beuk não tinha a certeza de quem deveria ser. Pode deixá-las como estão."
     },
     "nl": {
       "ab.h": "Luisterboek",
@@ -690,7 +702,7 @@
       "ab.gOld": "Oudere mensen",
       "ab.gKids": "Kinderen",
       "ab.doubts": "Wie zegt dit? ({n} na te kijken)",
-      "ab.doubtSub": "Beuk wist niet zeker wie deze regels zegt. Kies de juiste persoon; een streepjeskader geeft de gok aan.",
+      "ab.doubtSub": "De verteller leest deze regels tot je kiest wie er spreekt. Een streepjeskader geeft Beuks beste gok aan. Je kunt het luisterboek maken zonder te kiezen.",
       "ab.who": "Wie er spreekt",
       "ab.whoElse": "Iemand anders",
       "ab.shops": "Spotify, Google Play en Kobo nemen luisterboeken met computerstemmen aan als je dat bij het uploaden vermeldt. Audible (ACX) neemt ze niet aan. Andere winkels hebben eigen regels: kijk die na voor je uploadt.",
@@ -741,7 +753,9 @@
       "ab.add": "Toevoegen",
       "ab.listen": "Regels om te beluisteren ({n})",
       "ab.listenSub": "In deze opnamen ontbreken misschien woorden. Luister, en neem de regel opnieuw op als dat zo is.",
-      "ab.sounds": "Het klinkt goed"
+      "ab.sounds": "Het klinkt goed",
+      "ab.checks": "Regels die een blik waard zijn ({n})",
+      "ab.checkSub": "Deze regels hebben al een stem, maar Beuk wist niet zeker van wie. Je kunt ze laten zoals ze zijn."
     },
     "pl": {
       "ab.h": "Audiobook",
@@ -796,7 +810,7 @@
       "ab.gOld": "Starsze osoby",
       "ab.gKids": "Dzieci",
       "ab.doubts": "Kto to mówi? (do sprawdzenia: {n})",
-      "ab.doubtSub": "Beuk nie miał pewności, kto wypowiada te wersy. Wybierz właściwą osobę; przerywana ramka oznacza domysł.",
+      "ab.doubtSub": "Narrator czyta te kwestie, dopóki nie wybierzesz, kto mówi. Przerywana ramka oznacza najlepszy domysł Beuka. Audiobook można zrobić bez wybierania.",
       "ab.who": "Kto mówi",
       "ab.whoElse": "Ktoś inny",
       "ab.shops": "Spotify, Google Play i Kobo przyjmują audiobooki z głosami generowanymi komputerowo, jeśli zaznaczysz to przy przesyłaniu. Audible (ACX) ich nie przyjmuje. Inne sklepy mają własne zasady: sprawdź je przed przesłaniem.",
@@ -847,7 +861,9 @@
       "ab.add": "Dodaj",
       "ab.listen": "Kwestie do odsłuchania ({n})",
       "ab.listenSub": "W tych nagraniach może brakować słów. Posłuchaj i nagraj kwestię ponownie, jeśli tak jest.",
-      "ab.sounds": "Brzmi dobrze"
+      "ab.sounds": "Brzmi dobrze",
+      "ab.checks": "Kwestie warte sprawdzenia ({n})",
+      "ab.checkSub": "Te kwestie mają już głos, ale Beuk nie miał pewności, czyj powinien to być. Możesz zostawić je tak, jak są."
     },
     "ru": {
       "ab.h": "Аудиокнига",
@@ -902,7 +918,7 @@
       "ab.gOld": "Пожилые люди",
       "ab.gKids": "Дети",
       "ab.doubts": "Кто это говорит? (проверить: {n})",
-      "ab.doubtSub": "Beuk не уверен, кто произносит эти строки. Выберите нужного человека; пунктирная рамка отмечает догадку.",
+      "ab.doubtSub": "Эти реплики читает рассказчик, пока вы не выберете, кто говорит. Пунктирная рамка отмечает лучшую догадку Beuk. Аудиокнигу можно сделать и без выбора.",
       "ab.who": "Кто говорит",
       "ab.whoElse": "Кто-то другой",
       "ab.shops": "Spotify, Google Play и Kobo принимают аудиокниги с компьютерными голосами, если указать это при загрузке. Audible (ACX) их не принимает. У других магазинов свои правила: проверьте их перед загрузкой.",
@@ -953,7 +969,9 @@
       "ab.add": "Добавить",
       "ab.listen": "Реплики, которые стоит прослушать ({n})",
       "ab.listenSub": "В этих записях могут отсутствовать слова. Прослушайте и, если это так, запишите реплику ещё раз.",
-      "ab.sounds": "Звучит правильно"
+      "ab.sounds": "Звучит правильно",
+      "ab.checks": "Реплики, которые стоит проверить ({n})",
+      "ab.checkSub": "У этих реплик уже есть голос, но Beuk не был уверен, чей он должен быть. Их можно оставить как есть."
     },
     "tr": {
       "ab.h": "Sesli kitap",
@@ -1008,7 +1026,7 @@
       "ab.gOld": "Yaşlılar",
       "ab.gKids": "Çocuklar",
       "ab.doubts": "Bunu kim söylüyor? ({n} kontrol edilecek)",
-      "ab.doubtSub": "Beuk bu satırları kimin söylediğinden emin olamadı. Doğru kişiyi seçin; kesik çizgili çerçeve tahminini gösterir.",
+      "ab.doubtSub": "Kimin konuştuğunu seçene kadar bu satırları anlatıcı okur. Kesik çizgili çerçeve Beuk’un en iyi tahminini gösterir. Seçmeden de sesli kitabı yapabilirsiniz.",
       "ab.who": "Kim konuşuyor",
       "ab.whoElse": "Başka biri",
       "ab.shops": "Spotify, Google Play ve Kobo, yüklerken belirtirseniz bilgisayar yapımı seslerle hazırlanan sesli kitapları kabul eder. Audible (ACX) kabul etmez. Diğer mağazaların kendi kuralları vardır; yüklemeden önce bakın.",
@@ -1059,7 +1077,9 @@
       "ab.add": "Ekle",
       "ab.listen": "Dinlenecek satırlar ({n})",
       "ab.listenSub": "Bu kayıtlarda eksik kelimeler olabilir. Dinleyin, eksikse satırı yeniden kaydedin.",
-      "ab.sounds": "Doğru duyuluyor"
+      "ab.sounds": "Doğru duyuluyor",
+      "ab.checks": "Bakmaya değer satırlar ({n})",
+      "ab.checkSub": "Bu satırların zaten bir sesi var, ama Beuk kimin olması gerektiğinden emin değildi. Olduğu gibi bırakabilirsiniz."
     },
     "ar": {
       "ab.h": "كتاب صوتي",
@@ -1114,7 +1134,7 @@
       "ab.gOld": "كبار السن",
       "ab.gKids": "أطفال",
       "ab.doubts": "من يقول هذا؟ ({n} للمراجعة)",
-      "ab.doubtSub": "لم يكن Beuk متأكدًا ممن يقول هذه الأسطر. اختر الشخص الصحيح؛ الإطار المتقطع يدل على تخمينه.",
+      "ab.doubtSub": "يقرأ الراوي هذه الأسطر إلى أن تختار من يتكلم. الإطار المتقطع يدل على أفضل تخمين لدى Beuk. يمكنك صنع الكتاب الصوتي دون اختيار.",
       "ab.who": "من يتكلم",
       "ab.whoElse": "شخص آخر",
       "ab.shops": "يقبل Spotify وGoogle Play وKobo الكتب الصوتية ذات الأصوات المولَّدة بالحاسوب إذا ذكرت ذلك عند الرفع. ولا يقبلها Audible (ACX). وللمتاجر الأخرى قواعدها، فراجعها قبل الرفع.",
@@ -1165,7 +1185,9 @@
       "ab.add": "إضافة",
       "ab.listen": "أسطر يُستحسن سماعها ({n})",
       "ab.listenSub": "قد تنقص كلمات من هذه التسجيلات. استمع، وأعد تسجيل السطر إن كانت ناقصة.",
-      "ab.sounds": "يبدو صحيحًا"
+      "ab.sounds": "يبدو صحيحًا",
+      "ab.checks": "أسطر تستحق المراجعة ({n})",
+      "ab.checkSub": "لهذه الأسطر صوت بالفعل، لكن Beuk لم يكن متأكدًا لمن ينبغي أن يكون. يمكنك تركها كما هي."
     },
     "hi": {
       "ab.h": "ऑडियोबुक",
@@ -1220,7 +1242,7 @@
       "ab.gOld": "बुज़ुर्ग",
       "ab.gKids": "बच्चे",
       "ab.doubts": "यह कौन कहता है? ({n} जाँचने हैं)",
-      "ab.doubtSub": "Beuk को पक्का नहीं था कि ये पंक्तियाँ कौन बोलता है। सही व्यक्ति चुनें; टूटी रेखा वाला घेरा उसका अनुमान दिखाता है।",
+      "ab.doubtSub": "जब तक आप नहीं चुनते कि कौन बोलता है, ये पंक्तियाँ कथावाचक पढ़ता है। टूटी रेखा वाला घेरा Beuk का सबसे अच्छा अनुमान दिखाता है। बिना चुने भी ऑडियोबुक बनाई जा सकती है।",
       "ab.who": "कौन बोल रहा है",
       "ab.whoElse": "कोई और",
       "ab.shops": "Spotify, Google Play और Kobo कंप्यूटर से बनी आवाज़ों वाली ऑडियोबुक लेते हैं, अगर आप अपलोड करते समय यह बताएँ। Audible (ACX) इन्हें नहीं लेता। दूसरी दुकानों के अपने नियम हैं, इसलिए अपलोड से पहले देख लें।",
@@ -1271,7 +1293,9 @@
       "ab.add": "जोड़ें",
       "ab.listen": "सुनने लायक पंक्तियाँ ({n})",
       "ab.listenSub": "इन रिकॉर्डिंग में कुछ शब्द छूटे हो सकते हैं। सुनें, और छूटे हों तो पंक्ति फिर से रिकॉर्ड करें।",
-      "ab.sounds": "सही सुनाई देता है"
+      "ab.sounds": "सही सुनाई देता है",
+      "ab.checks": "एक बार देखने लायक पंक्तियाँ ({n})",
+      "ab.checkSub": "इन पंक्तियों की आवाज़ पहले से है, पर Beuk को पक्का नहीं था कि वह किसकी होनी चाहिए। इन्हें ऐसे ही रहने दे सकते हैं।"
     },
     "mr": {
       "ab.h": "ऑडिओबुक",
@@ -1326,7 +1350,7 @@
       "ab.gOld": "वयस्कर व्यक्ती",
       "ab.gKids": "मुले",
       "ab.doubts": "हे कोण म्हणते? ({n} तपासायच्या)",
-      "ab.doubtSub": "या ओळी कोण बोलते याची Beuk ला खात्री नव्हती. योग्य व्यक्ती निवडा; तुटक रेषेची चौकट त्याचा अंदाज दाखवते.",
+      "ab.doubtSub": "कोण बोलते ते तुम्ही निवडेपर्यंत या ओळी निवेदक वाचतो. तुटक रेषेची चौकट Beuk चा सर्वात चांगला अंदाज दाखवते. न निवडताही ऑडिओबुक बनवता येते.",
       "ab.who": "कोण बोलत आहे",
       "ab.whoElse": "दुसरे कोणी",
       "ab.shops": "Spotify, Google Play आणि Kobo संगणकाने तयार केलेल्या आवाजांची ऑडिओबुक घेतात, जर तुम्ही अपलोड करताना तसे सांगितले तर. Audible (ACX) ती घेत नाही. इतर दुकानांचे स्वतःचे नियम आहेत, म्हणून अपलोड करण्यापूर्वी तपासा.",
@@ -1377,7 +1401,9 @@
       "ab.add": "जोडा",
       "ab.listen": "ऐकण्यासारख्या ओळी ({n})",
       "ab.listenSub": "या रेकॉर्डिंगमध्ये काही शब्द राहिले असू शकतात. ऐका, आणि राहिले असतील तर ओळ पुन्हा रेकॉर्ड करा.",
-      "ab.sounds": "बरोबर ऐकू येते"
+      "ab.sounds": "बरोबर ऐकू येते",
+      "ab.checks": "एकदा पाहण्यासारख्या ओळी ({n})",
+      "ab.checkSub": "या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता."
     },
     "ja": {
       "ab.h": "オーディオブック",
@@ -1432,7 +1458,7 @@
       "ab.gOld": "年配の人",
       "ab.gKids": "子ども",
       "ab.doubts": "これは誰の言葉？（確認 {n}件）",
-      "ab.doubtSub": "Beukには、これらの行を誰が話しているか確信がありませんでした。正しい人物を選んでください。破線の枠はBeukの推測です。",
+      "ab.doubtSub": "誰が話すかを選ぶまで、これらの行は語り手が読みます。破線の枠はBeukのいちばん有力な推測です。選ばなくてもオーディオブックは作れます。",
       "ab.who": "話している人",
       "ab.whoElse": "ほかの人",
       "ab.shops": "SpotifyとGoogle PlayとKoboは、アップロード時に申告すれば、コンピューターで作った声のオーディオブックを受け付けます。Audible（ACX）は受け付けません。ほかのストアには独自の規則があるので、アップロード前に確認してください。",
@@ -1483,7 +1509,9 @@
       "ab.add": "追加",
       "ab.listen": "聞いて確かめる行({n})",
       "ab.listenSub": "これらの録音では、言葉が抜けているかもしれません。聞いてみて、抜けていれば録音し直してください。",
-      "ab.sounds": "正しく聞こえる"
+      "ab.sounds": "正しく聞こえる",
+      "ab.checks": "確認するとよい行（{n}）",
+      "ab.checkSub": "これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。"
     },
     "zh-Hans": {
       "ab.h": "有声书",
@@ -1538,7 +1566,7 @@
       "ab.gOld": "年长者",
       "ab.gKids": "儿童",
       "ab.doubts": "这句话是谁说的？（{n} 处待确认）",
-      "ab.doubtSub": "Beuk 不确定这些话是谁说的。请选择正确的人物；虚线框表示它的猜测。",
+      "ab.doubtSub": "在您选择说话的人之前，这些话由旁白来读。虚线框表示 Beuk 最有把握的猜测。不选择也可以制作有声书。",
       "ab.who": "说话的人",
       "ab.whoElse": "其他人",
       "ab.shops": "如果在上传时注明，Spotify、Google Play 和 Kobo 接受使用计算机生成声音的有声书。Audible（ACX）不接受。其他商店有各自的规定，上传前请先查看。",
@@ -1589,7 +1617,9 @@
       "ab.add": "添加",
       "ab.listen": "需要听一听的句子（{n}）",
       "ab.listenSub": "这些录音中可能缺了词。请听一听，如果缺了就重新录制这一行。",
-      "ab.sounds": "听起来没问题"
+      "ab.sounds": "听起来没问题",
+      "ab.checks": "值得看一看的句子（{n}）",
+      "ab.checkSub": "这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。"
     }
   }
 }
