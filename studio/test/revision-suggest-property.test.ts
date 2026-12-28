@@ -296,12 +296,17 @@ async function equivalenceCase(runSeed: number, i: number): Promise<'compared' |
    as its own step, the block boundary alone, so the two do not overlap.
    The fourth (2026-12-22, CI on PR #314): "in l" typed over the "i" of "light". The first letter typed is the one
    selected, so the document did not change, and the plugin let the transaction through as the editor's own tidying:
-   the chapter's Yjs text had its "i" deleted and written again. Such a transaction now moves the caret only. */
+   the chapter's Yjs text had its "i" deleted and written again. Such a transaction now moves the caret only.
+   The fifth (2026-12-28, CI on main cc6361ac): "A" deleted from "A salt …", then the paragraph joined to the one before.
+   The space left at the paragraph's start is tidied into its `pre`, and ProseMirror's join drops the joined block's
+   attrs: Write mode stored "boat.salt", Accept "boat. salt". Accept was right: no selection held the space. A join now
+   keeps the spaces of the joined block's `pre` (editor/behaviour.ts lostSpaces). */
 const PINNED: [runSeed: number, i: number][] = [
   [1421621252, 59],
   [1213744573, 43],
   [1813578142, 168],
   [2325097147, 274],
+  [2270357872, 42],
 ];
 describe('Accept gives what Write mode gives: pinned cases', () => {
   for (const [seed, i] of PINNED)

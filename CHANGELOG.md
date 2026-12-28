@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-28 — Joining two paragraphs keeps the space between them
+
+If you delete the first word of a paragraph and later join that paragraph to the one before it, the space that stood after the
+word now stays. The two sentences used to run together ("boat.salt"). A space you left at the end of the first paragraph
+stays too. If a paragraph was indented with spaces, those now stay as well when you join it; delete them if you do not want them.
+
 ## 2026-12-28 — Markdown and text files bring their title and subtitle
 
 If a Markdown file opens with "# The Salt Quay" and its chapters follow, that is now the book's title. A subtitle under it, as a

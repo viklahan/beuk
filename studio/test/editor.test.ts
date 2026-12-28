@@ -456,6 +456,88 @@ describe('typing and normalising (constraints 3 and 4)', () => {
     });
   });
 
+  /* The spaces at a paragraph break (after the words before it, before the words after it) are the second block's `pre`
+     once tidied. A join keeps them, as the chapter's trailing whitespace above (property seed 2270357872, case 42). */
+  describe('the spaces at a break (the joined block\'s pre) across joins and deletes', () => {
+    const at = (ed: Editor, k: 'Backspace' | 'Delete') => {
+      ed.commands.setTextSelection(ed.state.doc.firstChild!.nodeSize + (k === 'Backspace' ? 1 : -1));
+      ed.commands.keyboardShortcut(k);
+    };
+    const joins: [text: string, want: string][] = [
+      ['One.\n\n Two.\n\nEnd.', 'One. Two.\n\nEnd.'],
+      ['One. \n\nTwo.\n\nEnd.', 'One. Two.\n\nEnd.'],
+      ['One. \n\n  Two. ', 'One.   Two. '],
+      ['One.\n \n\nTwo.', 'One.Two.'], // a space on the blank line between is the break's
+      ['One. \r\n\r\nTwo.', 'One. Two.'], // so is a carriage return
+      ['# One\n\n Two.', '# One Two.'],
+      ['One.\n\nTwo.', 'One.Two.'],
+    ];
+    for (const [text, want] of joins)
+      it(`${JSON.stringify(text)}: Backspace and Delete at the break both store ${JSON.stringify(want)}`, () => {
+        for (const k of ['Backspace', 'Delete'] as const) {
+          const { frag } = fragOf(text);
+          const ed = mount(frag);
+          at(ed, k);
+          flushNormalize(ed);
+          expect(fragmentText(frag), k).toBe(want);
+        }
+      });
+
+    it('the caret stays on its side of the spaces: after them for Backspace, before them for Delete', () => {
+      for (const [k, head] of [['Backspace', 6], ['Delete', 5]] as const) {
+        const { frag } = fragOf('One.\n\n Two.');
+        const ed = mount(frag);
+        at(ed, k);
+        expect(ed.state.selection.empty, k).toBe(true);
+        expect(ed.state.selection.head, k).toBe(head);
+      }
+    });
+
+    it('a deletion of words across the break takes the spaces between them', () => {
+      const { frag } = fragOf('One.\n\n Two.');
+      const ed = mount(frag);
+      ed.commands.setTextSelection({ from: 3, to: ed.state.doc.firstChild!.nodeSize + 2 });
+      ed.commands.keyboardShortcut('Backspace');
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('Onwo.');
+    });
+
+    it('blocks waiting to be tidied after the join are still the ones tidied', () => {
+      const { frag } = fragOf('One.\n\n   Two.\n\nThree.');
+      const ed = mount(frag);
+      // the join and a blank line typed into the last paragraph, in one transaction: two blocks to tidy
+      const first = ed.state.doc.firstChild!.nodeSize;
+      const last = ed.state.doc.content.size - 1;
+      const tr = ed.state.tr.insertText('\n\nFour.', last).join(first);
+      ed.view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1)));
+      expect(blockTexts(ed)).toEqual(['paragraph:One.   Two.', 'paragraph:Three.', 'paragraph:Four.']);
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.   Two.\n\nThree.\n\nFour.');
+    });
+
+    it('an IME composition\'s join carries nothing, as with the trailing whitespace', () => {
+      const { frag } = fragOf('One.\n\n Two.');
+      const ed = mount(frag);
+      ed.view.dispatch(ed.state.tr.join(ed.state.doc.firstChild!.nodeSize).setMeta('composition', 1));
+      flushNormalize(ed);
+      expect(fragmentText(frag)).toBe('One.Two.');
+    });
+
+    it('Undo gives the two paragraphs and their spaces back in one step, Redo joins them again', async () => {
+      const { frag } = fragOf('One.\n\n Two.');
+      const ed = mount(frag);
+      at(ed, 'Backspace');
+      const keydown = async (shift: boolean) => {
+        ed.view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, shiftKey: shift, bubbles: true, cancelable: true }));
+        await new Promise<void>((r) => setTimeout(r, 0));
+      };
+      await keydown(false);
+      expect(fragmentText(frag)).toBe('One.\n\n Two.');
+      await keydown(true);
+      expect(fragmentText(frag)).toBe('One. Two.');
+    });
+  });
+
   it('nothing is normalised when nothing was typed: selection moves alone never change the document', () => {
     const text = 'Indented first line?\n\n  Leading spaces kept.\n\n*a**b*\n\n';
     const { doc, frag } = fragOf(text);

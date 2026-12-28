@@ -93,6 +93,7 @@ const G2_WALKS = [
   'studio/src/book/stats.tsx: secs.forEach((s, i) => {', // the stats' plain sections (book format)
   'studio/src/covenant/marks.ts: map.forEach((_os, _oe, ns, ne) => {', // a ProseMirror StepMap
   'studio/src/editor/behaviour.ts: map.forEach((_os, _oe, ns, ne) => {', // a ProseMirror StepMap
+  'studio/src/editor/behaviour.ts: map.forEach((os, oe) => {', // a ProseMirror StepMap (lostSpaces: the ranges a step took)
   'studio/src/editor/positionMigrations.ts: for (const k of [...m.keys()]) m.delete(k);', // y-tiptap's migration store
   'studio/src/editor/tools.ts: sectionTexts.forEach((x) =>', // the sections' texts (strings)
   // the suggest-anchors map of a body doc: plain record ids, no stored-key escaping (R10 concerns section maps); the ride

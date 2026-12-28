@@ -1,6 +1,7 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
+import type { StepMap } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { ySyncPluginKey } from '@tiptap/y-tiptap';
 import { LINE_BLOCKS, canApplyMark, normalizeBlock } from '@book/editor/index.js';
@@ -133,6 +134,91 @@ function fixAt(doc: PMNode, s: number, depth = 0): Fix | null {
 
 const sameList = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** The position after the chapter's last character: the end of its last block's last textblock (inside a quote or a
+ *  list, the last line's end, not the block's). Null when the last block ends in no textblock (a scene break, a
+ *  picture). */
+function wordsEnd(doc: PMNode): number | null {
+  return doc.lastChild ? lastWordsEnd(doc.lastChild, doc.content.size - doc.lastChild.nodeSize) : null;
+}
+
+/** The same for one block, which starts at `pos`. */
+function lastWordsEnd(block: PMNode, pos: number): number | null {
+  let node = block;
+  let end = pos;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.lastChild) return null;
+    end += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  return end + node.nodeSize - 1;
+}
+
+/** The position before a block's first character (its first textblock's), the block starting at `pos`. */
+function firstWordsStart(block: PMNode, pos: number): number | null {
+  let node = block;
+  let start = pos;
+  while (!node.isTextblock) {
+    if (node.isLeaf || !node.firstChild) return null;
+    start += 1;
+    node = node.firstChild;
+  }
+  return start + 1;
+}
+
+/** The spaces a block's `pre` holds beside its line breaks: those after the words before it (up to the first line
+ *  break) and those before its own words (after the last one). What is on the blank lines between is the break's. */
+function spacesOf(pre: string): string {
+  const first = pre.indexOf('\n');
+  return (first === -1 ? pre : pre.slice(0, first) + pre.slice(pre.lastIndexOf('\n') + 1)).replace(/\r/g, '');
+}
+
+/** The spaces that local transactions lost by joining two blocks (Backspace at a block's start, Delete at the end of
+ *  the one before), each with its place in the document now, and whether the caret stood before them. The normaliser
+ *  keeps a block's leading spaces, and the trailing ones of the block before it, in its `pre`; ProseMirror's join
+ *  keeps the first block's attrs, so they went with the break and the words ran together (property run seed
+ *  2270357872, case 42: "A" deleted from "A salt", the space tidied into `pre`, the join: Write mode stored
+ *  "boat.salt" where the same edits accepted from Suggest mode, joined before the normaliser ran, stored
+ *  "boat. salt"). As with lostPost, the join keeps characters no selection held. Only a join: a step that takes the
+ *  break alone, the words standing up to it on both sides. A deletion of words across the break takes what lay between
+ *  them. Each step is judged on its own, in the document it was made in: Accept applies a join beside other edits in
+ *  one transaction, and must give what they give one by one in Write mode. */
+function lostSpaces(trs: readonly Transaction[], old: EditorState): { at: number; text: string; caretBefore: boolean }[] {
+  let out: { at: number; text: string; caretBefore: boolean }[] = [];
+  let head = old.selection.head;
+  const found = (doc: PMNode, map: StepMap, os: number, oe: number): void => {
+    const level = (parent: PMNode, start: number): void =>
+      parent.forEach((block, offset, i) => {
+        const pos = start + offset;
+        if (pos > oe || pos + block.nodeSize < os) return;
+        if (block.type.name === 'container') return level(block, pos + 1);
+        const text = i > 0 && typeof block.attrs.pre === 'string' ? spacesOf(block.attrs.pre) : '';
+        if (!text) return;
+        const prev = parent.child(i - 1);
+        const end = lastWordsEnd(prev, pos - prev.nodeSize);
+        const begin = firstWordsStart(block, pos);
+        if (end !== os || begin !== oe) return;
+        const at = map.map(end, -1);
+        if (at === map.map(begin, 1)) out.push({ at, text, caretBefore: head === end });
+      });
+    level(doc, 0);
+  };
+  for (const t of trs) {
+    t.mapping.maps.forEach((map, i) => {
+      const doc = t.docs[i]!;
+      const before = out;
+      out = [];
+      map.forEach((os, oe) => {
+        // a join takes a block's edge with it; typing and deleting inside a block never does
+        if (oe - os > 1 && !doc.resolve(os).sameParent(doc.resolve(oe))) found(doc, map, os, oe);
+      });
+      // left of what is written at the same place later: it is written at the joined words' start, after the spaces
+      out = [...before.map((x) => ({ ...x, at: map.map(x.at, -1) })), ...out];
+      head = map.map(head, 1);
+    });
+  }
+  return out.sort((x, y) => x.at - y.at);
+}
+
 /** The chapter's text after its last block (that block's `post`: the trailing whitespace the normaliser keeps out of
  *  it), when local transactions removed that block's start: a join into the block before (Backspace at its start,
  *  Delete at the end of the one before) or a deletion that took it from inside the block before. ProseMirror keeps the
@@ -144,22 +230,6 @@ const sameList = (a: number[], b: number[]): boolean => a.length === b.length &&
  *  Delete: the whole chapter replaced) takes the trailing whitespace with the words, as it always did (59379661
  *  stored "" for Select All + Delete). Returns the post for the block that ends the chapter now, or null. Top level
  *  only: a container's last child keeps ProseMirror's behaviour. */
-/** The position after the chapter's last character: the end of its last block's last textblock (inside a quote or a
- *  list, the last line's end, not the block's). Null when the last block ends in no textblock (a scene break, a
- *  picture). */
-function wordsEnd(doc: PMNode): number | null {
-  const last = doc.lastChild;
-  if (!last) return null;
-  let node = last;
-  let end = doc.content.size - last.nodeSize;
-  while (!node.isTextblock) {
-    if (node.isLeaf || !node.lastChild) return null;
-    end += node.nodeSize - 1 - node.lastChild.nodeSize;
-    node = node.lastChild;
-  }
-  return end + node.nodeSize - 1;
-}
-
 function lostPost(trs: readonly Transaction[], old: EditorState): string | null {
   const last = old.doc.lastChild;
   const post = last?.attrs.post;
@@ -217,19 +287,30 @@ export function normalizePlugin(): Plugin {
     },
     appendTransaction(trs, old, state) {
       if (trs.some(isRemote)) return null;
-      const dirty = normalizeKey.getState(state)?.dirty ?? [];
+      let dirty = normalizeKey.getState(state)?.dirty ?? [];
       const tr = state.tr;
       // a join that removed the chapter's last block hands its post to the block that ends the chapter now (before the
       // normaliser reads that block: childText writes the last child's post; its own post, if any, was never written)
       // not during an IME composition (prosemirror-view 1.42.6 readDOMChange sets "composition" on the changes it
       // reads while composing, dist/index.js:5277-5278): that edit keeps ProseMirror's own behaviour
       const composing = !!view?.composing || trs.some((t) => t.getMeta('composition') !== undefined);
+      // a join keeps the spaces the joined block's `pre` held, as characters where the two meet (last first, so that
+      // each place stands); the caret stays on its own side of them
+      let held = heldStart(state);
+      for (const { at, text, caretBefore } of composing ? [] : lostSpaces(trs, old).reverse()) {
+        const stay = caretBefore && tr.selection.empty && tr.selection.head === at;
+        tr.insert(at, state.schema.text(text));
+        if (stay) tr.setSelection(TextSelection.create(tr.doc, at));
+        const map = tr.mapping.maps[tr.mapping.maps.length - 1]!;
+        dirty = dirty.map((p) => map.map(p, 1));
+        if (held !== null) held = map.map(held, 1);
+      }
       const post = composing ? null : lostPost(trs, old);
       const end = tr.doc.lastChild;
       if (post !== null && end && end.attrs.post !== post) tr.setNodeMarkup(tr.doc.content.size - end.nodeSize, undefined, { ...end.attrs, post });
       if (!dirty.length) return tr.docChanged ? tr : null;
       const flush = trs.some((t) => (t.getMeta(normalizeKey) as { flush?: boolean } | undefined)?.flush);
-      let held = flush ? null : heldStart(state);
+      if (flush) held = null;
       let pending = dirty.slice().sort((x, y) => y - x); // last first
       const keep: number[] = [];
       for (let guard = 0; pending.length && guard < 10_000; guard++) {
