@@ -43,6 +43,8 @@ export const ICONS = ['Globe', 'ChevronDown', 'ChevronLeft', 'ChevronRight', 'Fl
   'LocateFixed', 'BookCopy', 'Ruler', 'PanelLeft', 'FileDown', 'ImageDown', 'CloudOff', 'Loader2',
   // part C: the outline rows, the backup and device toasts, the format buttons, the text note
   'GripVertical', 'Bookmark', 'FileText', 'Image', 'ListOrdered', 'HardDrive', 'FolderOpen', 'Bold', 'Italic', 'Info',
+  // the audiobook maker (src/audiobook/): how long the book runs, how long the making takes
+  'Clock', 'Timer',
   // step 5 wave 1a: the confirm, Settings, History and the sidebar's book tools
   'BookOpen', 'BookType', 'History', 'Activity', 'Target', 'BookMarked', 'NotebookPen',
   // step 5 wave 1b: the statistics disclosure, the row menu and its toasts, the sample and new book

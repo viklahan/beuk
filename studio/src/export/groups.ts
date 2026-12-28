@@ -30,11 +30,12 @@ export const EXPORT_GROUPS: readonly GroupDef[] = [
     claims: ['[data-i18n="exp.epubH"]', '#platformGrid', '#platformDetail', '#exportTree', '#platformCheck', '#btnBuildEpub', '#btnValidate', '#btnA11y'] },
   { id: 'print', title: 'expg.print', sub: 'expg.printSub', icon: 'printer', claims: ['#btnPreflight', '#btnOpenPrintView'] },
   { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen', '#outlineExportSec'] },
-  { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#btnAcxOpen'] },
+  { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#audiobookSec', '#btnAcxOpen'] },
   { id: 'boxset', title: 'expg.boxset', sub: 'expg.boxsetSub', icon: 'library-big', claims: ['#btnBuildBoxSet'] },
   // #agoraExportSec: Agora collaborative circle entry (before Beta readers, mounted only when Agora is enabled);
   // #betaSec: the share section 1.0's cloud module injects after the archive (betaInjectDom); #arcSec: 2.0's ARC panel's
   // section (src/arc/ArcPanel.tsx); #projectArchiveSec: local full-project .zip archive (src/export/projectArchive.ts)
+  // (#audiobookSec, in audio: the one-click audiobook, src/audiobook/AudiobookSection.tsx, before the script for a narrator)
   { id: 'archive', title: 'expg.archive', sub: 'expg.archiveSub', icon: 'archive', claims: ['#archiveSec', '#agoraExportSec', '#betaSec', '#arcSec', '#projectArchiveSec'] },
 ];
 /** The parts that stay outside the groups, always in view: the title, its line, Store-ready, Close. */

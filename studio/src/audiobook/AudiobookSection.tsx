@@ -1,0 +1,336 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { slug } from '../book/backup';
+import { useBook } from '../book/BookProvider';
+import { useLocale } from '../i18n/LocaleProvider';
+import type { UiKey } from '../i18n/strings';
+import { Icon } from '../shell/Icon';
+import { useConfirm } from '../shell/Dialog';
+import { bundle, db } from './bundle';
+import { NARRATOR } from './casting';
+import { makerOf, type Doubt, type Look, type Maker, type Row } from './maker';
+import { ASK, type Fault } from './sound';
+import type { Cast } from './types';
+import { voiceEngine, type Voice } from './voice/engine';
+
+type T = (k: UiKey, p?: Record<string, string | number>) => string;
+type Sounds = { pcm: Float32Array; rate: number }[];
+
+const mb = (n: number): number => Math.round(n / 1e6);
+function clock(t: T, minutes: number): string {
+  const m = Math.max(1, Math.round(minutes));
+  return m < 60 ? t('ab.m', { m }) : t('ab.hm', { h: Math.floor(m / 60), m: m % 60 });
+}
+function whyOf(t: T, error: string): string {
+  if (/quota|storage|room/i.test(error)) return t('ab.eRoom');
+  if (/HTTP|fetch|network|wrong (size|bytes)|load failed/i.test(error)) return t('ab.eFetch');
+  if (/memory|alloc|RangeError|out of bounds/i.test(error)) return t('ab.eMemory');
+  return t('ab.eOther', { why: error });
+}
+const FAULT: Record<Fault, UiKey> = { quiet: 'ab.fQuiet', loud: 'ab.fLoud', peak: 'ab.fPeak', floor: 'ab.fFloor', long: 'ab.fLong' };
+
+/** One sound at a time in the whole section: starting one stops the other. */
+function usePlayer(): { now: string; play: (id: string, get: () => Promise<Sounds>) => void; stop: () => void; failed: string } {
+  const [now, setNow] = useState(''), [failed, setFailed] = useState('');
+  const ctx = useRef<AudioContext | null>(null), src = useRef<AudioBufferSourceNode[]>([]), turn = useRef(0);
+  const stop = (): void => {
+    turn.current++;
+    src.current.forEach((s) => s.stop());
+    src.current = [];
+    setNow('');
+  };
+  useEffect(() => () => {
+    src.current.forEach((s) => s.stop());
+    void ctx.current?.close();
+    ctx.current = null;
+  }, []);
+  const play = (id: string, get: () => Promise<Sounds>): void => {
+    if (now === id) return stop();
+    stop();
+    const mine = ++turn.current;
+    setNow(id);
+    setFailed('');
+    const c = (ctx.current ??= new AudioContext());
+    void c.resume();
+    get().then((all) => {
+      if (mine !== turn.current) return;
+      if (!all.length) return setNow('');
+      let at = c.currentTime + 0.05;
+      src.current = all.map(({ pcm, rate }) => {
+        const b = c.createBuffer(1, pcm.length, rate), s = c.createBufferSource();
+        b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
+        s.buffer = b;
+        s.connect(c.destination);
+        s.start(at);
+        at += b.duration;
+        return s;
+      });
+      src.current[src.current.length - 1]!.onended = () => mine === turn.current && setNow('');
+    }, (e: unknown) => {
+      if (mine !== turn.current) return;
+      setNow('');
+      setFailed(e instanceof Error ? e.message : String(e));
+    });
+  };
+  return { now, play, stop, failed };
+}
+
+export function AudiobookSection() {
+  const { t: t0 } = useLocale();
+  const t = t0 as unknown as T;
+  const { book } = useBook();
+  if (!book) return null;
+  return <Section key={book.id} maker={makerOf(book.id)} t={t} />;
+}
+
+function Section({ maker, t }: { maker: Maker; t: T }) {
+  const look = useSyncExternalStore(maker.subscribe, () => maker.look);
+  const player = usePlayer();
+  const confirm = useConfirm();
+  const [zipping, setZipping] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  // the book is read when the section comes into view (its group is opened), each time: it may have changed meanwhile
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return void maker.open();
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && void maker.open());
+    io.observe(root.current!);
+    return () => io.disconnect();
+  }, [maker]);
+  const busy = look.phase === 'download' || look.phase === 'waking' || look.phase === 'recording';
+  const files = look.rows.filter((r) => r.state === 'ready');
+
+  const save = async (): Promise<void> => {
+    setZipping(true);
+    try {
+      const url = URL.createObjectURL(await bundle(look.rows, readme(t, look)));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug(look.title || 'book')}-audiobook.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } finally {
+      setZipping(false);
+    }
+  };
+  const forget = async (): Promise<void> => {
+    if ((await confirm({ title: t('ab.forgetT'), body: t('ab.forgetB'), yes: t('ab.forgetYes'), no: t('ab.keep') })) === true) await maker.forget();
+  };
+
+  return (
+    <div className="ab" ref={root}>
+      <h3><Icon name="Headphones" />{t('ab.h')}</h3>
+      <p className="fmt-desc">{t('ab.desc')}</p>
+      {look.bar ? <p className="ab-bar" id="abBar">{t(('ab.bar.' + look.bar) as UiKey)}</p> : null}
+      {look.phase !== 'opening' && !look.bar ? (
+        <>
+          {!busy && look.phase !== 'done' ? <Facts t={t} look={look} /> : null}
+          <div className="fmt-actions">
+            {busy ? (
+              <button className="tb-btn" id="abStop" type="button" onClick={() => maker.stop()}><Icon name="Square" />{t('ab.stop')}</button>
+            ) : look.phase === 'done' ? (
+              <button className="tb-btn primary" id="abSave" type="button" disabled={zipping} onClick={() => void save()}><Icon name="Download" />{t('ab.save')}</button>
+            ) : (
+              <button className="tb-btn primary" id="abMake" type="button" onClick={() => { player.stop(); void maker.make(); }}>
+                <Icon name="Headphones" />{t(look.changed ? 'ab.changes' : look.phase === 'stopped' || look.phase === 'failed' ? 'ab.carryOn' : 'ab.make')}
+              </button>
+            )}
+          </div>
+          <Progress t={t} look={look} busy={busy} />
+          {look.rows.some((r) => r.done) || busy ? <Files t={t} rows={look.rows} maker={maker} player={player} /> : null}
+          <People t={t} look={look} maker={maker} player={player} />
+          {look.doubts.length ? <Doubts t={t} look={look} maker={maker} /> : null}
+          {player.failed ? <p className="ab-error" role="alert">{whyOf(t, player.failed)}</p> : null}
+          <p className="ab-note">{t('ab.shops')}</p>
+          <p className="ab-note">{t('ab.told')}</p>
+          <details className="ab-more">
+            <summary>{t('ab.rules')}</summary>
+            <p>{t('ab.rulesSub')} <a href={voiceEngine.notice.licenceUrl} target="_blank" rel="noopener">{t('ab.licence')}</a> · <a href={voiceEngine.notice.noticeUrl} target="_blank" rel="noopener">{t('ab.notice')}</a></p>
+            <ul lang="en" dir="ltr">{voiceEngine.notice.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+            <p dir="ltr">{voiceEngine.notice.credit}</p>
+          </details>
+          {files.length && !busy ? <button className="ab-link" type="button" id="abForget" onClick={() => void forget()}>{t('ab.forget')}</button> : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function Facts({ t, look }: { t: T; look: Look }) {
+  const rest = look.speed && look.left !== null ? t(look.done ? 'ab.left' : 'ab.making', { t: clock(t, look.left / 60) }) : t('ab.untimed');
+  return (
+    <ul className="ab-facts" id="abFacts">
+      <li><Icon name="Clock" />{t('ab.runs', { t: clock(t, look.minutes) })}</li>
+      <li><Icon name="Timer" />{rest}</li>
+      {look.toFetch ? <li><Icon name="Download" />{t('ab.first', { mb: mb(look.toFetch) })}</li> : null}
+    </ul>
+  );
+}
+
+function Progress({ t, look, busy }: { t: T; look: Look; busy: boolean }) {
+  let words = '', part: number | null = null;
+  if (look.phase === 'download') (words = t('ab.fetching', { a: mb(look.fetched), b: mb(look.toFetch) })), (part = look.fetched / Math.max(1, look.toFetch));
+  else if (look.phase === 'waking') words = t('ab.waking');
+  else if (look.phase === 'recording') {
+    part = look.done / Math.max(1, look.pieces);
+    words = t('ab.recording', { done: look.done, all: look.pieces }) + (look.left ? ' ' + t('ab.left', { t: clock(t, look.left / 60) }) : ' ' + t('ab.timing'));
+  } else if (look.phase === 'stopped') words = look.changed ? t('ab.changed', { n: look.pieces - look.done }) : t('ab.stopped', { done: look.done, all: look.pieces });
+  else if (look.phase === 'done') words = t('ab.done', { t: clock(t, look.rows.reduce((n, r) => n + (r.kind === 'sample' ? 0 : r.checked?.seconds ?? 0), 0) / 60) });
+  return (
+    <div className="ab-progress">
+      {part !== null ? <div className="ab-track" role="progressbar" aria-label={t('ab.h')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(part * 100)}><div style={{ inlineSize: `${part * 100}%` }} /></div> : null}
+      {/* said aloud when the stage changes, not at every line */}
+      <p id="abSay">{words}</p>
+      <p className="sr-only" role="status">{busy ? '' : words}</p>
+      {busy ? <p className="ab-note">{t('ab.keepOpen')}</p> : null}
+      {look.error && !busy ? <p className="ab-error" role="alert" id="abError">{whyOf(t, look.error)}</p> : null}
+    </div>
+  );
+}
+
+const numbers = (t: T, r: Row): string => t('ab.numbers', { t: `${Math.floor(r.checked!.seconds / 60)}:${String(Math.round(r.checked!.seconds % 60)).padStart(2, '0')}`, rms: db(r.checked!.rms), peak: db(r.checked!.peak), floor: db(r.checked!.floor) });
+const verdict = (t: T, r: Row): string => (r.faults.length || !r.checked!.ok ? r.faults.map((f) => t(FAULT[f])).join(' ') || t('ab.fForm') : t('ab.within'));
+
+function Files({ t, rows, maker, player }: { t: T; rows: Row[]; maker: Maker; player: ReturnType<typeof usePlayer> }) {
+  const [open, setOpen] = useState('');
+  return (
+    <>
+      <h4>{t('ab.files')}</h4>
+      <ul className="ab-files" id="abFiles">
+        {rows.map((r) => (
+          <li key={r.id} data-file={r.id} data-state={r.state}>
+            <div className="ab-file">
+              <span className="ab-name">{r.name}</span>
+              <span className="ab-state">{r.state === 'ready' ? <Icon name="Check" /> : null}{t(r.state === 'ready' ? 'ab.sReady' : r.state === 'master' ? 'ab.sMaster' : r.state === 'failed' ? 'ab.sFailed' : r.state === 'record' ? 'ab.sRecord' : 'ab.sWait', { n: Math.floor((100 * r.done) / Math.max(1, r.pieces)) })}</span>
+            </div>
+            {r.mp3 && r.checked ? (
+              <>
+                <Track blob={r.mp3} label={r.name} onPlay={player.stop} />
+                <p className={'ab-numbers' + (r.faults.length ? ' off' : '')}>{numbers(t, r)} · {verdict(t, r)}</p>
+              </>
+            ) : null}
+            {r.kind === 'section' && r.state === 'ready' ? (
+              <details className="ab-more" onToggle={(e) => e.currentTarget.open ? setOpen(r.id) : open === r.id && setOpen('')} open={open === r.id}>
+                <summary>{t('ab.lines')}</summary>
+                {open === r.id ? <Lines t={t} maker={maker} section={r.id} player={player} /> : null}
+              </details>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Track({ blob, label, onPlay }: { blob: Blob; label: string; onPlay: () => void }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const u = URL.createObjectURL(blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [blob]);
+  return url ? <audio controls preload="none" src={url} aria-label={label} onPlay={(e) => { onPlay(); document.querySelectorAll<HTMLAudioElement>('.ab audio').forEach((a) => a !== e.currentTarget && a.pause()); }} /> : null;
+}
+
+function Lines({ t, maker, section, player }: { t: T; maker: Maker; section: string; player: ReturnType<typeof usePlayer> }) {
+  const [shown, setShown] = useState(40);
+  const all = maker.linesOf(section), names = new Map(maker.look.cast.map((c) => [c.id, c.name]));
+  return (
+    <>
+      <ul className="ab-lines">
+        {all.slice(0, shown).map((l) => (
+          <li key={l.id}>
+            <p><b>{l.who === NARRATOR ? t('ab.narrator') : names.get(l.who)}</b> <span lang="en" dir="ltr">{l.spoken}</span></p>
+            <div className="ab-tools">
+              <Hear t={t} id={section + l.id} label={t('ab.hearLine')} player={player} get={() => maker.hearLine(section, l.id)} />
+              <button className="tb-btn" type="button" onClick={() => void maker.again(section, l.id)}><Icon name="RefreshCw" />{t('ab.again')}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {all.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 100)}>{t('ab.more', { n: all.length - shown })}</button> : null}
+    </>
+  );
+}
+
+function Hear({ t, id, label, player, get, disabled }: { t: T; id: string; label: string; player: ReturnType<typeof usePlayer>; get: () => Promise<Sounds>; disabled?: boolean }) {
+  const on = player.now === id;
+  return (
+    <button className="tb-btn ab-hear" type="button" aria-label={on ? t('ab.hush') : label} title={on ? t('ab.hush') : label} disabled={disabled} onClick={() => player.play(id, get)}>
+      <Icon name={on ? 'Square' : 'Play'} />
+    </button>
+  );
+}
+
+const GROUPS: { k: UiKey; is: (v: Voice) => boolean }[] = [
+  { k: 'ab.gWomen', is: (v) => v.sex === 'woman' && v.age !== 'old' },
+  { k: 'ab.gMen', is: (v) => v.sex === 'man' && v.age !== 'old' },
+  { k: 'ab.gOld', is: (v) => v.age === 'old' },
+  { k: 'ab.gKids', is: (v) => v.age === 'child' },
+];
+const nameOf = (t: T, c: Cast): string => (c.id === NARRATOR ? t('ab.narrator') : c.name);
+
+function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
+  const can = maker.canHear();
+  const rows = look.cast.slice().sort((a, b) => Number(b.id === NARRATOR) - Number(a.id === NARRATOR) || b.lines - a.lines).map((c) => (
+    <li key={c.id} data-who={c.id}>
+      <div className="ab-who">
+        <b>{nameOf(t, c)}</b>
+        <span>{t('ab.nLines', { n: c.lines })}{c.evidence ? <> · <span lang="en" dir="ltr">{c.evidence}</span></> : null}</span>
+      </div>
+      <div className="ab-tools">
+        <Hear t={t} id={'who' + c.id + c.voice} label={t('ab.hear', { name: nameOf(t, c) })} player={player} get={() => maker.hearPerson(c.id)} disabled={!can} />
+        <select aria-label={t('ab.voiceOf', { name: nameOf(t, c) })} value={c.voice} onChange={(e) => { player.stop(); void maker.setVoice(c.id, e.target.value); }}>
+          {GROUPS.map((g) => <optgroup key={g.k} label={t(g.k)}>{voiceEngine.voices.filter(g.is).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</optgroup>)}
+        </select>
+      </div>
+    </li>
+  ));
+  return (
+    <details className="ab-more" id="abCast">
+      <summary>{t('ab.cast', { n: look.cast.length })}</summary>
+      <p>{t(can ? 'ab.castSub' : 'ab.castWait')}</p>
+      <ul className="ab-cast">{rows}</ul>
+    </details>
+  );
+}
+
+function Doubts({ t, look, maker }: { t: T; look: Look; maker: Maker }) {
+  const [shown, setShown] = useState(20);
+  const open = look.doubts.filter((d) => !d.line.sure).length;
+  // the likely speakers: who the reader guessed, those with lines in the same place, then those who speak most
+  const near = (d: Doubt): (Cast & { voice: string })[] => {
+    const by = look.cast.slice().sort((a, b) => Number(b.id === d.line.who) - Number(a.id === d.line.who) || b.lines - a.lines);
+    return [...by.filter((c) => c.id !== NARRATOR).slice(0, 5), ...by.filter((c) => c.id === NARRATOR)];
+  };
+  return (
+    <details className="ab-more" id="abDoubts">
+      <summary>{t('ab.doubts', { n: open })}</summary>
+      <p>{t('ab.doubtSub')}</p>
+      <ul className="ab-doubts">
+        {look.doubts.slice(0, shown).map((d) => (
+          <li key={d.name}>
+            <p lang="en" dir="ltr"><span>{tail(d.before)}</span> <b>{d.line.text.trim()}</b> <span>{head(d.after)}</span></p>
+            <p className="ab-note">{d.section}{d.line.why ? <> · <span lang="en" dir="ltr">{d.line.why}</span></> : null}</p>
+            <div className="ab-tools" role="group" aria-label={t('ab.who')}>
+              {near(d).map((c) => <button key={c.id} className="tb-btn" type="button" aria-pressed={d.line.sure && d.line.who === c.id} data-guess={!d.line.sure && d.line.who === c.id ? '' : undefined} onClick={() => void maker.setWho(d.name, c.id)}>{nameOf(t, c)}</button>)}
+              {look.cast.length > 6 ? (
+                <select aria-label={t('ab.whoElse')} value="" onChange={(e) => e.target.value && void maker.setWho(d.name, e.target.value)}>
+                  <option value="">{t('ab.whoElse')}</option>
+                  {look.cast.map((c) => <option key={c.id} value={c.id}>{nameOf(t, c)}</option>)}
+                </select>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {look.doubts.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: look.doubts.length - shown })}</button> : null}
+    </details>
+  );
+}
+const tail = (s: string): string => { const x = s.replace(/\s+/g, ' ').trim(); return x.length > 90 ? '\u2026' + x.slice(-90) : x; };
+const head = (s: string): string => { const x = s.replace(/\s+/g, ' ').trim(); return x.length > 90 ? x.slice(0, 90) + '\u2026' : x; };
+
+function readme(t: T, look: Look): string {
+  const rows = look.rows.filter((r) => r.checked);
+  return [look.title, '', t('ab.told'), t('ab.shops'), '', t('ab.rmMeasured'), t('ab.rmAsk', { lo: db(ASK.rmsMin), hi: db(ASK.rmsMax), peak: db(ASK.peakMax), floor: db(ASK.floorMax), min: ASK.maxMinutes }), '',
+    ...rows.flatMap((r) => [`${r.name}.mp3`, `  ${numbers(t, r)} · ${verdict(t, r)}`]), '', voiceEngine.notice.credit, new URL(voiceEngine.notice.licenceUrl, location.origin).href].join('\n');
+}

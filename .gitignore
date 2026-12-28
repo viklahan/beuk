@@ -30,6 +30,8 @@ client/next/
 # On-device dictation (BEUK:dictlocal): the Whisper model and ONNX Runtime files that
 # studio/scripts/fetch-dictation-model.mjs fetches and verifies (77.5 MiB of weights; never committed)
 /studio/public/dictation-model/
+# The audiobook maker's voices: studio/scripts/fetch-audiobook-voices.mjs fetches, checks and packs them (218 MB)
+/studio/public/audiobook-voices/
 # On-device house-editor model (BEUK:houseeditor): weights fetched by fetch-house-editor-model.mjs (never committed)
 /studio/public/house-editor-model/
 

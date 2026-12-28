@@ -3,6 +3,7 @@ import { AgoraExportSection } from '../agora/AgoraExportSection';
 import { isAgoraExportAllowed } from '../agora/state';
 import { isAgoraExportVisible, useAgoraState } from '../agora/state';
 import { ArcSection, arcShown } from '../arc/ArcPanel';
+import { AudiobookSection } from '../audiobook/AudiobookSection';
 import { cloudIfLoaded } from '../cloud/cloud';
 import { createPortal } from 'react-dom';
 import { useBook } from '../book/BookProvider';
@@ -228,6 +229,7 @@ export function ExportModal() {
   const [arcSec, setArcSec] = useState<HTMLElement | null>(null);
   const [outlineExportSec, setOutlineExportSec] = useState<HTMLElement | null>(null);
   const [projectArchiveSec, setProjectArchiveSec] = useState<HTMLElement | null>(null);
+  const [audiobookSec, setAudiobookSec] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (arcSec) arcSec.hidden = !arcShown();
   });
@@ -400,6 +402,17 @@ export function ExportModal() {
             box.append(paSec);
           }
           setProjectArchiveSec(paSec);
+          // the one-click audiobook, before 1.0's script for a narrator (the same group: groups.ts)
+          let abSec = box.querySelector<HTMLElement>('#audiobookSec');
+          if (!abSec) {
+            abSec = document.createElement('div');
+            abSec.id = 'audiobookSec';
+            abSec.className = 'fmt-sec';
+            const acx = box.querySelector('#btnAcxOpen')?.closest('.fmt-sec');
+            if (acx) acx.before(abSec);
+            else box.append(abSec);
+          }
+          setAudiobookSec(abSec);
         });
       })
       .catch(() => undefined);
@@ -459,6 +472,7 @@ export function ExportModal() {
       {agoraSec ? createPortal(<AgoraExportSection onCloseExport={() => stackClose('modal')} />, agoraSec) : null}
       {arcSec ? createPortal(<ArcSection />, arcSec) : null}
       {outlineExportSec ? createPortal(<OutlineExportSection />, outlineExportSec) : null}
+      {audiobookSec ? createPortal(<AudiobookSection />, audiobookSec) : null}
       {projectArchiveSec ? createPortal(<ProjectArchiveSection />, projectArchiveSec) : null}
     </>
   );

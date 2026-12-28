@@ -1,0 +1,70 @@
+/* The maker's shelf on the writer's device (IndexedDB): every recorded piece under the key of what it was made from, the
+   finished files with their measurements, and per book what the writer chose. Nothing of it leaves the device. */
+import type { Checked } from './mp3';
+import type { Given } from './casting';
+
+export type TakeRow = { key: string; book: string; sound: ArrayBuffer; rate: number };
+export type FileRow = { key: string; book: string; from: string; mp3: Blob; checked: Checked; starts: number[] };
+export type BookRow = {
+  book: string;
+  /** The writer's own voice for a person. */
+  chosen: Given;
+  /** The voices given by the casting, kept so that they stay. */
+  given: Given;
+  /** Who the writer says speaks a line, by lineName(). */
+  who: Record<string, string>;
+  /** How often the writer asked for a piece again, by its words and voice: another seed each time. */
+  again: Record<string, number>;
+  /** A run that was stopped or cut off: the screen offers to carry on. */
+  open: boolean;
+};
+export const emptyBook = (book: string): BookRow => ({ book, chosen: {}, given: {}, who: {}, again: {}, open: false });
+
+let db: Promise<IDBDatabase> | null = null;
+function open(): Promise<IDBDatabase> {
+  db ??= new Promise<IDBDatabase>((ok, no) => {
+    const r = indexedDB.open('beuk-audiobook', 1);
+    r.onupgradeneeded = () => {
+      for (const [n, k] of [['takes', 'key'], ['files', 'key'], ['books', 'book']] as const) {
+        const s = r.result.createObjectStore(n, { keyPath: k });
+        if (n !== 'books') s.createIndex('book', 'book');
+      }
+    };
+    r.onsuccess = () => {
+      r.result.onversionchange = () => {
+        r.result.close();
+        db = null;
+      };
+      r.result.onclose = () => (db = null);
+      ok(r.result);
+    };
+    r.onerror = () => no(r.error ?? new Error('no storage'));
+    r.onblocked = () => no(new Error('storage blocked'));
+  });
+  db.catch(() => (db = null));
+  return db;
+}
+type Name = 'takes' | 'files' | 'books';
+async function run<T>(name: Name, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const tx = (await open()).transaction(name, mode), r = fn(tx.objectStore(name));
+  return new Promise<T>((ok, no) => {
+    // a write counts once the transaction is through: a full disk shows only there
+    tx.oncomplete = () => ok(r.result);
+    tx.onabort = tx.onerror = () => no(tx.error ?? r.error ?? new Error('storage'));
+  });
+}
+export const getTake = (key: string): Promise<TakeRow | undefined> => run('takes', 'readonly', (s) => s.get(key) as IDBRequest<TakeRow | undefined>);
+export const putTake = (t: TakeRow): Promise<unknown> => run('takes', 'readwrite', (s) => s.put(t));
+export const takeKeys = async (book: string): Promise<Set<string>> => new Set((await run('takes', 'readonly', (s) => s.index('book').getAllKeys(book))) as string[]);
+export const getFile = (key: string): Promise<FileRow | undefined> => run('files', 'readonly', (s) => s.get(key) as IDBRequest<FileRow | undefined>);
+export const putFile = (f: FileRow): Promise<unknown> => run('files', 'readwrite', (s) => s.put(f));
+export const getBook = async (book: string): Promise<BookRow> => ({ ...emptyBook(book), ...(await run('books', 'readonly', (s) => s.get(book) as IDBRequest<BookRow | undefined>)) });
+export const putBook = (b: BookRow): Promise<unknown> => run('books', 'readwrite', (s) => s.put(b));
+
+/** Take every recording of a book off this device (`keep`: all but these). What the writer chose stays. */
+export async function dropTakes(book: string, keep?: ReadonlySet<string>): Promise<void> {
+  for (const k of await takeKeys(book)) if (!keep?.has(k)) await run('takes', 'readwrite', (s) => s.delete(k));
+}
+export async function dropFiles(book: string): Promise<void> {
+  for (const k of await run('files', 'readonly', (s) => s.index('book').getAllKeys(book))) await run('files', 'readwrite', (s) => s.delete(k));
+}

@@ -30,6 +30,12 @@ RUN cd studio && npm ci
 # (any other bytes fail the build), into studio/public/dictation-model/, which the build copies to client/next/.
 COPY studio/scripts/dictation-model.manifest.json studio/scripts/fetch-dictation-model.mjs ./studio/scripts/
 RUN cd studio && node scripts/fetch-dictation-model.mjs
+# The audiobook maker's voices: the pinned files (Hugging Face, by commit), each checked against its size and SHA-256,
+# their weights packed to 16-bit numbers in Node (scripts/pack-voice-model.mjs) and the packed files checked again,
+# with their licence and notices, into studio/public/audiobook-voices/<version>/. The MP3 encoder and ONNX Runtime come from
+# studio/node_modules, checked the same way.
+COPY studio/scripts/audiobook-voices.manifest.json studio/scripts/fetch-audiobook-voices.mjs studio/scripts/pack-voice-model.mjs studio/scripts/audiobook-voices.NOTICE.txt studio/scripts/audiobook-voices.LGPL-2.0.txt ./studio/scripts/
+RUN cd studio && node scripts/fetch-audiobook-voices.mjs
 COPY studio ./studio
 COPY client/index.html ./client/index.html
 COPY client/assets/vendor/lucide.min.js ./client/assets/vendor/lucide.min.js

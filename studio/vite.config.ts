@@ -90,6 +90,8 @@ function precacheList(): Plugin {
         for (const f of e.css ?? []) files.add(f);
         for (const f of e.assets ?? []) files.add(f);
       }
+      // the audiobook maker's two small workers (their voices are fetched only when the writer asks): offline too
+      for (const f of Object.keys(bundle)) if (/(^|\/)(speaker|sounddesk)-[^/]+\.js$/.test(f)) files.add(f);
       // wave 3a: 1.0's Zen paintings too (1.0's sw.js precaches them "so Zen is whole offline"); the sounds, as in 1.0,
       // are not precached. BEUK:dictlocal: never precache the optional Whisper worker or any .wasm binary.
       const coreFiles = [...files].filter((f) => !f.endsWith('.wasm') && !/(^|\/)worker-[^/]+\.js$/.test(f)).sort();
