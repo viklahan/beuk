@@ -177,8 +177,10 @@ export const letterCloses = (t: string): boolean => LETTER_CLOSE.test(t);
 /** Do single line ends inside a block only wrap the line (as in a plain text file), or does each start a paragraph? */
 function hardWrapped(text: string): boolean {
   let n = 0, stops = 0, longest = 0, total = 0;
-  for (const m of text.matchAll(/([^\n]*\S)[ \t\r]*\n(?=[ \t]*\S)/g)) {
-    const line = m[1]!;
+  const all = text.split('\n').map((l) => l.trimEnd());
+  for (let i = 0; i + 1 < all.length; i++) {
+    const line = all[i]!;
+    if (!line || !all[i + 1]) continue;
     n++;
     total += line.length;
     if (line.length > longest) longest = line.length;

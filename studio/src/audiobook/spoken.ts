@@ -88,16 +88,16 @@ const stopped = (word: string, after: string): string => word + (/^\s*(?:["\u201
 function abbreviations(t: string): string {
   t = t.replace(/\b(Mrs?|Ms|Messrs|Prof|Capt|Sgt|Lt|Col|Gen|Rev|Hon|Mme|Mlle|Cpl|Maj|Insp|Supt|Gov|Sen|Fr)\.(?=\s*\p{L})/gu, (_, w: string) => TITLES[w]!);
   t = t.replace(/\b(Mrs?|Ms|Messrs|Mme|Mlle)(?=\s+\p{Lu})/gu, (_, w: string) => TITLES[w]!);
-  t = t.replace(/(\p{L}+\.?\s+)?\bM\.(?=\s+\p{Lu}\p{Ll})/gu, (m, was: string | undefined) => (was && (/^\p{Lu}\./u.test(was) || GIVEN.has(was.trim().toLowerCase())) ? m : (was ?? '') + 'Monsieur'));
+  if (t.includes('M.')) t = t.replace(/(\p{L}+\.?\s+)?\bM\.(?=\s+\p{Lu}\p{Ll})/gu, (m, was: string | undefined) => (was && (/^\p{Lu}\./u.test(was) || GIVEN.has(was.trim().toLowerCase())) ? m : (was ?? '') + 'Monsieur'));
   // Doctor before a name, Drive after one.
-  t = t.replace(/(\p{Lu}\p{Ll}+\s+)?\bDr\b\.?([^\n]*)/gu, function doctor(_: string, name: string | undefined, rest: string): string {
+  t = t.replace(/\bDr\b\.?/g, (m: string, at: number) => {
+    const name = /\p{Lu}\p{Ll}+\s+$/u.exec(t.slice(Math.max(0, at - 40), at))?.[0], line = t.indexOf('\n', at), rest = t.slice(at + m.length, line < 0 ? undefined : line);
     const drive = !!name && !/^\s*\p{Lu}/u.test(rest) && !/^(?:And|But|The|Old|Dear|Poor|Good|Then|When|If|So|For|With|Even|Only|To)\s/.test(name);
-    const said = drive ? stopped('Drive', rest) : 'Doctor';
-    return (name ?? '') + said + rest.replace(/(\p{Lu}\p{Ll}+\s+)?\bDr\b\.?([^\n]*)/gu, doctor);
+    return drive ? stopped('Drive', rest) : 'Doctor';
   });
   // Saint before a name, Street after one: "St. Mary's", "Baker St."
   t = t.replace(/\bSt\b\.?/g, (m: string, at: number) => {
-    const before = t.slice(0, at), after = t.slice(at + m.length);
+    const before = t.slice(Math.max(0, at - 60), at), after = t.slice(at + m.length);
     const named = /(?:\p{Lu}[\p{L}'’]*|\d(?:st|nd|rd|th)|\p{Ll}+-\p{Ll}+)\s+$/u.test(before) && !/(?:^|[.!?"\u201c]\s*)(?:The|In|At|To|From|Near|And|But|Old|On|By|Of|For|Is|Was)\s+$/.test(before) && !/\b(?:Mount|Fort|Sainte?|Port|East|Lake|Father|Sister|Mister|Missus|Miss|Lady|Lord)\s+$/.test(before);
     const saint = /^\s+\p{Lu}/u.test(after);
     if (named && (!saint || /^\s+(?:And|But|The|He|She|It|They|We|I|A|There|Then|His|Her|At|In|On|When|You|No|Yes|Its|This|That|What)\b/.test(after))) return m === 'St' && !/^\s*(?:$|[,.;:!?])|^\s+\p{Ll}/u.test(after) ? m : stopped('Street', after);

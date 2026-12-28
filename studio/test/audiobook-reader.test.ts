@@ -299,4 +299,12 @@ describe('speed', () => {
     readScript(sections);
     expect(performance.now() - t).toBeLessThan(3000);
   });
+
+  it('a book pasted in as one paragraph does not stall, nor a line full of one abbreviation', () => {
+    const one = ('"We should go," said Oona. Piet looked at the rain and did not answer her. "It is late," he said. ').repeat(3000);
+    const t = performance.now();
+    readScript([{ id: 'a', title: '', text: one }]);
+    expect(performance.now() - t).toBeLessThan(6000);
+    expect(sayIt('Dr. '.repeat(8000)).startsWith('Doctor Doctor')).toBe(true);
+  });
 });

@@ -370,44 +370,52 @@ export function settle(slots: Slot[]): Choice[] {
 /** Forward and back over one scene; a state is (who spoke last, who speaks now). */
 function run(sl: Slot[], points: Readonly<Record<string, number>>, look: 'pts' | 'pts2'): Float64Array[] {
   const T = sl.length, W = (n: string): number => points[n] ?? 0;
-  const step = (t: number): ((p2: number, p1: number, c: number) => number) => {
-    const f = follow(sl[t]!.turn, t ? sl[t - 1]!.turn : null), same = W(f.same), back = W(f.back), other = W(f.other);
-    if (sl[t]!.turn.carried && t) return (_, p1, c) => (c === p1 ? 0 : -60);
-    return (p2, p1, c) => (c === p1 ? same : c === p2 ? back : other);
+  // What it counts for that a turn has the speaker of the turn before (same), of the one before that (back), or another.
+  const step = (t: number): [number, number, number] => {
+    if (t && sl[t]!.turn.carried) return [1, Math.exp(-60), Math.exp(-60)];
+    const f = follow(sl[t]!.turn, t ? sl[t - 1]!.turn : null);
+    return [Math.exp(W(f.same)), Math.exp(W(f.back)), Math.exp(W(f.other))];
   };
+  const NONE = [-1], who = (t: number): number[] => (t < 0 ? NONE : sl[t]!.cands);
+  // Only three values, so one sum for each pair is enough: all as "another", then the one or two that are not, put right.
+  const ev = sl.map((s) => { const e = s[look]; let top = -Infinity; for (const v of e) if (v > top) top = v; return e.map((v) => Math.exp(v - top)); });
+  const level = (x: Float64Array): void => { let m = 0; for (let k = 0; k < x.length; k++) if (x[k]! > m) m = x[k]!; if (m > 0) for (let k = 0; k < x.length; k++) x[k]! /= m; };
   const fwd: Float64Array[] = [];
-  const width = (t: number): number => (t < 0 ? 1 : sl[t]!.cands.length);
-  const who = (t: number, k: number): number => (t < 0 ? -1 : sl[t]!.cands[k]!);
-  const norm = (x: Float64Array): void => { let m = -Infinity; for (const v of x) if (v > m) m = v; for (let k = 0; k < x.length; k++) x[k] = Math.exp(x[k]! - m); };
   for (let t = 0; t < T; t++) {
-    const n1 = width(t - 1), n0 = width(t), n2 = width(t - 2), go = step(t), f = new Float64Array(n1 * n0), was = fwd[t - 1];
-    for (let j = 0; j < n1; j++) for (let k = 0; k < n0; k++) {
-      const p1 = who(t - 1, j), c = who(t, k);
-      let sum = 0;
-      if (!t) sum = 1;
-      else for (let i = 0; i < n2; i++) sum += was![i * n1 + j]! * Math.exp(go(who(t - 2, i), p1, c));
-      f[j * n0 + k] = Math.log(sum + 1e-300) + sl[t]![look][k]!;
+    const c2 = who(t - 2), c1 = who(t - 1), c0 = who(t), n1 = c1.length, n0 = c0.length, f = new Float64Array(n1 * n0), e = ev[t]!, was = fwd[t - 1];
+    if (!was) f.set(e);
+    else {
+      const [same, back, other] = step(t), at2 = c0.map((c) => c2.indexOf(c));
+      for (let j = 0; j < n1; j++) {
+        let sum = 0;
+        for (let i = 0; i < c2.length; i++) sum += was[i * n1 + j]!;
+        for (let k = 0; k < n0; k++) {
+          const i = at2[k]!;
+          f[j * n0 + k] = e[k]! * (c0[k] === c1[j] ? same * sum : i < 0 ? other * sum : other * sum + (back - other) * was[i * n1 + j]!);
+        }
+      }
     }
-    norm(f);
+    level(f);
     fwd.push(f);
   }
-  let bwd = new Float64Array(width(T - 2) * width(T - 1)).fill(1);
+  let bwd = new Float64Array(who(T - 2).length * who(T - 1).length).fill(1);
   const res: Float64Array[] = new Array(T);
   for (let t = T - 1; t >= 0; t--) {
-    const n1 = width(t - 1), n0 = width(t), f = fwd[t]!, m = new Float64Array(n0);
+    const c1 = who(t - 1), c0 = who(t), n1 = c1.length, n0 = c0.length, f = fwd[t]!, m = new Float64Array(n0);
     let z = 0;
     for (let j = 0; j < n1; j++) for (let k = 0; k < n0; k++) { const v = f[j * n0 + k]! * bwd[j * n0 + k]!; m[k]! += v; z += v; }
-    res[t] = m.map((v) => v / z);
+    for (let k = 0; k < n0; k++) m[k]! /= z;
+    res[t] = m;
     if (t) {
-      const n2 = width(t - 2), go = step(t), b = new Float64Array(n2 * n1);
-      const e = sl[t]![look]; let top = -Infinity; for (const v of e) if (v > top) top = v;
-      for (let i = 0; i < n2; i++) for (let j = 0; j < n1; j++) {
+      const c2 = who(t - 2), n2 = c2.length, [same, back, other] = step(t), b = new Float64Array(n2 * n1), e = ev[t]!, at2 = c2.map((c) => c0.indexOf(c));
+      for (let j = 0; j < n1; j++) {
+        const k1 = c0.indexOf(c1[j]!);
         let sum = 0;
-        for (let k = 0; k < n0; k++) sum += bwd[j * n0 + k]! * Math.exp(e[k]! - top + go(who(t - 2, i), who(t - 1, j), who(t, k)));
-        b[i * n1 + j] = sum;
+        for (let k = 0; k < n0; k++) if (k !== k1) sum += bwd[j * n0 + k]! * e[k]!;
+        const base = other * sum + (k1 < 0 ? 0 : same * bwd[j * n0 + k1]! * e[k1]!);
+        for (let i = 0; i < n2; i++) { const k = at2[i]!; b[i * n1 + j] = k < 0 || k === k1 ? base : base + (back - other) * bwd[j * n0 + k]! * e[k]!; }
       }
-      let mx = 0; for (const v of b) if (v > mx) mx = v;
-      if (mx > 0) for (let k = 0; k < b.length; k++) b[k]! /= mx;
+      level(b);
       bwd = b;
     }
   }

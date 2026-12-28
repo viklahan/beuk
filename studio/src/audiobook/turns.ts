@@ -358,9 +358,9 @@ export function heldUp(r: Read, para: number, sp: number, lo: number, hi: number
   const inner = t.slice(q.a, q.b).trim();
   if (!inner) return true;
   const words = inner.split(/\s+/).length;
-  let n = 0;
-  for (let k = lo; k < hi; k++) if (r.toks[k]!.word) n++;
-  if (!n) return !/[\p{L}\d]/u.test(inner);
+  let any = false;
+  for (let k = lo; k < hi && !any; k++) any = r.toks[k]!.word;
+  if (!any) return !/[\p{L}\d]/u.test(inner);
   const before = t.slice(p.s, q.s).trimEnd(), after = t.slice(q.e, p.e).trimStart();
   if (!before) return false;
   const stop = /[.,!?\u2014\u2026-]$/.test(inner);

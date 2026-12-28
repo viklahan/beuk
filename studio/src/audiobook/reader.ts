@@ -242,8 +242,14 @@ function toldPieces(book: Book, r: Read, turns: Turn[], said: Said[], teller: nu
   };
   const at = new Map<number, Mention>(), ends = new Map<number, Mention>();
   const { of, mentions } = book;
-  for (let k = of[r.sec]![para]!; k < (of[r.sec]![para + 1] ?? 0); k++) { const m = mentions[r.sec]![k]!; at.set(m.a, m); ends.set(m.b, m); }
-  for (let v = r.start[para]!; v < r.start[para + 1]!; v++) {
+  // Only the words from s to e: a book may come as one paragraph.
+  let from0 = r.start[para]!, to0 = r.start[para + 1]!;
+  for (let z = to0; from0 < z;) { const mid = (from0 + z) >> 1; if (toks[mid]!.s < s) from0 = mid + 1; else z = mid; }
+  for (let v = from0; v < to0; v++) if (toks[v]!.s >= e) to0 = v;
+  let first = of[r.sec]![para]!;
+  for (let z = of[r.sec]![para + 1] ?? 0; first < z;) { const mid = (first + z) >> 1; if (mentions[r.sec]![mid]!.b < from0 - 6) first = mid + 1; else z = mid; }
+  for (let k = first; k < (of[r.sec]![para + 1] ?? 0) && mentions[r.sec]![k]!.a < to0 + 6; k++) { const m = mentions[r.sec]![k]!; at.set(m.a, m); ends.set(m.b, m); }
+  for (let v = from0; v < to0; v++) {
     const t = toks[v]!;
     if (t.s < s || t.e > e || t.sp >= 0 || !(THINKS.test(t.low) || (/^(?:told|asked)$/.test(t.low) && /^(?:himself|herself|myself)$/.test(toks[v + 1]?.low ?? '')))) continue;
     const one = (k: number): Ref | null => { const x = toks[k]; if (!x || x.para !== para) return null; if (x.low === 'he' || x.low === 'she') return { kind: 'he', who: -1, g: x.low === 'he' ? 'm' : 'f', a: k, b: k + 1 }; if (x.w === 'I') return { kind: 'I', who: Math.max(0, teller), g: '', a: k, b: k + 1 }; const m = at.get(k); return m && !toks[m.b - 1]!.poss ? { kind: 'who', who: m.who, g: '', a: m.a, b: m.b } : null; };
