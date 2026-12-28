@@ -16,7 +16,13 @@ const HEAD = /^(?:chapter|part|book|section|[ivxlc]+|one|two|three|four|five|six
 function thoughts(r: Read): [number, number][] {
   const out: [number, number][] = [], { text, plain } = r.page;
   for (const m of text.matchAll(/(?<![\p{L}*_\\])([*_])(?![\s*_])[^*_\n]{3,400}?\1(?![\p{L}*_])/gu)) out.push([m.index, m.index + m[0].length]);
-  for (const m of plain.matchAll(/[^.!?\n\u2026]*[,?!\u2026\u2014] (?:(?:he|she|\p{Lu}\p{L}+) (?:thought|wondered)|(?:thought|wondered) (?:he|she|\p{Lu}\p{L}+))(?![\p{L}'])[^.!?\n]*/gu)) if (!/ I (?:thought|wondered)/.test(m[0])) out.push([m.index, m.index + m[0].length]);
+  // From the rare words outwards: asking at every letter whether a thought begins there is slow.
+  for (const m of plain.matchAll(/[,?!\u2026\u2014] (?:(?:he|she|\p{Lu}\p{L}+) (?:thought|wondered)|(?:thought|wondered) (?:he|she|\p{Lu}\p{L}+))(?![\p{L}'])[^.!?\n]*/gu)) {
+    let a = m.index;
+    while (a > 0 && !/[.!?\n\u2026]/.test(plain[a - 1]!)) a--;
+    const b = m.index + m[0].length;
+    if (!/ I (?:thought|wondered)/.test(plain.slice(a, b))) out.push([a, b]);
+  }
   return out;
 }
 

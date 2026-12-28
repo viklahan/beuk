@@ -1,7 +1,7 @@
 import type { Book, G, Mention, Person } from './people';
 import type { Reader, Ref, Turn } from './turns';
 import { AGAIN, POINTS } from './points';
-import { KIN } from './words';
+import { GENERIC, KIN } from './words';
 
 /* Who speaks each turn. Every person about is given points for what the text says (a tag, a pronoun, being called to, whose
    turn it is), and the turns of a scene are then settled together, so that one sure turn helps the ones round it.
@@ -16,7 +16,6 @@ const bucket = (d: number): string => (d <= 0 ? '0' : d === 1 ? '1' : d === 2 ? 
 const fits = (p: Person, g: G): string => (!g ? '-' : !p.lean ? '?' : p.lean === g ? (p.firm ? '+' : '~') : p.firm ? 'X' : 'x');
 const may = (f: string): boolean => f === '+' || f === '~' || f === '?';
 
-const GENERIC = /^(?:man|woman|boy|girl|lady|gentleman|fellow|lad|lass|child|person|friend|stranger|youth|creature|companion|kid|guy|chap|visitor|guest|host|hostess|newcomer|speaker|voice|baby)$/;
 const classOf = (noun: string): string => (KIN.has(noun) ? 'kin' : /^(?:other|latter|former|one|two|second|first)$/.test(noun) ? 'other' : GENERIC.test(noun) ? 'any' : 'role');
 const KIN_SORT: Record<string, string> = { mother: 'up', father: 'up', husband: 'wed', wife: 'wed', brother: 'sib', sister: 'sib', son: 'down', daughter: 'down', aunt: 'aunt', uncle: 'aunt', cousin: 'aunt', nephew: 'down', niece: 'down' };
 
@@ -61,6 +60,8 @@ export function weigh(c: number, i: number, turns: Turn[], people: Person[], ctx
       add('tag.noun.' + kinds, 1);
       if (ctx.told.has(c)) add('tag.noun.again.' + kinds, 1);
       if (tag.how !== 'say') add('tag.noun.weak', 1);
+      // "Said the girl", with nobody about whose name that could stand for.
+      if (!ctx.rival(tag.ref.g)) add('tag.noun.alone', 1);
     } else if (tag.ref.kind === 'noun') {
       const f = I ? 'I' : fits(p, tag.ref.g);
       add('tag.nota.' + kinds + '.' + f, 1);
@@ -85,6 +86,9 @@ export function weigh(c: number, i: number, turns: Turn[], people: Person[], ctx
         const x = ctx.told.get(c);
         add('he.back.' + (x === undefined ? 'no' : bucket(ctx.back(x))) + (tag.after ? '>' : '<'), 1);
         if (ctx.near !== undefined && ctx.near === c) add('he.near', 1);
+        // "Their father looked round. "Boots," he said."
+        const subj = t.before.filter((r) => r.kind !== 'he' || r.g !== tag.ref.g).filter((r) => r.a < tag.ref.a);
+        if (subj.length && subj.every((r) => r.who === c || (r.g && r.g !== tag.ref.g)) && subj.some((r) => r.who === c)) add('he.sole', 1);
         if (p.noun) add('he.noun', 1);
       }
     } else add('tag.they', 1);
@@ -99,8 +103,8 @@ export function weigh(c: number, i: number, turns: Turn[], people: Person[], ctx
     let saw = false;
     list.forEach((r, n) => {
       const pos = side === 'a' ? (n === 0 ? '1' : n === 1 ? '2' : '3') : n === list.length - 1 ? '1' : n === 0 ? '0' : '3';
-      if (r.kind === 'who' || r.kind === 'I') {
-        if (tagIs(r)) { if (!saw) add((tag ? 'did.t.' : 'did.') + side + pos, 1); saw = true; }
+      if (r.kind === 'who' || r.kind === 'I' || (r.kind === 'noun' && r.who >= 0)) {
+        if (tagIs(r)) { if (!saw) add((tag ? 'did.t.' : 'did.') + side + pos + (r.kind === 'noun' ? 'n' : ''), 1); saw = true; }
         else if (n === 0 && !tag) add('did.other.' + side, 1);
       } else if (r.kind === 'he' && !tag && n === (side === 'a' ? 0 : list.length - 1)) {
         const f = I ? 'I' : fits(p, r.g);
@@ -119,7 +123,7 @@ export function weigh(c: number, i: number, turns: Turn[], people: Person[], ctx
   if (!tag) {
     if (prev && t.gap <= 8) {
       const near = t.gap === 0 ? '0' : '1';
-      if (prev.calls.includes(c)) add('calledback.' + near, 1);
+      if (prev.calls.includes(c)) { add('calledback.' + near, 1); if (prev.calls.length > 1) add(prev.calls[prev.calls.length - 1] === c ? 'calledlast' : 'callednotlast', 1); }
       if (prev.callSex) add('calledbacksex.' + fits(p, prev.callSex), 1);
       if (prev.tag?.to?.who === c) add('toback.' + near, 1);
       if (prev.others.includes(c) && t.gap === 0) add('byback', 1);
@@ -147,6 +151,11 @@ export function weigh(c: number, i: number, turns: Turn[], people: Person[], ctx
     }
     if (ctx.lastDid === c) add(k + 'lastdid.' + (t.gap > 0 ? '1' : '0'), 1);
     if (ctx.onlyIn === c) add(k + 'onlyone', 1);
+    // The next to be shown, and whether as the second, fourth, ... turn from here.
+    const soon = ctx.ahead(c);
+    if (!tag && soon) add('ahead.' + Math.min(soon, 5) + (told === undefined ? 'n' : ''), 1);
+    // Just come in, or named for the first time.
+    if (ctx.fresh(c)) add(k + 'fresh.' + gapName(t.gap), 1);
     add(k + 'tags', Math.log1p(ctx.tags(c)));
     add(k + 'tagshare', ctx.tagShare(c));
     add(k + 'dense', Math.log1p(ctx.dense(c)));
@@ -183,6 +192,12 @@ export type Ctx = {
   /** How often they were named in the last paragraphs. */
   dense(c: number): number;
   nextDoer: Ref | null;
+  /** Is anyone with a name about who could be a "he" or a "she" of this sort? */
+  rival(g: G): boolean;
+  /** Turns until the telling points at them, 0 when it does not soon. */
+  ahead(c: number): number;
+  /** Is this chapter's first word of them told since the last turn? */
+  fresh(c: number): boolean;
 };
 
 /** Names of the points for how one turn follows another. */
@@ -207,7 +222,7 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
   const WIN = 14, BACK = 10;
   const nouns: [number, number][] = [];
   let np = 0;
-  let sec = -1, told = new Map<number, number>(), did = new Map<number, number>(), at = 0, lastDid = -1;
+  let sec = -1, told = new Map<number, number>(), did = new Map<number, number>(), at = 0, lastDid = -1, met = new Map<number, number>();
   turns.forEach((t, i) => {
     if (t.carried && i && turns[i - 1]!.sec === t.sec) {
       // The same speech, running on: its speaker is settled where it began.
@@ -215,7 +230,7 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
       out.push({ turn: t, cands, pts: new Float64Array(cands.length), pts2: new Float64Array(cands.length) });
       return;
     }
-    if (t.sec !== sec) { sec = t.sec; told = new Map(); did = new Map(); at = 0; lastDid = -1; np = 0; }
+    if (t.sec !== sec) { sec = t.sec; told = new Map(); did = new Map(); met = new Map(); at = 0; lastDid = -1; np = 0; }
     const r = book.reads[t.sec]!, ments = book.mentions[t.sec]!, of = book.of[t.sec]!, { toks } = r, paras = r.page.paras;
     const take = (m: Mention, a: Map<number, number>, b: Map<number, number>): void => {
       if (m.sp >= 0) return;
@@ -225,10 +240,11 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
     // Take in the telling up to this paragraph, "the barman came with the drinks" with it.
     for (; np < t.para; np++) {
       if (paras[np]!.kind !== 'prose') continue;
-      for (const x of rd.doers(r, r.start[np]!, r.start[np + 1]!)) if (x.kind === 'noun' && x.who >= 0) nouns.push([x.who, x.a]);
+      for (const x of rd.doers(r, r.start[np]!, r.start[np + 1]!)) if (x.noun && x.who >= 0) nouns.push([x.who, x.a]);
     }
-    while (nouns.length) { const [w, a] = nouns.shift()!; told.set(w, a); did.set(w, a); }
-    for (; at < of[t.para]!; at++) { const m = ments[at]!; take(m, told, did); if (m.sp < 0 && m.role !== 'obj') lastDid = m.who; }
+    let doneAt = -1;
+    for (; at < of[t.para]!; at++) { const m = ments[at]!; take(m, told, did); if (m.sp < 0 && m.role !== 'obj') { lastDid = m.who; doneAt = m.a; } }
+    while (nouns.length) { const [w, a] = nouns.shift()!; if (!(told.get(w)! > a)) told.set(w, a); if (!(did.get(w)! > a)) did.set(w, a); if (a > doneAt) { lastDid = w; doneAt = a; } }
     if (i && turns[i - 1]!.sec === t.sec) {
       const w = turns[i - 1]!;
       if (tagged[i - 1]! >= 0 && !(told.get(tagged[i - 1]!)! > w.tag!.ref.a)) { told.set(tagged[i - 1]!, w.tag!.ref.a); did.set(tagged[i - 1]!, w.tag!.ref.a); if (!w.after.length) lastDid = tagged[i - 1]!; }
@@ -246,12 +262,15 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
     }
 
     // "A man at the bar looked up."
-    for (const x of t.before) if (x.kind === 'noun' && x.who >= 0 && (stop < 0 || x.a < stop)) {
+    for (const x of t.before) if (x.noun && x.who >= 0 && (stop < 0 || x.a < stop)) {
       if (told1 === told) { told1 = new Map(told); did1 = new Map(did); }
       told1.set(x.who, x.a);
       did1.set(x.who, x.a);
       if (stop >= 0 && t.tag!.ref.g && (people[x.who]!.lean || t.tag!.ref.g) === t.tag!.ref.g) near = x.who;
     }
+
+    for (const [c, x] of told1) if (!met.has(c)) met.set(c, x);
+    const since = i && turns[i - 1]!.sec === t.sec ? r.start[turns[i - 1]!.para + 1]! : 0;
 
     const from = Math.max(0, i - WIN), to = Math.min(turns.length - 1, i + WIN);
     const tagsOf = new Map<number, number>();
@@ -275,9 +294,22 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
     for (const [c, n] of tagsOf) want(c, 4 + n);
     for (const [c, x] of told) want(c, (people[c]!.noun ? 3 : 6) / (1 + back(x) / 3));
     for (const [c, x] of did) want(c, 3 / (1 + back(x) / 4));
-    for (let k = Math.max(0, i - 3); k <= Math.min(turns.length - 1, i + 2); k++) if (turns[k]!.sec === t.sec && k !== i) for (const c of turns[k]!.calls) want(c, 5);
+    // Whoever is called by name is about, and stays so while the talk goes on.
+    for (let k = Math.max(0, i - 12); k <= Math.min(turns.length - 1, i + 4); k++) if (turns[k]!.sec === t.sec && k !== i) for (const c of turns[k]!.calls) want(c, k >= i - 3 && k <= i + 2 ? 5 : 1.5);
     for (let k = of[t.para + 1] ?? 0; k < (of[Math.min(paras.length, t.para + 5)] ?? 0); k++) if (ments[k]!.sp < 0) want(ments[k]!.who, 1.5);
-    const cands = [...pool].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 11).map((x) => x[0]);
+    // "Fourteen hours." ... The passenger looked out: they may speak before the telling has shown them.
+    const ahead = new Map<number, number>();
+    for (let k = i + 1, hard = 0; k <= Math.min(turns.length - 1, i + 6) && turns[k]!.sec === t.sec && (hard += turns[k]!.gap) < 9; k++) {
+      const u = turns[k]!;
+      for (const x of [u.tag?.ref, ...u.before, ...u.after]) if (x && x.who > 0 && !ahead.has(x.who)) { ahead.set(x.who, k - i); want(x.who, 4 - (k - i) / 3); }
+    }
+    let list = [...pool].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    // "He asked" is not Mrs. Lund, as long as anyone else is about.
+    if (t.tag?.ref.kind === 'he') {
+      const could = list.filter(([c]) => c === me || !(people[c]!.firm || people[c]!.sexFrom === 'noun') || !/^(?:title|known|noun)$/.test(people[c]!.sexFrom) || people[c]!.sex === t.tag!.ref.g);
+      if (could.length) list = could;
+    }
+    const cands = list.slice(0, 11).map((x) => x[0]);
 
     const ranked = (map: Map<number, number>): ((c: number, g: G) => string) => (c, g) => {
       const mine = map.get(c);
@@ -296,7 +328,8 @@ export function slotsOf(book: Book, rd: Reader, turns: Turn[], sink?: (turn: num
     }
     const ctx: Ctx = {
       teller: me, told: told1, did: did1, lastDid, onlyIn: lately.length === 1 ? lately[0]! : -1, tags: (c) => tagsOf.get(c) ?? 0, rankTold: ranked(told1), rankDid: ranked(did1),
-      back, near, tagShare: (c) => (tagsOf.get(c) ?? 0) / (allTags + 1), dense: (c) => dense.get(c) ?? 0, nextDoer,
+      back, near, tagShare: (c) => (tagsOf.get(c) ?? 0) / (allTags + 1), dense: (c) => dense.get(c) ?? 0, nextDoer, fresh: (c) => (met.get(c) ?? -1) >= since, ahead: (c) => ahead.get(c) ?? 0,
+      rival: (g) => cands.some((o) => o > 0 && !people[o]!.noun && people[o]!.human && (!g || !people[o]!.lean || people[o]!.lean === g)),
       family: (c) => { const l = people[c]!.last; if (!l.size) return false; for (const [o, x] of told1) if (o !== c && back(x) <= 15) for (const n of people[o]!.last) if (l.has(n)) return true; return false; },
     };
     const many = cands.length;
@@ -370,44 +403,52 @@ export function settle(slots: Slot[]): Choice[] {
 /** Forward and back over one scene; a state is (who spoke last, who speaks now). */
 function run(sl: Slot[], points: Readonly<Record<string, number>>, look: 'pts' | 'pts2'): Float64Array[] {
   const T = sl.length, W = (n: string): number => points[n] ?? 0;
-  const step = (t: number): ((p2: number, p1: number, c: number) => number) => {
-    const f = follow(sl[t]!.turn, t ? sl[t - 1]!.turn : null), same = W(f.same), back = W(f.back), other = W(f.other);
-    if (sl[t]!.turn.carried && t) return (_, p1, c) => (c === p1 ? 0 : -60);
-    return (p2, p1, c) => (c === p1 ? same : c === p2 ? back : other);
+  // What it counts for that a turn has the speaker of the turn before (same), of the one before that (back), or another.
+  const step = (t: number): [number, number, number] => {
+    if (t && sl[t]!.turn.carried) return [1, Math.exp(-60), Math.exp(-60)];
+    const f = follow(sl[t]!.turn, t ? sl[t - 1]!.turn : null);
+    return [Math.exp(W(f.same)), Math.exp(W(f.back)), Math.exp(W(f.other))];
   };
+  const NONE = [-1], who = (t: number): number[] => (t < 0 ? NONE : sl[t]!.cands);
+  // Only three values, so one sum for each pair is enough: all as "another", then the one or two that are not, put right.
+  const ev = sl.map((s) => { const e = s[look]; let top = -Infinity; for (const v of e) if (v > top) top = v; return e.map((v) => Math.exp(v - top)); });
+  const level = (x: Float64Array): void => { let m = 0; for (let k = 0; k < x.length; k++) if (x[k]! > m) m = x[k]!; if (m > 0) for (let k = 0; k < x.length; k++) x[k]! /= m; };
   const fwd: Float64Array[] = [];
-  const width = (t: number): number => (t < 0 ? 1 : sl[t]!.cands.length);
-  const who = (t: number, k: number): number => (t < 0 ? -1 : sl[t]!.cands[k]!);
-  const norm = (x: Float64Array): void => { let m = -Infinity; for (const v of x) if (v > m) m = v; for (let k = 0; k < x.length; k++) x[k] = Math.exp(x[k]! - m); };
   for (let t = 0; t < T; t++) {
-    const n1 = width(t - 1), n0 = width(t), n2 = width(t - 2), go = step(t), f = new Float64Array(n1 * n0), was = fwd[t - 1];
-    for (let j = 0; j < n1; j++) for (let k = 0; k < n0; k++) {
-      const p1 = who(t - 1, j), c = who(t, k);
-      let sum = 0;
-      if (!t) sum = 1;
-      else for (let i = 0; i < n2; i++) sum += was![i * n1 + j]! * Math.exp(go(who(t - 2, i), p1, c));
-      f[j * n0 + k] = Math.log(sum + 1e-300) + sl[t]![look][k]!;
+    const c2 = who(t - 2), c1 = who(t - 1), c0 = who(t), n1 = c1.length, n0 = c0.length, f = new Float64Array(n1 * n0), e = ev[t]!, was = fwd[t - 1];
+    if (!was) f.set(e);
+    else {
+      const [same, back, other] = step(t), at2 = c0.map((c) => c2.indexOf(c));
+      for (let j = 0; j < n1; j++) {
+        let sum = 0;
+        for (let i = 0; i < c2.length; i++) sum += was[i * n1 + j]!;
+        for (let k = 0; k < n0; k++) {
+          const i = at2[k]!;
+          f[j * n0 + k] = e[k]! * (c0[k] === c1[j] ? same * sum : i < 0 ? other * sum : other * sum + (back - other) * was[i * n1 + j]!);
+        }
+      }
     }
-    norm(f);
+    level(f);
     fwd.push(f);
   }
-  let bwd = new Float64Array(width(T - 2) * width(T - 1)).fill(1);
+  let bwd = new Float64Array(who(T - 2).length * who(T - 1).length).fill(1);
   const res: Float64Array[] = new Array(T);
   for (let t = T - 1; t >= 0; t--) {
-    const n1 = width(t - 1), n0 = width(t), f = fwd[t]!, m = new Float64Array(n0);
+    const c1 = who(t - 1), c0 = who(t), n1 = c1.length, n0 = c0.length, f = fwd[t]!, m = new Float64Array(n0);
     let z = 0;
     for (let j = 0; j < n1; j++) for (let k = 0; k < n0; k++) { const v = f[j * n0 + k]! * bwd[j * n0 + k]!; m[k]! += v; z += v; }
-    res[t] = m.map((v) => v / z);
+    for (let k = 0; k < n0; k++) m[k]! /= z;
+    res[t] = m;
     if (t) {
-      const n2 = width(t - 2), go = step(t), b = new Float64Array(n2 * n1);
-      const e = sl[t]![look]; let top = -Infinity; for (const v of e) if (v > top) top = v;
-      for (let i = 0; i < n2; i++) for (let j = 0; j < n1; j++) {
+      const c2 = who(t - 2), n2 = c2.length, [same, back, other] = step(t), b = new Float64Array(n2 * n1), e = ev[t]!, at2 = c2.map((c) => c0.indexOf(c));
+      for (let j = 0; j < n1; j++) {
+        const k1 = c0.indexOf(c1[j]!);
         let sum = 0;
-        for (let k = 0; k < n0; k++) sum += bwd[j * n0 + k]! * Math.exp(e[k]! - top + go(who(t - 2, i), who(t - 1, j), who(t, k)));
-        b[i * n1 + j] = sum;
+        for (let k = 0; k < n0; k++) if (k !== k1) sum += bwd[j * n0 + k]! * e[k]!;
+        const base = other * sum + (k1 < 0 ? 0 : same * bwd[j * n0 + k1]! * e[k1]!);
+        for (let i = 0; i < n2; i++) { const k = at2[i]!; b[i * n1 + j] = k < 0 || k === k1 ? base : base + (back - other) * bwd[j * n0 + k]! * e[k]!; }
       }
-      let mx = 0; for (const v of b) if (v > mx) mx = v;
-      if (mx > 0) for (let k = 0; k < b.length; k++) b[k]! /= mx;
+      level(b);
       bwd = b;
     }
   }

@@ -1,6 +1,7 @@
 import { GESTURE, KIN, PERSON_NOUN, PREP, SAY, SAYING, THINK, TO_SAY, VOICE_NOUN } from './words';
 import { isCall, newPerson, type Book, type G, type Mention, type Read } from './people';
 import type { Tok } from './tokens';
+import { calledByNoun, nounSex, voicesFound } from './nouns';
 import { sameTitle, set } from './words';
 
 /* The speeches of a book in order, each with everything the text says of who speaks it. Nothing is decided here. */
@@ -55,11 +56,14 @@ export class Reader {
   readonly at: Map<number, Mention>[];
   constructor(readonly book: Book, readonly teller: number[]) {
     this.at = book.mentions.map((l) => new Map(l.map((m) => [m.a, m])));
+    this.seen = book.mentions.map(() => new Map());
   }
 
   /** Whoever says "I" in the telling of this section. */
   private me(r: Read): number { return Math.max(0, this.teller[r.sec]!); }
 
+  /** Where the telling points at people by a noun, for each section, by token. */
+  readonly seen: Map<number, { who: number; sec: number; a: number; b: number }>[];
   private nouns = new Map<string, { at: number; words: string }>();
   private secs = new Map<number, Set<number>>();
   private inSec(sec: number): Set<number> {
@@ -81,7 +85,8 @@ export class Reader {
     if (had !== undefined) return had;
     // "the old man" is the man of this chapter.
     const near = this.nouns.get(sec + ':' + head);
-    if (near && (words === head || near.words === head)) { byForm.set(key, near.at); return near.at; }
+    const voiceOf = (x: string): string => PERSON_NOUN.get(/(\S+)'s voice$/.exec(x)?.[1] ?? '')?.[0] ?? '-';
+    if (near && (words === head || near.words === head) && (head !== 'voice' || voiceOf(words) === voiceOf(near.words))) { byForm.set(key, near.at); return near.at; }
     const p = newPerson(people.length, 'the ' + words);
     // "a woman's voice"
     const code = PERSON_NOUN.get(head === 'voice' ? /(\S+)'s voice$/.exec(words)?.[1] ?? head : head) ?? '--';
@@ -109,6 +114,8 @@ export class Reader {
     if (/^(?:someone|somebody|everyone|everybody|nobody|no-one)$/.test(t.low)) return tag ? { kind: 'noun', who: this.noun('someone', t.low, r.sec), g: '', a: i, b: i + 1, noun: t.low } : null;
     const at = this.at[r.sec]!;
     let j = i, det = '';
+    // "At that the shopkeeper looked up"
+    if (DET.test(t.low) && /^(?:the|a|an|his|her|their|my|our|your)$/.test(toks[i + 1]?.low ?? '')) return null;
     if (DET.test(t.low)) { det = t.low; j++; }
     // "his" and "her" with a voice: "her voice said"
     const mods: string[] = [];
@@ -138,6 +145,7 @@ export class Reader {
         const own = /^(?:his|her|my|their|our)$/.test(det) ? det + ' ' : '';
         const who = tag ? this.noun(n2.low, own && KIN.has(n2.low) ? words : words, r.sec) : -1;
         const known = who >= 0 && !this.book.people[who]!.noun;
+        if (who >= 0) this.seen[r.sec]!.set(j, { who, sec: r.sec, a: i, b: h + 1 });
         return { kind: known ? 'who' : 'noun', who, g: code[0] === 'm' ? 'm' : code[0] === 'f' ? 'f' : who >= 0 ? this.book.people[who]!.lean : '', a: i, b: h + 1, noun: n2.low, voice: n2.low === 'voice' || undefined };
       }
       if (PREP.has(t.low) || SAY.has(t.low) || GESTURE.has(t.low) || AUX.test(t.low) || /^(?:and|or|but|who|it|he|she|that|which|when|if|as|so)$/.test(t.low)) break;
@@ -148,7 +156,9 @@ export class Reader {
     if (tag && det && !/^(?:it|its)$/.test(det) && mods.length && mods.length <= 3) {
       const head = mods[mods.length - 1]!;
       if (/^(?:same|words?|thing|things|way|moment|time|next|last|first|name|truth|day|matter|word|sentence|door|room|hand|head|eyes|face)$/.test(head) || /(?:ly|ing|ed)$/.test(head)) return null;
-      return { kind: 'noun', who: this.noun(head, mods.join(' '), r.sec), g: '', a: i, b: i + 1 + mods.length, noun: head };
+      const who = this.noun(head, mods.join(' '), r.sec);
+      this.seen[r.sec]!.set(i + 1, { who, sec: r.sec, a: i, b: i + 1 + mods.length });
+      return { kind: 'noun', who, g: this.book.people[who]!.lean, a: i, b: i + 1 + mods.length, noun: head };
     }
     return null;
   }
@@ -358,9 +368,9 @@ export function heldUp(r: Read, para: number, sp: number, lo: number, hi: number
   const inner = t.slice(q.a, q.b).trim();
   if (!inner) return true;
   const words = inner.split(/\s+/).length;
-  let n = 0;
-  for (let k = lo; k < hi; k++) if (r.toks[k]!.word) n++;
-  if (!n) return !/[\p{L}\d]/u.test(inner);
+  let any = false;
+  for (let k = lo; k < hi && !any; k++) any = r.toks[k]!.word;
+  if (!any) return !/[\p{L}\d]/u.test(inner);
   const before = t.slice(p.s, q.s).trimEnd(), after = t.slice(q.e, p.e).trimStart();
   if (!before) return false;
   const stop = /[.,!?\u2014\u2026-]$/.test(inner);
@@ -385,7 +395,8 @@ export function turnsOf(book: Book, teller: number[]): { rd: Reader; turns: Turn
     let gap = 9, any = false;
     page.paras.forEach((p, i) => {
       if (p.kind === 'heading' || p.kind === 'break') { gap = 9; return; }
-      if (!p.speech.length) { if (gap < 9) gap = Math.min(8, gap + 1); return; }
+      // Everyone the telling points at by a noun is wanted before the lines are given out.
+      if (!p.speech.length) { if (gap < 9) gap = Math.min(8, gap + 1); if (p.kind === 'prose') rd.doers(r, start[i]!, start[i + 1]!); return; }
       const lo = start[i]!, hi = start[i + 1]!;
       // token ranges of each speech
       const span: [number, number][] = p.speech.map(() => [hi, hi]);
@@ -435,17 +446,23 @@ export function turnsOf(book: Book, teller: number[]): { rd: Reader; turns: Turn
         if (lead?.kind === 'noun' && lead.who < 0 && (!g.tag || (g.tag.ref.kind === 'he' && (!lead.g || lead.g === g.tag.ref.g))) && !before.some((x) => x.kind === 'who')) { const x = rd.ref(r, lead.a, true); if (x && x.kind === lead.kind) lead.who = x.who; }
         const calls: number[] = [], named: number[] = [], others: number[] = [];
         let self = -1, callSex: G = '';
+        const prior = turns[turns.length - 1], asked = !!prior && !n && gap <= 1 && prior.sec === r.sec && /\b(?:your name|who are you|who's there|who is (?:it|that|this|there))\b/i.test(page.plain.slice(page.paras[prior.para]!.s, page.paras[prior.para]!.e));
         for (let k = of[i]!; k < of[i + 1]!; k++) {
           const m = ments[k]!;
           if (m.sp < 0) { if (m.a >= a0 && m.a < z0) others.push(m.who); continue; }
           if (!g.sp.includes(m.sp)) continue;
           if (m.call) calls.push(m.who); else named.push(m.who);
-          const pre = toks.slice(Math.max(lo, m.a - 3), m.a).map((x) => x.low).join(' ');
+          const pre = toks.slice(Math.max(lo, m.a - 3), m.a).map((x) => x.low + (x.poss && !/s$/.test(x.low) ? "'s" : '')).join(' ');
           if (/(?:\bi am|\bi'm|my name is|name's|\bi , |\bthis is)$/.test(pre) && toks[m.a - 1]!.sp === m.sp && !toks[m.b - 1]!.poss) self = m.who;
+          // "What's your name?" "Kofi." / "Grandpa? It's Kofi."
+          const alone = (m.a === lo || toks[m.a - 1]!.sp !== m.sp || !toks[m.a - 1]!.word) && !toks[m.b]?.word;
+          if (alone && asked && m.a - span[g.sp[0]!]![0] < 3) self = m.who;
+          if (/(?:^|[^a-z'] )it's(?: only| me ,)?$/.test(pre) && !toks[m.b]?.word && (calls.length || callSex || /\b(?:hello|hi|hey)\b/i.test(page.plain.slice(p.s, toks[m.a]!.s)))) self = m.who;
         }
         for (const s of g.sp) for (let k = span[s]![0]; k < span[s]![1]; k++) {
           const w = toks[k]!.low, sex = CALL_M.has(w) ? 'm' : CALL_F.has(w) ? 'f' : '';
           if (sex && !toks[k]!.poss && isCall(r, k, k + 1)) { callSex = sex; const own = book.byForm.get(sameTitle(w)); if (own && own > 0 && !calls.includes(own)) calls.push(own); }
+          if ((sex || PERSON_NOUN.has(w)) && !toks[k]!.poss && !/^(?:sir|miss|madam)$/.test(w) && isCall(r, k, k + 1)) { const own = calledByNoun(book, w); if (own > 0 && !calls.includes(own)) calls.push(own); }
         }
         turns.push({ sec: r.sec, para: i, sp: g.sp, tag: g.tag, before, after, others, calls, named, callSex, self, gap: n ? 0 : any ? gap : 9, carried: !n && !!p.speech[g.sp[0]!]!.carried, first: n === 0, asks: /\?["\u201d\u2019'\u00bb]*$/.test(page.plain.slice(p.s, p.speech[g.sp[g.sp.length - 1]!]!.e)) });
         any = true;
@@ -453,6 +470,8 @@ export function turnsOf(book: Book, teller: number[]): { rd: Reader; turns: Turn
       });
     });
   }
+  nounSex(book, rd);
+  voicesFound(book, rd, turns);
   return { rd, turns, held };
 }
 
