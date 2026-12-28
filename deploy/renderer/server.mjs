@@ -50,8 +50,9 @@ import puppeteer from 'puppeteer-core';
 import { planSections, needsFinishing, withPageMap, startPages, blanksFor, stampable, finalHtml, stampCss, stampSpreads } from './spreads.mjs';
 import { bleedConfig, applyBleed } from './bleed.mjs';
 import { mayReachOut, mendBook, mendEdges } from './edges.mjs';
+import { listed, openSlots, withNumbers, holds, linkedTo, contentsHeader } from './contents.mjs';
 import { headsConfig, withHeadsCss, pageHeads, headTexts, headsDocument, stampHeads, pageCountOf } from './heads.mjs';
-import { footnoteConfig, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
+import { footnoteConfig, ownNoteNames, measureNotes, readNoteInk, settleFootnotes, placedHtml, misplaced, withRefMap, readDests, placementsIn, stampFootnotes, footnoteHeader, FALLBACK } from './footnotes.mjs';
 
 import { typesetConfig, typesetBook, typesetHtml, typesetNotes, typesetMisfits, typesetHeader, printScale, shrinkingSection, scaleLines, typesetUntil } from './typeset.mjs';
 
@@ -152,7 +153,7 @@ function readBody(req) {
 }
 
 async function render(body, account = {}) {
-  const given = Buffer.isBuffer(body) ? body.toString('utf8') : String(body);
+  const given = ownNoteNames(Buffer.isBuffer(body) ? body.toString('utf8') : String(body));
   const asked = typesetConfig(given);
   let last = Date.now() + TIMEOUT_MS * (1 + (asked ? TYPESET_GRACE : 0));
   if (asked) {
@@ -170,7 +171,17 @@ async function render(body, account = {}) {
   return printBook(given, null, account, last);
 }
 
-async function printBook(given, asked, account, last) {
+async function printBook(asGiven, asked, account, last) {
+  // The Contents page's numbers (contents.mjs): the book is laid out with
+  // room for them, and they are written into what is printed. `numbering`
+  // is off once they did not hold: the book then prints without them.
+  const entries = listed(asGiven);
+  const given = entries.length ? openSlots(asGiven) : asGiven;
+  let numbering = entries.length > 0;
+  const contents = entries.length ? (account.contents = { entries: entries.length, numbered: 0, reason: 'none' }) : null;
+  const numbersOff = (reason) => { numbering = false; Object.assign(contents, { numbered: 0, reason }); console.log('contents: printed without page numbers, ' + reason); };
+  const numbersIn = () => Object.assign(contents, { numbered: entries.length });
+  const fill = (html, starts) => (entries.length ? withNumbers(html, numbering ? starts : null) : html);
   // The document the page is answered with: page-bottom notes' own
   // measuring passes (see footnotes.mjs), the page map, then the final
   // one (see spreads.mjs). A book with no side to keep, no spread and
@@ -329,6 +340,11 @@ async function printBook(given, asked, account, last) {
           fn.results = fn.results.concat(more);
           fn.refIds = fn.refIds.concat(more.flatMap((r) => r.refIds));
           fn.placed += more.reduce((n, r) => n + r.hide.length, 0);
+          for (const r of more) {
+            const left = r.notes.length - r.hide.length;
+            fn.kept += left;
+            if (left) fn.fallbacks.push({ id: r.sec.id, reason: FALLBACK.note, notes: left });
+          }
           for (const s of notes ? notes.secs : []) {
             if (!returned.has(s.sec.id) || set.sections.has(s.sec.id)) continue;
             fn.kept += s.notes.length;
@@ -366,8 +382,9 @@ async function printBook(given, asked, account, last) {
         return r.pdf;
       };
       // Ink that crosses a page's edge goes to its own page (edges.mjs).
-      const mend = mayReachOut(given) ? (doc) => { const n = mendEdges(doc); if (n) console.log('edges: ink given back over ' + n + ' page edge(s)'); return n; } : null;
-      const touched = (starts) => { const w = widen(starts); return w && mend ? (doc) => { w(doc); mend(doc); } : w ?? mend; };
+      const mend = mayReachOut(given) ? (doc, rooms) => { const n = mendEdges(doc, rooms); if (n) console.log('edges: ink given back over ' + n + ' page edge(s)'); return n; } : null;
+      // (first of all: a line looks the same on both pages it is drawn on only until its letters get their width)
+      const touched = (starts) => { const w = widen(starts); return w && mend ? (doc, rooms) => { mend(doc, rooms); w(doc); } : w ?? mend; };
       // The lines the engine set with their letters a hair wider or
       // narrower get that width in the finished file.
       const widen = (starts) => (set && [...set.sections.values()].some((s) => s.scaled.length)
@@ -382,21 +399,42 @@ async function printBook(given, asked, account, last) {
         if (r.bad.length) console.log('typeset: ' + r.bad.map((b) => b.id + ' (' + b.reason + ')').join(', ') + ' did not print as set');
         return r;
       };
+      const engineStarts = () => (set.report.starts ? new Map(Object.entries(set.report.starts)) : null);
       const finish = async (fnNow) => {
         let source = fnNow ? placedHtml(html, fnNow.results) : html;
         let plan = planSections(source);
         if (!needsFinishing(plan) && !fnNow) {
-          if (mend && !heads && !set) return mendBook(await printDoc(source), mend);
-          if (!heads && !set) return printDoc(source);
+          if (!numbering) source = fill(source, null);
+          if (mend && !heads && !set && !numbering) return mendBook(await printDoc(source), mend);
+          if (!heads && !set && !numbering) return printDoc(source);
           // one plain pass that also maps where every section starts
-          const out = await printDoc(withPageMap(heads ? withHeadsCss(source, heads) : source, plan));
-          const at = await startPages(out);
-          if (set) {
-            const r = await misfits(plan, at, out);
-            if (r.bad.length) return { misfits: r };
-            if (!heads) return (await stampHeads(out, null, [], plan.map((s) => s.id), touched(at))).pdf;
+          const linked = linkedTo(source);
+          const ours = plan.filter((s) => !linked.has(s.id));
+          const map = withPageMap(heads ? withHeadsCss(source, heads) : source, ours);
+          const began = Date.now();
+          const print = async (doc) => {
+            const pdf = await printDoc(doc), starts = await startPages(pdf);
+            return { pdf, starts, misfits: set ? await misfits(plan, starts, pdf) : null };
+          };
+          // the engine knows where its sections start: its numbers go in at once, and are checked. Without it the first
+          // print is the book as it is without numbers, good to keep should they not hold or should there be no time;
+          // it tells where the sections start, and the next may tell better, if the numbers made the Contents longer
+          let said = numbering && set ? engineStarts() : null;
+          let done = await print(fill(map, said));
+          const first = said ? null : done, took = Date.now() - began;
+          for (let again = 0; !done.misfits?.bad.length && numbering && !holds(entries, said, done.starts); again++) {
+            if (set) allow(last);
+            if (!entries.every((id) => done.starts.has(id))) numbersOff('unknown');
+            else if (again > 1) numbersOff('moved');
+            else if (first && until - Date.now() < 1.5 * took + 2000) numbersOff('time');
+            said = numbering ? done.starts : null;
+            done = numbering ? await print(fill(map, said)) : first ?? await print(fill(map, null));
           }
-          return drawHeads(out, plan, at, new Set(), plan.map((s) => s.id), touched(at));
+          if (done.misfits?.bad.length) return { misfits: done.misfits };
+          if (numbering) numbersIn();
+          const { pdf: out, starts: at } = done;
+          const names = ours.map((s) => s.id);
+          return heads ? drawHeads(out, plan, at, new Set(), names, touched(at)) : (await stampHeads(out, null, [], names, touched(at))).pdf;
         }
         // With notes placed, a check that every section set in the book
         // breaks where it broke on its own; one that does not keeps its
@@ -413,9 +451,12 @@ async function printBook(given, asked, account, last) {
         let expected = set && set.report.blanks && !source.includes('href="#ps-') ? new Set(set.report.blanks) : null;
         const dressed = (blanks) => (heads ? withHeadsCss(finalHtml(source, blanks, stamped), heads) : finalHtml(source, blanks, stamped));
         let printed = null;
+        let said = null; // where the numbers printed say the sections start
         for (let attempt = 0; attempt < 3; attempt++) {
           const inMap = expected ?? new Set();
-          const mapPdf = await printDoc(withRefMap(withPageMap(expected ? dressed(inMap) : finalHtml(source, inMap, stamped), plan), fnNow ? fnNow.refIds : []));
+          said = numbering && expected ? engineStarts() : null;
+          const map = withRefMap(withPageMap(expected ? dressed(inMap) : finalHtml(source, inMap, stamped), plan), fnNow ? fnNow.refIds : []);
+          const mapPdf = await printDoc(said || !numbering ? fill(map, said) : map);
           starts = await startPages(mapPdf);
           printed = expected ? mapPdf : null;
           if (inMap.size) {
@@ -448,11 +489,19 @@ async function printBook(given, asked, account, last) {
         const { before, finalStart } = blanksFor(plan, starts);
         const names = plan.map((s) => s.id);
         if (printed && !(before.size === expected.size && [...before].every((id) => expected.has(id)))) printed = null;
+        if (printed && numbering && !holds(entries, said, finalStart)) printed = null;
+        if (numbering && !entries.every((id) => finalStart.has(id))) { numbersOff('unknown'); return finish(fnNow); }
+        // (named in the final pass too, to be read back; what the book links to is named already)
+        const linked = numbering && !printed ? linkedTo(source) : null;
+        const checked = linked ? [...new Set(entries)].filter((id) => !linked.has(id)) : [];
         // The final pass names its references too: the notes are drawn
         // by where the shipped pages put them, not by where they were
         // expected.
-        let out = printed ?? await printDoc(withRefMap(dressed(before), fnNow ? fnNow.refIds : []));
+        let out = printed ?? await printDoc(fill(withRefMap(dressed(before), [...(fnNow ? fnNow.refIds : []), ...checked]), finalStart));
         if (set && !printed && shrunk(out)) return { misfits: { bad: [{ id: 'book', reason: 'shrunk' }], pages: new Map() } };
+        if (numbering && !printed && !holds(entries, finalStart, await startPages(out))) { numbersOff('moved'); return finish(fnNow); }
+        if (numbering) numbersIn();
+        const strip = printed ? names : checked;
         let sections = null;
         if (fnNow) {
           sections = placementsIn(fnNow.results, (await readDests(out)).dests);
@@ -460,8 +509,8 @@ async function printBook(given, asked, account, last) {
         }
         if (stamped.size) out = await stampSpreads(out, plan, finalStart, stamped, bleed);
         if (fnNow) out = (await stampFootnotes(out, fnNow.notesPdf, sections, fnNow.cfg, fnNow.refIds)).pdf;
-        if (heads) out = await drawHeads(out, plan, finalStart, before, printed ? names : [], touched(finalStart));
-        else if (printed || widen(finalStart)) out = (await stampHeads(out, null, [], printed ? names : [], touched(finalStart))).pdf;
+        if (heads) out = await drawHeads(out, plan, finalStart, before, strip, touched(finalStart));
+        else if (strip.length || widen(finalStart)) out = (await stampHeads(out, null, [], strip, touched(finalStart))).pdf;
         else if (mend) out = await mendBook(out, mend);
         return out;
       };
@@ -554,6 +603,7 @@ const server = http.createServer(async (req, res) => {
     );
     res.setHeader('x-beuk-blocked-requests', String(blocked.length));
     if (footnotes.passes) res.setHeader('x-beuk-footnotes', footnoteHeader(footnotes));
+    if (account.contents) res.setHeader('x-beuk-contents', contentsHeader(account.contents));
     if (account.typeset) res.setHeader('x-beuk-typeset', typesetHeader(account.typeset, account.set ?? 0, account.widths));
     return send(res, 200, pdf, 'application/pdf');
   } catch (err) {

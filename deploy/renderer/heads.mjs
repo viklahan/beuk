@@ -40,6 +40,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { stripNames } from './footnotes.mjs';
 import { openPdf } from './spreads.mjs';
+import { stampedHead } from './edges.mjs';
 
 const BOXES = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const MAX_TEXT = 300;
@@ -176,18 +177,20 @@ export async function pageCountOf(pdfBytes) {
 /** Draw each page's head from the typeset heads (`headsPdfBytes`, two
  *  pages per head; null when no page carries one), removing the
  *  measuring names `strip` on the way. `touch`: more to do to the file
- *  while it is open. */
+ *  while it is open, told the room each page's head will take. */
 export async function stampHeads(pdfBytes, headsPdfBytes, index, strip = [], touch = null) {
   const doc = await openPdf(pdfBytes, false);
-  if (touch) touch(doc);
-  stripNames(doc, strip);
   const src = headsPdfBytes ? await PDFDocument.load(headsPdfBytes, { updateMetadata: false }) : null;
+  const headOf = (p) => (index[p] == null || index[p] < 0 ? -1 : 2 * index[p] + (p % 2));
+  if (touch) {
+    const rooms = src ? src.getPages().map((h) => stampedHead(src, h)) : [];
+    touch(doc, (p) => rooms[headOf(p)] ?? null);
+  }
+  stripNames(doc, strip);
   const embedded = src ? await doc.embedPages(src.getPages()) : [];
   let drawn = 0;
   doc.getPages().forEach((page, p) => {
-    const i = index[p];
-    if (i == null || i < 0) return;
-    const head = embedded[2 * i + (p % 2)];
+    const head = embedded[headOf(p)];
     if (!head) return;
     page.drawPage(head, { x: 0, y: 0 });
     drawn += 1;

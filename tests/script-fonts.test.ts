@@ -537,3 +537,28 @@ test('the print renderer has a face for quoted Chinese and Japanese, with its li
   const at = docker.indexOf('COPY chinese-japanese.conf /etc/fonts/conf.d/');
   assert.ok(at > 0 && at < docker.indexOf('fc-cache -f'));
 });
+
+test('the print renderer has faces for signs no other face has, with their licences, and they are kept from what others draw', () => {
+  const conf = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'signs.conf'), 'utf8');
+  const kept = (family: string) => {
+    const at = conf.indexOf(`<match target="scan">\n    <test name="family"><string>${family}</string></test>\n    <edit name="charset" mode="assign">\n      <minus>\n        <name>charset</name>`);
+    assert.ok(at > 0, `a rule for ${family}`);
+    const set = conf.slice(conf.indexOf('<charset>', at), conf.indexOf('</charset>', at));
+    const out = [...set.matchAll(/<range><int>(0x[0-9a-f]+)<\/int><int>(0x[0-9a-f]+)<\/int><\/range>|<int>(0x[0-9a-f]+)<\/int>/g)].map((m) => [Number(m[1] ?? m[3]), Number(m[2] ?? m[3])]);
+    assert.ok(out.length > 0, `what ${family} is kept from`);
+    return (c: string) => !out.some(([a, b]) => c.codePointAt(0)! >= a && c.codePointAt(0)! <= b);
+  };
+  const FACE = [['notosanssymbols', 'Noto Sans Symbols', '\u{1f701}\u{1f702}\u{1f703}\u{1f704}', '\u2460\u2609\u2605'], ['notomusic', 'Noto Music', '\u{1d11e}', '\u266d\u266f'], ['notosansmath', 'Noto Sans Math', '\u{1d49c}\u{1d49e}\u{1d56c}\u{1d56d}\u{1d56e}\u{1d57d}', '\u2211\u221e\u2264\u2605\u2713']];
+  for (const [dir, family, own, others] of FACE) {
+    const mine = lockLines().filter((l) => l.dest.startsWith(`${dir}/`));
+    assert.deepEqual(mine.map((l) => l.dest), [`${dir}/${family.replaceAll(' ', '_')}-normal-400.ttf`, `${dir}/OFL.txt`]);
+    assert.ok(mine[0].url.startsWith(`https://fonts.gstatic.com/s/${dir}/`), mine[0].url);
+    assert.equal(mine[1].url, `https://raw.githubusercontent.com/google/fonts/${GF_COMMIT}/ofl/${dir}/OFL.txt`);
+    const has = kept(family);
+    for (const c of own) assert.ok(has(c), `${c} is drawn in ${family}`);
+    for (const c of 'Aé\u0416\u03a9\u2014\u201c\u2192' + others) assert.ok(!has(c), `${c} keeps the face it had`);
+  }
+  const docker = readFileSync(path.join(ROOT, 'deploy', 'renderer', 'Dockerfile'), 'utf8');
+  const at = docker.indexOf('COPY signs.conf /etc/fonts/conf.d/');
+  assert.ok(at > 0 && at < docker.indexOf('fc-cache -f'));
+});
