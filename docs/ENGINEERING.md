@@ -8694,8 +8694,9 @@ ffmpeg, both themes at laptop and phone width. It needs the voices on disk (`npm
 and is not part of CI.
 
 **Not verified.** Firefox, Safari and any real phone. A phone gets one worker, whose page took 1.4 GB at its highest in
-Chromium on a computer; whether an iPhone allows that is not known. Whether a shop accepts a file: Spotify's and
-Kobo's own help pages take computer-made voices when they are declared (read December 2026), Audible's do not. The 14
+Chromium on a computer; whether an iPhone allows that is not known. Whether a shop accepts a file: Spotify's,
+Google Play's and Kobo's own help pages take computer-made voices when they are declared (read December 2026), Audible's
+do not. The 14
 translations are drafts no native speaker has read.
 
 ## Gemini drops: the first pass (tools/gemini-drop)

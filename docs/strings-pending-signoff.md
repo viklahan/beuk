@@ -41939,21 +41939,21 @@ licence) are shown in English in every language, word for word, and are not tran
 
 ### `ab.shops`
 
-- **en** (source, Claude's): Spotify and Kobo take audiobooks with computer-made voices if you say so when you upload. Audible (ACX) does not take them. Other shops have their own rules, so check before you upload.
-- **es** Español *(UNSIGNED)*: `Spotify y Kobo aceptan audiolibros con voces generadas por ordenador si lo indicas al subirlos. Audible (ACX) no los acepta. Otras tiendas tienen sus propias normas: consúltalas antes de subirlo.`
-- **fr** Français *(UNSIGNED)*: `Spotify et Kobo acceptent les livres audio aux voix générées par ordinateur si vous le dites au moment de l’envoi. Audible (ACX) ne les accepte pas. Les autres boutiques ont leurs propres règles : vérifiez-les avant d’envoyer.`
-- **de** Deutsch *(UNSIGNED)*: `Spotify und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn du es beim Hochladen angibst. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lies sie vor dem Hochladen.`
-- **it** Italiano *(UNSIGNED)*: `Spotify e Kobo accettano audiolibri con voci generate dal computer se lo dichiari al momento del caricamento. Audible (ACX) non li accetta. Altri negozi hanno regole proprie: controllale prima di caricare.`
-- **pt** Português *(UNSIGNED)*: `O Spotify e o Kobo aceitam audiolivros com vozes geradas por computador se o indicar ao carregar. A Audible (ACX) não os aceita. Outras lojas têm regras próprias: confirme antes de carregar.`
-- **nl** Nederlands *(UNSIGNED)*: `Spotify en Kobo nemen luisterboeken met computerstemmen aan als je dat bij het uploaden vermeldt. Audible (ACX) neemt ze niet aan. Andere winkels hebben eigen regels: kijk die na voor je uploadt.`
-- **pl** Polski *(UNSIGNED)*: `Spotify i Kobo przyjmują audiobooki z głosami generowanymi komputerowo, jeśli zaznaczysz to przy przesyłaniu. Audible (ACX) ich nie przyjmuje. Inne sklepy mają własne zasady: sprawdź je przed przesłaniem.`
-- **ru** Русский *(UNSIGNED)*: `Spotify и Kobo принимают аудиокниги с компьютерными голосами, если указать это при загрузке. Audible (ACX) их не принимает. У других магазинов свои правила: проверьте их перед загрузкой.`
-- **tr** Türkçe *(UNSIGNED)*: `Spotify ve Kobo, yüklerken belirtirseniz bilgisayar yapımı seslerle hazırlanan sesli kitapları kabul eder. Audible (ACX) kabul etmez. Diğer mağazaların kendi kuralları vardır; yüklemeden önce bakın.`
-- **ar** العربية *(UNSIGNED)*: `يقبل Spotify وKobo الكتب الصوتية ذات الأصوات المولَّدة بالحاسوب إذا ذكرت ذلك عند الرفع. ولا يقبلها Audible (ACX). وللمتاجر الأخرى قواعدها، فراجعها قبل الرفع.`
-- **hi** हिन्दी *(UNSIGNED)*: `Spotify और Kobo कंप्यूटर से बनी आवाज़ों वाली ऑडियोबुक लेते हैं, अगर आप अपलोड करते समय यह बताएँ। Audible (ACX) इन्हें नहीं लेता। दूसरी दुकानों के अपने नियम हैं, इसलिए अपलोड से पहले देख लें।`
-- **mr** मराठी *(UNSIGNED)*: `Spotify आणि Kobo संगणकाने तयार केलेल्या आवाजांची ऑडिओबुक घेतात, जर तुम्ही अपलोड करताना तसे सांगितले तर. Audible (ACX) ती घेत नाही. इतर दुकानांचे स्वतःचे नियम आहेत, म्हणून अपलोड करण्यापूर्वी तपासा.`
-- **ja** 日本語 *(UNSIGNED)*: `SpotifyとKoboは、アップロード時に申告すれば、コンピューターで作った声のオーディオブックを受け付けます。Audible（ACX）は受け付けません。ほかのストアには独自の規則があるので、アップロード前に確認してください。`
-- **zh-Hans** 简体中文 *(UNSIGNED)*: `如果在上传时注明，Spotify 和 Kobo 接受使用计算机生成声音的有声书。Audible（ACX）不接受。其他商店有各自的规定，上传前请先查看。`
+- **en** (source, Claude's): Spotify, Google Play and Kobo take audiobooks with computer-made voices if you say so when you upload. Audible (ACX) does not take them. Other shops have their own rules, so check before you upload.
+- **es** Español *(UNSIGNED)*: `Spotify, Google Play y Kobo aceptan audiolibros con voces generadas por ordenador si lo indicas al subirlos. Audible (ACX) no los acepta. Otras tiendas tienen sus propias normas: consúltalas antes de subirlo.`
+- **fr** Français *(UNSIGNED)*: `Spotify, Google Play et Kobo acceptent les livres audio aux voix générées par ordinateur si vous le dites au moment de l’envoi. Audible (ACX) ne les accepte pas. Les autres boutiques ont leurs propres règles : vérifiez-les avant d’envoyer.`
+- **de** Deutsch *(UNSIGNED)*: `Spotify, Google Play und Kobo nehmen Hörbücher mit computererzeugten Stimmen an, wenn du es beim Hochladen angibst. Audible (ACX) nimmt sie nicht an. Andere Shops haben eigene Regeln: Lies sie vor dem Hochladen.`
+- **it** Italiano *(UNSIGNED)*: `Spotify, Google Play e Kobo accettano audiolibri con voci generate dal computer se lo dichiari al momento del caricamento. Audible (ACX) non li accetta. Altri negozi hanno regole proprie: controllale prima di caricare.`
+- **pt** Português *(UNSIGNED)*: `O Spotify, o Google Play e o Kobo aceitam audiolivros com vozes geradas por computador se o indicar ao carregar. A Audible (ACX) não os aceita. Outras lojas têm regras próprias: confirme antes de carregar.`
+- **nl** Nederlands *(UNSIGNED)*: `Spotify, Google Play en Kobo nemen luisterboeken met computerstemmen aan als je dat bij het uploaden vermeldt. Audible (ACX) neemt ze niet aan. Andere winkels hebben eigen regels: kijk die na voor je uploadt.`
+- **pl** Polski *(UNSIGNED)*: `Spotify, Google Play i Kobo przyjmują audiobooki z głosami generowanymi komputerowo, jeśli zaznaczysz to przy przesyłaniu. Audible (ACX) ich nie przyjmuje. Inne sklepy mają własne zasady: sprawdź je przed przesłaniem.`
+- **ru** Русский *(UNSIGNED)*: `Spotify, Google Play и Kobo принимают аудиокниги с компьютерными голосами, если указать это при загрузке. Audible (ACX) их не принимает. У других магазинов свои правила: проверьте их перед загрузкой.`
+- **tr** Türkçe *(UNSIGNED)*: `Spotify, Google Play ve Kobo, yüklerken belirtirseniz bilgisayar yapımı seslerle hazırlanan sesli kitapları kabul eder. Audible (ACX) kabul etmez. Diğer mağazaların kendi kuralları vardır; yüklemeden önce bakın.`
+- **ar** العربية *(UNSIGNED)*: `يقبل Spotify وGoogle Play وKobo الكتب الصوتية ذات الأصوات المولَّدة بالحاسوب إذا ذكرت ذلك عند الرفع. ولا يقبلها Audible (ACX). وللمتاجر الأخرى قواعدها، فراجعها قبل الرفع.`
+- **hi** हिन्दी *(UNSIGNED)*: `Spotify, Google Play और Kobo कंप्यूटर से बनी आवाज़ों वाली ऑडियोबुक लेते हैं, अगर आप अपलोड करते समय यह बताएँ। Audible (ACX) इन्हें नहीं लेता। दूसरी दुकानों के अपने नियम हैं, इसलिए अपलोड से पहले देख लें।`
+- **mr** मराठी *(UNSIGNED)*: `Spotify, Google Play आणि Kobo संगणकाने तयार केलेल्या आवाजांची ऑडिओबुक घेतात, जर तुम्ही अपलोड करताना तसे सांगितले तर. Audible (ACX) ती घेत नाही. इतर दुकानांचे स्वतःचे नियम आहेत, म्हणून अपलोड करण्यापूर्वी तपासा.`
+- **ja** 日本語 *(UNSIGNED)*: `SpotifyとGoogle PlayとKoboは、アップロード時に申告すれば、コンピューターで作った声のオーディオブックを受け付けます。Audible（ACX）は受け付けません。ほかのストアには独自の規則があるので、アップロード前に確認してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `如果在上传时注明，Spotify、Google Play 和 Kobo 接受使用计算机生成声音的有声书。Audible（ACX）不接受。其他商店有各自的规定，上传前请先查看。`
 
 ### `ab.told`
 

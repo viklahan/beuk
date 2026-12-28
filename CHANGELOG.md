@@ -17,8 +17,8 @@ can stop, close the tab and carry on later. When you change a line, only that li
 can be chosen with the voices.
 
 Every file is measured when it is finished, and you see the numbers beside what the shops ask for. The voices are
-computer-made, and the credits and every file say so; that cannot be turned off. Spotify and Kobo take such books if you say
-so when you upload. Audible does not. For now it reads books in English only. It has not been tried on a real phone. The
+computer-made, and the credits and every file say so; that cannot be turned off. Spotify, Google Play
+and Kobo take such books if you say so when you upload. Audible does not. For now it reads books in English only. It has not been tried on a real phone. The
 new words on this screen are drafts in the other fourteen languages, not yet read by a native speaker.
 
 ## 2026-12-28 — Markdown and text files bring their title and subtitle
