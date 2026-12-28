@@ -86,7 +86,6 @@
       "ab.room": "It needs about {gb} GB of free space on this device while it works.",
       "ab.drop": "Remove the voices from this device",
       "ab.toast": "The audiobook is finished. Open Export to hear it.",
-      "ab.group": "Made on this device, with a voice for each character.",
       "ab.fine": "Finer sound, slower to make.",
       "ab.fineSub": "Every line is recorded again.",
       "ab.fineTakes": "About {a} for the whole book on this device, against {b}. Every line is recorded again."
@@ -176,7 +175,6 @@
       "ab.room": "Necesita unos {gb} GB libres en este dispositivo mientras trabaja.",
       "ab.drop": "Quitar las voces de este dispositivo",
       "ab.toast": "El audiolibro está terminado. Abre Exportar para escucharlo.",
-      "ab.group": "Hecho en este dispositivo, con una voz para cada personaje.",
       "ab.fine": "Sonido más fino, más lento de hacer.",
       "ab.fineSub": "Se vuelven a grabar todas las líneas.",
       "ab.fineTakes": "Unos {a} para todo el libro en este dispositivo, frente a {b}. Se vuelven a grabar todas las líneas."
@@ -266,7 +264,6 @@
       "ab.room": "Il faut environ {gb} Go libres sur cet appareil pendant le travail.",
       "ab.drop": "Retirer les voix de cet appareil",
       "ab.toast": "Le livre audio est terminé. Ouvrez Exporter pour l’écouter.",
-      "ab.group": "Créé sur cet appareil, avec une voix par personnage.",
       "ab.fine": "Son plus fin, plus long à créer.",
       "ab.fineSub": "Toutes les répliques sont réenregistrées.",
       "ab.fineTakes": "Environ {a} pour tout le livre sur cet appareil, contre {b}. Toutes les répliques sont réenregistrées."
@@ -356,7 +353,6 @@
       "ab.room": "Während der Arbeit braucht es etwa {gb} GB freien Platz auf diesem Gerät.",
       "ab.drop": "Die Stimmen von diesem Gerät entfernen",
       "ab.toast": "Das Hörbuch ist fertig. Öffne Exportieren, um es anzuhören.",
-      "ab.group": "Auf diesem Gerät erstellt, mit einer Stimme für jede Figur.",
       "ab.fine": "Feinerer Klang, dauert länger.",
       "ab.fineSub": "Jede Zeile wird neu aufgenommen.",
       "ab.fineTakes": "Etwa {a} für das ganze Buch auf diesem Gerät, statt {b}. Jede Zeile wird neu aufgenommen."
@@ -446,7 +442,6 @@
       "ab.room": "Mentre lavora servono circa {gb} GB liberi su questo dispositivo.",
       "ab.drop": "Rimuovi le voci da questo dispositivo",
       "ab.toast": "L’audiolibro è finito. Apri Esporta per ascoltarlo.",
-      "ab.group": "Creato su questo dispositivo, con una voce per ogni personaggio.",
       "ab.fine": "Suono più fine, più lento da creare.",
       "ab.fineSub": "Ogni battuta viene registrata di nuovo.",
       "ab.fineTakes": "Circa {a} per tutto il libro su questo dispositivo, contro {b}. Ogni battuta viene registrata di nuovo."
@@ -536,7 +531,6 @@
       "ab.room": "Precisa de cerca de {gb} GB livres neste dispositivo enquanto trabalha.",
       "ab.drop": "Remover as vozes deste dispositivo",
       "ab.toast": "O audiolivro está pronto. Abra Exportar para o ouvir.",
-      "ab.group": "Feito neste dispositivo, com uma voz para cada personagem.",
       "ab.fine": "Som mais fino, mais lento de fazer.",
       "ab.fineSub": "Todas as linhas são gravadas de novo.",
       "ab.fineTakes": "Cerca de {a} para o livro inteiro neste dispositivo, em vez de {b}. Todas as linhas são gravadas de novo."
@@ -626,7 +620,6 @@
       "ab.room": "Tijdens het werk is ongeveer {gb} GB vrije ruimte op dit apparaat nodig.",
       "ab.drop": "De stemmen van dit apparaat verwijderen",
       "ab.toast": "Het luisterboek is klaar. Open Exporteren om het te beluisteren.",
-      "ab.group": "Op dit apparaat gemaakt, met een stem voor elk personage.",
       "ab.fine": "Fijner geluid, duurt langer.",
       "ab.fineSub": "Elke regel wordt opnieuw opgenomen.",
       "ab.fineTakes": "Ongeveer {a} voor het hele boek op dit apparaat, tegen {b}. Elke regel wordt opnieuw opgenomen."
@@ -716,7 +709,6 @@
       "ab.room": "Podczas pracy potrzeba około {gb} GB wolnego miejsca na tym urządzeniu.",
       "ab.drop": "Usuń głosy z tego urządzenia",
       "ab.toast": "Audiobook jest gotowy. Otwórz Eksportuj, aby go posłuchać.",
-      "ab.group": "Tworzony na tym urządzeniu, z głosem dla każdej postaci.",
       "ab.fine": "Dokładniejszy dźwięk, wolniejsze tworzenie.",
       "ab.fineSub": "Każda kwestia zostanie nagrana ponownie.",
       "ab.fineTakes": "Około {a} na całą książkę na tym urządzeniu, zamiast {b}. Każda kwestia zostanie nagrana ponownie."
@@ -806,7 +798,6 @@
       "ab.room": "Во время работы нужно примерно {gb} ГБ свободного места на этом устройстве.",
       "ab.drop": "Удалить голоса с этого устройства",
       "ab.toast": "Аудиокнига готова. Откройте «Экспорт», чтобы её послушать.",
-      "ab.group": "Создаётся на этом устройстве, с голосом для каждого персонажа.",
       "ab.fine": "Более тонкий звук, но дольше.",
       "ab.fineSub": "Все реплики записываются заново.",
       "ab.fineTakes": "Примерно {a} на всю книгу на этом устройстве вместо {b}. Все реплики записываются заново."
@@ -896,7 +887,6 @@
       "ab.room": "Çalışırken bu cihazda yaklaşık {gb} GB boş yer gerekir.",
       "ab.drop": "Sesleri bu cihazdan kaldır",
       "ab.toast": "Sesli kitap hazır. Dinlemek için Dışa aktar’ı açın.",
-      "ab.group": "Bu cihazda, her karaktere bir sesle yapılır.",
       "ab.fine": "Daha ince ses, yapımı daha uzun sürer.",
       "ab.fineSub": "Her satır yeniden kaydedilir.",
       "ab.fineTakes": "Bu cihazda bütün kitap için yaklaşık {a}; diğeri {b}. Her satır yeniden kaydedilir."
@@ -986,7 +976,6 @@
       "ab.room": "يحتاج إلى نحو {gb} غيغابايت من المساحة الخالية على هذا الجهاز أثناء العمل.",
       "ab.drop": "إزالة الأصوات من هذا الجهاز",
       "ab.toast": "اكتمل الكتاب الصوتي. افتح «تصدير» للاستماع إليه.",
-      "ab.group": "يُصنع على هذا الجهاز، بصوت لكل شخصية.",
       "ab.fine": "صوت أدق، ويستغرق وقتًا أطول.",
       "ab.fineSub": "يُعاد تسجيل كل سطر.",
       "ab.fineTakes": "نحو {a} للكتاب كله على هذا الجهاز، مقابل {b}. يُعاد تسجيل كل سطر."
@@ -1076,7 +1065,6 @@
       "ab.room": "काम के दौरान इस डिवाइस पर लगभग {gb} GB खाली जगह चाहिए।",
       "ab.drop": "आवाज़ें इस डिवाइस से हटाएँ",
       "ab.toast": "ऑडियोबुक तैयार है। सुनने के लिए एक्सपोर्ट खोलें।",
-      "ab.group": "इसी डिवाइस पर बनी, हर पात्र की अपनी आवाज़ के साथ।",
       "ab.fine": "और बारीक आवाज़, बनने में ज़्यादा समय।",
       "ab.fineSub": "हर पंक्ति फिर से रिकॉर्ड होती है।",
       "ab.fineTakes": "इस डिवाइस पर पूरी किताब के लिए लगभग {a}, वरना {b}। हर पंक्ति फिर से रिकॉर्ड होती है।"
@@ -1166,7 +1154,6 @@
       "ab.room": "काम चालू असताना या डिव्हाइसवर सुमारे {gb} GB मोकळी जागा लागते.",
       "ab.drop": "आवाज या डिव्हाइसवरून काढा",
       "ab.toast": "ऑडिओबुक तयार आहे. ऐकण्यासाठी एक्सपोर्ट उघडा.",
-      "ab.group": "याच डिव्हाइसवर तयार, प्रत्येक पात्राच्या स्वतंत्र आवाजासह.",
       "ab.fine": "अधिक बारीक आवाज, तयार व्हायला जास्त वेळ.",
       "ab.fineSub": "प्रत्येक ओळ पुन्हा रेकॉर्ड होते.",
       "ab.fineTakes": "या डिव्हाइसवर संपूर्ण पुस्तकासाठी सुमारे {a}, नाहीतर {b}. प्रत्येक ओळ पुन्हा रेकॉर्ड होते."
@@ -1256,7 +1243,6 @@
       "ab.room": "作業中、この端末に約{gb} GBの空きが必要です。",
       "ab.drop": "この端末から声を削除",
       "ab.toast": "オーディオブックが完成しました。「書き出す」を開くと聞けます。",
-      "ab.group": "この端末で、登場人物ごとの声で作ります。",
       "ab.fine": "よりきめ細かい音、作成は遅くなります。",
       "ab.fineSub": "すべての行を録音し直します。",
       "ab.fineTakes": "この端末では本全体で約{a}（通常は{b}）。すべての行を録音し直します。"
@@ -1346,7 +1332,6 @@
       "ab.room": "制作期间，这台设备需要约 {gb} GB 可用空间。",
       "ab.drop": "从这台设备上移除声音",
       "ab.toast": "有声书已完成。打开“导出”即可收听。",
-      "ab.group": "在这台设备上制作，每个角色各有声音。",
       "ab.fine": "更细腻的声音，制作更慢。",
       "ab.fineSub": "每一行都会重新录制。",
       "ab.fineTakes": "在这台设备上制作整本书约需{a}，普通声音约需{b}。每一行都会重新录制。"

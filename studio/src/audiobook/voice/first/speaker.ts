@@ -3,7 +3,7 @@
    API bucket ../../files.ts filled and checked (SHA-256): this worker never asks the network for anything, and its
    WebAssembly is handed to the runtime as bytes, so a book can be made offline. */
 import * as ort from 'onnxruntime-web/wasm';
-import { resample } from '../resample';
+import { isSilent, resample } from '../resample';
 import { unpackModel } from './pack';
 import { seededNoise, textIds } from './text';
 
@@ -99,7 +99,11 @@ ctx.onmessage = (ev) => {
         await start(m);
         ctx.postMessage({ type: 'ready' });
       } else {
-        const pcm = await speak(m);
+        // a very short piece can come out with no voice in it: the next seeds are tried (always the same ones, so the
+        // same line still gives the same sound), and a line that stays silent is an error, never a gap in the book
+        let pcm = await speak(m);
+        for (let k = 1; k < 4 && isSilent(pcm, loaded!.rate); k++) pcm = await speak({ ...m, seed: (m.seed + k * 104729) >>> 0 });
+        if (isSilent(pcm, loaded!.rate)) throw new Error('no voice came out of: ' + m.text);
         ctx.postMessage({ type: 'sound', id: m.id, pcm, rate: loaded!.rate }, [pcm.buffer]);
       }
     } catch (e) {

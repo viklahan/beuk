@@ -102,8 +102,9 @@
 	#      allowed and 'unsafe-eval' is not granted.
 	#  script-src 'wasm-unsafe-eval' — on-device dictation (BEUK:dictlocal)
 	#      compiles its speech engine (ONNX Runtime, WebAssembly, served
-	#      from /studio/dictation-model/). It allows WebAssembly compilation
-	#      only; JavaScript eval stays refused.
+	#      from /studio/dictation-model/), and so does the audiobook maker
+	#      (its voices and engine from /studio/audiobook-voices/). It allows
+	#      WebAssembly compilation only; JavaScript eval stays refused.
 	#  style-src 'unsafe-inline' — inline <style> blocks and style=""
 	#      attributes throughout the studio markup.
 	#  ==== BEUK:fonts ==== NO font host: every web font is self-hosted

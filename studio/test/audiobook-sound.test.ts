@@ -8,7 +8,7 @@ import { check, readFrames } from '../src/audiobook/mp3';
 import { AIM, ASK, dress, faults, fromDb, Limiter, Meter, speechLevel, toDb, trim } from '../src/audiobook/sound';
 import { halfTable, unpackModel } from '../src/audiobook/voice/first/pack';
 import { prepareText, seededNoise } from '../src/audiobook/voice/first/text';
-import { resample } from '../src/audiobook/voice/resample';
+import { isSilent, resample } from '../src/audiobook/voice/resample';
 import { storeZip } from '../src/audiobook/zip';
 import { packModel, toHalf } from '../scripts/pack-voice-model.mjs';
 
@@ -129,6 +129,15 @@ describe('a finished file', () => {
   });
   it('a missing recording ends the making of the file, never a gap', async () => {
     await expect(master({ pieces: [piece('gone')], tags }, async () => { throw new Error('missing-take gone'); }, encoder)).rejects.toThrow('missing-take');
+  });
+});
+
+describe('a take with no voice in it', () => {
+  it('is known from a quiet word', () => {
+    const hum = new Float32Array(44100).fill(0.000004), word = Float32Array.from({ length: 44100 }, (_, i) => (i > 20000 && i < 24000 ? 0.06 * Math.sin(i / 20) : 0));
+    expect(isSilent(hum, 44100)).toBe(true);
+    expect(isSilent(new Float32Array(0), 44100)).toBe(true);
+    expect(isSilent(word, 44100)).toBe(false);
   });
 });
 

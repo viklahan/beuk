@@ -280,6 +280,8 @@ const nameOf = (t: T, c: Cast): string => (c.id === NARRATOR ? t('ab.narrator') 
 
 function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
   const can = maker.canHear();
+  // (a book of a minute or two takes the same number of minutes in both: then no numbers)
+  const fine = look.takes && [look.takes.fine, look.takes.plain].map((s) => clock(t, s / 60));
   const rows = look.cast.slice().sort((a, b) => Number(b.id === NARRATOR) - Number(a.id === NARRATOR) || b.lines - a.lines).map((c) => (
     <li key={c.id} data-who={c.id}>
       <div className="ab-who">
@@ -301,7 +303,7 @@ function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; pl
       <ul className="ab-cast">{rows}</ul>
       <label className="ab-fine">
         <input type="checkbox" id="abFine" checked={look.fine} disabled={look.phase === 'download' || look.phase === 'waking' || look.phase === 'recording'} onChange={(e) => { player.stop(); void maker.setFine(e.target.checked); }} />
-        <span><b>{t('ab.fine')}</b> {look.takes ? t('ab.fineTakes', { a: clock(t, look.takes.fine / 60), b: clock(t, look.takes.plain / 60) }) : t('ab.fineSub')}</span>
+        <span><b>{t('ab.fine')}</b> {fine && fine[0] !== fine[1] ? t('ab.fineTakes', { a: fine[0]!, b: fine[1]! }) : t('ab.fineSub')}</span>
       </label>
     </details>
   );

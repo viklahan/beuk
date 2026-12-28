@@ -31,7 +31,7 @@ export const EXPORT_GROUPS: readonly GroupDef[] = [
   { id: 'print', title: 'expg.print', sub: 'expg.printSub', icon: 'printer', claims: ['#btnPreflight', '#btnOpenPrintView'] },
   { id: 'files', title: 'expg.files', sub: 'expg.filesSub', icon: 'file-text', claims: ['#btnDownloadMd', '#btnDownloadHtml', '#btnDownloadDocx', '#btnMsOpen', '#outlineExportSec'] },
   // #audiobookSec: the one-click audiobook (src/audiobook/AudiobookSection.tsx), before the script for a narrator
-  { id: 'audiobook', title: 'ab.h', sub: 'ab.group', icon: 'audio-lines', claims: ['#audiobookSec'] },
+  { id: 'audiobook', title: 'expg.audiobook', sub: 'expg.audiobookSub', icon: 'audio-lines', claims: ['#audiobookSec'] },
   { id: 'audio', title: 'expg.audio', sub: 'expg.audioSub', icon: 'headphones', claims: ['#btnAcxOpen'] },
   { id: 'boxset', title: 'expg.boxset', sub: 'expg.boxsetSub', icon: 'library-big', claims: ['#btnBuildBoxSet'] },
   // #agoraExportSec: Agora collaborative circle entry (before Beta readers, mounted only when Agora is enabled);

@@ -181,6 +181,23 @@ try {
   await page.waitForSelector('#abSave', { timeout: 200_000 });
   check(true, 'and the book is whole again');
 
+  // the finer sound: off until asked for, its own time, every line again
+  check(!(await page.locator('#abFine').isChecked()), 'the finer sound is off by default');
+  console.log('     ' + (await page.textContent('.ab-fine')));
+  check(/^Finer sound.* Every line is recorded again/.test((await page.textContent('.ab-fine')) ?? ''), 'and says what it means');
+  await page.click('#abFine');
+  await page.waitForSelector('#abMake');
+  check(!!(await page.locator('#abFacts').count()), 'choosing it asks for the whole book again, and says so before it starts');
+  const t1 = Date.now();
+  await page.click('#abMake');
+  await page.waitForSelector('#abSave', { timeout: 300_000 });
+  console.log(`     the whole book again in the finer sound: ${((Date.now() - t1) / 1000).toFixed(0)} s`);
+  await page.click('#abFine');
+  await page.waitForSelector('#abMake');
+  await page.click('#abMake');
+  await page.waitForSelector('#abSave', { timeout: 300_000 });
+  check(true, 'and back to the plain sound');
+
   for (const theme of ['paper', 'candlelight'])
     for (const [w, h, tag] of [[1280, 900, 'laptop'], [390, 844, 'phone']]) {
       await page.evaluate((t) => localStorage.setItem('beuk.theme.v1', t), theme);
@@ -190,6 +207,8 @@ try {
       await page.waitForSelector('#abSave');
       const wide = await page.evaluate(() => [...document.querySelectorAll('#audiobookSec, #audiobookSec *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.className || e.tagName).slice(0, 4));
       check(!wide.length, `${theme}, ${tag}: nothing wider than the window ${wide}`);
+      // (the pictures alone: a window tall enough to show the whole section in the dialog)
+      await page.setViewportSize({ width: w, height: 2600 });
       await page.waitForTimeout(400);
       await shot(page, `5-${theme}-${tag}`);
       await page.click('#abCast > summary');

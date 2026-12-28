@@ -8109,6 +8109,7 @@ every listener 1.0's `initExport` puts on them is as it was:
 | E-book (EPUB) | the platform presets block (loose siblings in 1.0: heading, line, grid, detail, tree, check list, Build and Inspect), Structural Validation, Accessibility |
 | Print | Print Preflight, Print Interior |
 | Manuscript and other files | Markdown, Standalone HTML, Word, Submission Manuscript |
+| The audiobook | `#audiobookSec`, 2.0's own (see "Studio: the one-click audiobook") |
 | Audiobook script | ACX |
 | Box set | Box Set |
 | Archive and sharing | `#archiveSec`, and the share section the cloud module injects after it (`betaInjectDom`) |
@@ -8617,6 +8618,85 @@ the book.
 so both can stand on the page) over the files `readResearch` gives, chosen from a list. The tab is there only while
 the book has research files; the device remembers the tab, so a book without any opens the pane on its first tab.
 Nothing is written. Headless Chromium has no PDF viewer: there a PDF was checked to its frame, not to its pages.
+
+## Studio: the one-click audiobook (2.0, 2026-12-28)
+
+`studio/src/audiobook/`, in Export's group "Audiobook" (`#audiobookSec`, `AudiobookSection.tsx`). One button makes the
+whole book on the writer's own device: one MP3 per section, the credits, a retail sample, one zip. Nothing is sent
+anywhere, and nothing is fetched before the button is pressed. Books in English only, and the screen says so.
+
+**From book to files**
+
+| Step | Where |
+|---|---|
+| What is read, in what order, under which file name; the credits and the sample | `plan.ts`: 1.0's own ACX plan (`exportRun`), with the credits' narrator set to "computer-made voices" for that one call. There is no second plan |
+| Who says what | `readScript.ts` (types in `types.ts`) |
+| Which voice for whom | `casting.ts`: by sex and age, the people with most lines first, each as far as can be from those already chosen and from the narrator. A choice made once is kept (`beuk-audiobook`, per book), so the cast holds when the book changes |
+| Lines cut into pieces, each with a key | `pieces.ts`. The key is a hash of the engine's version (model commit, packing, number of steps), the words as spoken, the voice and the seed. Nothing else decides the sound, so a changed line or a changed voice records only its own pieces |
+| Speaking | `voice/`: one interface (`voice/engine.ts`), one engine behind it (`voice/first/`). Nothing outside `voice/first/` may name the engine (`test/audiobook-maker.test.ts`, "the seams") |
+| Trimming, levelling, joining, the MP3, the measuring | `sound.ts`, `master.ts`, `mp3.ts`, in a worker of its own (`sounddesk.ts`) |
+| Stop, close the tab, carry on | `maker.ts` over `store.ts` (IndexedDB `beuk-audiobook`: takes, files, books). A take is kept the moment it is spoken |
+
+**The voices.** Supertonic 3, commit `3cadd1ee6394adea1bd021217a0e650ede09a323`, four ONNX models run by ONNX Runtime Web
+1.31.1 (MIT) on the CPU, one thread a worker, several workers. Beuk's pages stay not cross-origin isolated.
+`studio/scripts/audiobook-voices.manifest.json` pins every file by size and SHA-256. The image's build runs `npm run
+audiobook-voices` (`fetch-audiobook-voices.mjs`): it fetches the originals at that commit, checks them, stores their
+weights in 16 bits instead of 32 (`pack-voice-model.mjs`, 398 MB to 198 MB), and checks the result again. The studio
+serves them at `/studio/audiobook-voices/3cadd1e-1/`, for a year. **A new model or a new packing needs a new
+`basePath` and `cacheKey`.** The browser checks every SHA-256 again before it keeps a file (`voice/files.ts`).
+
+- *What 16 bits cost*: 340 words read aloud and written down again by a speech checker: 20 words off, against 21 with the
+  original weights; the spectrum differs by 0.3 dB on average.
+- *Steps* (`STEPS`, `FINE_STEPS` in `voice/first/index.ts`): 5 by default, 8 for the writer's "Finer sound", off until
+  chosen, beside the cast. Of 340 words the checker had 25 wrong at 5 steps, 22 at 8, 43 at 3. The number of steps is
+  in every key, so one book never holds both.
+- *Speed* (headless Chromium, 4 shared cores, seconds of speech made in a second): 1.17 with one worker, 2.13 with two,
+  2.67 with three, at 1.3, 1.9 and 2.9 GB for the page at its highest; at 8 steps 0.75 and 1.27, so 1.56 to 1.67 times as
+  long (`fineCost`, 1.6). Every run gave the same sound, sample for sample in its first line, however many workers. So
+  `workersFor` takes half the cores, at most four, and never more than 40% of the memory the browser reports at 1 GB a
+  worker: three at most where it says 8 GB, one where the browser does not say (Firefox, Safari), one on a phone. The screen
+  gives no time until this device has been timed: the first lines are the timing, and the result is kept.
+- *Twenty-three voices* from the model's ten: some are a mix of two (a voice is a list of numbers, so halfway between
+  two is a third person), some are made smaller or bigger by playing them back at another rate, with the pace put right
+  (`resample.ts`). 74 candidates each read the same 50 words; the 23 kept lose at most two words more than the best of
+  them. `place` in `voices.ts` is where a voice lies by its measured pitch and colour, which is what casting keeps apart.
+- *Very short lines.* "said Mara", "No.", "Why?" are spoken alone. All 23 voices read ten such pieces with three seeds each: of 690 none
+  came out silent, and the checker heard 12 wrong. Speaking the piece beside another sentence and cutting it out at the
+  pause was tried, as other engines need it, and is worse here (90 takes, three voices): 16 heard wrong with the sentence
+  before it and 16 with it after, against 11 alone; in 27 and 11 of them there was no pause to cut at; and the pieces came
+  out no shorter. A voice asked to speak faster than its own pace did give silence for "No." and "Why?", so no voice has a
+  pace above 1, and `speaker.ts` tries three more seeds, always the same ones, when a take has no voice in it. If that fails
+  too the making stops and names the words; a gap never goes into the book unsaid.
+
+**The files** are measured, not assumed. Each finished MP3 is read back: its frames are walked (`readFrames`: rate,
+channels, constant 192 kbps), then the browser decodes it and the decoded sound is measured. The numbers on the screen
+are those. `ASK` in `sound.ts` holds the limits (ACX's published ones), `AIM` what the mastering aims for: speech
+levelled to −20 dB, a limiter at −3.6 dB. No noise is ever added, so the pauses are digital silence, and the screen
+says "silence" where there is no floor to give a number for. A section over 120 minutes is reported, not split.
+
+**The MP3 encoder** is LAME 3.100 (LGPL 2.0) as WebAssembly, from wasm-media-encoders 0.7.0 (its wrapper is MIT). It is
+its own file, unchanged, fetched and loaded by its own address beside the voices, with its licence and where its source
+is, so it can be replaced: that is what the LGPL asks. No browser encodes MP3 by itself.
+
+**What the voices' licence asks** (BigScience Open RAIL-M): a copy of it and a notice of what Beuk changed stand beside
+the files (`LICENSE`, `NOTICE.txt`); the uses it forbids are shown, word for word, where the book is made; and every
+audiobook says that its voices are computer-made, in the opening and closing credits, in every file's tags and in the
+zip's `Read me.txt`. None of the three can be turned off, and `AudiobookSection` has no setting for it.
+
+**On the device**: about 35 KB for a second of recorded speech, plus the MP3 and the zip. When a book is finished, takes
+no line uses any more are removed. If the space may not be enough, the screen says so before the work starts.
+
+**Tests.** `test/audiobook-sound.test.ts` (the arithmetic: levels, limiter, tags, frames, zip, packing),
+`audiobook-maker.test.ts` (plan, cast, pieces, keys, stop and carry on, with a fake engine), `audiobook-section.test.tsx`
+(what the screen says in each state). The real voices are run only by `studio/e2e/audiobook.mjs`: a two-chapter book from
+the button to the zip in Chromium, a stop, a closed tab, one changed voice, the finer sound, every file measured again by
+ffmpeg, both themes at laptop and phone width. It needs the voices on disk (`npm run audiobook-voices` in `studio/`)
+and is not part of CI.
+
+**Not verified.** Firefox, Safari and any real phone. A phone gets one worker, whose page took 1.4 GB at its highest in
+Chromium on a computer; whether an iPhone allows that is not known. Whether a shop accepts a file: Spotify's and
+Kobo's own help pages take computer-made voices when they are declared (read December 2026), Audible's do not. The 14
+translations are drafts no native speaker has read.
 
 ## Gemini drops: the first pass (tools/gemini-drop)
 

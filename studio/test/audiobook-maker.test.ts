@@ -252,6 +252,10 @@ describe('the making', () => {
     said.length = mastered.length = 0;
     await m.setFine(true);
     expect(m.look).toMatchObject({ fine: true, done: 0 });
+    // thought better of before making: nothing was lost
+    await m.setFine(false);
+    expect(m.look).toMatchObject({ fine: false, done: plain, phase: 'done' });
+    await m.setFine(true);
     await m.make();
     expect(said).toHaveLength(plain);
     expect(said.every((j) => j.fine)).toBe(true);
