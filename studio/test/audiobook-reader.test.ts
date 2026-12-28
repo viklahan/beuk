@@ -338,6 +338,19 @@ describe('what the voice is given', () => {
   });
 });
 
+describe('a weak guess', () => {
+  it('is marked for the narrator to read, and still says who it probably is; a sure line and the telling never are', () => {
+    const s = read('Oona, Piet, Mrs. Lund and Reyes stood in the yard. The rain came down on all of them.\n\n"I never liked that dog."\n\n"Someone has to go," said Oona.\n\n"Not me," said Piet.\n\n"Nor me," said Mrs. Lund.\n\nReyes went in.');
+    const weak = line(s, 'I never liked'), told = line(s, 'The rain came');
+    expect(weak).toMatchObject({ sure: false, faint: true });
+    expect(s.cast.some((c) => c.id === weak.who)).toBe(true);
+    expect(weak.who).not.toBe('narrator');
+    expect(line(s, 'Someone has to go').faint).toBeUndefined();
+    expect(told.faint).toBeUndefined();
+    for (const l of s.sections.flatMap((x) => x.lines)) if (l.faint) expect(l.sure).toBe(false);
+  });
+});
+
 describe('speed', () => {
   it('reads a hundred thousand words in under three seconds', () => {
     const names = ['Oona', 'Piet', 'Mrs. Lund', 'Dr. Quill', 'Captain Reyes', 'Lily'], roll = dice(42);

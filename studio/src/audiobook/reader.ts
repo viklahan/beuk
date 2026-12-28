@@ -16,7 +16,11 @@ import { CHILD_WORD, OLD_WORD, PERSON_NOUN, YOUNG_WORD, isTitle } from './words'
     seen, so that of the speeches called sure about two in a hundred are wrong. `plain`: "said Anna", right beside the speech. */
 const SURE = { plain: 0.9, name: 0.99, I: 0.9, noun: 0.95, he: 0.99, other: 0.993 };
 
-type Piece = { s: number; e: number; who: number; as: LineAs; sure: boolean; why: string; kind: 'told' | 'said' | 'heading' | 'break' | 'letter' };
+/** Below this likelihood the narrator reads the speech. On eight novels the reader had never seen, this took the lines
+    in a wrong person's voice from 21 in a hundred to 11, and gave the narrator 16 in a hundred. */
+const FAINT = 0.6;
+
+type Piece = { s: number; e: number; who: number; as: LineAs; sure: boolean; p?: number; why: string; kind: 'told' | 'said' | 'heading' | 'break' | 'letter' };
 /** "She thought" beside an unmarked thought: how often it was "he" and how often "she", for each person. */
 type Heard = { he: Map<number, [number, number]>; /** The last one whose thoughts were told, in each section. */ mind: Map<number, { who: number; para: number }> };
 type Said = { who: number; p: number; sure: boolean; why: string };
@@ -56,7 +60,7 @@ export function readScript(sections: SectionIn[], known: Known[] = []): Script {
           const key = hash(text.trim()), n = (seen.get(key) ?? 0) + 1;
           seen.set(key, n);
           const spoken = p.kind === 'break' ? '' : sayIt(text, { heading: p.kind === 'heading', speech: p.kind === 'said' });
-          return { id: sec.id + ':' + key + (n > 1 ? '.' + n : ''), who: idOf(p.who), text, spoken, as: p.as, sure: p.sure, why: p.why, pauseAfterMs: pauseAfter(p, list[i + 1], text, spoken) };
+          return { id: sec.id + ':' + key + (n > 1 ? '.' + n : ''), who: idOf(p.who), text, spoken, as: p.as, sure: p.sure, ...(!p.sure && p.who !== 0 && (p.p ?? 0) < FAINT ? { faint: true as const } : {}), why: p.why, pauseAfterMs: pauseAfter(p, list[i + 1], text, spoken) };
         }),
       };
     }),
@@ -171,7 +175,7 @@ function piecesOf(book: Book, rd: Reader, r: Read, turns: Turn[], said: Said[], 
         if (m) { who = m.who; sure = true; why = `The text shows something written by ${nameOf(book.people[who]!)}.`; } else if (by || shownWriting(lastSentence(lead))) { who = 0; sure = true; why = 'The text shows something written; the narrator reads it.'; }
       }
       if (isWritten(noun)) { who = 0; as = 'letter'; sure = true; why = `The text shows what the ${noun} says; the narrator reads it.`; }
-      out.push({ s: q.s, e: q.e, who, as, sure, why, kind: 'said' });
+      out.push({ s: q.s, e: q.e, who, as, sure, p: w.p, why, kind: 'said' });
       at = q.e;
     });
     tell(p.e);

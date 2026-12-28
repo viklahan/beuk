@@ -14,6 +14,9 @@ export type Line = {
   as: LineAs;
   /** False when the reader is guessing who speaks. */
   sure: boolean;
+  /** Set when the guess is too weak to give the line to that person's voice: the narrator reads it until the writer
+      says who speaks. `who` still holds the best guess, so the writer can be offered it first. */
+  faint?: true;
   /** Plain words the writer reads: how the reader knows. */
   why: string;
   pauseAfterMs: number;
