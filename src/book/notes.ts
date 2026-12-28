@@ -15,7 +15,8 @@
    the definitions that stand together answer the marks waiting before them, the first definition the first mark;
    marks left over mean the last of them; a mark with none after it means the last before). Each such note is
    handed on as "[^" + mark + NOTE_KEY + k + "]" (k: its place among the section's notes of that mark), so a
-   surface pairs it as it pairs a number; noteMarkShown is what a reader sees and noteIdOf the id it makes.
+   surface pairs it as it pairs a number. A NUMBER that one section gives two notes ("[^18]:" twice in a chapter) is
+   read by the same rule: both show 18, each mark means its own note. In all of it noteMarkShown is what a reader sees and noteIdOf the id it makes.
    The beta-reader reading copy (src/shares/render.ts) is the one server surface that sets a note's number itself;
    every other one runs the studio's own code. The two copies are held to one table of cases,
    tests/fixtures/note-labels.json (tests/note-labels.test.ts here, studio/test/note-labels-as-typed.test.ts there). */
@@ -33,9 +34,10 @@ export const noteIsMark = (label: string): boolean => /^[^\p{L}\p{N}\s\]\uE080]+
 export const noteAsTyped = (label: string): boolean => noteIsMark(label) || /^\p{L}$/u.test(label);
 /** What a reader sees for a label a surface was handed: the number, or the writer's mark. */
 export const noteMarkShown = (label: string): string => { const at = label.indexOf(NOTE_KEY); return at < 0 ? label : label.slice(0, at); };
-/** The part of an id a label makes: a number as it is; a mark by its characters' code points ("m2a-1" for the first "*"). */
+/** The part of an id a label makes: a number as it is ("18-2": the second 18 of a section); a mark by its characters' code points ("m2a-1" for the first "*"). */
 export const noteIdOf = (label: string): string => {
   const at = label.indexOf(NOTE_KEY);
+  if (at >= 0 && /^\d+$/.test(label.slice(0, at))) return label.slice(0, at) + '-' + label.slice(at + 1);
   return at < 0 ? label : 'm' + Array.from(label.slice(0, at)).map((ch) => ch.codePointAt(0)!.toString(16)).join('-') + '-' + label.slice(at + 1);
 };
 /** A definition opens the block: "[^label]:" (or "[12]:"). */
@@ -89,17 +91,29 @@ function noteMarksIn(content: string): Mark[] {
  *  the number it shows (the studio's noteBookShown). A text that holds no such label comes back as it is. */
 export function notesAsShown(contents: readonly string[]): string[] {
   const texts = contents.map((c) => String(c ?? ''));
-  if (!texts.some((c) => c.includes('[^') && NOTE_NAMED_RE.test(c))) return texts;
+  /* BEUK:notemarks — a number a text gives two notes (the studio's test, in notesAsShown there) */
+  const twice = (c: string): boolean => {
+    const one = new Set<string>();
+    return (c.match(/^[ \t]*\[(?:\^\d+|\d{1,3})\]:/gm) ?? []).some((d) => { const l = d.replace(/\D/g, ''); if (one.has(l)) return true; one.add(l); return false; });
+  };
+  if (!texts.some((c) => c.includes('[') && (NOTE_NAMED_RE.test(c) || twice(c)))) return texts;
   const isNum = (l: string) => /^\d+$/.test(l);
   const marks = texts.map(noteMarksIn);
   const used = new Set<number>();
   let named = false;
-  for (const ms of marks) for (const m of ms) { if (isNum(m.label)) used.add(Number(m.label)); else named = true; }
+  /* the numbers a section gives more than one note: told apart as a mark's notes are. plain: a label that stays exactly as it stands. */
+  const again = marks.map((ms) => {
+    const one = new Set<string>(), more = new Set<string>();
+    for (const m of ms) if (m.def && isNum(m.label)) (one.has(m.label) ? more : one).add(m.label);
+    return more;
+  });
+  const plain = (si: number, label: string): boolean => isNum(label) && !again[si]!.has(label);
+  marks.forEach((ms, si) => ms.forEach((m) => { if (isNum(m.label)) used.add(Number(m.label)); if (!plain(si, m.label)) named = true; }));
   if (!named) return texts;
-  const defsOf = marks.map((ms) => {
+  const defsOf = marks.map((ms, si) => {
     const by = new Map<string, Mark[]>();
     ms.forEach((m, mi) => {
-      if (!m.def || isNum(m.label)) return;
+      if (!m.def || plain(si, m.label)) return;
       m.mi = mi;
       const list = by.get(m.label);
       if (list) list.push(m); else by.set(m.label, [m]);
@@ -111,7 +125,7 @@ export function notesAsShown(contents: readonly string[]): string[] {
   /* BEUK:notemarks — a mark of the writer's in a section that defines it: each mark its own note, in order */
   const own = new Map<Mark, Mark>();
   defsOf.forEach((by, si) => by.forEach((defs, label) => {
-    if (!noteAsTyped(label)) return;
+    if (!noteAsTyped(label) && !isNum(label)) return;
     defs.forEach((d, k) => { d.shown = label + NOTE_KEY + (k + 1); });
     const seq = marks[si]!.filter((m) => m.label === label);
     let waiting: Mark[] = [], last: Mark | null = null, i = 0;
@@ -133,18 +147,18 @@ export function notesAsShown(contents: readonly string[]): string[] {
     return undefined;
   };
   marks.forEach((ms, si) => ms.forEach((m, mi) => {
-    if (isNum(m.label)) return;
+    if (plain(si, m.label)) return;
     m.note = m.def ? m : noteOf(si, mi, m.label);
     if (!m.def && m.note) m.note.marked = true;
   }));
   let next = 1;
   const take = (nt: Note) => { if (nt.shown) return; while (used.has(next)) next++; nt.shown = String(next++); };
-  for (const ms of marks) for (const m of ms) { if (isNum(m.label) || !m.note) continue; if (!m.def) take(m.note); else if (!m.marked) take(m); }
+  marks.forEach((ms, si) => ms.forEach((m) => { if (plain(si, m.label) || !m.note) return; if (!m.def) take(m.note); else if (!m.marked) take(m); }));
   return texts.map((c, si) => {
-    const ms = marks[si]!.filter((m) => !isNum(m.label) && m.note);
+    const ms = marks[si]!.filter((m) => !plain(si, m.label) && m.note);
     if (!ms.length) return c;
     let out = '', last = 0;
-    for (const m of ms) { out += c.slice(last, m.at) + m.note!.shown!; last = m.at + m.label.length; }
+    for (const m of ms) { out += c.slice(last, m.at) + (c.charAt(m.at - 1) === '[' ? '^' : '') /* a bare "[18]" */ + m.note!.shown!; last = m.at + m.label.length; }
     return out + c.slice(last);
   });
 }

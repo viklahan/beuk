@@ -106,6 +106,32 @@
         "One[^a\uE0801] two[^B\uE0801] three[^\u0431\uE0801] four[^1] five[^2] six[^c].\n\n[^a\uE0801]: Small a.\n\n[^B\uE0801]: Big b.\n\n[^\u0431\uE0801]: Cyrillic be.\n\n[^1]: A name.\n\n[^2]: Two.",
         "Salt[^a\uE0801] and again[^a\uE0802].\n\n[^a\uE0801]: First.\n\n[^a\uE0802]: Second."
       ]
+    },
+    {
+      "name": "a number one section gives two notes: both show it, as typed, and each mark means its own note, in order; a section that gives it once is left as it stands",
+      "sections": [
+        "One[^18] came.\n\n[^18]: First.\n\nTwo[^18] went, and[^19].\n\n[^18]: Second.\n\n[^19]: Another.",
+        "Left[^18] and right[^18] and right again[^18].\n\n[^18]: Of the left.\n\n[^18]: Of the right.",
+        "Alone[^18].\n\n[^18]: Its own.",
+        "No note here[^18]."
+      ],
+      "shown": [
+        "One[^18\ue0801] came.\n\n[^18\ue0801]: First.\n\nTwo[^18\ue0802] went, and[^19].\n\n[^18\ue0802]: Second.\n\n[^19]: Another.",
+        "Left[^18\ue0801] and right[^18\ue0802] and right again[^18\ue0802].\n\n[^18\ue0801]: Of the left.\n\n[^18\ue0802]: Of the right.",
+        "Alone[^18].\n\n[^18]: Its own.",
+        "No note here[^18]."
+      ]
+    },
+    {
+      "name": "the same, written the bare way, beside a name: the name takes a number nobody typed, and a log's lines are no notes",
+      "sections": [
+        "One[7] two[7] three[^salt].\n\n[7]: First.\n\n[7]: Second.\n\n[^salt]: Salt.",
+        "A log.[^7]\n\n::: log\n[7]: not a note\n[7]: nor this\n:::\n\n[^7]: The one."
+      ],
+      "shown": [
+        "One[^7\ue0801] two[^7\ue0802] three[^1].\n\n[^7\ue0801]: First.\n\n[^7\ue0802]: Second.\n\n[^1]: Salt.",
+        "A log.[^7]\n\n::: log\n[7]: not a note\n[7]: nor this\n:::\n\n[^7]: The one."
+      ]
     }
   ]
 }

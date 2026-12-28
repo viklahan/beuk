@@ -4,6 +4,33 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-28 — Markdown and text files bring their title and subtitle
+
+If a Markdown file opens with "# The Salt Quay" and its chapters follow, that is now the book's title. A subtitle under it, as a
+smaller heading or a line of its own, is now the book's subtitle. The book used to take the file's name, and your title came in
+as an empty preface or an empty Chapter 1. With a subtitle under it, the title was sometimes missing from the book altogether.
+
+A Markdown or text file may also open with a whole title page: the title, a subtitle, your name, the publisher, a town, a year.
+Beuk now reads that too, when the copyright page or the page about the author confirms your name. The publisher's line no
+longer becomes the subtitle.
+
+When Beuk cannot tell, it leaves your words where you put them. A first chapter is not taken for the title, and neither is a poem
+under its poet's name. A line that may be a name or a town stays in the text. If your file has no title, the book still
+takes the file's name.
+
+This works in English and the Indian languages, Urdu, Kashmiri and Sindhi included. Native readers have not checked the
+words for "publisher" yet, so please tell us if one is wrong or missing.
+
+## 2026-12-26 — Two notes with the same number
+
+If a chapter has two notes with the same number, each mark now leads to its own note, and each note back to its mark. Both
+used to lead to the first note, and EPUBCheck, the check many stores run, refused the EPUB. Both notes keep the number you gave
+them, and the import report names it so you can look.
+
+Some Word files hold two kinds of notes: Word's own, and notes typed into the text as "[^18]". Word's own notes now take
+the numbers you did not type. Before, a note of Word's could end up in the wrong chapter. If you imported such a file,
+please import it again.
+
 ## 2026-12-26 — The Contents page of a printed book has page numbers
 
 Each line of the Contents page in your print-ready PDF now ends with the page it leads to. The numbers are the ones the
