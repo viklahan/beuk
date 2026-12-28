@@ -25,6 +25,7 @@ import {
 } from './state';
 import { stopsForTrack, type TourCenterTab, type TourTrackId } from './tracks';
 import { isActiveAgoraDeskBook } from '../agora/state';
+import { bringWaiting } from '../import/bring';
 
 export const TOUR_DESK_FLAG = '1';
 
@@ -37,6 +38,7 @@ type Props = {
 function isStudioBlocked(restoring: boolean): boolean {
   if (typeof document === 'undefined') return true;
   if (restoring) return true;
+  if (bringWaiting() !== null) return true; // a book from /old-fonts is offered first
   if (document.documentElement.hasAttribute('data-local-restore')) return true;
   const b = document.body;
   if (b.classList.contains('zen') || b.classList.contains('zen-fading') || b.classList.contains('zen-returning')) {

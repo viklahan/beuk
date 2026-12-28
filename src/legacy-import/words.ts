@@ -25,47 +25,62 @@ export interface Placed {
   kind: "plain" | "legacy" | "unread";
 }
 
-const same = (s: string) => s.replace(/ः/g, ":").replace(/[॰०]/g, "0");
-
 /**
- * Every word with its text. The converter's text, without spaces and marks, is the words one after another; the places
- * where it may differ from the bare reading (colon and visarga, nought and the abbreviation ring) keep their length.
- * Where the two do not agree the words cannot be placed, and that is an error, never a guess.
+ * Every word with its text. The converter says which letters each word of its text came from (Rescue.made); here every
+ * run of letters in the document gets the word that was made of it. Two words set with a hair of space between them are
+ * two runs, where the converter took them apart.
+ *
+ * What the converter left out (a rule drawn with dashes, the half letter that draws a bullet) has no word: its text is
+ * empty, unless it stands in an ordinary font, where it is what it says.
  */
 export function placeWords(doc: LegacyDocument, result: Rescue): Placed[] {
+  if (!result.made) throw new Error("the converter does not say where its words stand");
   const codes = new Map(result.solution.codes.map((c): [string, Code] => [c.font + "\n" + c.code, c]));
   const kinds = new Map(result.solution.fonts.map((f): [string, Kind] => [f.id, f.kind]));
-  const letters: string[] = [], doubt: boolean[] = [];
-  let marked = false;
-  for (const ch of result.text) {
-    if (ch === "⟦") marked = true;
-    else if (ch === "⟧") marked = false;
-    else if (!/\s/.test(ch)) { letters.push(ch); doubt.push(marked); }
-  }
-  let at = 0;
+  const labels = (run: Glyph[]) => run.map((g) => codes.get(g.font + "\n" + g.code)?.label ?? "");
   const out: Placed[] = [];
+  const byParagraph = new Map<number, NonNullable<Rescue["made"]>>();
+  for (const m of result.made) { const l = byParagraph.get(m.paragraph); if (l) l.push(m); else byParagraph.set(m.paragraph, [m]); }
   doc.paragraphs.forEach((p, paragraph) => {
-    let from = -1;
-    const end = (to: number) => {
-      if (from < 0) return;
-      const run = p.slice(from, to);
-      let kind: Placed["kind"] = run.some((g) => kinds.get(g.font) === "unread") ? "unread" : run.some((g) => kinds.get(g.font) !== "plain") ? "legacy" : "plain";
-      const raw = compose(run.map((g: Glyph) => codes.get(g.font + "\n" + g.code)?.label ?? "")).text;
-      let want = raw.replaceAll(STRAY, "").replaceAll(LOST, STRAY).replace(/\s+/g, "");
-      const hurt = raw.includes(LOST) || (letters[at] === STRAY && run.some((g) => doc.fonts.get(g.font)?.damaged?.has(g.code)));
-      if ((kind === "unread" && !raw) || (hurt && !want.replaceAll(STRAY, ""))) want = STRAY;
-      const n = [...want].length, got = letters.slice(at, at + n).join("");
-      if (same(got) !== same(want)) throw new Error(`the converted text and the file part ways at word ${out.length + 1} (“${want}” against “${got}”)`);
-      // a font nothing is known of is given as typed: that is for a report, not for a book; figures and stops are what they say
-      if (got === STRAY) kind = "unread";
-      else if (kind === "unread" && !run.some((g) => kinds.get(g.font) === "unread" && !/^[\d.,:;()\-–/'"‘’“”!?]*$/.test(codes.get(g.font + "\n" + g.code)?.label ?? ""))) kind = "legacy";
-      else if (kind === "plain" && got.includes(STRAY)) kind = "legacy";
-      out.push({ paragraph, from, to, text: kind === "unread" ? GAP : got.replaceAll(STRAY, GAP), unsure: doubt.slice(at, at + n).some(Boolean), kind });
-      at += n; from = -1;
-    };
-    p.forEach((g, i) => { if (g.code === -1) end(i); else if (from < 0) from = i; });
-    end(p.length);
+    const made = byParagraph.get(paragraph) ?? [];
+    // letters that stand together and went into the same word (-1: into none)
+    const runs: { from: number; to: number; of: number }[] = [];
+    let of = 0;
+    for (let i = 0; i < p.length; i++) {
+      if (p[i].code === -1) continue;
+      while (of < made.length && made[of].to <= i) of++;
+      const now = of < made.length && made[of].from <= i ? of : -1, last = runs[runs.length - 1];
+      if (last && last.to === i && last.of === now) last.to++; else runs.push({ from: i, to: i + 1, of: now });
+    }
+    for (let r = 0; r < runs.length; ) {
+      const here = made[runs[r].of], over: [number, number][] = [];
+      do over.push([runs[r].from, runs[r].to]); while (++r < runs.length && here && runs[r].of === runs[r - 1].of);
+      const texts = here ? parted(here.text.replace(/\s+/g, ""), over.map(([a, b]) => labels(p.slice(a, b)))) : [];
+      over.forEach(([a, b], k) => {
+        const run = p.slice(a, b);
+        let kind: Placed["kind"] = run.some((g) => kinds.get(g.font) === "unread") ? "unread" : run.some((g) => kinds.get(g.font) !== "plain") ? "legacy" : "plain";
+        const got = here ? texts[k] : kind === "plain" ? compose(labels(run)).text.replaceAll(STRAY, "").replaceAll(LOST, STRAY).replace(/\s+/g, "") : "";
+        // a font nothing is known of is given as typed: that is for a report, not for a book; figures and stops are what they say
+        if (got === STRAY) kind = "unread";
+        else if (kind === "unread" && (!got || !run.some((g) => kinds.get(g.font) === "unread" && !/^[\d.,:;()\-–/'"‘’“”!?]*$/.test(codes.get(g.font + "\n" + g.code)?.label ?? "")))) kind = "legacy";
+        else if (kind === "plain" && got.includes(STRAY)) kind = "legacy";
+        out.push({ paragraph, from: a, to: b, text: kind === "unread" ? GAP : got.replaceAll(STRAY, GAP), unsure: here?.unsure ?? false, kind });
+      });
+    }
   });
-  if (at !== letters.length) throw new Error("the converted text holds more than the file's words");
   return out;
+}
+
+/** A word that a hyphen carries over a line end, cut again where the lines part: each line keeps what stands on it. */
+function parted(text: string, lines: string[][]): string[] {
+  const out: string[] = [];
+  for (const line of lines.slice(0, -1)) {
+    // the text may be a letter longer or shorter than the bare reading (the bow and its dot are one), the hyphen is there
+    const about = compose(line).text.replaceAll(STRAY, "").length;
+    let cut = -1;
+    for (let i = text.indexOf("-"); i >= 0; i = text.indexOf("-", i + 1)) if (cut < 0 || Math.abs(i + 1 - about) < Math.abs(cut - about)) cut = i + 1;
+    if (cut < 0) cut = Math.min(about, text.length);
+    out.push(text.slice(0, cut)); text = text.slice(cut);
+  }
+  return [...out, text];
 }

@@ -140,13 +140,42 @@ const Meta = obj({
   firstPublished: str.optional(), editionHolder: str.optional(),
   /** BEUK:arccopy — an imported advance review copy's reader id (the package's beuk:arc-recipient); every EPUB export writes it back. */
   arcRecipient: str.optional(),
-  /** BEUK:houseeditor — what the writer told Aris, Beuk's own editor: the findings they dismissed and the secrets they
-   *  marked (studio/src/houseEditor/store.ts). Absent until there is one; never printed or exported. */
+  /** BEUK:houseeditor — what the writer told Aris, Beuk's own editor: dismissed findings (kinds: leftover, secret,
+   *  object, injury, gone, met, clock, doubled, voice, opening, beat, described, opener, repeat, filter; plus Part 2:
+   *  position, pacing), secrets, voice notes, injuries, objects and gone marks (studio/src/houseEditor/store.ts).
+   *  Every field is optional and absent until used; never printed or exported. */
   houseEditor: obj({
-    dismissed: z.array(obj({ id: str, kind: str, key: str, sec: str.optional(), quote: str.optional() })).optional(),
+    dismissed: z.array(obj({
+      id: str, kind: str, key: str, sec: str.optional(), quote: str.optional(),
+      reason: z.enum(['meant', 'voice', 'fixed']).optional(),
+      basis: obj({
+        rule: str,
+        covenant: z.array(obj({ id: str, name: str.optional(), hash: str })).optional(),
+        model: str.optional(),
+      }).optional(),
+      at: str.optional(),
+    })).optional(),
     secrets: z.array(obj({
       id: str, name: str, words: z.array(str),
       knowers: z.array(obj({ id: str, who: str, name: str, learns: obj({ sec: str, quote: str.optional(), at: num.optional() }).nullable() })),
+    })).optional(),
+    voiceNotes: z.array(obj({
+      id: str, who: str, name: str, shorten: z.enum(['always', 'never', 'none']), avoid: z.array(str),
+    })).optional(),
+    injuries: z.array(obj({
+      id: str, who: str, name: str, part: str,
+      from: obj({ sec: str, quote: str.optional(), at: num.optional() }),
+      until: obj({ sec: str, quote: str.optional(), at: num.optional() }).nullable(),
+    })).optional(),
+    objects: z.array(obj({
+      id: str, name: str, words: z.array(str), neverCall: z.array(str).optional(), who: str, whoName: str,
+      from: obj({ sec: str, quote: str.optional(), at: num.optional() }),
+      until: obj({ sec: str, quote: str.optional(), at: num.optional() }).nullable(),
+    })).optional(),
+    gone: z.array(obj({
+      id: str, who: str, name: str,
+      from: obj({ sec: str, quote: str.optional(), at: num.optional() }),
+      until: obj({ sec: str, quote: str.optional(), at: num.optional() }).nullable(),
     })).optional(),
   }).optional(),
   /** Project Settings toggle: when true, show the Kerning control on the writer's toolbar. */

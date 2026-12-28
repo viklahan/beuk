@@ -34,6 +34,7 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
   let door: 'register' | 'login' | 'book' | null = null;
   let bookId: string | null = null;
   let then: string | undefined;
+  let bring = false;
   try {
     const q = new URLSearchParams(location.search);
     door = q.has('signup') ? 'register' : q.has('signin') ? 'login' : null;
@@ -51,6 +52,8 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
     }
     if (door) {
       then = RETURNS.get(q.get('then') ?? '');
+      // from /old-fonts with a book (src/import/bring.ts): signed in, the studio offers it and the shelf stays closed
+      bring = q.get('then') === 'bring';
       q.delete('then');
       q.delete('signup');
       q.delete('signin');
@@ -74,7 +77,7 @@ export function studioDoor(api: DoorApi, facts: DoorFacts, settled: Promise<unkn
   }
   if (facts.user) {
     if (then) go(then);
-    else clickAccount();
+    else if (!bring) clickAccount();
     return;
   }
   returnTo = then ?? null;

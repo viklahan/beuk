@@ -134,7 +134,7 @@ test('writing strings into a page: escText, escAttr, jsString and tText', () => 
 const SITE_DIR = path.join(root, 'src', 'i18n', 'site');
 const PREFIX: Record<string, string> = {
   site: 'site.', account: 'account.', email: 'email.layout.', 'email-invite': 'email.invite.', invite: 'invite.',
-  help: 'help.', legal: 'legal.', oauth: 'oauth.', reader: 'reader.', school: 'school.', blog: 'blog.', grade: 'grade.',
+  help: 'help.', legal: 'legal.', oauth: 'oauth.', reader: 'reader.', school: 'school.', blog: 'blog.', grade: 'grade.', oldfonts: 'oldfonts.',
 };
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const tags = (s: string) => [...s.matchAll(/<\/?([a-z][a-z0-9]*)\b[^>]*>/gi)].map((m) => m[0].startsWith('</') ? `/${m[1]}` : m[1]).sort();
@@ -208,13 +208,14 @@ const FAMILIES: [string, string][] = [
   ['help.category.', 'src/help/render.ts'], ['help.group.', 'src/help/render.ts'], ['help.status.k.', 'src/help/render.ts'], ['help.severity.', 'src/help/render.ts'],
   ['school.level.', 'src/school/render.ts'], ['school.stage.', 'src/school/render.ts'], ['school.fmt.', 'src/school/render.ts'], ['legal.description.', 'src/legal/render.ts'],
   ['grade.app.', 'src/routes/grade-page.ts'],
+  ['oldfonts.app.', 'src/routes/old-fonts-page.ts'], ['oldfonts.nav.', 'src/routes/old-fonts-page.ts'],
 ];
 
 test('site strings: every key the code names exists in English, and every English key is used', () => {
   const src = tsFiles(path.join(root, 'src')).map((f) => readFileSync(f, 'utf8')).join('\n');
   const en = siteStrings().tables.packs.en;
   const named = new Set<string>();
-  for (const m of src.matchAll(/['`]((?:site|account|email|invite|help|legal|oauth|reader|school|blog|grade)\.[A-Za-z0-9_.-]+)['`]/g)) {
+  for (const m of src.matchAll(/['`]((?:site|account|email|invite|help|legal|oauth|reader|school|blog|grade|oldfonts)\.[A-Za-z0-9_.-]+)['`]/g)) {
     // Not string keys: file names (help.css), other modules' email.* names, and Housekeeping's self-check ids (dashed).
     if (/^[a-z]+\.(ts|js|json|css|html)$/.test(m[1]) || m[1].includes('-') || (m[1].startsWith('email.') && !m[1].startsWith('email.layout.') && !m[1].startsWith('email.invite.'))) continue;
     named.add(m[1]);

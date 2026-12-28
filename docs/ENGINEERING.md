@@ -5354,6 +5354,8 @@ repo) on every pull request, on every push to `main`, and by hand
   out of both package.json files. Until 2026-12-20 these 15 never ran in
   CI. A skip here would be fake-green, so the job fails unless the TAP
   summary says `# skipped 0`.
+  Its last step runs `tests/old-fonts-browser.test.ts`, the page /old-fonts,
+  under the same rule.
 - **typesetting engine (browser)**: `tests/typeset-renderer.test.ts` and
   `tests/typeset-bidi.test.ts`, which need Chromium and the renderer's own
   packages (`npm ci` in `deploy/renderer`) and condition-skip in the server
@@ -8175,32 +8177,113 @@ V, 2026-12-22: Aris is Beuk's own editor and must be independent of any AI servi
 outside model is called. The key-based writing tools are **BYOK**; their code kept its old name (`src/aris`,
 `studio/src/aris`, `/api/aris`, `ARIS_ENABLED`). The editor is `studio/src/houseEditor/`, and neither imports the
 other. Inside `studio/src` this code never says "Aris": `studio/test/aris-isolation.test.ts` holds that name to BYOK's
-folder and its mount, so here it is the house editor. Her name reaches the page through the strings (`ariseditor.json`). This is the half of her that needs no training; the trained skills are not built.
+folder and its mount, so here it is the house editor. Her name reaches the page through the strings (`ariseditor.json`).
+What she does today needs no training. The runner for a trained model is here too, but no model is trained or published, so
+nothing of it is reachable.
 
 - `text.ts` reads a chapter: markup, headings and container marks are blanked **in place**, so every offset is an
   offset in the stored text. Speech is found by double marks, or by single marks where the book uses more of those.
-- `rules.ts` is pure: sections, Covenant names and secrets in, flags and counts out. Where a rule cannot tell, it says
-  nothing.
+  `scenesOf()` splits a section on `SCENE_BREAK_BLOCK_RE` matching `olSceneSplits` (`at` indices align with
+  `section.sceneCards[].at`), and `fencedRanges()` locates `::: verse`, `::: letter`, `::: poem`, `::: refrain` and
+  `::: song` blocks.
+- `rules.ts`, `continuity.ts` and `cut.ts` are pure: sections, Covenant names and writer marks in, flags and counts out.
+  Where a rule cannot tell, it says nothing. Every flag carries `basis` (rule name/version, Covenant entry ids and
+  content hashes when relied on, and optional model revision for future trained skills).
   - *Repeats*: the longest phrase of 3 to 8 words, in narration, twice within 5,000 words (three times for three
-    words), with at least two words that carry meaning. Names, speech tags ("cried the king") and what a thing is
-    called ("the tide table") are left out. *Openers*: the same three first words in ten sentences or more, and at
+    words, or with only two that carry meaning), with at least two words that carry meaning. Names, speech tags ("cried
+    the king") and what a thing is called ("the tide table") are left out, and so is what the story is about: a place ("the
+    shore of the lake"), a person ("the lady with the black hood"), a pair, an hour. In English a phrase is quoted from a word
+    that can open it to one that can close it. *Openers*: the same three first words in ten sentences or more, and at
     least one for every 2,000 words.
   - *Filter words*: a pronoun or a name, then "saw", "heard", "felt" and the like, then what was perceived. Not in
-    speech.
+    speech. For the exact shape *Name or pronoun + saw/noticed/realised + "that" + a full clause*, outside speech and
+    without markup, `cut.ts` offers a cut (only where the name is one word, titled, or in the Covenant: "Perhaps Nora saw that …"
+    would lose its "Perhaps") recorded as an ordinary Suggest-mode suggestion via `recordEdits` (`suggestCut.ts`,
+    passing `last = null`, with basis and date in `note`; asked twice, the waiting suggestion is kept); it never edits
+    chapter text directly. A lone filter word is counted, not raised: `pick()` shows one when it has a cut, when the
+    trained check agrees, or when at least three (`GATHER`) stand within 1,500 characters. Left alone altogether: seeing the
+    sentence hangs on ("when she saw the door open"), a crowd, and speech about to be told ("heard a voice say").
   - *Voice*: only paragraphs whose text names the speaker beside the speech. The habit measured is contracting
-    ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way.
-  - *Secrets*: for each character the writer listed, a mention in their speech, or after "NAME knew / remembered /
-    thought of", that stands before the place they learn it. A whole chapter counts from its first word, since she
-    cannot tell where in it. Characters not listed are not checked. If the marked words are no longer in the book the
-    check stops for that character and the room says so.
-  - Everything but repeats is English only (`reads()`); Japanese, Chinese and Thai are not read at all.
-- `pick()` shows ten at most, secrets first, and no kind crowds out the rest.
-- `store.ts` keeps dismissals and secrets in the book, `meta.houseEditor` (docs/book-format.md): no table, no account, and
-  they work in a book that lives on the device only. A dismissal is tied to its section's id and its words, never to a
-  scene or page number. `restoreDoc` carries the current `meta.houseEditor` over a History restore. Members of an Agora circle
-  see them, as they see the Covenant.
-- Not measured: how often writers agree with her flags. The thresholds were set by reading her output on the eleven
-  books in `tests/fixtures/books/real`; the longest (68 chapters) is read in about 0.4 seconds.
+    ("don't") against not contracting; it takes 12 chances to call it one, and nine in ten one way. Writer voice notes
+    (`meta.houseEditor.voiceNotes`) let the writer set always/never shortens words (winning over the measured habit,
+    with no 12-chance minimum) and words a character would never say.
+  - *Secrets, injuries, objects and gone characters*: writer-marked places (whole chapter, exact words, or never) in
+    `meta.houseEditor`. Secrets ask about early speech or thought; injuries ask about upper-limb ("both hands",
+    "two-handed", "both arms") or lower-limb (ran, sprinted, jumped, leapt, climbed, kicked) actions while hurt; objects
+    ask about holding/drawing/wearing/pocketing while gone (same clause) and forbidden names anywhere; gone marks ask
+    about acting or speaking after leaving (silent on memories, dreams, ghosts, pluperfect "had + past", and mere
+    mentions). Injuries and objects exclude *not, never, could not, if, would, had* before the verb. Lost marked quotes
+    are reported rather than guessed.
+  - *Body beats*: small physical beats (nodded, shrugged, sighed, smiled, frowned, swallowed, blinked, let out a breath,
+    and the like) with a person as subject in narration, more than 5 times in 5,000 words, flagged on the latest place.
+  - *Scene openings*: three or more consecutive scenes whose first sentence opens on weather, sky or light as subject
+    or after "it was", one flag on the third.
+  - *Leftovers*: bracketed notes (`[TK]`, `[TODO …]`, `[TBD]`, `[INSERT …]`, `[author note: …]`, `[note: …]`),
+    narration paragraphs starting with `Timeline:`, `Continuity:`, `Backstory:`, `Canon:`, and cast-sheet lines shaped
+    *Name, 35 — role*. Never auto-deleted.
+  - *Doubled passages*: two paragraphs within 8 of each other, each > 85 chars and > 12 distinct 5+ letter words with
+    > 48% overlap, leaving out verse, letters, refrains and blockquotes.
+  - *Meeting twice*: two Covenant characters in the same sentence as "had never met", "introduced himself/herself/themselves
+    to", or "shook hands for the first time" after both already acted or spoke in an earlier scene.
+  - *The clock*: a chapter opening on a date line earlier than the preceding chapter's date line, or night falling then
+    noon / high sun inside one scene with no new-day or look-back words between them.
+  - *Described again*: the same physical trait (eye colour, hair, height, scar, age in years) directly beside the same
+    Covenant character's name in 3+ chapters, flagged once on the latest.
+  - *Counts tables (never flags)*: filter counts, named speaker voices, scene pacing (words, dialogue share via
+    `insDialogueText`, and `section.sceneCards[].tags` matched by `at`), and Who is where (Covenant characters × chapters).
+  - Everything but repeats is English only (`reads()`); Korean keeps repeats; Japanese, Chinese and Thai are not read at all.
+- `pick()` shows ten at most in fixed priority order (`leftover`, `secret`, `object`, `injury`, `gone`, `position`,
+  `met`, `clock`, `doubled`, `voice`, `opening`, `beat`, `described`, `opener`, `repeat`, `pacing`, `filter`), and no
+  kind crowds out the rest. Flags confirmed by both a rule and a trained check (`confirmed: true`, second opinion) rank
+  first within their kind; single-source flags rank below.
+- Part 2 reading engine (`events.ts`, `sceneCache.ts`, `ledger.ts`, `engine.ts`): cuts each section into scenes with
+  `scenesOf()`, fingerprints each scene as SHA-256 of its text, the Covenant character names/aliases found in that
+  scene, and the reader version (`<revision>:fmt<version>`), and caches scene-relative `SceneReading` records in
+  IndexedDB `beuk-house-editor` keyed by `(bookId, fp)`. The cache is rebuildable, prunes stale fingerprints after a
+  full pass, ignores storage refusal, and is cleared for a book when `forgetBook()` removes that book from the device
+  (`studio/src/book/store.ts`). Reading sits behind one `SceneReader` interface (no model yet; tested with fakes) and
+  yields between scenes so it never blocks the page. On any change, `replayLedger()` replays all scenes' events in book
+  order from the start (only `now` changes state, plus `earlier` for `hurt` and `has` alone; `only said` never does;
+  `person: null` events and mostly-`backstory` scenes are skipped; names match as whole words with matching capitals
+  via `whoIs()`). All model-backed checks (`object`, `injury`, `position`, `secret`, `voice`, `pacing`, `opening`,
+  `filter`) sit behind per-check switches (`DEFAULT_CHECKS`), all `false` by default; with every switch off,
+  `readBookWithEngine()` returns Part 1's exact `read()` report.
+- Part 3 on-device model runner (`studio/src/houseEditor/model/`, `ModelPanel.tsx`, `studio/scripts/house-editor-model.manifest.json`,
+  `fetch-house-editor-model.mjs`, `make-house-editor-manifest.mjs`): copies dictation's same-origin download and worker
+  pattern without modifying dictation. The committed manifest is empty (no revision, no files, every check `false`);
+  while empty, no download button, no worker, no network request, and no mention of a model appear in the interface.
+  With a filled manifest, `model/manifest.ts` downloads and SHA-256-verifies weights strictly from same-origin
+  `/studio/house-editor-model/<revision>/` into Cache API bucket `beuk-house-editor-model-<revision>` (marker
+  `beuk.houseEditorModel.v1` in `localStorage`) and can remove them cleanly; `model/card.ts` reads label orders from
+  the card JSON and refuses rehearsal models or unknown labels; `model/offsets.ts` rebuilds UTF-16 character offsets
+  from ModernBERT GPT-2 byte-level tokens (snapping split multi-byte characters/emoji to whole code points) and pads
+  inputs to a multiple of 8 up to 512 tokens; `model/worker.ts` (excluded from offline precache by `worker-*.js`) runs
+  WebGPU first and falls back to single-threaded WASM in a fresh worker on failure (`model/client.ts`). Weights are
+  git-ignored (`/studio/public/house-editor-model/`) and never committed; protected-file diffs are documented in
+  `studio/src/houseEditor/WIRING.md`.
+- A dismissal is held under the flag's `key`, which names what was put away and is never an offset: a doubled paragraph, a
+  row of like openings, a clock slip or a slow stretch stays put away after the chapter is edited above it.
+- `marks.ts` reads what the writer told her out of `meta.houseEditor` (`toldFrom`) and makes the book she reads (`bookFor`).
+  It knows no Yjs and no editor, so the exam runner reads a book by the same code.
+- `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
+  notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
+  work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered
+  immediately after; after three separate non-`fixed` passage dismissals for the same `kind` and `key`, the next flag
+  offers "Never in this book" first (never auto-silencing). Device-local "In all my books, on this device" dismissals
+  for `repeat`, `opener`, `filter` and `beat` live in `localStorage` under `beuk.houseEditor.always.v1` (read
+  defensively). `restoreDoc` carries the current `meta.houseEditor` over a History restore. Read-only Agora members
+  (viewers and reviewers) see flags and marks with no writing controls.
+- The exam (`tools/house-editor/`): `exam.ts` reads a clean and a planted backup and writes every flag of the six kinds of
+  mistake. `exam-book.ts <folder>` takes a book as plain files (`book.md`, `people.csv`, `marks.csv`, `plants.csv`,
+  `traps.csv`), makes both copies, tells her the marks, and marks her against the bar she ships at: 7 of 10 flags right, at
+  most one wrong flag in 10,000 clean words, half the planted mistakes found. The exam books are never committed. **She has
+  not sat it yet**: no accuracy is claimed anywhere until she has.
+- Measured on four finished novels in `tests/fixtures/books/real` (~430,000 words), 2026-12-26: `beat`, `opening`, `leftover`,
+  `doubled`, `met`, `clock` and `described` raise nothing. Repeats fell from about 340 to 59 and filter words from about 200
+  to 18 with the rules above. With true marks on two of them (deaths, wounds, lost things, a secret) `gone`, `injury`,
+  `object` and `secret` also raise nothing; with the deaths and the secret marked too early on purpose they raise 794 and
+  6. That checks noise, not whether she finds real slips. The longest (68 chapters, ~229,500 words) is read in 1.3 s or less.
+  Known-answer cases are pinned in `studio/test/house-editor-trial.test.ts` and `studio/test/house-editor-part1.test.ts`.
 
 ## Studio: one chapter's settings on every chapter (2.0)
 
@@ -8557,6 +8640,43 @@ colon, a missing nukta dot in some faces, quotation marks, letters whose drawing
 After a change in `src/legacy*` run `npm run legacy` (`tests/legacy-import.test.ts` fails on a stale worker). The service
 worker serves assets cache-first: once this has shipped, a change to these files also needs `BEUK_CACHE` moved on in
 `client/assets/sw.js`. Not read: .doc, .rtf, .odt and HTML in such fonts, scripts other than Devanagari, sideways text.
+
+## The old-font page: /old-fonts (2026-12-26)
+
+`src/routes/old-fonts-page.ts` sends the page, `client/old-fonts/old-fonts.js` is its script. The reading is the studio's import
+in the studio's worker file; the page only shows it. `src/legacy-import/show.ts` cuts the first part and gives each word its
+place on the page.
+
+- **Nothing leaves the device, and the browser enforces it.** The page's CSP is `connect-src 'none'`. The worker needs the
+  converter's data, so it is not loaded from `/assets/` but from `/old-fonts/reader.js` (the same bytes), which carries a policy
+  of its own: it may connect to `shapes.net`, `hi.lm` and `mr.lm` and to nothing else, this site included. A policy names one file
+  only by its full address, so the route writes the request's Host into it. If a proxy in front changes Host, the reader says that
+  it did not load.
+- **Nothing heavy before it is asked for.** The page loads its script, its style and the sample (`npm run legacy` makes it, from
+  `tools/legacy-import/sample.json`). The reader, its data, pdf.js and the fonts come with the first file.
+- **Two passes.** A PDF of more than ten pages is read twice: ten pages first, without the final check, then the whole book. Ten
+  pages or fewer, and any Word file, are read once. Cancel, another file or leaving the page ends the worker. Where the browser
+  says the device has 4 GB or less, a book over 150 pages (30 at 2 GB) stops after the first ten: 200 dense pages took 1.3 GB in
+  desktop Chromium. The two numbers are guesses from that one measurement, not tried on phones.
+- **A hostile file.** Everything from the file is set as text (`textContent`, a canvas), never as HTML; a test reads the script for
+  the ways round that. Limits: 100 MB, 1,500 pages, and the unpacked size of a .docx (`src/legacy-import/zip.ts`).
+- **Saying no.** `no.<reason>.h` and `.p` in `src/i18n/site/oldfonts.json`, one pair per way to fail. Over 60% of words to check is
+  "not read"; over 25% shows a warning above the text. Both numbers were set by hand on the practice files, not measured.
+- **The way into the studio.** The button writes a line with the file's name and the time to localStorage `beuk.bring.v1`, then the
+  file, and any font files added to it, to IndexedDB `beuk-bring`, and opens `/studio?signup&then=bring`. If either write fails, both
+  are removed. `studio/src/import/bring.ts` asks once the sign-up form is closed (signed up or not), hands the file to the normal
+  import and deletes the copy when that ends, however it ends, and on "no". After a day either side deletes it when it is next
+  opened. No code runs while both are closed, so the copy can stay longer than a day: the page says so. 1.0's page
+  (`client/index.html` on its own) does not ask. `content/legal/privacy.md`, "Books in old Indian fonts", states all of this: change
+  the two together.
+- **Languages.** Open in English, Hindi and Marathi: `OLD_FONTS_OPEN` in `src/routes/old-fonts-page.ts`. `/old-fonts` picks the
+  visitor's language among those, `/old-fonts/<code>` is that language's own address, with `hreflang` and a line in the sitemap. The
+  other 12 translations in `src/i18n/site/oldfonts.json` are parked (V, 2026-12-26): named nowhere, and `/old-fonts/<parked>` answers
+  302 to `/old-fonts/en`. Adding a code to that list opens the language everywhere, provided it has every key. A new key still needs
+  all 14 translations, parked ones too. The page has its own copies of the site menu's words
+  (`oldfonts.nav.*`), because `site.json` is English only; a test holds the English ones equal.
+- **Placing words** (`src/legacy-import/words.ts`) follows the converter's own record of which codes made which word
+  (`Rescue.made`). It used to compare the two texts, and stopped the studio's import too when they differed in order.
 
 ## What is deliberately NOT here yet
 

@@ -34,3 +34,30 @@ export function replaceInZip(data: Uint8Array, files: Map<string, Uint8Array>): 
   for (const b of [...parts, ...dir, end]) { out.set(b, o); o += b.length; }
   return out;
 }
+
+/** Whether everything in a zip unpacks to at most `most` bytes, measured and not taken on trust: a small file that
+ *  claims to be small and unpacks to gigabytes is stopped here, before anything reads it whole. */
+export async function opensWithin(data: Uint8Array, most: number): Promise<boolean> {
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  let e = data.length - 22, left = most;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("not a zip file");
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    if (v.getUint32(p, true) !== 0x02014b50) break;
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), n = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(data.subarray(p + 46, p + 46 + n));
+    p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (method !== 8 || !/\.(xml|rels|odttf|ttf|otf)$/i.test(name)) continue; // the reader opens no others
+    const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    const r = new Blob([data.slice(from, from + size)]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+    try {
+      for (;;) {
+        const { done, value } = await r.read();
+        if (done) break;
+        if ((left -= value.length) < 0) { await r.cancel(); return false; }
+      }
+    } catch { /* a damaged part: the reader leaves it out and says so */ }
+  }
+  return true;
+}

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { characterCountedLangs } from '../src/account/data.js';
+import { siteStrings } from '../src/i18n/server.js';
 
 /* BEUK:l10n — the localization guard (V, 2026-10-30). Two kinds of
    language, both read straight out of the real code on every run:
@@ -336,7 +337,14 @@ function pages(): string[] {
   const rendered = walk('src', (r) => r.endsWith('.ts') && /<!doctype html/i.test(readFileSync(path.join(ROOT, r), 'utf8')));
   return [...statics, ...rendered].filter((p) => !NOT_PAGES.has(p)).sort();
 }
-const translated = (rel: string) => /data-i18n|UI_STRINGS|\bt\(\s*["'`]/.test(readFileSync(path.join(ROOT, rel), 'utf8'));
+/* A server page names the strings it is made of (export const X_FEATURES = ['…'] as const, src/i18n/server.ts). It is
+   translated when they are there in full in every interface language: one language short, and it is still debt. */
+const speaksAll = (rel: string) => {
+  const m = /^export const [A-Z_]+_FEATURES = \[([^\]]*)\] as const;/m.exec(readFileSync(path.join(ROOT, rel), 'utf8'));
+  const has = m ? siteStrings().langsOf([...m[1].matchAll(/'([^']+)'/g)].map((f) => f[1])) : [];
+  return UI_ORDER.every((l) => has.includes(l));
+};
+const translated = (rel: string) => (rel.startsWith('src/') && speaksAll(rel)) || /data-i18n|UI_STRINGS|\bt\(\s*["'`]/.test(readFileSync(path.join(ROOT, rel), 'utf8'));
 
 test('l10n pages: a page with no translation is on the English-only ledger, on purpose', () => {
   assert.ok(existsSync(LEDGER_PATH), 'tests/fixtures/l10n-english-only.json exists');

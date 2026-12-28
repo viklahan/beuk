@@ -288,6 +288,13 @@
 	handle @grade {
 		reverse_proxy app:3000
 	}
+	# Books typed in old Indian fonts: the page, its languages and its own
+	# files. It reads the book in the visitor's browser and sends stricter
+	# CSPs of its own, one for the page and one for its worker.
+	@oldfonts path /old-fonts /old-fonts/*
+	handle @oldfonts {
+		reverse_proxy app:3000
+	}
 	# Aris, Beuk's editor: her address and her page's parts (as above).
 	@aris path /aris /aris/*
 	handle @aris {
