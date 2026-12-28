@@ -434,7 +434,7 @@ function Doubts({ t, look, maker, faint }: { t: T; look: Look; maker: Maker; fai
       <ul className="ab-doubts">
         {doubts.slice(0, shown).map((d) => (
           <li key={d.names[0]}>
-            <p lang="en" dir="ltr"><span>{tail(d.before)}</span> {d.parts.map((p, i) => (p.asked ? <b key={i}>{p.text.trim()} </b> : <span key={i}>{p.text.trim()} </span>))}<span>{head(d.after)}</span></p>
+            <p lang="en" dir="ltr"><span>{tail(d.before)}</span> {d.parts.map((p, i) => (p.asked ? <b key={i}>{bare(p.text)} </b> : <span key={i}>{bare(p.text)} </span>))}<span>{head(d.after)}</span></p>
             <p className="ab-note">{d.section}{d.why ? <> · <span lang="en" dir="ltr">{d.why}</span></> : null}</p>
             <div className="ab-tools" role="group" aria-label={t('ab.who')}>
               {d.near.map((id) => by.get(id)).filter((c) => !!c).map((c) => <button key={c.id} className="tb-btn" type="button" aria-pressed={d.sure && d.who === c.id} data-guess={!d.sure && d.who === c.id ? '' : undefined} onClick={() => void maker.setWho(d.names, c.id)}>{nameOf(t, c)}</button>)}
@@ -447,8 +447,10 @@ function Doubts({ t, look, maker, faint }: { t: T; look: Look; maker: Maker; fai
     </details>
   );
 }
-const tail = (s: string): string => { const x = s.replace(/\s+/g, ' ').trim(); return x.length > 90 ? '\u2026' + x.slice(-90) : x; };
-const head = (s: string): string => { const x = s.replace(/\s+/g, ' ').trim(); return x.length > 90 ? x.slice(0, 90) + '\u2026' : x; };
+/* (the marks for italics are the manuscript's, not the reader's) */
+const bare = (s: string): string => s.replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
+const tail = (s: string): string => { const x = bare(s); return x.length > 90 ? '\u2026' + x.slice(-90) : x; };
+const head = (s: string): string => { const x = bare(s); return x.length > 90 ? x.slice(0, 90) + '\u2026' : x; };
 
 function readme(t: T, look: Look): string {
   const rows = look.rows.filter((r) => r.checked);
