@@ -98,3 +98,27 @@ test('the EPUB: a note the writer marked "*" is shown as "*", each mark linked t
     assert.equal(page.includes('\uE080'), false, `${name}: the working key reached a page`);
   }
 });
+
+/* Two notes under one number in a chapter (2026-12-26: a manuscript with "[^18]:" twice). Both had the id "fn18", which
+   no EPUB may hold, and both marks went to the first note. Made-up text. */
+test('the EPUB: two notes one chapter numbers alike have an id each, each mark linked to its own note and back; every other page is what it was', async () => {
+  const sb = loadEpubClosure(html, CLIENT);
+  const one = 'Noon[^18].\n\n[^18]: Alone in its chapter.';
+  const twice = bookWith(['One[^18] came.\n\n[^18]: First.\n\nTwo[^18] went.\n\n[^18]: Second.\n\n[^18]: A spare nothing marks.', one]);
+  const plain = bookWith(['One[^18] came.\n\n[^18]: First.', one]);
+  const a = pages((await sb.files(epubState(twice, 'generic'), { lang: 'en' })).files), b = pages((await sb.files(epubState(plain, 'generic'), { lang: 'en' })).files);
+  const at = a.findIndex((p) => p[1].includes('Second.')), page = a[at]![1].replace(/([#"])s\d+-/g, '$1');
+  assert.deepEqual([...page.matchAll(/<a class="noteref" epub:type="noteref"([^>]*)>/g)].map((m) => m[1]), [' id="fnref18-1" href="#fn18-1"', ' id="fnref18-2" href="#fn18-2"']);
+  assert.deepEqual([...page.matchAll(/<p class="endnote" id="([^"]*)" epub:type="endnote">([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2]]), [
+    ['fn18-1', '<a class="note-back" href="#fnref18-1" title="Back to the reference"><sup>[18]</sup></a> First.'],
+    ['fn18-2', '<a class="note-back" href="#fnref18-2" title="Back to the reference"><sup>[18]</sup></a> Second.'],
+    ['fn18-3', '<sup>[18]</sup> A spare nothing marks.']]);
+  for (const [name, text] of a) {
+    const ids = [...text.matchAll(/ id="([^"]*)"/g)].map((m) => m[1]!);
+    assert.equal(new Set(ids).size, ids.length, 'an id twice in ' + name);
+    for (const m of text.matchAll(/href="#([^"]*)"/g)) assert.ok(ids.includes(m[1]!), name + ' links to nothing: ' + m[1]);
+  }
+  // the chapter that gives 18 once, and every page beside, byte for byte
+  a.forEach((p, i) => { if (i !== at) assert.deepEqual(p, b[i]); });
+  assert.match(a.find((p) => p[1].includes('Alone in its chapter.'))![1], /<p class="endnote" id="s\d+-fn18" epub:type="endnote"><a class="note-back" href="#s\d+-fnref18"/);
+});
