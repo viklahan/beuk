@@ -264,3 +264,61 @@ describe("the chapter's trailing whitespace survives a join (property seed 25153
     expect(s.ed.state.doc.toJSON()).toEqual(w.ed.state.doc.toJSON());
   });
 });
+
+/* Property run seed 2270357872, case 42 (CI on main, 2026-12-28), and what is beside it: the spaces at a paragraph
+   break are the second paragraph's `pre` once the normaliser has tidied them, and a join dropped them in Write mode.
+   Each edit here is made in both modes, tidied, and then the paragraphs are joined. */
+describe('the spaces at a paragraph break survive a join (property seed 2270357872, case 42)', () => {
+  const T = 'Dog smiled boat.\n\nA salt smiled.\n\nEnd.';
+  const B = 'Dog smiled boat.'.length + 3; // the second paragraph's first position
+  const join = async (c: ReturnType<typeof mountChapter>, p: number) => {
+    sel(c.ed, p);
+    await key(c.ed, 'Backspace');
+    await tick();
+    await tick();
+  };
+  it('a first word deleted (the case itself), and a space typed at the end of the paragraph before', async () => {
+    const edits: [string, (c: ReturnType<typeof mountChapter>) => Promise<void>, string][] = [
+      ['A deleted', async (c) => (sel(c.ed, B + 1), key(c.ed, 'Backspace')), 'Dog smiled boat. salt smiled.\n\nEnd.'],
+      ['a space typed', async (c) => (sel(c.ed, B - 2), type(c.ed, ' x ')), 'Dog smiled boat. x A salt smiled.\n\nEnd.'],
+    ];
+    for (const [name, edit, want] of edits) {
+      const w = mountChapter(T);
+      await edit(w);
+      w.text(); // tidied: the space is in `pre` now
+      await join(w, w.ed.state.doc.child(0).nodeSize + 1);
+      expect(w.text(), `${name}: Write mode`).toBe(want);
+
+      const s = mountChapter(T);
+      s.setMode('suggest');
+      await edit(s);
+      expect(s.text(), name).toBe(T);
+      s.setMode('write');
+      await join(s, B);
+      expect(acceptSuggestions(s.ed, s.spine, s.sec, null), name).toEqual({ accepted: 1, detached: 0 });
+      await tick();
+      expect(s.text(), `${name}: Accept`).toBe(want);
+      expect(s.ed.state.doc.toJSON(), name).toEqual(w.ed.state.doc.toJSON());
+    }
+  });
+
+  it('the join itself suggested, beside words typed at the end of the paragraph before: Accept all keeps the spaces', async () => {
+    const text = 'Dog smiled boat.\n\n  Salt smiled.\n\nEnd.';
+    const run = async (c: ReturnType<typeof mountChapter>, moved: number) => {
+      sel(c.ed, 5);
+      await type(c.ed, 'x');
+      await join(c, B + moved);
+    };
+    const w = mountChapter(text);
+    await run(w, 1);
+    expect(w.text()).toBe('Dog xsmiled boat.  Salt smiled.\n\nEnd.');
+    const s = mountChapter(text);
+    s.setMode('suggest');
+    await run(s, 0);
+    expect(s.text()).toBe(text);
+    expect(acceptSuggestions(s.ed, s.spine, s.sec, null)).toEqual({ accepted: 2, detached: 0 });
+    await tick();
+    expect(s.text()).toBe(w.text());
+    expect(s.ed.state.doc.toJSON()).toEqual(w.ed.state.doc.toJSON());
+  });
+});
