@@ -44264,7 +44264,7 @@
                 }
                 it.bodyText = String(it.bodyText || "").split("\n").map(subText).join("\n");
                 if (heads) { irNote({ kind: "lifted", reason: "title-heading", text: it.raw }); it.cls = "lead"; it.titleHead = true; }
-                identity = Object.assign({}, identity, { title: namedTitle, author: identity.author || namedAuthor }, namedSubtitle && !identity.subtitle ? { subtitle: namedSubtitle } : {}, unsure ? { unsure } : {});
+                identity = Object.assign({}, identity, { title: namedTitle, author: identity.author || namedAuthor, named: true }, namedSubtitle && !identity.subtitle ? { subtitle: namedSubtitle } : {}, unsure ? { unsure } : {});
               }
             }
           }
@@ -44981,7 +44981,7 @@
         /* a paragraph of several lines (a text file's) is the title page's only when every line of it could be: a wrapped paragraph of prose ends in a full stop */
         const blockOk = new Map();
         const fits = (x) => { if (!x.multi || flags.whole) return true; if (!blockOk.has(x.bi)) blockOk.set(x.bi, all.filter((y) => y.bi === x.bi).every((y) => { const t = bare(y.raw); return breakRe.test(y.raw) || !/[\p{L}\p{N}]/u.test(t) || /^(title|credit|subtitle|imprint)$/.test(kindOf(t)) || plain(t); })); return blockOk.get(x.bi); };
-        const run = [];
+        const run = [], stay = new Set();
         for (const x of all) {
           if (run.length >= 16 && !flags.whole) break;
           if (!fits(x)) break;
@@ -44991,6 +44991,8 @@
           if (identity && identity.unsure && imSameWords(t, identity.unsure)) break; /* BEUK:titlenamed — a town, or the subtitle: not said, so it stays in the text */
           if (isBreak || !/[\p{L}\p{N}]/u.test(t)) { run.push(Object.assign({ t, kind: "", orn: true }, x)); continue; }
           const kind = kindOf(t);
+          /* BEUK:titlenamed — a sentence about the book, between its title and its author, is no line of the page: it stays in the text, and the lines after it are still read */
+          if (identity && identity.named && !kind && /[.!?…।॥۔]$/.test(t) && all.some((y) => y.at > x.at && kindOf(bare(y.raw)) === "credit")) { stay.add(x.at); continue; }
           if (!kind && !flags.whole && !plain(t)) break;
           run.push(Object.assign({ t, kind, orn: false }, x));
         }

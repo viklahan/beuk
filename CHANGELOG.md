@@ -4,15 +4,22 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
-## 2026-12-28 — The title page of a text file gives the book its title
+## 2026-12-28 — Markdown and text files bring their title and subtitle
 
-A Markdown or plain text file often opens with the title, your name, the publisher, a town and a year, each on its own line.
-The book now takes its title and author from there. It used to take the file's name as its title, and the page came in as a
-preface. In some books the publisher's line became the subtitle, and it no longer does.
+If a Markdown file opens with "# The Salt Quay" and its chapters follow, that is now the book's title. A subtitle under it, as a
+smaller heading or a line of its own, is now the book's subtitle. The book used to take the file's name, and your title came in
+as an empty preface or an empty Chapter 1. With a subtitle under it, the title was sometimes missing from the book altogether.
 
-Beuk does this only when another page of the book confirms your name: the copyright page, or the page about the author. If
-neither does, the file's name stays the title and the page stays in the book. The words for "publisher" in the Indian languages
-have not been checked by native readers yet, so please tell us if one is wrong or missing.
+A Markdown or text file may also open with a whole title page: the title, a subtitle, your name, the publisher, a town, a year.
+Beuk now reads that too, when the copyright page or the page about the author confirms your name. The publisher's line no
+longer becomes the subtitle.
+
+When Beuk cannot tell, it leaves your words where you put them. A first chapter is not taken for the title, and neither is a poem
+under its poet's name. A line that may be a name or a town stays in the text. If your file has no title, the book still
+takes the file's name.
+
+This works in English and the Indian languages, Urdu, Kashmiri and Sindhi included. Native readers have not checked the
+words for "publisher" yet, so please tell us if one is wrong or missing.
 
 ## 2026-12-26 — Two notes with the same number
 

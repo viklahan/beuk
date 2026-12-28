@@ -68,12 +68,16 @@ describe('the title page of a file that declares no title', () => {
       expect(types(g)).toEqual(['chapter', 'chapter', 'aboutauthor']);
     }
   }, 120_000);
-  it('a sentence under the page stays in the book', async () => {
+  it('a sentence under the page, or between the title and the author, stays in the book', async () => {
     const [T, A, H, town] = BOOKS.hi!, said = 'यह उपन्यास एक नदी और उसके किनारे बसे लोगों की कहानी है, जो हर बाढ़ के बाद लौट आते हैं।';
-    const g = await md(['# ' + T, T, A, H, town, said, ...rest(BOOKS.hi!)]);
-    expect(meta(g)).toEqual([T, '', A]);
-    expect(text(g)).toContain(said);
-    expect(figures(g)).toEqual(CLEAR);
+    for (const page of [[A, H, town, said], [said, A, H, town]]) {
+      const g = await md(['# ' + T, T, ...page, ...rest(BOOKS.hi!)]);
+      expect(meta(g)).toEqual([T, '', A]);
+      expect(text(g)).toContain(said);
+      expect(types(g)).toEqual(['copyright', 'dedication', 'chapter', 'chapter']);
+      expect(text(g).split(H)).toHaveLength(2); /* the house stands on the copyright page alone */
+      expect(figures(g)).toEqual(CLEAR);
+    }
   }, 120_000);
   it('a Word file that declares nothing is read the same', async () => {
     const [T, A, H, town] = BOOKS.te!;
