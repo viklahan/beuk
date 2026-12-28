@@ -82,7 +82,7 @@ export const EPUB_CLOSURE: readonly string[] = [
   'packagedImagesImpl', 'parseContainers', 'parseImageLine', 'parseXmlDoc', 'partDividerHtml',
   'picDataSrc', 'pivEnsureStyle', 'pivFootnoteCutCss', 'pivGeometry', 'plateFitOf', 'plateHtml', 'plateImage', 'platformFilename',
   'platformPreset', 'poemAlignOf', 'poemBgOf', 'poemCssUse', 'poemFirstLine', 'poemGapOf', 'poemKeepOf', 'poemLineText', 'poemSeg', 'printAccent', 'printBaseFontPt', 'printBigLead', 'printBigType', 'printBleedOn',
-  'printBlendHex', 'printColourCss', 'printContentsCss', 'printFootnoteCss', 'printHexRgb', 'printInkFor', 'printLayoutCss',
+  'printBlendHex', 'printColourCss', 'printContentsCss', 'printFolioPos', 'printFootnoteCss', 'printHexRgb', 'printInkFor', 'printLayoutCss',
   'printLayoutNow', 'printMargins', 'printMarginsAuto', 'printNoteFontPt', 'printNoteLinePt',
   'printNotesAtFootNow', 'printPageEstimate', 'printPictureBookOn', 'printPoemStartCss', 'printPoemStartOf', 'printPoemUse', 'printSolidTintCss', 'printTextArea', 'printedWord',
   'printTypeCss', 'quoteAttribution', 'quoteAttributionDash', 'redactBarHtml', 'redactBlocks', 'redactCharEm', 'resolvePkgPath',

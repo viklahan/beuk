@@ -105,6 +105,13 @@ page, its files and the measuring core (`src/grader/`, served as JavaScript from
 nothing: the page's own CSP says `connect-src 'none'`. `node tools/typeset-grade.mjs` runs the same core.
 `docs/typeset-grader.md` says what is measured, how the scale was set and what was not checked.
 
+## The old-font page
+
+`/old-fonts` (`src/routes/old-fonts-page.ts`, `client/old-fonts/`) rescues a book typed in an old Indian font in the visitor's
+browser, with the studio's own import (`src/legacy`, `src/legacy-import`). The server sends the page and the reader and receives
+nothing. A visitor who signs up from it finds the file waiting in the studio, kept in the browser's IndexedDB on the way.
+`docs/ENGINEERING.md`, "The old-font page", has the rules.
+
 ## Deliberate limits
 
 - The client validator is structural only; server EPUBCheck and PDF/X

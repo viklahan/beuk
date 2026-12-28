@@ -16,9 +16,15 @@
  */
 
 import { ackAgoraRemoval, getAgoraBook, startAgoraCircle } from './api';
-import { registerAgoraBookMapping, setActiveAgoraBook, setBlockingRemoval } from './state';
+import { dropBookCache } from '../houseEditor/sceneCache';
+import { getAgoraState, registerAgoraBookMapping, setActiveAgoraBook, setBlockingRemoval } from './state';
 import { clearPersistedAgoraBookState } from './transport';
 import { agoraDeviceStorageKey, type AgoraBookDetails } from './types';
+
+/** Which local book is linked to which shelf book: cloud.ts's LINKS_KEY. Written out here because the server's tests run this
+ *  module on Node, where neither cloud.ts nor legacy10.ts loads (they need the generated closure). legacy10.test.ts holds the
+ *  three together. */
+const SHELF_LINKS_KEY = 'beuk.next.shelfLinks.v1';
 
 export interface SaveShelfResult {
   ok: boolean;
@@ -118,6 +124,27 @@ export function buildPreservedSoloCopy(
   };
 }
 
+/** The plain book ids this device knows the shared book by. The house editor keeps its readings under the plain id
+ *  whenever the circle's details have not arrived (or failed to), so removal must clear that one too. Its shelf book is
+ *  named by the open book, the list or the removal notice, and the device's shelf links say which local book is linked to
+ *  it. Call it before the notice and the open book are cleared. */
+function plainBookIdsOf(agoraBookId: string): string[] {
+  const s = getAgoraState();
+  const shelf = new Set(
+    [s.activeBook, s.blockingRemoval?.notice, ...s.books].flatMap((b) => (b && b.agoraBookId === agoraBookId && b.manuscriptId ? [b.manuscriptId] : [])),
+  );
+  if (!shelf.size) return [];
+  try {
+    const links: unknown = JSON.parse(localStorage.getItem(SHELF_LINKS_KEY) || '{}');
+    if (!links || typeof links !== 'object') return [];
+    return Object.entries(links as Record<string, { link?: { linkedId?: unknown } } | null>).flatMap(([id, e]) =>
+      typeof e?.link?.linkedId === 'string' && shelf.has(e.link.linkedId) ? [id] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Delete all local `agora:<agoraBookId>*` IndexedDB databases & persisted pending state on device. */
 export async function wipeAgoraLocalDatabases(
   agoraBookId: string,
@@ -126,6 +153,9 @@ export async function wipeAgoraLocalDatabases(
   clearPersistedAgoraBookState(agoraBookId);
 
   const prefix = agoraDeviceStorageKey(agoraBookId);
+  // Stop any in-flight house-editor reading and wipe cached readings for this shared book
+  await dropBookCache(prefix).catch(() => undefined);
+  for (const id of [agoraBookId, ...plainBookIdsOf(agoraBookId)]) await dropBookCache(id).catch(() => undefined);
   const toDelete = new Set<string>([prefix]);
   for (const key of knownSectionKeys) {
     toDelete.add(`${prefix}~${key}`);
