@@ -14,6 +14,7 @@ import { castVoices } from '../src/audiobook/casting';
 import { cutSpoken, lineNames, sayAs, workOf } from '../src/audiobook/pieces';
 import { fileText, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from '../src/audiobook/plan';
 import { Maker, workersFor, type Phase } from '../src/audiobook/maker';
+import { emptyBook, putBook } from '../src/audiobook/store';
 import { voiceEngine, type SpeakJob } from '../src/audiobook/voice/engine';
 import { readScript as standIn } from './audiobook-reader';
 import type { Cast, Script } from '../src/audiobook/types';
@@ -23,7 +24,7 @@ import type { Cast, Script } from '../src/audiobook/types';
 const said: SpeakJob[] = [];
 let slow: Promise<void> | null = null, refuse = '';
 const mastered: string[] = [];
-vi.mock('../src/audiobook/readScript', async () => ({ readScript: (await import('./audiobook-reader')).readScript }));
+vi.mock('../src/audiobook/reader', async () => ({ readScript: (await import('./audiobook-reader')).readScript }));
 vi.mock('../src/audiobook/voice/files', () => ({ ENCODER_FILE: {}, filesReady: async () => true, missingBytes: async () => 0, downloadBytes: () => 5, removeFiles: async () => {}, downloadFiles: async () => {}, readFile: async () => new ArrayBuffer(0) }));
 vi.mock('../src/audiobook/desk', async () => {
   const { putTake } = await import('../src/audiobook/store');
@@ -186,11 +187,13 @@ describe('the making', () => {
   });
   it('stops at once, and carries on with only what is missing, in another tab too', async () => {
     onDesk(book());
+    await putBook(emptyBook('*pace')); // this device was never timed
     let go = (): void => {};
     const m = new Maker();
     await m.open();
+    expect(m.look.speed).toBeNull();
     const off = m.subscribe(() => {
-      if (m.look.done >= 3 && !slow) (slow = new Promise((r) => (go = r))), m.stop();
+      if (m.look.done >= 8 && !slow) (slow = new Promise((r) => (go = r))), m.stop();
     });
     await m.make();
     off();
@@ -202,7 +205,9 @@ describe('the making', () => {
     const two = new Maker();
     await two.open();
     expect(two.look.phase).toBe('stopped');
-    expect(two.look.done).toBeGreaterThanOrEqual(3);
+    expect(two.look.done).toBeGreaterThanOrEqual(8);
+    // what was timed before the stop is known here too
+    expect(two.look.speed).toBeGreaterThan(0);
     const left = two.look.pieces - two.look.done;
     said.length = 0;
     await two.make();

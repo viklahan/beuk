@@ -8630,7 +8630,7 @@ anywhere, and nothing is fetched before the button is pressed. Books in English 
 | Step | Where |
 |---|---|
 | What is read, in what order, under which file name; the credits and the sample | `plan.ts`: 1.0's own ACX plan (`exportRun`), with the credits' narrator set to "computer-made voices" for that one call. There is no second plan |
-| Who says what | `readScript.ts` (types in `types.ts`) |
+| Who says what | `reader.ts` (types in `types.ts`) |
 | Which voice for whom | `casting.ts`: by sex and age, the people with most lines first, each as far as can be from those already chosen and from the narrator. A choice made once is kept (`beuk-audiobook`, per book), so the cast holds when the book changes |
 | Lines cut into pieces, each with a key | `pieces.ts`. The key is a hash of the engine's version (model commit, packing, number of steps), the words as spoken, the voice and the seed. Nothing else decides the sound, so a changed line or a changed voice records only its own pieces |
 | Speaking | `voice/`: one interface (`voice/engine.ts`), one engine behind it (`voice/first/`). Nothing outside `voice/first/` may name the engine (`test/audiobook-maker.test.ts`, "the seams") |

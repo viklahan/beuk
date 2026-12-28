@@ -9,7 +9,7 @@ import { VOICES_NOTE, type Tags } from './id3';
 import { browserDecode, check, type Checked } from './mp3';
 import { lineNames, workOf, type Ask, type FileWork } from './pieces';
 import { letters, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from './plan';
-import { readScript } from './readScript';
+import { readScript } from './reader';
 import { AIM, ASK, faults, type Fault } from './sound';
 import { dropFiles, dropTakes, emptyBook, getBook, getFile, putBook, putFile, takeKeys, type BookRow } from './store';
 import type { Cast, Line, Script } from './types';
@@ -411,8 +411,12 @@ export class Maker {
         this.finish(encoder, signal);
       }
     };
-    await Promise.all(speakers.map(one));
-    await putBook({ ...emptyBook(PACE), paces: this.paces } as BookRow);
+    try {
+      await Promise.all(speakers.map(one));
+    } finally {
+      // stopped or finished, what was timed is kept: the next screen can say how long the rest will take
+      await putBook({ ...emptyBook(PACE), paces: this.paces } as BookRow);
+    }
   }
 
   /** Master every file whose pieces are all in, one after the other. */
