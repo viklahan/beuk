@@ -27,6 +27,12 @@ computer-made, and the credits and every file say so; that cannot be turned off.
 and Kobo take such books if you say so when you upload. Audible does not. For now it reads books in English only. It has not been tried on a real phone. The
 new words on this screen are drafts in the other fourteen languages, not yet read by a native speaker.
 
+## 2026-12-28 — Joining two paragraphs keeps the space between them
+
+If you delete the first word of a paragraph and later join that paragraph to the one before it, the space that stood after the
+word now stays. The two sentences used to run together ("boat.salt"). A space you left at the end of the first paragraph
+stays too. If a paragraph was indented with spaces, those now stay as well when you join it; delete them if you do not want them.
+
 ## 2026-12-28 — Markdown and text files bring their title and subtitle
 
 If a Markdown file opens with "# The Salt Quay" and its chapters follow, that is now the book's title. A subtitle under it, as a

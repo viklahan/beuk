@@ -4255,6 +4255,24 @@ Must fix before Suggest is switched on (final whole-branch review, 2026-12-11):
   `applyEdits` skipped it as an overlap. A join is now recorded as its own
   step, the block boundary alone. The case is a plain pinned case in
   `studio/test/revision-suggest-property.test.ts` (red without the fix).
+- **Write mode lost the spaces at a paragraph break when the paragraphs were
+  joined (Accept was right).** Found by the property test's random seed on
+  main (2026-12-28, cc6361ac; `BEUK_PROP_SEED=2270357872`, case 42): "A"
+  deleted from "A salt", then the paragraph joined to the one before; Write
+  mode stored "boat.salt", Accept "boat. salt". **Fixed 2026-12-28.** Cause:
+  the normaliser moves a block's leading spaces, and the trailing ones of the
+  block before it, into the block's `pre`, and ProseMirror's join keeps only
+  the first block's attrs. Accept joined before the space was tidied away.
+  The same loss as the chapter's trailing whitespace (`lostPost`, V's ruling
+  2026-12-12), on the other attr. `lostSpaces` (`editor/behaviour.ts`) now
+  puts them back as characters where the two blocks meet, in the join's own
+  undo step. Only for a step that takes the break alone; the line breaks and
+  what is on the blank lines between go with it. It judges each step on its
+  own, so a join accepted beside other edits gives what it gives alone. It
+  cannot tell a typed space from an indent that came with the text: a
+  paragraph indented with spaces keeps them on a join. Not during an IME
+  composition, as `lostPost`. Pinned in the property test; named cases in
+  `studio/test/editor.test.ts` and `revision-suggest-accept.test.ts`.
 - **The property test's two-tab check is words-only** in about 12% of its
   placed checks: those do not check that a suggestion is on its own words.
   **Fixed 2026-12-22.** A second run of the same seeds ("tagged") gives every
