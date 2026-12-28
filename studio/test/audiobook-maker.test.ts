@@ -11,7 +11,8 @@ import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
 import { desk } from '../src/environment/page';
 import { exportReset, exportRun, loadSerialize } from '../src/export/state';
 import { castVoices } from '../src/audiobook/casting';
-import { cutSpoken, lineNames, sayAs, workOf } from '../src/audiobook/pieces';
+import { forVoice, knownSay, sayer } from '../src/audiobook/names';
+import { cutSpoken, lineNames, workOf } from '../src/audiobook/pieces';
 import { fileText, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from '../src/audiobook/plan';
 import { Maker, workersFor, type Phase } from '../src/audiobook/maker';
 import { emptyBook, putBook, takeKeys } from '../src/audiobook/store';
@@ -173,7 +174,22 @@ describe('the pieces', () => {
     expect(cutSpoken('“Mrs. Lowe? Dr. Finch!”', 300)).toEqual(['“Mrs. Lowe?', 'Dr. Finch!”']);
   });
   it('says the writer’s words as the writer wrote they sound, whole words only', () => {
-    expect(sayAs('Mara, MARA and Maraschino', [{ word: 'Mara', as: 'MAH-ra' }])).toBe('MAH-ra, MAH-ra and Maraschino');
+    const say = sayer([{ word: 'Mara', as: 'MAH-ra' }, { word: 'May', as: 'My' }, { word: 'nous', as: 'nooss' }, { word: 'Ann Lee', as: 'Mara' }]);
+    expect(say('Mara, MARA and Maraschino')).toBe('Mahra, Mahra and Maraschino');
+    expect(say('May may; MAY')).toBe('My may; My'); // a name is not the word spelled like it
+    expect(say('Nous, nous')).toBe('nooss, nooss');
+    expect(say('Ann Lee’s Mara')).toBe('Mara’s Mahra'); // in one pass: a spelling is not respelled
+  });
+  it('says a name it knows the voices stumble on, with or without its accents; the writer’s own way wins', () => {
+    const say = sayer([]);
+    expect(say('Siobhan and SIOBHÁN and Siobhán’s, not Siobhanna')).toBe(`${knownSay('Siobhan')} and ${knownSay('Siobhan')} and ${knownSay('Siobhan')}’s, not Siobhanna`);
+    expect(knownSay('Siobhan')).not.toBe('Siobhan');
+    expect(say('Louis XI met Xi')).toBe('Louis XI met Shee');
+    expect(say('Jean-Paul’s')).toBe(`${knownSay('Jean-Paul')}’s`);
+    expect(sayer([{ word: 'Siobhan', as: 'SHY-ban' }])('Siobhan')).toBe('Shyban');
+  });
+  it('makes of a guide written for people one the voices read right', () => {
+    expect(['shi-VAWN', '“ee-ness”', 'Kee·va', 'lay LA', 'NATO', 'Rees'].map(forVoice)).toEqual(['Shivawn', 'Eeness', 'Keeva', 'lay LA', 'NATO', 'Rees']);
   });
   const plan = (id = 'b'): BookPlan => ({ book: id, title: 'T', author: 'A', lang: 'en', files: [], sample: null, known: [], says: [] });
   const script = (text: string): Script => standIn([{ id: 's', title: 't', text }]);
@@ -225,6 +241,40 @@ describe('the reading', () => {
     reads.fail = '';
     await m.open();
     expect(m.look).toMatchObject({ phase: 'new', bar: null, error: '' });
+  });
+  it('a name the writer spells as it sounds: said so in the whole book, kept in the audio script’s guide, and only its lines are made again', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    await m.setSay('Mara', 'MAH-ra');
+    await m.make();
+    expect(m.look.phase).toBe('done');
+    const mara = m.names().find((n) => n.word === 'Mara')!;
+    expect(mara).toMatchObject({ own: 'MAH-ra', known: '' });
+    expect(mara.count).toBeGreaterThan(0);
+    expect(m.names().some((n) => n.word === 'The')).toBe(false);
+    const before = said.length, with_ = said.filter((a) => a.text.includes('Mahra')).length;
+    expect(with_).toBeGreaterThan(0);
+    await m.setSay('Mara', 'MARE-uh');
+    expect(m.names().find((n) => n.word === 'Mara')!.own).toBe('MARE-uh');
+    expect(readPlan()!.says).toEqual([{ word: 'Mara', as: 'MARE-uh' }]);
+    expect(m.look).toMatchObject({ phase: 'stopped', changed: true });
+    await m.make();
+    const again = said.slice(before);
+    expect(again).toHaveLength(with_);
+    expect(again.every((a) => a.text.includes('Mareuh'))).toBe(true);
+    await m.setSay('Mara', '');
+    expect(readPlan()!.says).toEqual([]);
+  });
+  it('the names list holds names: a word in italics is no name, unless the writer filled it in', async () => {
+    onDesk(book({}, [['s1', 'The Bell', ONE + '\n\nMara said *hygge* again. Tom wrote *hygge* down.']]));
+    const m = new Maker();
+    await m.open();
+    const words = () => m.names().map((x) => x.word);
+    expect(words()).toContain('Mara');
+    expect(words().filter((w) => !/^\p{Lu}/u.test(w))).toEqual([]);
+    await m.setSay('hygge', 'HOO-guh');
+    expect(words()).toContain('hygge');
   });
   it('a person the text does not tell of: the writer says, a fitting voice is given, and it stays', async () => {
     onDesk(book());

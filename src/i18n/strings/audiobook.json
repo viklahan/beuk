@@ -107,7 +107,13 @@
       "ab.listenSub": "Some words may be missing from these recordings. Listen, and record the line again if they are.",
       "ab.sounds": "It sounds right",
       "ab.checks": "Lines worth a check ({n})",
-      "ab.checkSub": "These lines already have a voice, but Beuk was not certain whose it should be. You can leave them as they are."
+      "ab.checkSub": "These lines already have a voice, but Beuk was not certain whose it should be. You can leave them as they are.",
+      "ab.names": "How names are said",
+      "ab.namesSub": "Beuk already knows how to say some tricky names. If one still sounds wrong, write it the way it sounds, like “Shivawn” for Siobhan, and press play. It changes every time the name comes up, and only those lines are recorded again.",
+      "ab.namesNone": "No names found in this book.",
+      "ab.nTimes": "In the book: {n}",
+      "ab.nameKnown": "said like “{as}”",
+      "ab.nameAs": "How {name} sounds"
     },
     "es": {
       "ab.h": "Audiolibro",
@@ -215,7 +221,13 @@
       "ab.listenSub": "En estas grabaciones pueden faltar palabras. Escucha y, si faltan, vuelve a grabar la línea.",
       "ab.sounds": "Suena bien",
       "ab.checks": "Líneas que conviene revisar ({n})",
-      "ab.checkSub": "Estas líneas ya tienen voz, pero Beuk no estaba seguro de a quién corresponde. Puedes dejarlas como están."
+      "ab.checkSub": "Estas líneas ya tienen voz, pero Beuk no estaba seguro de a quién corresponde. Puedes dejarlas como están.",
+      "ab.names": "Cómo se dicen los nombres",
+      "ab.namesSub": "Beuk ya sabe decir algunos nombres difíciles. Si alguno sigue sonando mal, escríbelo como suena, por ejemplo “Shivawn” para Siobhan, y pulsa reproducir. Cambia cada vez que aparece el nombre, y solo esas líneas se vuelven a grabar.",
+      "ab.namesNone": "No se han encontrado nombres en este libro.",
+      "ab.nTimes": "En el libro: {n}",
+      "ab.nameKnown": "se dice como “{as}”",
+      "ab.nameAs": "Cómo suena {name}"
     },
     "fr": {
       "ab.h": "Livre audio",
@@ -323,7 +335,13 @@
       "ab.listenSub": "Il manque peut-être des mots dans ces enregistrements. Écoutez et, si c’est le cas, réenregistrez la réplique.",
       "ab.sounds": "Cela sonne juste",
       "ab.checks": "Répliques à vérifier au besoin ({n})",
-      "ab.checkSub": "Ces répliques ont déjà une voix, mais Beuk n’était pas certain de qui il s’agit. Vous pouvez les laisser ainsi."
+      "ab.checkSub": "Ces répliques ont déjà une voix, mais Beuk n’était pas certain de qui il s’agit. Vous pouvez les laisser ainsi.",
+      "ab.names": "Comment se disent les noms",
+      "ab.namesSub": "Beuk sait déjà dire certains noms difficiles. Si l’un d’eux sonne encore faux, écrivez-le comme il se prononce, par exemple « Shivawn » pour Siobhan, puis appuyez sur lecture. Il change partout où le nom apparaît, et seules ces lignes sont enregistrées à nouveau.",
+      "ab.namesNone": "Aucun nom trouvé dans ce livre.",
+      "ab.nTimes": "Dans le livre : {n}",
+      "ab.nameKnown": "se dit comme « {as} »",
+      "ab.nameAs": "Comment se prononce {name}"
     },
     "de": {
       "ab.h": "Hörbuch",
@@ -431,7 +449,13 @@
       "ab.listenSub": "In diesen Aufnahmen fehlen vielleicht Wörter. Hören Sie sie an und nehmen Sie die Zeile neu auf, wenn es so ist.",
       "ab.sounds": "Es klingt richtig",
       "ab.checks": "Zeilen, die einen Blick wert sind ({n})",
-      "ab.checkSub": "Diese Zeilen haben schon eine Stimme, aber Beuk war nicht sicher, wessen es sein soll. Sie können sie so lassen."
+      "ab.checkSub": "Diese Zeilen haben schon eine Stimme, aber Beuk war nicht sicher, wessen es sein soll. Sie können sie so lassen.",
+      "ab.names": "Wie Namen gesprochen werden",
+      "ab.namesSub": "Beuk weiß bei manchen schwierigen Namen schon, wie sie klingen. Klingt einer noch falsch, schreiben Sie ihn so, wie er klingt, etwa „Shivawn“ für Siobhan, und drücken Sie auf Abspielen. Er ändert sich überall, wo der Name vorkommt, und nur diese Zeilen werden neu aufgenommen.",
+      "ab.namesNone": "In diesem Buch wurden keine Namen gefunden.",
+      "ab.nTimes": "Im Buch: {n}",
+      "ab.nameKnown": "gesprochen wie „{as}“",
+      "ab.nameAs": "So klingt {name}"
     },
     "it": {
       "ab.h": "Audiolibro",
@@ -539,7 +563,13 @@
       "ab.listenSub": "In queste registrazioni potrebbero mancare delle parole. Ascolta e, se mancano, registra di nuovo la battuta.",
       "ab.sounds": "Suona bene",
       "ab.checks": "Battute da ricontrollare ({n})",
-      "ab.checkSub": "Queste battute hanno già una voce, ma Beuk non era certo di chi dovesse essere. Puoi lasciarle così."
+      "ab.checkSub": "Queste battute hanno già una voce, ma Beuk non era certo di chi dovesse essere. Puoi lasciarle così.",
+      "ab.names": "Come si dicono i nomi",
+      "ab.namesSub": "Beuk sa già dire alcuni nomi difficili. Se uno suona ancora sbagliato, scrivilo come si pronuncia, per esempio “Shivawn” per Siobhan, e premi play. Cambia ogni volta che il nome compare, e solo quelle righe vengono registrate di nuovo.",
+      "ab.namesNone": "Nessun nome trovato in questo libro.",
+      "ab.nTimes": "Nel libro: {n}",
+      "ab.nameKnown": "si dice come “{as}”",
+      "ab.nameAs": "Come suona {name}"
     },
     "pt": {
       "ab.h": "Audiolivro",
@@ -647,7 +677,13 @@
       "ab.listenSub": "Podem faltar palavras nestas gravações. Ouça e, se faltarem, grave a linha de novo.",
       "ab.sounds": "Soa bem",
       "ab.checks": "Linhas que vale a pena rever ({n})",
-      "ab.checkSub": "Estas linhas já têm voz, mas o Beuk não tinha a certeza de quem deveria ser. Pode deixá-las como estão."
+      "ab.checkSub": "Estas linhas já têm voz, mas o Beuk não tinha a certeza de quem deveria ser. Pode deixá-las como estão.",
+      "ab.names": "Como se dizem os nomes",
+      "ab.namesSub": "O Beuk já sabe dizer alguns nomes difíceis. Se algum ainda soar errado, escreva-o como ele soa, por exemplo “Shivawn” para Siobhan, e toque em reproduzir. Muda sempre que o nome aparece, e só essas linhas são gravadas de novo.",
+      "ab.namesNone": "Nenhum nome encontrado neste livro.",
+      "ab.nTimes": "No livro: {n}",
+      "ab.nameKnown": "dito como “{as}”",
+      "ab.nameAs": "Como soa {name}"
     },
     "nl": {
       "ab.h": "Luisterboek",
@@ -755,7 +791,13 @@
       "ab.listenSub": "In deze opnamen ontbreken misschien woorden. Luister, en neem de regel opnieuw op als dat zo is.",
       "ab.sounds": "Het klinkt goed",
       "ab.checks": "Regels die een blik waard zijn ({n})",
-      "ab.checkSub": "Deze regels hebben al een stem, maar Beuk wist niet zeker van wie. Je kunt ze laten zoals ze zijn."
+      "ab.checkSub": "Deze regels hebben al een stem, maar Beuk wist niet zeker van wie. Je kunt ze laten zoals ze zijn.",
+      "ab.names": "Hoe namen worden uitgesproken",
+      "ab.namesSub": "Beuk weet van sommige lastige namen al hoe ze klinken. Klinkt er een nog verkeerd, schrijf hem dan zoals hij klinkt, zoals ‘Shivawn’ voor Siobhan, en druk op afspelen. Hij verandert overal waar de naam voorkomt, en alleen die regels worden opnieuw opgenomen.",
+      "ab.namesNone": "Geen namen gevonden in dit boek.",
+      "ab.nTimes": "In het boek: {n}",
+      "ab.nameKnown": "klinkt als ‘{as}’",
+      "ab.nameAs": "Hoe {name} klinkt"
     },
     "pl": {
       "ab.h": "Audiobook",
@@ -863,7 +905,13 @@
       "ab.listenSub": "W tych nagraniach może brakować słów. Posłuchaj i nagraj kwestię ponownie, jeśli tak jest.",
       "ab.sounds": "Brzmi dobrze",
       "ab.checks": "Kwestie warte sprawdzenia ({n})",
-      "ab.checkSub": "Te kwestie mają już głos, ale Beuk nie miał pewności, czyj powinien to być. Możesz zostawić je tak, jak są."
+      "ab.checkSub": "Te kwestie mają już głos, ale Beuk nie miał pewności, czyj powinien to być. Możesz zostawić je tak, jak są.",
+      "ab.names": "Jak wymawiać imiona i nazwy",
+      "ab.namesSub": "Beuk zna już wymowę niektórych trudnych imion. Jeśli któreś nadal brzmi źle, zapisz je tak, jak brzmi, na przykład „Shivawn” dla Siobhan, i naciśnij odtwarzanie. Zmieni się wszędzie, gdzie występuje, i tylko te wiersze zostaną nagrane ponownie.",
+      "ab.namesNone": "Nie znaleziono imion w tej książce.",
+      "ab.nTimes": "W książce: {n}",
+      "ab.nameKnown": "wymawiane jak „{as}”",
+      "ab.nameAs": "Jak brzmi {name}"
     },
     "ru": {
       "ab.h": "Аудиокнига",
@@ -971,7 +1019,13 @@
       "ab.listenSub": "В этих записях могут отсутствовать слова. Прослушайте и, если это так, запишите реплику ещё раз.",
       "ab.sounds": "Звучит правильно",
       "ab.checks": "Реплики, которые стоит проверить ({n})",
-      "ab.checkSub": "У этих реплик уже есть голос, но Beuk не был уверен, чей он должен быть. Их можно оставить как есть."
+      "ab.checkSub": "У этих реплик уже есть голос, но Beuk не был уверен, чей он должен быть. Их можно оставить как есть.",
+      "ab.names": "Как произносить имена",
+      "ab.namesSub": "Beuk уже знает, как звучат некоторые трудные имена. Если какое-то всё ещё звучит неверно, напишите его так, как оно звучит, например «Shivawn» для Siobhan, и нажмите воспроизведение. Оно изменится везде, где встречается, и заново запишутся только эти строки.",
+      "ab.namesNone": "В этой книге имён не найдено.",
+      "ab.nTimes": "В книге: {n}",
+      "ab.nameKnown": "произносится как «{as}»",
+      "ab.nameAs": "Как звучит {name}"
     },
     "tr": {
       "ab.h": "Sesli kitap",
@@ -1079,7 +1133,13 @@
       "ab.listenSub": "Bu kayıtlarda eksik kelimeler olabilir. Dinleyin, eksikse satırı yeniden kaydedin.",
       "ab.sounds": "Doğru duyuluyor",
       "ab.checks": "Bakmaya değer satırlar ({n})",
-      "ab.checkSub": "Bu satırların zaten bir sesi var, ama Beuk kimin olması gerektiğinden emin değildi. Olduğu gibi bırakabilirsiniz."
+      "ab.checkSub": "Bu satırların zaten bir sesi var, ama Beuk kimin olması gerektiğinden emin değildi. Olduğu gibi bırakabilirsiniz.",
+      "ab.names": "Adlar nasıl söylenir",
+      "ab.namesSub": "Beuk bazı zor adların nasıl söylendiğini zaten bilir. Biri hâlâ yanlış geliyorsa duyulduğu gibi yazın, örneğin Siobhan için “Shivawn”, sonra oynat düğmesine basın. Adın geçtiği her yerde değişir ve yalnızca o satırlar yeniden kaydedilir.",
+      "ab.namesNone": "Bu kitapta ad bulunamadı.",
+      "ab.nTimes": "Kitapta: {n}",
+      "ab.nameKnown": "“{as}” gibi söylenir",
+      "ab.nameAs": "{name} nasıl duyulur"
     },
     "ar": {
       "ab.h": "كتاب صوتي",
@@ -1187,7 +1247,13 @@
       "ab.listenSub": "قد تنقص كلمات من هذه التسجيلات. استمع، وأعد تسجيل السطر إن كانت ناقصة.",
       "ab.sounds": "يبدو صحيحًا",
       "ab.checks": "أسطر تستحق المراجعة ({n})",
-      "ab.checkSub": "لهذه الأسطر صوت بالفعل، لكن Beuk لم يكن متأكدًا لمن ينبغي أن يكون. يمكنك تركها كما هي."
+      "ab.checkSub": "لهذه الأسطر صوت بالفعل، لكن Beuk لم يكن متأكدًا لمن ينبغي أن يكون. يمكنك تركها كما هي.",
+      "ab.names": "كيف تُنطق الأسماء",
+      "ab.namesSub": "يعرف Beuk بالفعل كيف تُنطق بعض الأسماء الصعبة. إذا ظلّ أحدها يبدو خاطئًا، فاكتبه كما يُسمع، مثل “Shivawn” لاسم Siobhan، ثم اضغط زر التشغيل. يتغيّر في كل موضع يرد فيه الاسم، ولا يُعاد تسجيل سوى تلك الأسطر.",
+      "ab.namesNone": "لم يُعثر على أسماء في هذا الكتاب.",
+      "ab.nTimes": "في الكتاب: {n}",
+      "ab.nameKnown": "يُنطق مثل “{as}”",
+      "ab.nameAs": "كيف يُنطق {name}"
     },
     "hi": {
       "ab.h": "ऑडियोबुक",
@@ -1295,7 +1361,13 @@
       "ab.listenSub": "इन रिकॉर्डिंग में कुछ शब्द छूटे हो सकते हैं। सुनें, और छूटे हों तो पंक्ति फिर से रिकॉर्ड करें।",
       "ab.sounds": "सही सुनाई देता है",
       "ab.checks": "एक बार देखने लायक पंक्तियाँ ({n})",
-      "ab.checkSub": "इन पंक्तियों की आवाज़ पहले से है, पर Beuk को पक्का नहीं था कि वह किसकी होनी चाहिए। इन्हें ऐसे ही रहने दे सकते हैं।"
+      "ab.checkSub": "इन पंक्तियों की आवाज़ पहले से है, पर Beuk को पक्का नहीं था कि वह किसकी होनी चाहिए। इन्हें ऐसे ही रहने दे सकते हैं।",
+      "ab.names": "नाम कैसे बोले जाएँ",
+      "ab.namesSub": "Beuk कुछ मुश्किल नामों का उच्चारण पहले से जानता है। अगर कोई नाम अब भी ग़लत सुनाई दे, तो उसे वैसे लिखें जैसा वह सुनाई देता है, जैसे Siobhan के लिए “Shivawn”, और चलाएँ दबाएँ। नाम जहाँ-जहाँ आता है, हर जगह बदल जाएगा, और सिर्फ़ वही पंक्तियाँ फिर से रिकॉर्ड होंगी।",
+      "ab.namesNone": "इस किताब में कोई नाम नहीं मिला।",
+      "ab.nTimes": "किताब में: {n}",
+      "ab.nameKnown": "“{as}” जैसा बोला जाता है",
+      "ab.nameAs": "{name} कैसा सुनाई देता है"
     },
     "mr": {
       "ab.h": "ऑडिओबुक",
@@ -1403,7 +1475,13 @@
       "ab.listenSub": "या रेकॉर्डिंगमध्ये काही शब्द राहिले असू शकतात. ऐका, आणि राहिले असतील तर ओळ पुन्हा रेकॉर्ड करा.",
       "ab.sounds": "बरोबर ऐकू येते",
       "ab.checks": "एकदा पाहण्यासारख्या ओळी ({n})",
-      "ab.checkSub": "या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता."
+      "ab.checkSub": "या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता.",
+      "ab.names": "नावे कशी उच्चारायची",
+      "ab.namesSub": "काही अवघड नावांचा उच्चार Beuk ला आधीच माहीत आहे. एखादे नाव अजूनही चुकीचे ऐकू येत असेल, तर ते जसे ऐकू येते तसे लिहा, जसे Siobhan साठी “Shivawn”, आणि प्ले दाबा. ते नाव जिथे जिथे येते तिथे बदलेल, आणि फक्त त्याच ओळी पुन्हा रेकॉर्ड होतील.",
+      "ab.namesNone": "या पुस्तकात नावे सापडली नाहीत.",
+      "ab.nTimes": "पुस्तकात: {n}",
+      "ab.nameKnown": "“{as}” असा उच्चार",
+      "ab.nameAs": "{name} कसे ऐकू येते"
     },
     "ja": {
       "ab.h": "オーディオブック",
@@ -1511,7 +1589,13 @@
       "ab.listenSub": "これらの録音では、言葉が抜けているかもしれません。聞いてみて、抜けていれば録音し直してください。",
       "ab.sounds": "正しく聞こえる",
       "ab.checks": "確認するとよい行（{n}）",
-      "ab.checkSub": "これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。"
+      "ab.checkSub": "これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。",
+      "ab.names": "名前の読み方",
+      "ab.namesSub": "Beuk は、読みにくい名前のいくつかをすでに知っています。まだ違って聞こえる名前は、Siobhan なら「Shivawn」のように、聞こえるとおりに書いて再生を押してください。その名前が出てくるすべての箇所が変わり、その行だけが録音し直されます。",
+      "ab.namesNone": "この本に名前は見つかりませんでした。",
+      "ab.nTimes": "本の中：{n}",
+      "ab.nameKnown": "「{as}」と読みます",
+      "ab.nameAs": "{name} の読み方"
     },
     "zh-Hans": {
       "ab.h": "有声书",
@@ -1619,7 +1703,13 @@
       "ab.listenSub": "这些录音中可能缺了词。请听一听，如果缺了就重新录制这一行。",
       "ab.sounds": "听起来没问题",
       "ab.checks": "值得看一看的句子（{n}）",
-      "ab.checkSub": "这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。"
+      "ab.checkSub": "这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。",
+      "ab.names": "名字怎么念",
+      "ab.namesSub": "Beuk 已经知道一些难念的名字该怎么念。如果某个名字听起来仍然不对，请按读音写出来，例如把 Siobhan 写成“Shivawn”，然后点播放。书中每次出现这个名字都会改过来，只有这些句子会重新录制。",
+      "ab.namesNone": "这本书里没有找到名字。",
+      "ab.nTimes": "书中：{n}",
+      "ab.nameKnown": "念作“{as}”",
+      "ab.nameAs": "{name} 的读音"
     }
   }
 }

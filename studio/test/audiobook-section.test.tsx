@@ -17,7 +17,7 @@ const fake = vi.hoisted(() => {
     subscribe: (f: () => void) => (heard.add(f), () => heard.delete(f)),
     set: (l: unknown) => { m.look = l; heard.forEach((f) => f()); },
     canHear: () => true, roomNeeded: () => 2.04e9, linesOf: () => [],
-    open: note('open'), make: note('make'), stop: note('stop'), setFine: note('setFine'), setVoice: note('setVoice'), setWho: note('setWho'), setKind: note('setKind'), addPerson: note('addPerson'), soundsRight: note('soundsRight'), again: note('again'), hearLine: (...a: unknown[]) => (fake.calls.push(['hearLine', ...a]), new Promise(() => {})), forget: note('forget'), dropVoices: note('dropVoices'),
+    open: note('open'), make: note('make'), stop: note('stop'), setFine: note('setFine'), setVoice: note('setVoice'), setWho: note('setWho'), setKind: note('setKind'), setSay: note('setSay'), names: () => [{ word: 'Siobhan', count: 12, own: '', known: 'Shevawn' }, { word: 'Mara', count: 3, own: 'MAH-ra', known: '' }], hearName: note('hearName'), addPerson: note('addPerson'), soundsRight: note('soundsRight'), again: note('again'), hearLine: (...a: unknown[]) => (fake.calls.push(['hearLine', ...a]), new Promise(() => {})), forget: note('forget'), dropVoices: note('dropVoices'),
   };
   return m;
 });
@@ -117,6 +117,25 @@ describe('the audiobook’s screen', () => {
     expect(text()).toContain('the reader did not start');
     expect(document.getElementById('abReading')!.textContent).toBe('');
     expect(document.getElementById('abMake')).toBeNull();
+  });
+  it('the names and how each is said: Beuk’s own way shown, the writer’s written over it once, on leaving the box', () => {
+    show({ cast: [person('narrator', 'arthur')], toFetch: 0 });
+    const list = document.getElementById('abNames') as HTMLDetailsElement;
+    expect(list.querySelectorAll('li')).toHaveLength(0); // read only when it is opened
+    list.open = true;
+    fireEvent(list, new Event('toggle'));
+    const [a, b] = Array.from(list.querySelectorAll('input'));
+    expect(a!.placeholder).toBe('Shevawn');
+    expect(list.textContent).toMatch(/In the book: 12 · said like “Shevawn”/);
+    expect(b!.value).toBe('MAH-ra');
+    fireEvent.blur(b!);
+    expect(fake.calls.filter((c) => c[0] === 'setSay')).toEqual([]);
+    fireEvent.change(a!, { target: { value: ' Shivonne ' } });
+    fireEvent.blur(a!);
+    fireEvent.change(b!, { target: { value: '' } });
+    fireEvent.blur(b!);
+    expect(fake.calls.filter((c) => c[0] === 'setSay')).toEqual([['setSay', 'Siobhan', 'Shivonne'], ['setSay', 'Mara', '']]);
+    expect(list.textContent).not.toMatch(/said like/);
   });
   it('a line it was not sure of: one tap says who speaks', () => {
     const doubt = { faint: true, names: ['s1:x', 's1:y'], parts: [{ text: '“It starts here,”', asked: true }, { text: 'said Tom,', asked: false }, { text: '“not there.”', asked: true }], who: 'tom', sure: false, why: '', section: 'One', before: '', after: '', near: ['tom', 'mara', 'narrator'] };

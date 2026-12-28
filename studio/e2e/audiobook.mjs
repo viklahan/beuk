@@ -218,6 +218,23 @@ try {
   await page.waitForSelector('#abSave', { timeout: 200_000 });
   check(true, 'and the book is whole again');
 
+  // a name said another way: heard first, then only the lines with that name again; taken back, nothing to record
+  await page.click('#abNames > summary');
+  const pip = page.locator('#abNames li', { hasText: 'Pip' });
+  await pip.locator('input').fill('Pippah');
+  await pip.locator('input').press('Enter');
+  await page.waitForSelector('#abMake');
+  console.log('     Pip said “Pippah”: ' + (await say(page)));
+  check(/: [1-9]\./.test((await say(page)) ?? ''), 'a name spelled as it sounds asks for the lines with that name alone');
+  await pip.locator('.ab-hear').click();
+  await page.waitForFunction(() => document.querySelector('#abNames .ab-hear .lucide-square'), null, { timeout: 60_000 });
+  check(true, 'and it can be heard before the book is made');
+  await shot(page, '4-names');
+  await pip.locator('input').fill('');
+  await pip.locator('input').press('Enter');
+  await page.waitForSelector('#abSave');
+  check(true, 'the spelling taken back, the book is whole as it was');
+
   // the finer sound: off until asked for, its own time, every line again
   check(!(await page.locator('#abFine').isChecked()), 'the finer sound is off by default');
   console.log('     ' + (await page.textContent('.ab-fine')));

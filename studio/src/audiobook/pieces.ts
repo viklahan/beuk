@@ -2,6 +2,7 @@
    a key made from all that decides its sound (engine, words, voice, seed). The key is why a changed line, or a changed
    voice, records again only what it must. */
 import { hash } from './hash';
+import { sayer } from './names';
 import { letters, type BookPlan } from './plan';
 import type { Piece } from './master';
 import type { Given } from './casting';
@@ -53,15 +54,6 @@ export function cutSpoken(text: string, max: number): string[] {
   return out;
 }
 
-/** The writer's pronunciation guide laid over what is said. */
-export function sayAs(text: string, says: BookPlan['says']): string {
-  for (const s of says) {
-    const re = new RegExp('(?<![\\p{L}\\p{M}])' + s.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{M}])', 'giu');
-    text = text.replace(re, () => s.as);
-  }
-  return text;
-}
-
 /** A line's own name, which holds while the rest of the chapter is edited: its words, and which one of the same it is. */
 export function lineNames(section: string, lines: readonly Line[]): string[] {
   const n = new Map<string, number>();
@@ -76,10 +68,11 @@ export function lineNames(section: string, lines: readonly Line[]): string[] {
 const within = (text: string): number => (/[.!?\u2026]["'\u201d\u2019)]*$/.test(text) ? 320 : 120);
 
 export function workOf(script: Script, plan: BookPlan, voices: Given, again: Record<string, number>, fine = false): FileWork[] {
+  const say = sayer(plan.says);
   return script.sections.map((sec) => {
     const w: FileWork = { id: sec.id, pieces: [], asks: [], lineAt: new Map(), letters: 0 };
     for (const l of sec.lines) {
-      const cuts = letters(l.spoken) ? cutSpoken(sayAs(l.spoken, plan.says), voiceEngine.maxChars).filter((x) => letters(x)) : [];
+      const cuts = letters(l.spoken) ? cutSpoken(say(l.spoken), voiceEngine.maxChars).filter((x) => letters(x)) : [];
       w.lineAt.set(l.id, w.pieces.length);
       cuts.forEach((text, i) => {
         const voice = voices[l.who] ?? voices.narrator!;

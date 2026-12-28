@@ -43,7 +43,7 @@
 #abReading:empty { display: none; }
 .ab-add { flex-basis: 100%; display: grid; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel-2); }
 .ab-add > label { display: grid; gap: 4px; color: var(--ink); }
-.ab-add input[type='text'] { min-block-size: 34px; padding-inline: 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; }
+.ab-add input[type='text'], .ab-tools input[type='text'] { min-block-size: 34px; padding-inline: 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; }
 .ab-add fieldset { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; border: 0; }
 .ab-add fieldset label { display: inline-flex; align-items: center; gap: 5px; min-block-size: 28px; }
 .ab-add input[type='radio'] { accent-color: var(--accent); }
@@ -53,7 +53,7 @@
 @media (max-width: 560px) {
   .ab-cast > li, .ab-lines > li { flex-direction: column; align-items: stretch; }
   .ab-tools .tb-btn, .ab-tools select { min-block-size: 40px; }
-  .ab-tools select { flex: 1; max-inline-size: none; }
+  .ab-tools select, .ab-tools input[type='text'] { flex: 1; max-inline-size: none; min-inline-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-track > div { transition: none; } }
 .ab-fine { display: flex; align-items: flex-start; gap: 8px; padding-block: 10px; border-block-start: 1px solid var(--line); line-height: 1.45; color: var(--ink-2); }

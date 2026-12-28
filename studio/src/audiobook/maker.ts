@@ -7,8 +7,9 @@ import { downloadBytes, downloadFiles, ENCODER_FILE, filesReady, missingBytes, r
 import { hash } from './hash';
 import { VOICES_NOTE, type Tags } from './id3';
 import { browserDecode, check, type Checked } from './mp3';
+import { knownSay } from './names';
 import { lineNames, workOf, type Ask, type FileWork } from './pieces';
-import { letters, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from './plan';
+import { guideWords, letters, NARRATED_BY, readPlan, sectionsIn, writeSay, type BookPlan } from './plan';
 import { readBook } from './reading';
 import { AIM, ASK, faults, type Fault } from './sound';
 import { dropFiles, dropScript, dropTakes, emptyBook, getBook, getFile, putBook, putFile, takeKeys, type BookRow, type Kind } from './store';
@@ -24,6 +25,9 @@ export type Bar = 'no-book' | 'language' | 'title' | 'author' | 'empty' | 'stora
 export type Person = Cast & { voice: string; untold: boolean; kind: Kind | null; settled: boolean };
 /** Lines the reader was not sure of. Those one guess runs through in one paragraph (“That’s that,” said Tom, “then.”)
  *  stand together, with what is told between them, and are settled together. */
+/** A name and how it is said: as the writer wrote it sounds, else as Beuk knows it, else as it stands. */
+export type Name = { word: string; count: number; own: string; known: string };
+const TITLE = /^(?:The|An?|Mr|Mrs|Ms|Miss|Dr|Sir|Lady|Lord|Captain|Father|Mother|Uncle|Aunt)$/;
 export type Doubt = { names: string[]; /** too weak a guess to cast: the narrator reads it until the writer picks (Line.faint) */ faint: boolean; parts: { text: string; asked: boolean }[]; who: string; sure: boolean; why: string; section: string; before: string; after: string; /** who may have said it, the likeliest first */ near: string[] };
 export type Look = {
   phase: Phase;
@@ -421,6 +425,34 @@ export class Maker {
   /** The finer sound for the whole book, or the plain one: every line is recorded again in it. */
   setFine(fine: boolean): Promise<void> {
     return this.change({ fine });
+  }
+  /** The names of the book, and how each is said. Read when the writer asks: the guide goes through the whole text. */
+  names(): Name[] {
+    const plan = this.plan, script = this.script;
+    if (!plan || !script) return [];
+    const text = plan.files.map((f) => f.text).join('\n'), seen = new Map<string, number>();
+    for (const [w] of text.matchAll(/(?<![\p{L}\p{M}])\p{Lu}[\p{L}\p{M}]+/gu)) seen.set(w, (seen.get(w) ?? 0) + 1);
+    const own = new Map(plan.says.map((s) => [s.word.toLowerCase(), s.as]));
+    // (the guide also guesses at words in italics: those are the audio script's business, unless the writer filled one in)
+    const count = new Map(guideWords().filter((w) => /^\p{Lu}/u.test(w.word) || own.has(w.word.toLowerCase())).map((w) => [w.word, w.count || seen.get(w.word) || 0]));
+    const add = (w: string): void => void (!count.has(w) && !TITLE.test(w) && seen.has(w) && count.set(w, seen.get(w)!));
+    for (const c of script.cast) if (c.id !== NARRATOR) c.name.match(/\p{Lu}[\p{L}\p{M}]+/gu)?.forEach(add);
+    for (const w of seen.keys()) if (knownSay(w)) add(w);
+    return Array.from(count, ([word, n]): Name => ({ word, count: n, own: own.get(word.toLowerCase()) ?? '', known: knownSay(word) ?? '' }))
+      .sort((a, b) => Number(!!(b.own || b.known)) - Number(!!(a.own || a.known)) || b.count - a.count || (a.word < b.word ? -1 : 1));
+  }
+  /** The writer says how a name sounds, for the whole book; nothing given: Beuk's own way again. */
+  async setSay(word: string, as: string): Promise<void> {
+    writeSay(word, as);
+    const plan = readPlan();
+    if (plan) this.plan = plan;
+    await this.change({});
+  }
+  /** A name on its own, in the narrator's voice, as it is said now. */
+  async hearName(word: string): Promise<{ pcm: Float32Array; rate: number }[]> {
+    const lone: Script = { cast: [], sections: [{ id: '', title: '', lines: [{ id: '', who: NARRATOR, text: word, spoken: word + '.', as: 'plain', sure: true, why: '', pauseAfterMs: 0 }] }] };
+    const a = workOf(lone, this.plan!, { [NARRATOR]: this.look.cast.find((c) => c.id === NARRATOR)!.voice }, {}, this.row.fine)[0]!.asks[0];
+    return a ? [await this.sound(a)] : [];
   }
   /** Who speaks these lines (by lineNames). */
   setWho(lines: readonly string[], who: string): Promise<void> {

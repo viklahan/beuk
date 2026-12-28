@@ -2,6 +2,7 @@
    Here its lines become the sections the reader is given; its spoken credits, its retail sample and its file names stay
    as they are. */
 import { exportRun } from '../export/state';
+import type { Say } from './names';
 import type { Known, SectionIn } from './types';
 
 export type BookFile = { id: string; kind: 'opening' | 'section' | 'closing'; /** "02 Chapter 1 - The Boat" */ name: string; /** the chapter's name, for the MP3's label */ title: string; text: string; minutes: number };
@@ -15,7 +16,7 @@ export type BookPlan = {
   sample: { id: string; letters: number } | null;
   known: Known[];
   /** The writer's pronunciation guide: a word and how it sounds. */
-  says: { word: string; as: string }[];
+  says: Say[];
 };
 
 /** Who the credits say reads the book. In English, as the credits are. The writer cannot take it out: the voices'
@@ -78,5 +79,13 @@ export function readPlan(): BookPlan | null {
       };
     }) ?? null
   );
+}
+/** The words the audio script's guide lists: those the writer filled in, and those it thinks a reader may stumble on. */
+export function guideWords(): { word: string; count: number }[] {
+  return exportRun((c) => c.api.acxGuideRows().rows.map((r) => ({ word: r.word, count: r.count ?? 0 }))) ?? [];
+}
+/** Write a word into that guide, or (nothing given) take it out. */
+export function writeSay(word: string, as: string): void {
+  exportRun((c) => c.api.acxSetPron(word, 'soundsLike', as));
 }
 export const sectionsIn = (p: BookPlan): SectionIn[] => p.files.map((f) => ({ id: f.id, title: f.title, text: f.text }));

@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-28 (section 97 added: the one-click audiobook, 108 keys, English and 14 UNSIGNED drafts by Claude).
+Last updated 2026-12-28 (section 97 added: the one-click audiobook, 114 keys, English and 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-28 (sections 95 and 96 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude, and words for a publishing house in the languages of India, read on import, every word UNSIGNED; written as 91 and 92 on their branch, 91 is Aris's and 92 is left out, 93 and 94 the page /old-fonts). Before that: 2026-12-26 (section 93: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 93 and 94 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude; numbered 88 and 89 on their branch, 91 is Aris's). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
@@ -40940,12 +40940,15 @@ is missing. "प्रकाश" alone is left out on purpose, as it is a person
 | sat | ᱪᱷᱟᱯᱟ, ᱯᱨᱚᱠᱟᱥᱚᱱ |
 | mni | ꯐꯣꯡꯗꯣꯛ, ꯄꯕ꯭ꯂꯤ… |
 
-## 97. The one-click audiobook (108 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
+## 97. The one-click audiobook (114 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
 
 The screen under Export, **The audiobook**: what it will take, the making, the files with their measurements, the voices, the lines to check,
 and what the voices may not be used for. English is Claude's, for V to confirm in the PR. All 14 other languages are drafts written by Claude
 by hand: not approved, not read by a native speaker. No translation service or API was called. The voices' own rules (Attachment A of their
 licence) are shown in English in every language, word for word, and are not translated here. Source: `src/i18n/strings/audiobook.json`, and `exportproof.json` for the group's two.
+
+In the audio script beside it, two sentences lost the clause saying that Beuk records no audio, which is no longer so: `acx.secP` and
+`acx.warn.specs`, in all 15 languages. Nothing else in them changed, and no new words were written.
 
 ### `ab.h`
 
@@ -42854,6 +42857,114 @@ licence) are shown in English in every language, word for word, and are not tran
 - **mr** मराठी *(UNSIGNED)*: `या ओळींना आधीच आवाज आहे, पण तो कोणाचा असावा याची Beuk ला खात्री नव्हती. त्या आहेत तशा ठेवू शकता.`
 - **ja** 日本語 *(UNSIGNED)*: `これらの行にはすでに声がありますが、誰の声にすべきかBeukには確信がありませんでした。そのままでもかまいません。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `这些句子已经有声音，但 Beuk 不确定应该是谁的。可以保持原样。`
+
+### `ab.names`
+
+- **en** (source, Claude's): How names are said
+- **es** Español *(UNSIGNED)*: `Cómo se dicen los nombres`
+- **fr** Français *(UNSIGNED)*: `Comment se disent les noms`
+- **de** Deutsch *(UNSIGNED)*: `Wie Namen gesprochen werden`
+- **it** Italiano *(UNSIGNED)*: `Come si dicono i nomi`
+- **pt** Português *(UNSIGNED)*: `Como se dizem os nomes`
+- **nl** Nederlands *(UNSIGNED)*: `Hoe namen worden uitgesproken`
+- **pl** Polski *(UNSIGNED)*: `Jak wymawiać imiona i nazwy`
+- **ru** Русский *(UNSIGNED)*: `Как произносить имена`
+- **tr** Türkçe *(UNSIGNED)*: `Adlar nasıl söylenir`
+- **ar** العربية *(UNSIGNED)*: `كيف تُنطق الأسماء`
+- **hi** हिन्दी *(UNSIGNED)*: `नाम कैसे बोले जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `नावे कशी उच्चारायची`
+- **ja** 日本語 *(UNSIGNED)*: `名前の読み方`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `名字怎么念`
+
+### `ab.namesSub`
+
+- **en** (source, Claude's): Beuk already knows how to say some tricky names. If one still sounds wrong, write it the way it sounds, like “Shivawn” for Siobhan, and press play. It changes every time the name comes up, and only those lines are recorded again.
+- **es** Español *(UNSIGNED)*: `Beuk ya sabe decir algunos nombres difíciles. Si alguno sigue sonando mal, escríbelo como suena, por ejemplo “Shivawn” para Siobhan, y pulsa reproducir. Cambia cada vez que aparece el nombre, y solo esas líneas se vuelven a grabar.`
+- **fr** Français *(UNSIGNED)*: `Beuk sait déjà dire certains noms difficiles. Si l’un d’eux sonne encore faux, écrivez-le comme il se prononce, par exemple « Shivawn » pour Siobhan, puis appuyez sur lecture. Il change partout où le nom apparaît, et seules ces lignes sont enregistrées à nouveau.`
+- **de** Deutsch *(UNSIGNED)*: `Beuk weiß bei manchen schwierigen Namen schon, wie sie klingen. Klingt einer noch falsch, schreiben Sie ihn so, wie er klingt, etwa „Shivawn“ für Siobhan, und drücken Sie auf Abspielen. Er ändert sich überall, wo der Name vorkommt, und nur diese Zeilen werden neu aufgenommen.`
+- **it** Italiano *(UNSIGNED)*: `Beuk sa già dire alcuni nomi difficili. Se uno suona ancora sbagliato, scrivilo come si pronuncia, per esempio “Shivawn” per Siobhan, e premi play. Cambia ogni volta che il nome compare, e solo quelle righe vengono registrate di nuovo.`
+- **pt** Português *(UNSIGNED)*: `O Beuk já sabe dizer alguns nomes difíceis. Se algum ainda soar errado, escreva-o como ele soa, por exemplo “Shivawn” para Siobhan, e toque em reproduzir. Muda sempre que o nome aparece, e só essas linhas são gravadas de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `Beuk weet van sommige lastige namen al hoe ze klinken. Klinkt er een nog verkeerd, schrijf hem dan zoals hij klinkt, zoals ‘Shivawn’ voor Siobhan, en druk op afspelen. Hij verandert overal waar de naam voorkomt, en alleen die regels worden opnieuw opgenomen.`
+- **pl** Polski *(UNSIGNED)*: `Beuk zna już wymowę niektórych trudnych imion. Jeśli któreś nadal brzmi źle, zapisz je tak, jak brzmi, na przykład „Shivawn” dla Siobhan, i naciśnij odtwarzanie. Zmieni się wszędzie, gdzie występuje, i tylko te wiersze zostaną nagrane ponownie.`
+- **ru** Русский *(UNSIGNED)*: `Beuk уже знает, как звучат некоторые трудные имена. Если какое-то всё ещё звучит неверно, напишите его так, как оно звучит, например «Shivawn» для Siobhan, и нажмите воспроизведение. Оно изменится везде, где встречается, и заново запишутся только эти строки.`
+- **tr** Türkçe *(UNSIGNED)*: `Beuk bazı zor adların nasıl söylendiğini zaten bilir. Biri hâlâ yanlış geliyorsa duyulduğu gibi yazın, örneğin Siobhan için “Shivawn”, sonra oynat düğmesine basın. Adın geçtiği her yerde değişir ve yalnızca o satırlar yeniden kaydedilir.`
+- **ar** العربية *(UNSIGNED)*: `يعرف Beuk بالفعل كيف تُنطق بعض الأسماء الصعبة. إذا ظلّ أحدها يبدو خاطئًا، فاكتبه كما يُسمع، مثل “Shivawn” لاسم Siobhan، ثم اضغط زر التشغيل. يتغيّر في كل موضع يرد فيه الاسم، ولا يُعاد تسجيل سوى تلك الأسطر.`
+- **hi** हिन्दी *(UNSIGNED)*: `Beuk कुछ मुश्किल नामों का उच्चारण पहले से जानता है। अगर कोई नाम अब भी ग़लत सुनाई दे, तो उसे वैसे लिखें जैसा वह सुनाई देता है, जैसे Siobhan के लिए “Shivawn”, और चलाएँ दबाएँ। नाम जहाँ-जहाँ आता है, हर जगह बदल जाएगा, और सिर्फ़ वही पंक्तियाँ फिर से रिकॉर्ड होंगी।`
+- **mr** मराठी *(UNSIGNED)*: `काही अवघड नावांचा उच्चार Beuk ला आधीच माहीत आहे. एखादे नाव अजूनही चुकीचे ऐकू येत असेल, तर ते जसे ऐकू येते तसे लिहा, जसे Siobhan साठी “Shivawn”, आणि प्ले दाबा. ते नाव जिथे जिथे येते तिथे बदलेल, आणि फक्त त्याच ओळी पुन्हा रेकॉर्ड होतील.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk は、読みにくい名前のいくつかをすでに知っています。まだ違って聞こえる名前は、Siobhan なら「Shivawn」のように、聞こえるとおりに書いて再生を押してください。その名前が出てくるすべての箇所が変わり、その行だけが録音し直されます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Beuk 已经知道一些难念的名字该怎么念。如果某个名字听起来仍然不对，请按读音写出来，例如把 Siobhan 写成“Shivawn”，然后点播放。书中每次出现这个名字都会改过来，只有这些句子会重新录制。`
+
+### `ab.namesNone`
+
+- **en** (source, Claude's): No names found in this book.
+- **es** Español *(UNSIGNED)*: `No se han encontrado nombres en este libro.`
+- **fr** Français *(UNSIGNED)*: `Aucun nom trouvé dans ce livre.`
+- **de** Deutsch *(UNSIGNED)*: `In diesem Buch wurden keine Namen gefunden.`
+- **it** Italiano *(UNSIGNED)*: `Nessun nome trovato in questo libro.`
+- **pt** Português *(UNSIGNED)*: `Nenhum nome encontrado neste livro.`
+- **nl** Nederlands *(UNSIGNED)*: `Geen namen gevonden in dit boek.`
+- **pl** Polski *(UNSIGNED)*: `Nie znaleziono imion w tej książce.`
+- **ru** Русский *(UNSIGNED)*: `В этой книге имён не найдено.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kitapta ad bulunamadı.`
+- **ar** العربية *(UNSIGNED)*: `لم يُعثر على أسماء في هذا الكتاب.`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में कोई नाम नहीं मिला।`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात नावे सापडली नाहीत.`
+- **ja** 日本語 *(UNSIGNED)*: `この本に名前は見つかりませんでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这本书里没有找到名字。`
+
+### `ab.nTimes`
+
+- **en** (source, Claude's): In the book: {n}
+- **es** Español *(UNSIGNED)*: `En el libro: {n}`
+- **fr** Français *(UNSIGNED)*: `Dans le livre : {n}`
+- **de** Deutsch *(UNSIGNED)*: `Im Buch: {n}`
+- **it** Italiano *(UNSIGNED)*: `Nel libro: {n}`
+- **pt** Português *(UNSIGNED)*: `No livro: {n}`
+- **nl** Nederlands *(UNSIGNED)*: `In het boek: {n}`
+- **pl** Polski *(UNSIGNED)*: `W książce: {n}`
+- **ru** Русский *(UNSIGNED)*: `В книге: {n}`
+- **tr** Türkçe *(UNSIGNED)*: `Kitapta: {n}`
+- **ar** العربية *(UNSIGNED)*: `في الكتاب: {n}`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब में: {n}`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकात: {n}`
+- **ja** 日本語 *(UNSIGNED)*: `本の中：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `书中：{n}`
+
+### `ab.nameKnown`
+
+- **en** (source, Claude's): said like “{as}”
+- **es** Español *(UNSIGNED)*: `se dice como “{as}”`
+- **fr** Français *(UNSIGNED)*: `se dit comme « {as} »`
+- **de** Deutsch *(UNSIGNED)*: `gesprochen wie „{as}“`
+- **it** Italiano *(UNSIGNED)*: `si dice come “{as}”`
+- **pt** Português *(UNSIGNED)*: `dito como “{as}”`
+- **nl** Nederlands *(UNSIGNED)*: `klinkt als ‘{as}’`
+- **pl** Polski *(UNSIGNED)*: `wymawiane jak „{as}”`
+- **ru** Русский *(UNSIGNED)*: `произносится как «{as}»`
+- **tr** Türkçe *(UNSIGNED)*: `“{as}” gibi söylenir`
+- **ar** العربية *(UNSIGNED)*: `يُنطق مثل “{as}”`
+- **hi** हिन्दी *(UNSIGNED)*: `“{as}” जैसा बोला जाता है`
+- **mr** मराठी *(UNSIGNED)*: `“{as}” असा उच्चार`
+- **ja** 日本語 *(UNSIGNED)*: `「{as}」と読みます`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `念作“{as}”`
+
+### `ab.nameAs`
+
+- **en** (source, Claude's): How {name} sounds
+- **es** Español *(UNSIGNED)*: `Cómo suena {name}`
+- **fr** Français *(UNSIGNED)*: `Comment se prononce {name}`
+- **de** Deutsch *(UNSIGNED)*: `So klingt {name}`
+- **it** Italiano *(UNSIGNED)*: `Come suona {name}`
+- **pt** Português *(UNSIGNED)*: `Como soa {name}`
+- **nl** Nederlands *(UNSIGNED)*: `Hoe {name} klinkt`
+- **pl** Polski *(UNSIGNED)*: `Jak brzmi {name}`
+- **ru** Русский *(UNSIGNED)*: `Как звучит {name}`
+- **tr** Türkçe *(UNSIGNED)*: `{name} nasıl duyulur`
+- **ar** العربية *(UNSIGNED)*: `كيف يُنطق {name}`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} कैसा सुनाई देता है`
+- **mr** मराठी *(UNSIGNED)*: `{name} कसे ऐकू येते`
+- **ja** 日本語 *(UNSIGNED)*: `{name} の読み方`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 的读音`
 
 ### `expg.audiobook`
 

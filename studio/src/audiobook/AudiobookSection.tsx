@@ -8,7 +8,7 @@ import { useConfirm } from '../shell/Dialog';
 import { useToast } from '../shell/Toasts';
 import { bundle, db } from './bundle';
 import { NARRATOR } from './casting';
-import { makerOf, type Look, type Maker, type Person, type Row } from './maker';
+import { makerOf, type Look, type Maker, type Name, type Person, type Row } from './maker';
 import { ASK, type Fault } from './sound';
 import type { Kind } from './store';
 import type { Cast } from './types';
@@ -153,6 +153,7 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
           {look.rows.some((r) => r.done) || busy ? <Files t={t} rows={look.rows} maker={maker} player={player} /> : null}
           {making ? <Untold t={t} look={look} maker={maker} player={player} /> : null}
           <People t={t} look={look} maker={maker} player={player} />
+          <Names t={t} look={look} maker={maker} player={player} />
           <Doubts t={t} look={look} maker={maker} faint />
           <Doubts t={t} look={look} maker={maker} faint={false} />
           {player.failed ? <p className="ab-error" role="alert">{whyOf(t, player.failed)}</p> : null}
@@ -367,6 +368,41 @@ function Untold({ t, look, maker, player }: { t: T; look: Look; maker: Maker; pl
         ))}
       </ul>
       {people.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: people.length - shown })}</button> : null}
+    </details>
+  );
+}
+
+/** How the book's names are said: Beuk's own spelling for those the voices would stumble on, and the writer's over it. */
+function Names({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
+  const [names, setNames] = useState<Name[] | null>(null), [shown, setShown] = useState(8);
+  // read once the writer opens the list, and kept in its order while it is open: no name moves under the finger
+  const change = (word: string, as: string): void => {
+    player.stop();
+    setNames((all) => all!.map((n) => (n.word === word ? { ...n, own: as } : n)));
+    void maker.setSay(word, as);
+  };
+  return (
+    <details className="ab-more" id="abNames" onToggle={(e) => { if (e.target === e.currentTarget) setNames(e.currentTarget.open ? maker.names() : null); }}>
+      <summary>{t('ab.names')}</summary>
+      <p>{t('ab.namesSub')}</p>
+      {names && !names.length ? <p>{t('ab.namesNone')}</p> : null}
+      <ul className="ab-cast">
+        {names?.slice(0, shown).map((n) => (
+          <li key={n.word}>
+            <div className="ab-who">
+              <b lang="en" dir="ltr">{n.word}</b>
+              <span>{t('ab.nTimes', { n: n.count })}{n.known && !n.own ? <> · {t('ab.nameKnown', { as: n.known })}</> : null}</span>
+            </div>
+            <div className="ab-tools">
+              <input type="text" lang="en" dir="ltr" maxLength={160} spellCheck={false} aria-label={t('ab.nameAs', { name: n.word })} placeholder={n.known || n.word} defaultValue={n.own}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                onBlur={(e) => { const as = e.target.value.trim(); if (as !== n.own) change(n.word, as); }} />
+              <Hear t={t} id={'name' + n.word + n.own} label={t('ab.hear', { name: n.word })} player={player} get={() => maker.hearName(n.word)} disabled={!maker.canHear() || !look.cast.length} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {names && names.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: names.length - shown })}</button> : null}
     </details>
   );
 }

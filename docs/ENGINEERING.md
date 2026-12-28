@@ -8692,6 +8692,27 @@ serves them at `/studio/audiobook-voices/3cadd1e-1/`, for a year. **A new model 
   listener: 3 to 6 s for each such piece on this machine and 750 MB more memory, for 550 to 800 list-like sentences in 100,000 words of
   Dumas; and it misheard good lines too. Not built.
 
+**How names are said.** The voices spell their way through a name, and get many wrong ("Siobhan", "Ines"). Three things decide
+it, first one first (`names.ts`, used by `pieces.ts`):
+
+1. The writer's own spelling, from the book's one pronunciation guide (`state.audio.pron`, written with `acxSetPron`): the same list
+   the audio script shows and exports. The group "Names" (`#abNames`) lists the names of the book with a box, "Say it like this", and
+   a button that says the name in the narrator's voice. A capitalised word there matches itself and its all-capitals form
+   only, so a spelling for May leaves "may" alone. `forVoice` turns a spelling made for people ("shi-VAWN") into one the voices read.
+2. `tricky.ts`, 115 names with a spelling that was measured, shown in the box as what Beuk uses.
+3. The name as it is written.
+
+A changed spelling changes the words as spoken, so only the pieces with that name are recorded again.
+
+*How the list was measured* (2026-12-28, tools outside the repository). 214 names, each with the sounds an English
+reader would accept, said as written and in one to eight respellings, two to four rounds, by four voices; a phoneme recogniser (wav2vec2, trained on phonemes, not on words) wrote
+down what it heard, and the distance to the accepted sounds was counted. A name is on the list only if the written form was plainly wrong
+and a respelling plainly better. 106 of the 115 were then checked with six other voices, another sentence and another seed: of 636 readings,
+116 were close (a quarter of the sounds off, or fewer) as written and 489 with the spelling. The other nine got a better spelling after that check
+and were measured in eight voices, not checked again on fresh ones. The recogniser mishears too, so these are its numbers, not a listener's. Names with more than one usual
+way (Lucia, Lyon, Mainwaring) are left to the writer. About 40 were already fine as written. For some no spelling helped enough (Dafydd, Guillermo, Thea,
+Raul, Ciara, Qing, Xiao, Elijah): they are said as before.
+
 **The files** are measured, not assumed. Each finished MP3 is read back: its frames are walked (`readFrames`: rate,
 channels, constant 192 kbps), then the browser decodes it and the decoded sound is measured. The numbers on the screen
 are those. `ASK` in `sound.ts` holds the limits (ACX's published ones), `AIM` what the mastering aims for: speech

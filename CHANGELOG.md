@@ -13,6 +13,10 @@ it asks, and one tap answers; if it is someone Beuk did not find, you can add th
 someone is a woman or a man, it asks that too, before you press the button. A line that came out badly can be said again, and
 a recording that seems too short for its words is shown to you to listen to.
 
+Names are listed too. Beuk already knows how to say 115 that computer voices get wrong, like Siobhan and Ines. For any other,
+write it the way it sounds, press play to hear it, and it is said that way through the whole book. This is the same list
+as the pronunciation guide in the audio script, so you only fill it in once.
+
 It all happens on your device, and your book is sent nowhere. The first time, the voices are downloaded (218 MB); after that
 it works offline. It takes a while: Beuk times the first lines and tells you how long the book will take on your device. You
 can stop, close the tab and carry on later. When you change a line, only that line is recorded again. A finer, slower sound
