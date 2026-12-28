@@ -10,8 +10,10 @@ const url = (p: string): string => manifest.basePath + p;
 const files: EngineFile[] = [...manifest.files, ...manifest.packages.filter((f) => f.path.startsWith('ort'))].map((f) => ({ url: url(f.path), size: f.size, sha256: f.sha256 }));
 
 /** How many times the model refines a line (speaker.ts). 5 against 8, measured on 340 words: 25 heard wrong by a speech
- *  checker against 22, and made in about two thirds of the time. Part of the version, so changing it records again. */
-export const STEPS = 5;
+ *  checker against 22, and made in about two thirds of the time. 5 is the default (heard and chosen 2026-12-28); 8 is
+ *  the writer's "finer sound". The count is part of version(), so of every recorded line's key. */
+const STEPS = 5;
+const FINE_STEPS = 8;
 
 function open(): Promise<Speaker> {
   const w = new Worker(new URL('./speaker.ts', import.meta.url), { type: 'module' });
@@ -30,7 +32,7 @@ function open(): Promise<Speaker> {
         const v = VOICE_DEFS.find((d) => d.id === job.voice) ?? VOICE_DEFS[0]!;
         const id = ++seq;
         waiting.set(id, { ok, no });
-        send({ type: 'speak', id, text: job.text, seed: job.seed, pace: v.pace * (job.pace ?? 1), shift: v.shift, mix: v.mix, steps: STEPS });
+        send({ type: 'speak', id, text: job.text, seed: job.seed, pace: v.pace, shift: v.shift, mix: v.mix, steps: job.fine ? FINE_STEPS : STEPS });
       }),
     close: () => {
       w.terminate();
@@ -67,7 +69,8 @@ function open(): Promise<Speaker> {
 }
 
 export const firstEngine: VoiceEngine = {
-  version: `s3.${manifest.revision.slice(0, 7)}.${STEPS}.1`,
+  version: (fine) => `s3.${manifest.revision.slice(0, 7)}.1.${fine ? FINE_STEPS : STEPS}`,
+  fineCost: 1.5,
   languages: ['en'],
   voices: VOICE_DEFS.map(({ mix: _m, pace: _p, shift: _s, ...v }) => v),
   files,

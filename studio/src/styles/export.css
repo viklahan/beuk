@@ -1,5 +1,5 @@
 /* Beuk 2.0 studio — the export screen's own arrangement (src/export/groups.ts, src/export/Proof.tsx): the proof
-   offered under the title, and 1.0's formats in six groups, one open at a time. 1.0's rules for everything inside the
+   offered under the title, and 1.0's formats in seven groups, one open at a time. 1.0's rules for everything inside the
    groups are its own (src/generated/export.css, print.css); these are only the frame around them. As everywhere in
    src/styles: logical properties, and colours only from the tokens (test/look.test.ts). */
 

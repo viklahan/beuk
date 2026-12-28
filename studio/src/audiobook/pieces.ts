@@ -8,7 +8,7 @@ import type { Given } from './casting';
 import type { Line, Script } from './types';
 import { voiceEngine } from './voice/engine';
 
-export type Ask = { key: string; /** what the writer's "again" is counted under */ same: string; text: string; voice: string; seed: number };
+export type Ask = { key: string; /** what the writer's "again" is counted under */ same: string; text: string; voice: string; seed: number; fine: boolean };
 export type FileWork = { id: string; pieces: Piece[]; asks: Ask[]; /** the first piece of each line, by line id */ lineAt: Map<string, number>; /** letters to speak, for the clock */ letters: number };
 
 const CUTS = [/(?<=[.!?\u2026]["'\u201d\u2019)]*)\s+/u, /(?<=[,;:\u2014]["'\u201d\u2019]?)\s+/u, /\s+/u];
@@ -48,7 +48,7 @@ export function lineNames(section: string, lines: readonly Line[]): string[] {
 /** Between two pieces of one line: a sentence's rest, or a comma's. */
 const within = (text: string): number => (/[.!?\u2026]["'\u201d\u2019)]*$/.test(text) ? 320 : 120);
 
-export function workOf(script: Script, plan: BookPlan, voices: Given, again: Record<string, number>): FileWork[] {
+export function workOf(script: Script, plan: BookPlan, voices: Given, again: Record<string, number>, fine = false): FileWork[] {
   return script.sections.map((sec) => {
     const w: FileWork = { id: sec.id, pieces: [], asks: [], lineAt: new Map(), letters: 0 };
     for (const l of sec.lines) {
@@ -57,8 +57,8 @@ export function workOf(script: Script, plan: BookPlan, voices: Given, again: Rec
       cuts.forEach((text, i) => {
         const voice = voices[l.who] ?? voices.narrator!;
         const same = hash(`${text}\n${voice}`), seed = (parseInt(same.slice(0, 7), 16) + (again[same] ?? 0) * 7919) >>> 0;
-        const key = `${plan.book}:${hash(`${voiceEngine.version}\n${same}\n${seed}`)}`;
-        w.asks.push({ key, same, text, voice, seed });
+        const key = `${plan.book}:${hash(`${voiceEngine.version(fine)}\n${same}\n${seed}`)}`;
+        w.asks.push({ key, same, text, voice, seed, fine });
         w.letters += letters(text);
         w.pieces.push({ key, as: l.as, pauseMs: i === cuts.length - 1 ? l.pauseAfterMs : within(text) });
       });

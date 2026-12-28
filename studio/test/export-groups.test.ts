@@ -6,7 +6,7 @@ import en from '../src/generated/packs/en.json';
 import { EXPORT_GROUPS, FOCUSES, SCROLLS, groupExport, type ExportGroups } from '../src/export/groups';
 
 /* The export screen's groups (src/export/groups.ts), on 1.0's own markup (src/generated/export-markup.json: #modalExport,
-   verbatim). The modal's nodes are MOVED into six groups, never made again: every id is the node it was, a listener put
+   verbatim). The modal's nodes are MOVED into seven groups, never made again: every id is the node it was, a listener put
    on a button before the grouping still hears its click. One group is open at a time, all are closed when the screen
    opens, a group with nothing to show hides its header, and a section no group claims stays in view after the groups
    and is named (the completeness guard: a new 1.0 section fails here until it is classified). */
@@ -74,11 +74,11 @@ describe('the export screen in groups', () => {
     expect(Array.from(body('files').children).map((c) => c.querySelector('button')!.id)).toEqual(['btnDownloadMd', 'btnDownloadHtml', 'btnDownloadDocx', 'btnMsOpen']);
   });
 
-  it('six groups in order, each under a real button with its state and one line of words; Store-ready and Close stay outside', () => {
+  it('seven groups in order, each under a real button with its state and one line of words; Store-ready and Close stay outside', () => {
     const back = place();
     groups = groupExport(back);
-    expect(EXPORT_GROUPS.map((g) => g.id)).toEqual(['ebook', 'print', 'files', 'audio', 'boxset', 'archive']);
-    expect(Array.from(back.querySelectorAll('[data-exg]')).map((g) => g.getAttribute('data-exg'))).toEqual(['ebook', 'print', 'files', 'audio', 'boxset', 'archive']);
+    expect(EXPORT_GROUPS.map((g) => g.id)).toEqual(['ebook', 'print', 'files', 'audiobook', 'audio', 'boxset', 'archive']);
+    expect(Array.from(back.querySelectorAll('[data-exg]')).map((g) => g.getAttribute('data-exg'))).toEqual(['ebook', 'print', 'files', 'audiobook', 'audio', 'boxset', 'archive']);
     for (const g of EXPORT_GROUPS) {
       const h = head(g.id), b = body(g.id);
       expect(h.tagName).toBe('BUTTON');

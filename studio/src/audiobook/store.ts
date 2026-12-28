@@ -15,10 +15,12 @@ export type BookRow = {
   who: Record<string, string>;
   /** How often the writer asked for a piece again, by its words and voice: another seed each time. */
   again: Record<string, number>;
+  /** The finer, slower sound for the whole book. */
+  fine: boolean;
   /** A run that was stopped or cut off: the screen offers to carry on. */
   open: boolean;
 };
-export const emptyBook = (book: string): BookRow => ({ book, chosen: {}, given: {}, who: {}, again: {}, open: false });
+export const emptyBook = (book: string): BookRow => ({ book, chosen: {}, given: {}, who: {}, again: {}, fine: false, open: false });
 
 let db: Promise<IDBDatabase> | null = null;
 function open(): Promise<IDBDatabase> {

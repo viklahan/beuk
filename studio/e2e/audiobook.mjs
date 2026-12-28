@@ -93,7 +93,7 @@ const openAudio = async (page) => {
   await page.waitForFunction(() => document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
   await page.click('#btnExport');
   await page.waitForFunction(() => document.getElementById('modalExport')?.classList.contains('open'), null, { timeout: 30_000 });
-  await page.click('#exgHead-audio');
+  await page.click('#exgHead-audiobook');
   await page.waitForSelector('#abFacts, #abBar, #abSave', { timeout: 30_000 });
 };
 const shot = async (page, name) => {

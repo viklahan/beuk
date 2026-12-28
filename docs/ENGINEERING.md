@@ -8101,7 +8101,7 @@ gains only the words (`BEUK:exportproof`, below). No export makes a
 different file.
 
 **The groups.** Once 1.0's `#modalExport` markup is placed, its parts are
-moved, the very nodes, never cloned, into six groups, so every id and
+moved, the very nodes, never cloned, into seven groups, so every id and
 every listener 1.0's `initExport` puts on them is as it was:
 
 | Group | 1.0's parts in it |

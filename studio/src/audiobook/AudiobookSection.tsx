@@ -5,6 +5,7 @@ import { useLocale } from '../i18n/LocaleProvider';
 import type { UiKey } from '../i18n/strings';
 import { Icon } from '../shell/Icon';
 import { useConfirm } from '../shell/Dialog';
+import { useToast } from '../shell/Toasts';
 import { bundle, db } from './bundle';
 import { NARRATOR } from './casting';
 import { makerOf, type Doubt, type Look, type Maker, type Row } from './maker';
@@ -96,7 +97,13 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
     return () => io.disconnect();
   }, [maker]);
   const busy = look.phase === 'download' || look.phase === 'waking' || look.phase === 'recording';
-  const files = look.rows.filter((r) => r.state === 'ready');
+  const toast = useToast();
+  const was = useRef(look.phase);
+  useEffect(() => {
+    // the writer may be back at the page by now: said there too
+    if (was.current === 'recording' && look.phase === 'done') toast(t('ab.toast'), 'Check');
+    was.current = look.phase;
+  }, [look.phase, t, toast]);
 
   const save = async (): Promise<void> => {
     setZipping(true);
@@ -122,7 +129,7 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
       {look.bar ? <p className="ab-bar" id="abBar">{t(('ab.bar.' + look.bar) as UiKey)}</p> : null}
       {look.phase !== 'opening' && !look.bar ? (
         <>
-          {!busy && look.phase !== 'done' ? <Facts t={t} look={look} /> : null}
+          {!busy && look.phase !== 'done' ? <Facts t={t} look={look} maker={maker} /> : null}
           <div className="fmt-actions">
             {busy ? (
               <button className="tb-btn" id="abStop" type="button" onClick={() => maker.stop()}><Icon name="Square" />{t('ab.stop')}</button>
@@ -147,19 +154,22 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
             <ul lang="en" dir="ltr">{voiceEngine.notice.rules.map((r) => <li key={r}>{r}</li>)}</ul>
             <p dir="ltr">{voiceEngine.notice.credit}</p>
           </details>
-          {files.length && !busy ? <button className="ab-link" type="button" id="abForget" onClick={() => void forget()}>{t('ab.forget')}</button> : null}
+          {!busy && look.rows.some((r) => r.done) ? <button className="ab-link" type="button" id="abForget" onClick={() => void forget()}>{t('ab.forget')}</button> : null}
+          {!busy && !look.toFetch ? <button className="ab-link" type="button" id="abDrop" onClick={() => { player.stop(); void maker.dropVoices(); }}>{t('ab.drop')}</button> : null}
         </>
       ) : null}
     </div>
   );
 }
 
-function Facts({ t, look }: { t: T; look: Look }) {
-  const rest = look.speed && look.left !== null ? t(look.done ? 'ab.left' : 'ab.making', { t: clock(t, look.left / 60) }) : t('ab.untimed');
+function Facts({ t, look, maker }: { t: T; look: Look; maker: Maker }) {
+  const room = maker.roomNeeded() / 1e9;
+  const rest = look.speed && look.secondsLeft !== null ? t(look.done ? 'ab.left' : 'ab.making', { t: clock(t, look.secondsLeft / 60) }) : t('ab.untimed');
   return (
     <ul className="ab-facts" id="abFacts">
       <li><Icon name="Clock" />{t('ab.runs', { t: clock(t, look.minutes) })}</li>
       <li><Icon name="Timer" />{rest}</li>
+      {room >= 0.1 ? <li><Icon name="HardDrive" />{t('ab.room', { gb: room.toFixed(1) })}</li> : null}
       {look.toFetch ? <li><Icon name="Download" />{t('ab.first', { mb: mb(look.toFetch) })}</li> : null}
     </ul>
   );
@@ -171,7 +181,7 @@ function Progress({ t, look, busy }: { t: T; look: Look; busy: boolean }) {
   else if (look.phase === 'waking') words = t('ab.waking');
   else if (look.phase === 'recording') {
     part = look.done / Math.max(1, look.pieces);
-    words = t('ab.recording', { done: look.done, all: look.pieces }) + (look.left ? ' ' + t('ab.left', { t: clock(t, look.left / 60) }) : ' ' + t('ab.timing'));
+    words = t('ab.recording', { done: look.done, all: look.pieces }) + (look.secondsLeft ? ' ' + t('ab.left', { t: clock(t, look.secondsLeft / 60) }) : ' ' + t('ab.timing'));
   } else if (look.phase === 'stopped') words = look.changed ? t('ab.changed', { n: look.pieces - look.done }) : t('ab.stopped', { done: look.done, all: look.pieces });
   else if (look.phase === 'done') words = t('ab.done', { t: clock(t, look.rows.reduce((n, r) => n + (r.kind === 'sample' ? 0 : r.checked?.seconds ?? 0), 0) / 60) });
   return (
@@ -186,7 +196,7 @@ function Progress({ t, look, busy }: { t: T; look: Look; busy: boolean }) {
   );
 }
 
-const numbers = (t: T, r: Row): string => t('ab.numbers', { t: `${Math.floor(r.checked!.seconds / 60)}:${String(Math.round(r.checked!.seconds % 60)).padStart(2, '0')}`, rms: db(r.checked!.rms), peak: db(r.checked!.peak), floor: db(r.checked!.floor) });
+const numbers = (t: T, r: Row): string => t(Number.isFinite(r.checked!.floor) && r.checked!.floor > -96 ? 'ab.numbers' : 'ab.silent', { t: `${Math.floor(r.checked!.seconds / 60)}:${String(Math.round(r.checked!.seconds % 60)).padStart(2, '0')}`, rms: db(r.checked!.rms), peak: db(r.checked!.peak), floor: db(r.checked!.floor) });
 const verdict = (t: T, r: Row): string => (r.faults.length || !r.checked!.ok ? r.faults.map((f) => t(FAULT[f])).join(' ') || t('ab.fForm') : t('ab.within'));
 
 function Files({ t, rows, maker, player }: { t: T; rows: Row[]; maker: Maker; player: ReturnType<typeof usePlayer> }) {
@@ -289,6 +299,10 @@ function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; pl
       <summary>{t('ab.cast', { n: look.cast.length })}</summary>
       <p>{t(can ? 'ab.castSub' : 'ab.castWait')}</p>
       <ul className="ab-cast">{rows}</ul>
+      <label className="ab-fine">
+        <input type="checkbox" id="abFine" checked={look.fine} disabled={look.phase === 'download' || look.phase === 'waking' || look.phase === 'recording'} onChange={(e) => { player.stop(); void maker.setFine(e.target.checked); }} />
+        <span><b>{t('ab.fine')}</b> {look.takes ? t('ab.fineTakes', { a: clock(t, look.takes.fine / 60), b: clock(t, look.takes.plain / 60) }) : t('ab.fineSub')}</span>
+      </label>
     </details>
   );
 }

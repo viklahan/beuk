@@ -1,0 +1,314 @@
+import 'fake-indexeddb/auto';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import * as Y from 'yjs';
+import { importBook } from '../../src/book/editor/index';
+import en from '../src/generated/packs/en.json';
+import stringsMeta from '../src/generated/strings-meta.json';
+import { loadClosure, setClosureLang, setClosureT } from '../src/closure/index';
+import { translate, type Pack, type PluralForms } from '../src/i18n/translate';
+import { desk } from '../src/environment/page';
+import { exportReset, exportRun, loadSerialize } from '../src/export/state';
+import { castVoices } from '../src/audiobook/casting';
+import { cutSpoken, lineNames, sayAs, workOf } from '../src/audiobook/pieces';
+import { fileText, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from '../src/audiobook/plan';
+import { Maker, workersFor, type Phase } from '../src/audiobook/maker';
+import { voiceEngine, type SpeakJob } from '../src/audiobook/voice/engine';
+import { readScript as standIn } from './audiobook-reader';
+import type { Cast, Script } from '../src/audiobook/types';
+
+/* The audiobook maker without its real voices: the plan and the writer's own state are the studio's, the voices, the
+   sound desk and the files on the device are controlled fakes. The real ones run in e2e/audiobook.mjs. */
+const said: SpeakJob[] = [];
+let slow: Promise<void> | null = null, refuse = '';
+const mastered: string[] = [];
+vi.mock('../src/audiobook/readScript', async () => ({ readScript: (await import('./audiobook-reader')).readScript }));
+vi.mock('../src/audiobook/voice/files', () => ({ ENCODER_FILE: {}, filesReady: async () => true, missingBytes: async () => 0, downloadBytes: () => 5, removeFiles: async () => {}, downloadFiles: async () => {}, readFile: async () => new ArrayBuffer(0) }));
+vi.mock('../src/audiobook/desk', async () => {
+  const { putTake } = await import('../src/audiobook/store');
+  return {
+    Desk: class {
+      keep = async (key: string, book: string, _p: Float32Array, rate: number) => {
+        if (refuse) throw new Error(refuse);
+        await putTake({ key, book, sound: new ArrayBuffer(4), rate });
+      };
+      hear = async () => ({ pcm: new Float32Array(10), rate: 44100 });
+      master = async (job: { tags: { title: string } }) => (mastered.push(job.tags.title), { mp3: new Blob(['mp3']), starts: [0] });
+      close = (): void => {};
+    },
+  };
+});
+vi.mock('../src/audiobook/mp3', () => ({ browserDecode: null, check: async () => ({ rate: 44100, channels: 1, kbps: 192, constant: true, frames: 1, seconds: 60, rms: -20, peak: -3.5, floor: -70, ok: true }) }));
+
+beforeAll(async () => {
+  await loadClosure();
+  await loadSerialize();
+  setClosureT((k: string, p?: Record<string, unknown>) => translate({ packs: { en: en as Pack }, pluralForms: stringsMeta.pluralForms as PluralForms }, 'en', k, p));
+  setClosureLang('en');
+  vi.stubGlobal('caches', {});
+  vi.stubGlobal('Worker', class {});
+  vi.spyOn(voiceEngine, 'start').mockImplementation(async () => ({
+    speak: async (j) => {
+      if (slow) await slow;
+      said.push(j);
+      return { pcm: new Float32Array(44100 * 3), rate: 44100 };
+    },
+    close: () => {},
+  }));
+});
+const ONE = 'The wind dropped.\n\n“Is it the boat?” asked Mara.\n\n“It cannot be,” said Tom. *I should go*, she thought.[^1]\n\n***\n\nBy morning it was there.\n\n[^1]: A note nobody reads aloud.';
+const TWO = '“Well,” said Tom.\n\n“No,” said Mara. “It starts here.”';
+let n = 0;
+const book = (over: Record<string, unknown> = {}, sections = [['s1', 'The Bell', ONE], ['s2', 'The Letter', TWO]]): Record<string, unknown> => ({
+  meta: { title: 'The Bell', author: 'A. Writer', language: 'en', bookId: 'urn:uuid:book-' + ++n, ...over },
+  sections: sections.map(([id, title, content], i) => ({ id, kind: 'body', type: 'chapter', title, number: String(i + 1), content, included: true })),
+});
+const onDesk = (doc: Record<string, unknown>): void => {
+  const y = new Y.Doc();
+  importBook(doc, y);
+  desk.ydoc = y;
+  exportReset();
+};
+const until = async (m: Maker, ...p: Phase[]): Promise<void> => {
+  for (let i = 0; i < 400 && !p.includes(m.look.phase); i++) await new Promise((r) => setTimeout(r, 5));
+  expect(p).toContain(m.look.phase);
+};
+beforeEach(() => {
+  said.length = mastered.length = 0;
+  slow = null;
+  refuse = '';
+});
+
+describe('what is read', () => {
+  it('is the audio script’s own plan, with the credits saying who reads, and the writer’s own narrator left alone', () => {
+    const doc = book();
+    doc.audio = { narrator: 'Jane Reader', pron: [{ word: 'Mara', soundsLike: 'MAH-ra' }] };
+    onDesk(doc);
+    const p = readPlan()!;
+    expect(p.files.map((f) => f.kind)).toEqual(['opening', 'section', 'section', 'closing']);
+    expect(p.files[0]!.text).toContain(`Narrated by ${NARRATED_BY}.`);
+    expect(p.files[3]!.text).toContain(`narrated by ${NARRATED_BY}.`);
+    expect(p.files[1]!.text).toBe('# Chapter 1: The Bell\n\nThe wind dropped.\n\n“Is it the boat?” asked Mara.\n\n“It cannot be,” said Tom. *I should go*, she thought.\n\n***\n\nBy morning it was there.');
+    expect(p.files[1]!.name).toBe('01 Chapter 1 - The Bell');
+    expect(p.sample!.id).toBe('s1');
+    expect(p.says).toEqual([{ word: 'Mara', as: 'MAH-ra' }]);
+    expect(exportRun((c) => (c.getState() as unknown as { audio: { narrator: string } }).audio.narrator)).toBe('Jane Reader');
+  });
+  it('a log’s line keeps its brackets; notes and pictures are not read', () => {
+    expect(fileText([{ k: 'para', text: 'See [12].', typed: true }, { k: 'para', text: 'A mark[^3] here [4].' }, { k: 'note', text: 'no' }, { k: 'image', text: 'no' }])).toBe('See [12].\n\nA mark here.');
+  });
+});
+
+describe('the cast', () => {
+  const c = (id: string, sex: Cast['sex'], age: Cast['age'], lines: number): Cast => ({ id, name: id, aliases: [], sex, age, lines, evidence: '' });
+  const people = [c('narrator', 'unknown', 'unknown', 500), c('ann', 'woman', 'adult', 90), c('bea', 'woman', 'adult', 80), c('cal', 'man', 'adult', 70), c('gran', 'woman', 'old', 20), c('pip', 'boy', 'child', 15), c('lil', 'girl', 'unknown', 9), c('x', 'unknown', 'unknown', 2)];
+  const V = new Map(voiceEngine.voices.map((v) => [v.id, v]));
+  it('gives each person a voice of their sex and age, no two the same', () => {
+    const v = castVoices(people);
+    expect(V.get(v.narrator!)!.narrator).toBe(true);
+    expect([v.ann, v.bea].map((x) => V.get(x!)!.sex)).toEqual(['woman', 'woman']);
+    expect(V.get(v.cal!)!.sex).toBe('man');
+    expect(V.get(v.gran!)).toMatchObject({ sex: 'woman', age: 'old' });
+    expect(V.get(v.pip!)!.sex).toBe('boy');
+    expect(V.get(v.lil!)!.sex).toBe('girl');
+    expect(V.get(v.x!)!.age).not.toBe('child');
+    expect(new Set(Object.values(v)).size).toBe(people.length);
+  });
+  it('stays the same when the book changes, and the writer’s own choice wins', () => {
+    const v = castVoices(people);
+    const later = [...people.map((p) => (p.id === 'bea' ? { ...p, lines: 200 } : p)), c('new', 'man', 'adult', 300)];
+    const w = castVoices(later, {}, v);
+    for (const p of people) expect(w[p.id]).toBe(v[p.id]);
+    expect(Object.values(v)).not.toContain(w.new);
+    expect(castVoices(later, { cal: 'poppy' }, v).cal).toBe('poppy');
+  });
+  it('a big cast still gets fitting voices, shared as little as can be', () => {
+    const many = Array.from({ length: 30 }, (_, i) => c('m' + i, 'man', 'adult', 100 - i)), v = castVoices(many);
+    expect(many.every((p) => V.get(v[p.id]!)!.sex === 'man')).toBe(true);
+    const used = Object.values(v).filter((x) => V.get(x)!.sex === 'man');
+    expect(new Set(used).size).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('the pieces', () => {
+  it('cuts long lines at sentences, then commas, then words, and loses nothing', () => {
+    const s = 'One two three. Four, five six; seven eight nine ten eleven. ' + 'word '.repeat(30) + 'end.';
+    for (const max of [20, 40, 300]) {
+      const cut = cutSpoken(s, max);
+      expect(cut.join(' ')).toBe(s);
+      expect(Math.max(...cut.map((x) => x.length))).toBeLessThanOrEqual(max);
+    }
+    expect(cutSpoken('One two three. Four five.', 16)).toEqual(['One two three.', 'Four five.']);
+    expect(cutSpoken('x'.repeat(50), 20).join('')).toBe('x'.repeat(50));
+    expect(cutSpoken('  ', 20)).toEqual([]);
+  });
+  it('says the writer’s words as the writer wrote they sound, whole words only', () => {
+    expect(sayAs('Mara, MARA and Maraschino', [{ word: 'Mara', as: 'MAH-ra' }])).toBe('MAH-ra, MAH-ra and Maraschino');
+  });
+  const plan = (id = 'b'): BookPlan => ({ book: id, title: 'T', author: 'A', lang: 'en', files: [], sample: null, known: [], says: [] });
+  const script = (text: string): Script => standIn([{ id: 's', title: 't', text }]);
+  it('one changed line changes one key; one changed voice, that person’s alone', () => {
+    const keys = (s: Script, v: Record<string, string>) => workOf(s, plan(), v, {})[0]!.asks.map((a) => a.key);
+    const v = { narrator: 'arthur', mara: 'ivy', tom: 'walter' }, a = keys(script(ONE), v);
+    const b = keys(script(ONE.replace('The wind dropped', 'The wind rose')), v);
+    expect(b.filter((k) => !a.includes(k))).toHaveLength(1);
+    const d = keys(script(ONE), { ...v, tom: 'toby' });
+    expect(d.filter((k) => !a.includes(k))).toHaveLength(1);
+    expect(keys(script(ONE), v)).toEqual(a);
+  });
+  it('a line keeps its name when another is put before it', () => {
+    const names = (t: string) => lineNames('s', script(t).sections[0]!.lines);
+    const a = names(TWO);
+    expect(names('A new first line.\n\n' + TWO).slice(-a.length)).toEqual(a);
+    expect(new Set(names('Yes.\n\nYes.')).size).toBe(2);
+  });
+});
+
+describe('the making', () => {
+  it('makes every file, in order, and measures it', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    expect(m.look).toMatchObject({ phase: 'new', bar: null, done: 0 });
+    expect(m.look.rows.map((r) => r.kind)).toEqual(['opening', 'section', 'section', 'closing', 'sample']);
+    expect(said).toHaveLength(0);
+    await m.make();
+    expect(m.look.error).toBe('');
+    expect(m.look.phase).toBe('done');
+    expect(m.look.rows.every((r) => r.state === 'ready' && r.checked && !r.faults.length)).toBe(true);
+    expect(said.length).toBe(m.look.pieces);
+    expect(m.look.speed).toBeGreaterThan(0);
+    // opened again: nothing to do
+    const again = new Maker();
+    await again.open();
+    expect(again.look.phase).toBe('done');
+  });
+  it('stops at once, and carries on with only what is missing, in another tab too', async () => {
+    onDesk(book());
+    let go = (): void => {};
+    const m = new Maker();
+    await m.open();
+    const off = m.subscribe(() => {
+      if (m.look.done >= 3 && !slow) (slow = new Promise((r) => (go = r))), m.stop();
+    });
+    await m.make();
+    off();
+    expect(m.look.phase).toBe('stopped');
+    const first = said.length;
+    expect(first).toBeLessThan(m.look.pieces);
+    go();
+    slow = null;
+    const two = new Maker();
+    await two.open();
+    expect(two.look.phase).toBe('stopped');
+    expect(two.look.done).toBeGreaterThanOrEqual(3);
+    const left = two.look.pieces - two.look.done;
+    said.length = 0;
+    await two.make();
+    expect(two.look.phase).toBe('done');
+    expect(said).toHaveLength(left);
+  });
+  it('another voice, a corrected speaker and a line said again record only their own lines', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    await m.make();
+    const toms = m.linesOf('s1').concat(m.linesOf('s2')).filter((l) => l.who === 'tom').length;
+    said.length = mastered.length = 0;
+    await m.setVoice('tom', 'silas');
+    expect(m.look).toMatchObject({ phase: 'stopped', changed: true });
+    await m.make();
+    expect(said).toHaveLength(toms);
+    expect(said.every((j) => j.voice === 'silas')).toBe(true);
+    said.length = mastered.length = 0;
+    const d = m.look.doubts.find((x) => x.line.text.includes('It starts here'))!;
+    expect(d.line.sure).toBe(false);
+    await m.setWho(d.name, 'mara');
+    expect(m.look.doubts.find((x) => x.name === d.name)!.line).toMatchObject({ sure: true, who: 'mara' });
+    await m.make();
+    expect(said).toHaveLength(1);
+    expect(mastered).toEqual(['Chapter 2: The Letter']);
+    const seed = said[0]!.seed;
+    said.length = 0;
+    await m.again('s2', m.linesOf('s2').find((l) => l.text.includes('It starts here'))!.id);
+    await m.make();
+    expect(said).toHaveLength(1);
+    expect(said[0]!.seed).not.toBe(seed);
+    // and all of it is still there for a new page
+    const p = new Maker();
+    await p.open();
+    expect(p.look.phase).toBe('done');
+    expect(p.look.cast.find((c) => c.id === 'tom')!.voice).toBe('silas');
+  });
+  it('the finer sound records the whole book again, and one book never holds both', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    await m.make();
+    const plain = said.length;
+    expect(said.every((j) => !j.fine)).toBe(true);
+    expect(m.look.takes!.fine).toBeGreaterThan(m.look.takes!.plain);
+    said.length = mastered.length = 0;
+    await m.setFine(true);
+    expect(m.look).toMatchObject({ fine: true, done: 0 });
+    await m.make();
+    expect(said).toHaveLength(plain);
+    expect(said.every((j) => j.fine)).toBe(true);
+    expect(mastered).toHaveLength(5);
+    expect(m.look.phase).toBe('done');
+  });
+  it('a full disk stops it and says so; what is recorded stays', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    refuse = 'QuotaExceededError: no room';
+    await m.make();
+    await until(m, 'failed');
+    expect(m.look.error).toContain('Quota');
+    refuse = '';
+    await m.make();
+    expect(m.look.phase).toBe('done');
+  });
+  it('says why no audiobook can be made', async () => {
+    for (const [over, bar] of [[{ language: 'fr' }, 'language'], [{ title: '' }, 'title'], [{ author: '' }, 'author']] as const) {
+      onDesk(book(over));
+      const m = new Maker();
+      await m.open();
+      expect(m.look.bar).toBe(bar);
+      await m.make();
+      expect(said).toHaveLength(0);
+    }
+    desk.ydoc = null;
+    exportReset();
+    const m = new Maker();
+    await m.open();
+    expect(m.look.bar).toBe('no-book');
+  });
+  it('takes no more workers than the device can hold', () => {
+    expect(workersFor(8, 8, false)).toBeGreaterThan(1);
+    expect(workersFor(16, 2, false)).toBe(1);
+    expect(workersFor(8, undefined, true)).toBe(1);
+    expect(workersFor(1, 8, false)).toBe(1);
+  });
+});
+
+describe('the seams', () => {
+  const src = path.join(import.meta.dirname, '../src');
+  const all = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(path.join(d, f)).isDirectory() ? all(path.join(d, f)) : /\.(ts|tsx|css)$/.test(f) ? [path.join(d, f)] : []));
+  it('nothing outside the engine’s own folder names the engine', () => {
+    const files = all(src).filter((f) => !f.includes(path.join('audiobook', 'voice', 'first')) && !f.includes('generated'));
+    expect(files.length).toBeGreaterThan(100);
+    expect(files.filter((f) => /supertonic|supertone/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    expect(files.filter((f) => f.includes('audiobook') && /from '.*voice\/first/.test(readFileSync(f, 'utf8')))).toEqual([]);
+  });
+  it('the voices’ files are pinned by commit and sum, and served from Beuk', () => {
+    const m = JSON.parse(readFileSync(path.join(import.meta.dirname, '../scripts/audiobook-voices.manifest.json'), 'utf8'));
+    expect(m.revision).toMatch(/^[0-9a-f]{40}$/);
+    for (const f of [...m.files, ...m.packages, ...m.notices]) expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(voiceEngine.files.every((f) => f.url.startsWith('/studio/audiobook-voices/'))).toBe(true);
+    // a new model or a new packing gets a new address: these files are cached for a year
+    expect(m.basePath).toContain(m.revision.slice(0, 7));
+    expect(voiceEngine.notice.rules).toHaveLength(13);
+  });
+});

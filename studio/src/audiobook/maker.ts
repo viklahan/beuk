@@ -3,7 +3,7 @@
    screen. It can be stopped at any time and carries on from the shelf (store.ts), also after the tab was closed. */
 import { castVoices, NARRATOR, type Given } from './casting';
 import { Desk } from './desk';
-import { downloadFiles, ENCODER_FILE, filesReady, missingBytes, readFile } from './voice/files';
+import { downloadBytes, downloadFiles, ENCODER_FILE, filesReady, missingBytes, readFile, removeFiles } from './voice/files';
 import { hash } from './hash';
 import { VOICES_NOTE, type Tags } from './id3';
 import { browserDecode, check, type Checked } from './mp3';
@@ -39,14 +39,21 @@ export type Look = {
   /** Seconds of speech made in a second on this device, measured; null until it was. */
   speed: number | null;
   /** Seconds left, from that. */
-  left: number | null;
+  secondsLeft: number | null;
+  /** The finer sound is chosen. */
+  fine: boolean;
+  /** Seconds the whole book takes to make, in each sound; null while this device was never timed. */
+  takes: { plain: number; fine: number } | null;
   error: string;
   /** Something was changed after the files were made. */
   changed: boolean;
 };
 
-type Pace = { engine: string; speed: number; perLetter: number; workers: number };
+type Pace = { speed: number; perLetter: number; workers: number };
+/** What was timed on this device, by the engine's version (so apart for the finer sound). */
 const PACE = '*pace';
+/** Bytes a second of finished book takes: the recorded lines (35 KB, measured), the MP3 (24 KB) and the zip (24 KB). */
+const ROOM = 85_000;
 
 /** How many voice workers this device can hold: from its cores and, where the browser says it, its memory. */
 export function workersFor(cores: number, memoryGb: number | undefined, phone: boolean): number {
@@ -60,14 +67,16 @@ const here = (): number => {
 };
 
 export class Maker {
-  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, left: null, error: '', changed: false };
+  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false };
   private readonly heard = new Set<() => void>();
   private plan: BookPlan | null = null;
   private script: Script | null = null;
+  /** The script as the reader gave it, and of which text: read again only when the text changed. */
+  private read: { of: string; script: Script } | null = null;
   private work: FileWork[] = [];
   private row: BookRow = emptyBook('');
   private have = new Set<string>();
-  private pace: Pace | null = null;
+  private paces: Record<string, Pace> = {};
   private stopping: AbortController | null = null;
   private desk: Desk | null = null;
   private mastering: Promise<void> = Promise.resolve();
@@ -95,8 +104,7 @@ export class Maker {
     try {
       this.row = await getBook(plan.book);
       this.have = await takeKeys(plan.book);
-      const p = (await getBook(PACE)) as unknown as { pace?: Pace };
-      this.pace = p.pace?.engine === voiceEngine.version ? p.pace : null;
+      this.paces = ((await getBook(PACE)) as unknown as { paces?: Record<string, Pace> }).paces ?? {};
       await this.layout();
       const all = this.look.rows.every((r) => r.state === 'ready');
       this.say({ toFetch: await missingBytes(), phase: all ? 'done' : this.row.open || this.look.done ? 'stopped' : 'new', changed: false });
@@ -108,7 +116,10 @@ export class Maker {
   /** Lay the writer's corrections over the script, cast it, and see what is made already. */
   private async layout(): Promise<void> {
     const plan = this.plan!;
-    const script = (this.script = readScript(sectionsIn(plan), plan.known));
+    const of = hash(JSON.stringify([plan.files, plan.known]));
+    if (this.read?.of !== of) this.read = { of, script: readScript(sectionsIn(plan), plan.known) };
+    // the writer's corrections go on a copy, so that taking one back finds what the reader said
+    const script: Script = (this.script = { cast: this.read.script.cast, sections: this.read.script.sections.map((s) => ({ ...s, lines: s.lines.map((l) => ({ ...l })) })) });
     const doubts: Doubt[] = [];
     for (const s of script.sections) {
       const names = lineNames(s.id, s.lines);
@@ -121,7 +132,7 @@ export class Maker {
     }
     const voices = castVoices(script.cast, this.row.chosen, this.row.given);
     this.row = { ...this.row, given: { ...this.row.given, ...voices } };
-    this.work = workOf(script, plan, voices, this.row.again);
+    this.work = workOf(script, plan, voices, this.row.again, this.row.fine);
     this.addSample(plan);
     const rows: Row[] = [];
     for (const w of this.work) {
@@ -162,8 +173,14 @@ export class Maker {
     return { title: i < 0 ? 'Retail Sample' : p.files[i]!.title, book: p.title, author: p.author, narrator: NARRATED_BY, track: i < 0 ? 0 : i + 1, of: p.files.length, note: VOICES_NOTE };
   }
 
+  /** Seconds of speech made in a second: timed here for this sound, or for the other one and carried over by what the
+   *  finer sound costs; null while this device was never timed. */
+  private speedOf(fine: boolean): number | null {
+    const own = this.paces[voiceEngine.version(fine)], other = this.paces[voiceEngine.version(!fine)];
+    return own?.speed ?? (other ? (fine ? other.speed / voiceEngine.fineCost : other.speed * voiceEngine.fineCost) : null);
+  }
   private perLetter(): number {
-    return this.pace?.perLetter ?? voiceEngine.secondsPerLetter;
+    return (this.paces[voiceEngine.version(this.row.fine)] ?? this.paces[voiceEngine.version(!this.row.fine)])?.perLetter ?? voiceEngine.secondsPerLetter;
   }
   private count(): void {
     let pieces = 0, done = 0, l = 0, todo = 0, pauses = 0;
@@ -178,8 +195,9 @@ export class Maker {
         else todo += letters(a.text);
       });
     }
-    const speed = this.pace?.speed ?? null;
-    this.say({ pieces, done, minutes: (l * this.perLetter() + pauses) / 60, speed, left: speed ? (todo * this.perLetter()) / speed : null });
+    const speed = this.speedOf(this.row.fine), other = this.speedOf(!this.row.fine), whole = l * this.perLetter();
+    this.say({ pieces, done, minutes: (l * this.perLetter() + pauses) / 60, speed, secondsLeft: speed ? (todo * this.perLetter()) / speed : null,
+      fine: this.row.fine, takes: speed && other ? { plain: whole / (this.row.fine ? other : speed), fine: whole / (this.row.fine ? speed : other) } : null });
   }
   private set(id: string, p: Partial<Row>): void {
     this.say({ rows: this.look.rows.map((r) => (r.id === id ? { ...r, ...p } : r)) });
@@ -200,6 +218,8 @@ export class Maker {
       this.row.open = true;
       await putBook(this.row);
       void navigator.storage?.persist?.().catch(() => false);
+      const room = await navigator.storage?.estimate?.().catch(() => null);
+      if (room?.quota && room.quota - (room.usage ?? 0) < this.look.toFetch + (this.roomNeeded() * (this.look.pieces - this.look.done)) / Math.max(1, this.look.pieces)) throw new Error('no room');
       if (!(await filesReady())) {
         this.say({ phase: 'download', fetched: 0 });
         await downloadFiles((fetched) => this.say({ fetched }), stop.signal);
@@ -236,7 +256,7 @@ export class Maker {
         await dropTakes(this.row.book, new Set(this.work.flatMap((w) => w.asks.map((a) => a.key)))); // lines no longer in the book
         this.have = await takeKeys(this.row.book);
       }
-      this.say({ phase: bad ? 'stopped' : 'done', left: 0, changed: bad && this.look.changed });
+      this.say({ phase: bad ? 'stopped' : 'done', secondsLeft: 0, changed: bad && this.look.changed });
     } catch (e) {
       const stopped = stop.signal.aborted;
       this.say({ phase: stopped ? 'stopped' : 'failed', error: stopped ? '' : e instanceof Error ? e.message || e.name : String(e) });
@@ -265,6 +285,10 @@ export class Maker {
   }
   setVoice(who: string, voice: string): Promise<void> {
     return this.change({ chosen: { ...this.row.chosen, [who]: voice } });
+  }
+  /** The finer sound for the whole book, or the plain one: every line is recorded again in it. */
+  setFine(fine: boolean): Promise<void> {
+    return this.change({ fine });
   }
   setWho(line: string, who: string): Promise<void> {
     return this.change({ who: { ...this.row.who, [line]: who } });
@@ -299,7 +323,7 @@ export class Maker {
     clearTimeout(this.soloEnd);
     try {
       if (this.have.has(a.key)) return await (this.quiet ??= new Desk()).hear(a.key);
-      const r = await (await (this.solo ??= voiceEngine.start())).speak({ text: a.text, voice: a.voice, seed: a.seed });
+      const r = await (await (this.solo ??= voiceEngine.start())).speak({ text: a.text, voice: a.voice, seed: a.seed, fine: a.fine });
       await (this.quiet ??= new Desk()).keep(a.key, this.row.book, r.pcm.slice(), r.rate);
       this.have.add(a.key);
       return r;
@@ -325,6 +349,19 @@ export class Maker {
     for (const s of this.script?.sections ?? []) for (const l of s.lines) if (l.who === who && letters(l.spoken) && (!best || good(l) > good(best.l))) best = { s: s.id, l };
     const a = best && this.asksOf(best.s, best.l.id)[0];
     return a ? [await this.sound(a)] : [];
+  }
+
+  /** Bytes the whole book takes on this device while it is made. */
+  roomNeeded(): number {
+    return this.look.minutes * 60 * ROOM;
+  }
+  /** Take the voices off the device; the recordings stay, and the next making downloads them again. */
+  async dropVoices(): Promise<void> {
+    if (this.stopping) return;
+    void this.solo?.then((x) => x.close()).catch(() => {});
+    this.solo = null;
+    await removeFiles();
+    this.say({ toFetch: downloadBytes(), fetched: 0 });
   }
 
   /** Take this book's recordings and files off the device. What the writer chose stays. */
@@ -356,7 +393,7 @@ export class Maker {
       for (let a = this.next(doing); a; a = this.next(doing)) {
         doing.add(a.key);
         from ||= performance.now();
-        const r = await Promise.race([sp.speak({ text: a.text, voice: a.voice, seed: a.seed }), gone]);
+        const r = await Promise.race([sp.speak({ text: a.text, voice: a.voice, seed: a.seed, fine: a.fine }), gone]);
         const secs = r.pcm.length / r.rate;
         made += secs;
         said += letters(a.text);
@@ -365,7 +402,7 @@ export class Maker {
         doing.delete(a.key);
         this.have.add(a.key);
         // measured on the writer's own book, on this device, all workers together
-        if (made > 20) this.pace = { engine: voiceEngine.version, speed: made / ((performance.now() - from) / 1000), perLetter: made / said, workers: speakers.length };
+        if (made > 20) this.paces[voiceEngine.version(a.fine)] = { speed: made / ((performance.now() - from) / 1000), perLetter: made / said, workers: speakers.length };
         this.say({ rows: this.look.rows.map((row) => {
           const w = this.work.find((x) => x.id === row.id)!;
           return row.state === 'ready' || !w.asks.some((x) => x.key === a!.key) ? row : { ...row, state: row.state === 'wait' ? 'record' : row.state, done: w.asks.filter((x) => this.have.has(x.key)).length };
@@ -375,7 +412,7 @@ export class Maker {
       }
     };
     await Promise.all(speakers.map(one));
-    if (this.pace) await putBook({ ...emptyBook(PACE), pace: this.pace } as BookRow);
+    await putBook({ ...emptyBook(PACE), paces: this.paces } as BookRow);
   }
 
   /** Master every file whose pieces are all in, one after the other. */

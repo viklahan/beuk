@@ -17,7 +17,7 @@ export type Voice = {
   narrator: boolean;
 };
 
-export type SpeakJob = { text: string; voice: string; seed: number; /** 1: the voice's own pace. */ pace?: number };
+export type SpeakJob = { text: string; voice: string; seed: number; /** the finer, slower sound */ fine?: boolean };
 export type Sound = { pcm: Float32Array; rate: number };
 
 /** One worker with the engine in it. It speaks one job at a time. */
@@ -31,8 +31,11 @@ export type EngineFile = { url: string; size: number; sha256: string };
 export type EngineNotice = { credit: string; licenceUrl: string; noticeUrl: string; /** what the voices may not be used for, in the licence's own words */ rules: readonly string[] };
 
 export interface VoiceEngine {
-  /** Names this engine and its files in the cache of recorded lines: a new engine or new files record again. */
-  readonly version: string;
+  /** Names this engine, its files and how finely it works, in the key of every recorded line: a new engine, new files or
+   *  the other sound record again, so one book never holds both. */
+  version(fine: boolean): string;
+  /** How much longer the finer sound takes to make (measured, docs/ENGINEERING.md): until this device was timed on it. */
+  readonly fineCost: number;
   readonly languages: readonly string[];
   readonly voices: readonly Voice[];
   readonly files: readonly EngineFile[];

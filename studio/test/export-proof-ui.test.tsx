@@ -21,7 +21,7 @@ import { fixtures } from './fixtures';
 import { installCanvas } from './print-fixture';
 
 /* The export screen in the studio (V, 2026-11-23): a proof of the whole book offered first — an offer, never a gate —
-   then the formats in six groups with only the chosen one open (src/export/groups.ts, src/export/Proof.tsx).
+   then the formats in seven groups with only the chosen one open (src/export/groups.ts, src/export/Proof.tsx).
    - Both proof buttons open the book viewer (src/viewer/, 2026-11-29) on the dialog stack: "Turn the print pages" as
      print (1.0's own print pages, the closed cover first), "Read the whole book on screen" as an e-book (the standalone
      page's own sections). Its states are said in words: preparing, nothing to show, the error. Browsing writes nothing.

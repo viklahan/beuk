@@ -196,7 +196,7 @@ const exportTogether = (p) => p.evaluate(() => {
   window.__exportHidden = [];
   document.getElementById('modalExport').style.alignItems = '';
 });
-/* The export screen's groups (src/export/groups.ts, 2026-11-23): its formats stand in six groups, all closed when the
+/* The export screen's groups (src/export/groups.ts, 2026-11-23): its formats stand in seven groups, all closed when the
    screen opens, so a control inside one is not in view until its group is open. Every step here that needs a control in
    view (a click, a fill, a choice, a file, a wait for it to show) first opens the group that holds it, as a writer does:
    window.beukExport.reveal(selector), the studio's own seam. Nothing happens on 1.0's page (it has no groups), for a
