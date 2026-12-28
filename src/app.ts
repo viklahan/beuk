@@ -48,6 +48,7 @@ import { pickLang } from './i18n/server.js';
 import { arisPageRoutes } from './routes/aris-page.js';
 import { byokPageRoutes } from './routes/byok-page.js';
 import { gradePageRoutes } from './routes/grade-page.js';
+import { oldFontsPageRoutes } from './routes/old-fonts-page.js';
 import { siteRoutes } from './routes/site.js';
 import { schoolRoutes } from './routes/school.js';
 import { weeklyRoutes } from './routes/weekly.js';
@@ -416,6 +417,8 @@ export function buildApp({
   app.use(arisPageRoutes(config));
   // The typesetting grader: /grade, which measures a PDF in the visitor's own browser.
   app.use(gradePageRoutes(config));
+  // Books typed in old Indian fonts: /old-fonts, which reads them in the visitor's own browser.
+  app.use(oldFontsPageRoutes(config));
   // The public site's robots.txt and sitemap.xml (they carry APP_BASE_URL).
   app.use(siteRoutes(config));
   app.use(statusPage.page);

@@ -6,6 +6,7 @@ import { getWeeklyContent } from '../weekly/content.js';
 import { getBowmarketContent } from '../bowmarket/content.js';
 import { getDropsContent, released } from '../drops/content.js';
 import { getBlogContent } from '../blog/content.js';
+import { oldFontsLangs, oldFontsPath } from './old-fonts-page.js';
 
 /** The comparison pages (client/site/compare/<slug>.html, served by Caddy at /compare/<slug>). */
 export const COMPARE_SLUGS = ['atticus', 'vellum', 'reedsy-studio', 'dabble', 'scrivener', 'novelcrafter'] as const;
@@ -88,6 +89,7 @@ export function siteRoutes(config: Config): Router {
       '/compare',
       ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
       '/grade',
+      ...oldFontsLangs().map(oldFontsPath),
       '/status',
       ...(config.kofiUrl ? ['/support'] : []),
       ...(config.arisEnabled ? ['/byok'] : []),
