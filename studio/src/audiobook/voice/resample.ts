@@ -2,17 +2,6 @@
    pitch and voice size together, which is how a child's voice is made from a grown one's. */
 const HALF = 24;
 
-/** No voice in it: the loudest hundredth of a second is under -34 dB. A very short piece can come out so. */
-export function isSilent(pcm: Float32Array, rate: number): boolean {
-  const n = Math.max(1, Math.round(rate / 100));
-  for (let i = 0; i + n <= pcm.length; i += n) {
-    let sum = 0;
-    for (let k = i; k < i + n; k++) sum += pcm[k]! * pcm[k]!;
-    if (sum / n > 0.0004) return false;
-  }
-  return true;
-}
-
 /** `pcm` read `ratio` times as fast: the result is 1/ratio as long. */
 export function resample(pcm: Float32Array, ratio: number): Float32Array {
   if (ratio === 1) return pcm;

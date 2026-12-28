@@ -18,7 +18,8 @@ export type Voice = {
 };
 
 export type SpeakJob = { text: string; voice: string; seed: number; /** the finer, slower sound */ fine?: boolean };
-export type Sound = { pcm: Float32Array; rate: number };
+/** `thin`: after every try there is still less voice in it than its words need, so some may be missing: the writer is asked to listen. */
+export type Sound = { pcm: Float32Array; rate: number; thin?: boolean };
 
 /** One worker with the engine in it. It speaks one job at a time. */
 export interface Speaker {

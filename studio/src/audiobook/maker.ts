@@ -9,18 +9,22 @@ import { VOICES_NOTE, type Tags } from './id3';
 import { browserDecode, check, type Checked } from './mp3';
 import { lineNames, workOf, type Ask, type FileWork } from './pieces';
 import { letters, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from './plan';
-import { readScript } from './reader';
+import { readBook } from './reading';
 import { AIM, ASK, faults, type Fault } from './sound';
-import { dropFiles, dropTakes, emptyBook, getBook, getFile, putBook, putFile, takeKeys, type BookRow } from './store';
-import type { Cast, Line, Script } from './types';
+import { dropFiles, dropScript, dropTakes, emptyBook, getBook, getFile, putBook, putFile, takeKeys, type BookRow, type Kind } from './store';
+import type { Cast, Line, Script, ScriptSection, SectionIn } from './types';
 import { voiceEngine, type Speaker } from './voice/engine';
 
 export type FileState = 'wait' | 'record' | 'master' | 'ready' | 'failed';
 export type Row = { id: string; name: string; title: string; kind: 'opening' | 'section' | 'closing' | 'sample'; pieces: number; done: number; state: FileState; checked: Checked | null; faults: Fault[]; mp3: Blob | null; starts: number[] };
 export type Phase = 'opening' | 'new' | 'download' | 'waking' | 'recording' | 'stopped' | 'done' | 'failed';
 /** Why no audiobook can be made of this book, here, now. */
-export type Bar = 'no-book' | 'language' | 'title' | 'author' | 'empty' | 'storage' | 'busy' | null;
-export type Doubt = { name: string; line: Line; section: string; before: string; after: string };
+export type Bar = 'no-book' | 'language' | 'title' | 'author' | 'empty' | 'storage' | 'reader' | 'busy' | null;
+/** `untold`: the text does not say whether this is a woman or a man; `settled`: the writer did, or chose a voice. */
+export type Person = Cast & { voice: string; untold: boolean; kind: Kind | null; settled: boolean };
+/** Lines the reader was not sure of. Those one guess runs through in one paragraph (“That’s that,” said Tom, “then.”)
+ *  stand together, with what is told between them, and are settled together. */
+export type Doubt = { names: string[]; parts: { text: string; asked: boolean }[]; who: string; sure: boolean; why: string; section: string; before: string; after: string; /** who may have said it, the likeliest first */ near: string[] };
 export type Look = {
   phase: Phase;
   bar: Bar;
@@ -28,8 +32,9 @@ export type Look = {
   /** Minutes the book will run: from its own recorded pieces once there are some, else from the voices' measured pace. */
   minutes: number;
   rows: Row[];
-  cast: (Cast & { voice: string })[];
+  cast: Person[];
   doubts: Doubt[];
+  listen: Listen[];
   /** Bytes still to fetch, and how far the download is. */
   toFetch: number;
   fetched: number;
@@ -66,13 +71,63 @@ const here = (): number => {
   return workersFor(n.hardwareConcurrency || 2, n.deviceMemory, n.userAgentData?.mobile ?? /Mobi|Android|iPhone|iPad/i.test(n.userAgent));
 };
 
+const NEAR = 8;
+/** The doubts of one section. `was`: its lines as the reader gave them, before the writer's word. */
+function doubtsOf(s: ScriptSection, was: readonly Line[], names: readonly string[]): Doubt[] {
+  const out: Doubt[] = [];
+  let run: number[] = [], para = 0, runPara = -1;
+  const end = (): void => {
+    if (!run.length) return;
+    const a = run[0]!, b = run[run.length - 1]!, guess = was[a]!.who, now = s.lines[a]!;
+    // the guess, then who speaks closest by, as the reader found them: this order does not move under the writer's finger;
+    // the narrator; then whoever the writer has put on these lines or beside them
+    const near: string[] = guess === NARRATOR ? [] : [guess];
+    const add = (who: string): void => void (who !== NARRATOR && !near.includes(who) && near.push(who));
+    for (let d = 1; d <= NEAR && near.length < 4; d++) for (const i of [a - d, b + d]) if (was[i]?.spoken && near.length < 4) add(was[i]!.who);
+    near.push(NARRATOR);
+    if (now.who !== NARRATOR) add(now.who);
+    for (let d = 1, most = near.length + 2; d <= NEAR && near.length < most; d++) for (const i of [a - d, b + d]) if (s.lines[i]?.spoken) add(s.lines[i]!.who);
+    out.push({
+      names: run.map((i) => names[i]!), parts: s.lines.slice(a, b + 1).map((l, k) => ({ text: l.text, asked: run.includes(a + k) })), who: now.who,
+      sure: run.every((i) => s.lines[i]!.sure), why: was[a]!.why, section: s.title, before: s.lines[a - 1]?.text ?? '', after: s.lines[b + 1]?.text ?? '', near,
+    });
+    run = [];
+  };
+  was.forEach((l, i) => {
+    const lead = /^\s*/.exec(l.text)![0], breaks = (x: string): number => (x.match(/\n[^\S\n]*(?=\n)/g) ?? []).length;
+    para += breaks(lead);
+    if (!l.sure && l.spoken) {
+      if (run.length && (runPara !== para || was[run[0]!]!.who !== l.who)) end();
+      run.push(i);
+      runPara = para;
+    }
+    para += breaks(l.text.slice(lead.length));
+  });
+  end();
+  return out;
+}
+
+/** A line with a recording the engine could not vouch for: some of its words may be missing. */
+export type Listen = { section: string; line: string; text: string; keys: string[] };
+
+/** Lets the page breathe: a call waits a moment when the work since the last wait has taken a while. */
+function breather(): () => Promise<void> | void {
+  let from = performance.now();
+  return () => {
+    if (performance.now() - from < 25) return;
+    return new Promise<void>((ok) => setTimeout(ok)).then(() => void (from = performance.now()));
+  };
+}
+
 export class Maker {
-  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false };
+  look: Look = { phase: 'opening', bar: null, title: '', minutes: 0, rows: [], cast: [], doubts: [], listen: [], toFetch: 0, fetched: 0, pieces: 0, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false };
   private readonly heard = new Set<() => void>();
   private plan: BookPlan | null = null;
   private script: Script | null = null;
   /** The script as the reader gave it, and of which text: read again only when the text changed. */
-  private read: { of: string; script: Script } | null = null;
+  private read: { of: SectionIn[]; known: string; script: Promise<Script> } | null = null;
+  private asRead: Script | null = null;
+  private turn = 0;
   private work: FileWork[] = [];
   private row: BookRow = emptyBook('');
   private have = new Set<string>();
@@ -91,16 +146,35 @@ export class Maker {
     for (const f of this.heard) f();
   }
 
-  /** Read the book as it is now. Cheap enough to run whenever the screen opens; downloads and makes nothing. */
+  /** The book read by the reader, in a worker; the same text gives the script it gave before. */
+  private reading(plan: BookPlan): { script: Promise<Script>; fresh: boolean } {
+    const of = sectionsIn(plan), known = JSON.stringify(plan.known), r = this.read;
+    if (r && r.known === known && r.of.length === of.length && of.every((s, i) => s.id === r.of[i]!.id && s.title === r.of[i]!.title && s.text === r.of[i]!.text)) return { script: r.script, fresh: false };
+    const now = (this.read = { of, known, script: readBook(plan.book, of, plan.known) });
+    now.script.catch(() => this.read === now && (this.read = null)); // the next opening tries again
+    return { script: now.script, fresh: true };
+  }
+
+  /** Read the book as it is now, whenever the screen opens; downloads and makes nothing. */
   async open(): Promise<void> {
     if (this.stopping) return;
+    const turn = ++this.turn;
     const plan = readPlan();
     if (!plan) return this.say({ phase: 'new', bar: 'no-book' });
     this.plan = plan;
     const bar: Bar = !voiceEngine.languages.includes(plan.lang.split('-')[0]!) ? 'language' : !plan.title ? 'title' : !plan.author ? 'author' : !plan.files.some((f) => f.kind === 'section') ? 'empty'
       : typeof indexedDB === 'undefined' || typeof caches === 'undefined' || typeof Worker === 'undefined' ? 'storage' : null;
-    this.say({ bar, title: plan.title });
-    if (bar) return this.say({ phase: 'new' });
+    if (bar) return this.say({ bar, title: plan.title, phase: 'new' });
+    const { script, fresh } = this.reading(plan);
+    this.say({ bar, title: plan.title, error: '', ...(fresh ? { phase: 'opening' } : {}) });
+    try {
+      const asRead = await script;
+      if (turn !== this.turn) return; // opened again meanwhile: that opening goes on
+      this.asRead = asRead;
+    } catch (e) {
+      if (turn === this.turn) this.say({ phase: 'new', bar: 'reader', error: e instanceof Error ? e.message : String(e) });
+      return;
+    }
     try {
       this.row = await getBook(plan.book);
       this.have = await takeKeys(plan.book);
@@ -114,25 +188,45 @@ export class Maker {
   }
 
   /** Lay the writer's corrections over the script, cast it, and see what is made already. */
-  private async layout(): Promise<void> {
-    const plan = this.plan!;
-    const of = hash(JSON.stringify([plan.files, plan.known]));
-    if (this.read?.of !== of) this.read = { of, script: readScript(sectionsIn(plan), plan.known) };
+  private layout(): Promise<void> {
+    // one after the other: each starts from what the writer has said by then
+    return (this.laying = this.laying.catch(() => {}).then(() => this.layOut()));
+  }
+  private laying: Promise<void> = Promise.resolve();
+  private async layOut(): Promise<void> {
+    const plan = this.plan!, rest = breather();
+    const asRead = this.asRead!, { kind, chosen } = this.row;
     // the writer's corrections go on a copy, so that taking one back finds what the reader said
-    const script: Script = (this.script = { cast: this.read.script.cast, sections: this.read.script.sections.map((s) => ({ ...s, lines: s.lines.map((l) => ({ ...l })) })) });
+    const script: Script = {
+      cast: asRead.cast.map((c) => (kind[c.id] ? { ...c, sex: kind[c.id]!, age: /^(girl|boy)$/.test(kind[c.id]!) ? 'child' : c.age === 'child' ? 'unknown' : c.age } : c)),
+      sections: asRead.sections.map((s) => ({ ...s, lines: s.lines.map((l) => ({ ...l })) })),
+    };
+    for (const [id, name] of Object.entries(this.row.added)) script.cast.push({ id, name, aliases: [], sex: kind[id] ?? 'unknown', age: /^(girl|boy)$/.test(kind[id] ?? '') ? 'child' : 'unknown', evidence: '', lines: 0 });
+    const known = new Set(script.cast.map((c) => c.id)), count = new Map<string, number>();
     const doubts: Doubt[] = [];
+    let x = 0;
     for (const s of script.sections) {
-      const names = lineNames(s.id, s.lines);
+      await rest();
+      const was = asRead.sections[x++]!.lines, names = lineNames(s.id, s.lines);
       s.lines.forEach((l, i) => {
         const said = this.row.who[names[i]!];
-        const doubtful = !l.sure && !!l.spoken;
-        if (said && script.cast.some((c) => c.id === said)) l.who = said;
-        if (doubtful) doubts.push({ name: names[i]!, line: { ...l, sure: !!said }, section: s.title, before: s.lines[i - 1]?.text ?? '', after: s.lines[i + 1]?.text ?? '' });
+        if (said && known.has(said)) (l.who = said), (l.sure = true);
+        if (l.spoken) count.set(l.who, (count.get(l.who) ?? 0) + 1);
       });
+      doubts.push(...doubtsOf(s, was, names));
     }
-    const voices = castVoices(script.cast, this.row.chosen, this.row.given);
+    // counted anew: a corrected line is another person's
+    script.cast = script.cast.map((c) => ({ ...c, lines: count.get(c.id) ?? 0 }));
+    const voices = castVoices(script.cast, chosen, this.row.given);
+    const untold = new Set([...asRead.cast.filter((c) => c.sex === 'unknown' && c.id !== NARRATOR).map((c) => c.id), ...Object.keys(this.row.added)]);
     this.row = { ...this.row, given: { ...this.row.given, ...voices } };
-    this.work = workOf(script, plan, voices, this.row.again, this.row.fine);
+    const work: FileWork[] = [], { again, fine } = this.row;
+    for (const s of script.sections) {
+      await rest();
+      work.push(...workOf({ ...script, sections: [s] }, plan, voices, again, fine));
+    }
+    this.script = script;
+    this.work = work;
     this.addSample(plan);
     const rows: Row[] = [];
     for (const w of this.work) {
@@ -144,8 +238,32 @@ export class Maker {
         state: fresh ? 'ready' : 'wait', checked: fresh?.checked ?? null, faults: fresh ? faults(fresh.checked) : [], mp3: fresh?.mp3 ?? null, starts: fresh?.starts ?? [],
       });
     }
-    this.say({ rows, doubts, cast: script.cast.filter((c) => c.id === NARRATOR || c.lines > 0).map((c) => ({ ...c, voice: voices[c.id]! })) });
+    this.say({ rows, doubts, cast: script.cast.filter((c) => c.id === NARRATOR || c.lines > 0 || this.row.added[c.id]).map((c) => ({ ...c, voice: voices[c.id]!, untold: untold.has(c.id), kind: kind[c.id] ?? null, settled: !!kind[c.id] || !!chosen[c.id] || !!this.row.added[c.id] })) });
     this.count();
+    this.listenTo();
+  }
+  /** The lines to listen to, in the book's order. */
+  private listenTo(): void {
+    const thin = this.row.thin, listen: Listen[] = [];
+    if (Object.values(thin).some(Boolean))
+      for (const w of this.work) {
+        const from = new Map(Array.from(w.lineAt, ([line, i]) => [i, line])), by = new Map<string, string[]>();
+        let line = '';
+        w.asks.forEach((a, i) => {
+          line = from.get(i) ?? line;
+          if (thin[a.key] && this.have.has(a.key) && w.id !== 'sample') by.set(line, [...(by.get(line) ?? []), a.key]);
+        });
+        if (!by.size) continue;
+        const said = new Map(this.script!.sections.find((x) => x.id === w.id)!.lines.map((l) => [l.id, l.spoken]));
+        for (const [l, keys] of by) listen.push({ section: w.id, line: l, text: said.get(l)!, keys });
+      }
+    if (listen.length || this.look.listen.length) this.say({ listen });
+  }
+  /** The engine's word on a piece, kept at once: a tab closed in the middle must not lose it. */
+  private async vouch(key: string, thin: boolean | undefined): Promise<void> {
+    if (!thin || key in this.row.thin) return;
+    this.row = { ...this.row, thin: { ...this.row.thin, [key]: true } };
+    await putBook(this.row);
   }
 
   /** The retail sample: the plan's own (the story's opening, five minutes or less), cut from the same recordings. */
@@ -205,7 +323,7 @@ export class Maker {
 
   /** The one button: also Carry on, and Make the changes. */
   async make(): Promise<void> {
-    if (this.stopping || this.look.bar) return;
+    if (this.stopping || this.look.bar || this.look.phase === 'opening') return;
     const stop = (this.stopping = new AbortController());
     const held = navigator.locks
       ? await new Promise<(() => void) | null>((ok) => void navigator.locks.request('beuk-audiobook', { ifAvailable: true }, (l) => (l ? new Promise<void>((free) => ok(free)) : void ok(null))))
@@ -286,18 +404,40 @@ export class Maker {
   setVoice(who: string, voice: string): Promise<void> {
     return this.change({ chosen: { ...this.row.chosen, [who]: voice } });
   }
+  /** The writer says what the text does not: a voice that fits is given, in place of one picked before. */
+  setKind(who: string, kind: Kind): Promise<void> {
+    const { [who]: _, ...chosen } = this.row.chosen;
+    return this.change({ kind: { ...this.row.kind, [who]: kind }, chosen });
+  }
   /** The finer sound for the whole book, or the plain one: every line is recorded again in it. */
   setFine(fine: boolean): Promise<void> {
     return this.change({ fine });
   }
-  setWho(line: string, who: string): Promise<void> {
-    return this.change({ who: { ...this.row.who, [line]: who } });
+  /** Who speaks these lines (by lineNames). */
+  setWho(lines: readonly string[], who: string): Promise<void> {
+    return this.change({ who: { ...this.row.who, ...Object.fromEntries(lines.map((l) => [l, who])) } });
+  }
+  /** Someone the reader did not find speaks these lines: they join the cast. A name that is there already is that person. */
+  addPerson(name: string, kind: Kind | null, lines: readonly string[]): Promise<void> {
+    const said = name.replace(/\s+/g, ' ').trim(), low = said.toLowerCase();
+    if (!said) return Promise.resolve();
+    const there = this.script!.cast.find((c) => c.id !== NARRATOR && [c.name, ...c.aliases].some((x) => x.toLowerCase() === low));
+    const id = there?.id ?? '+' + low;
+    const who = { ...this.row.who, ...Object.fromEntries(lines.map((l) => [l, id])) };
+    if (there) return this.change({ who });
+    return this.change({ who, added: { ...this.row.added, [id]: said }, kind: kind ? { ...this.row.kind, [id]: kind } : this.row.kind });
   }
   /** Say a line again another way: another seed for each of its pieces. */
   again(section: string, line: string): Promise<void> {
     const again = { ...this.row.again };
     for (const same of new Set(this.asksOf(section, line).map((a) => a.same))) again[same] = (again[same] ?? 0) + 1;
     return this.change({ again });
+  }
+  /** The writer listened and hears every word. */
+  async soundsRight(keys: readonly string[]): Promise<void> {
+    this.row = { ...this.row, thin: { ...this.row.thin, ...Object.fromEntries(keys.map((k) => [k, false])) } };
+    this.listenTo();
+    await putBook(this.row);
   }
   private asksOf(section: string, line: string): Ask[] {
     const w = this.work.find((x) => x.id === section), from = w?.lineAt.get(line);
@@ -307,9 +447,10 @@ export class Maker {
     return w.asks.slice(from, to);
   }
   /** The lines of a file with words in them, for the screen. */
-  linesOf(section: string): (Line & { made: boolean })[] {
+  linesOf(section: string): (Line & { made: boolean; name: string })[] {
     const s = this.script?.sections.find((x) => x.id === section);
-    return (s?.lines ?? []).filter((l) => letters(l.spoken)).map((l) => ({ ...l, made: this.asksOf(section, l.id).every((a) => this.have.has(a.key)) }));
+    const names = s ? lineNames(s.id, s.lines) : [];
+    return (s?.lines ?? []).map((l, i) => ({ ...l, name: names[i]! })).filter((l) => letters(l.spoken)).map((l) => ({ ...l, made: this.asksOf(section, l.id).every((a) => this.have.has(a.key)) }));
   }
 
   /* ---- Hearing a voice or a line before, during or after the making. ---- */
@@ -324,8 +465,10 @@ export class Maker {
     try {
       if (this.have.has(a.key)) return await (this.quiet ??= new Desk()).hear(a.key);
       const r = await (await (this.solo ??= voiceEngine.start())).speak({ text: a.text, voice: a.voice, seed: a.seed, fine: a.fine });
+      await this.vouch(a.key, r.thin);
       await (this.quiet ??= new Desk()).keep(a.key, this.row.book, r.pcm.slice(), r.rate);
       this.have.add(a.key);
+      if (r.thin) this.listenTo();
       return r;
     } catch (e) {
       this.solo = null;
@@ -369,6 +512,7 @@ export class Maker {
     if (this.stopping) return;
     await dropTakes(this.row.book);
     await dropFiles(this.row.book);
+    await dropScript(this.row.book);
     this.row.open = false;
     await putBook(this.row);
     await this.open();
@@ -398,9 +542,11 @@ export class Maker {
         made += secs;
         said += letters(a.text);
         this.seconds.set(a.key, secs);
+        await this.vouch(a.key, r.thin);
         await Promise.race([this.desk!.keep(a.key, this.plan!.book, r.pcm, r.rate), gone]);
         doing.delete(a.key);
         this.have.add(a.key);
+        if (r.thin) this.listenTo();
         // measured on the writer's own book, on this device, all workers together
         if (made > 20) this.paces[voiceEngine.version(a.fine)] = { speed: made / ((performance.now() - from) / 1000), perLetter: made / said, workers: speakers.length };
         this.say({ rows: this.look.rows.map((row) => {

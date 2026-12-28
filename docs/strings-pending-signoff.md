@@ -25,7 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
-Last updated 2026-12-28 (section 97 added: the one-click audiobook, 89 keys, English and 14 UNSIGNED drafts by Claude).
+Last updated 2026-12-28 (section 97 added: the one-click audiobook, 106 keys, English and 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-28 (sections 95 and 96 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude, and words for a publishing house in the languages of India, read on import, every word UNSIGNED; written as 91 and 92 on their branch, 91 is Aris's and 92 is left out, 93 and 94 the page /old-fonts). Before that: 2026-12-26 (section 93: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 93 and 94 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude; numbered 88 and 89 on their branch, 91 is Aris's). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
 Last updated 2026-12-14 (section 69 added: Agora Part 1 round 5, 31 keys (3 reworded, 28 new) with 14 UNSIGNED drafts from Gemini's drop, numbered 65 in the drop; header range 40 to 69).
@@ -40940,7 +40940,7 @@ is missing. "प्रकाश" alone is left out on purpose, as it is a person
 | sat | ᱪᱷᱟᱯᱟ, ᱯᱨᱚᱠᱟᱥᱚᱱ |
 | mni | ꯐꯣꯡꯗꯣꯛ, ꯄꯕ꯭ꯂꯤ… |
 
-## 97. The one-click audiobook (89 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
+## 97. The one-click audiobook (106 keys, new, 2026-12-28 — all 14 non-English packs UNSIGNED)
 
 The screen under Export, **The audiobook**: what it will take, the making, the files with their measurements, the voices, the lines to check,
 and what the voices may not be used for. English is Claude's, for V to confirm in the PR. All 14 other languages are drafts written by Claude
@@ -42512,6 +42512,312 @@ licence) are shown in English in every language, word for word, and are not tran
 - **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसवर संपूर्ण पुस्तकासाठी सुमारे {a}, नाहीतर {b}. प्रत्येक ओळ पुन्हा रेकॉर्ड होते.`
 - **ja** 日本語 *(UNSIGNED)*: `この端末では本全体で約{a}（通常は{b}）。すべての行を録音し直します。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `在这台设备上制作整本书约需{a}，普通声音约需{b}。每一行都会重新录制。`
+
+### `ab.reading`
+
+- **en** (source, Claude's): Reading your book…
+- **es** Español *(UNSIGNED)*: `Leyendo tu libro…`
+- **fr** Français *(UNSIGNED)*: `Lecture de votre livre…`
+- **de** Deutsch *(UNSIGNED)*: `Dein Buch wird gelesen…`
+- **it** Italiano *(UNSIGNED)*: `Lettura del libro…`
+- **pt** Português *(UNSIGNED)*: `A ler o seu livro…`
+- **nl** Nederlands *(UNSIGNED)*: `Je boek wordt gelezen…`
+- **pl** Polski *(UNSIGNED)*: `Czytanie książki…`
+- **ru** Русский *(UNSIGNED)*: `Чтение книги…`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabınız okunuyor…`
+- **ar** العربية *(UNSIGNED)*: `جارٍ قراءة كتابك…`
+- **hi** हिन्दी *(UNSIGNED)*: `आपकी किताब पढ़ी जा रही है…`
+- **mr** मराठी *(UNSIGNED)*: `तुमचे पुस्तक वाचले जात आहे…`
+- **ja** 日本語 *(UNSIGNED)*: `本を読んでいます…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在读您的书…`
+
+### `ab.bar.reader`
+
+- **en** (source, Claude's): The book could not be read here: the part of Beuk that does it did not start, or it stopped. Reload the page and open this again. Your book is unchanged.
+- **es** Español *(UNSIGNED)*: `No se pudo leer el libro aquí: la parte de Beuk que lo hace no arrancó o se detuvo. Recarga la página y vuelve a abrir esto. Tu libro no ha cambiado.`
+- **fr** Français *(UNSIGNED)*: `Le livre n’a pas pu être lu ici : la partie de Beuk qui s’en charge n’a pas démarré ou s’est arrêtée. Rechargez la page et rouvrez ceci. Votre livre est inchangé.`
+- **de** Deutsch *(UNSIGNED)*: `Das Buch konnte hier nicht gelesen werden: Der Teil von Beuk, der das tut, ist nicht gestartet oder stehen geblieben. Lade die Seite neu und öffne dies noch einmal. Dein Buch ist unverändert.`
+- **it** Italiano *(UNSIGNED)*: `Non è stato possibile leggere il libro qui: la parte di Beuk che lo fa non si è avviata o si è fermata. Ricarica la pagina e riapri questa sezione. Il tuo libro non è cambiato.`
+- **pt** Português *(UNSIGNED)*: `Não foi possível ler o livro aqui: a parte do Beuk que o faz não arrancou ou parou. Recarregue a página e volte a abrir isto. O seu livro não mudou.`
+- **nl** Nederlands *(UNSIGNED)*: `Het boek kon hier niet worden gelezen: het deel van Beuk dat dit doet, is niet gestart of is gestopt. Laad de pagina opnieuw en open dit nog eens. Je boek is ongewijzigd.`
+- **pl** Polski *(UNSIGNED)*: `Nie udało się tu przeczytać książki: odpowiedzialna za to część Beuka nie uruchomiła się albo się zatrzymała. Odśwież stronę i otwórz to ponownie. Twoja książka się nie zmieniła.`
+- **ru** Русский *(UNSIGNED)*: `Книгу не удалось прочитать здесь: часть Beuk, которая это делает, не запустилась или остановилась. Перезагрузите страницу и откройте это снова. Ваша книга не изменилась.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitap burada okunamadı: Beuk’un bunu yapan bölümü başlamadı ya da durdu. Sayfayı yenileyip burayı tekrar açın. Kitabınız değişmedi.`
+- **ar** العربية *(UNSIGNED)*: `تعذّرت قراءة الكتاب هنا: الجزء المسؤول عن ذلك في Beuk لم يبدأ أو توقف. أعد تحميل الصفحة وافتح هذا من جديد. لم يتغير كتابك.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब यहाँ पढ़ी नहीं जा सकी: Beuk का यह काम करने वाला हिस्सा शुरू नहीं हुआ या रुक गया। पेज फिर से लोड करें और इसे दोबारा खोलें। आपकी किताब वैसी ही है।`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तक इथे वाचता आले नाही: हे काम करणारा Beuk चा भाग सुरू झाला नाही किंवा थांबला. पान पुन्हा लोड करा आणि हे पुन्हा उघडा. तुमचे पुस्तक जसेच्या तसे आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `ここでは本を読めませんでした。読み取りを行うBeukの部分が起動しなかったか、停止しました。ページを再読み込みして、もう一度開いてください。本は変わっていません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `无法在这里读取这本书：Beuk 负责此事的部分没有启动，或已停止。请重新加载页面，再打开这里。您的书没有改变。`
+
+### `ab.untold`
+
+- **en** (source, Claude's): Woman or man? ({n} to choose)
+- **es** Español *(UNSIGNED)*: `¿Mujer u hombre? ({n} por elegir)`
+- **fr** Français *(UNSIGNED)*: `Femme ou homme ? ({n} à choisir)`
+- **de** Deutsch *(UNSIGNED)*: `Frau oder Mann? (noch {n} zu wählen)`
+- **it** Italiano *(UNSIGNED)*: `Donna o uomo? ({n} da scegliere)`
+- **pt** Português *(UNSIGNED)*: `Mulher ou homem? ({n} por escolher)`
+- **nl** Nederlands *(UNSIGNED)*: `Vrouw of man? (nog {n} te kiezen)`
+- **pl** Polski *(UNSIGNED)*: `Kobieta czy mężczyzna? (do wyboru: {n})`
+- **ru** Русский *(UNSIGNED)*: `Женщина или мужчина? (осталось выбрать: {n})`
+- **tr** Türkçe *(UNSIGNED)*: `Kadın mı, erkek mi? (seçilecek: {n})`
+- **ar** العربية *(UNSIGNED)*: `امرأة أم رجل؟ (المتبقي للاختيار: {n})`
+- **hi** हिन्दी *(UNSIGNED)*: `महिला या पुरुष? ({n} चुनने बाकी)`
+- **mr** मराठी *(UNSIGNED)*: `स्त्री की पुरुष? ({n} निवडायचे बाकी)`
+- **ja** 日本語 *(UNSIGNED)*: `女性ですか、男性ですか?(残り{n}人)`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女性还是男性？（还有 {n} 人待选）`
+
+### `ab.untoldSub`
+
+- **en** (source, Claude's): The text does not say what these people are, so their voices are a guess. Choose, and each gets a voice that fits. Those who speak most come first. The rest can stay as they are.
+- **es** Español *(UNSIGNED)*: `El texto no dice qué son estas personas, así que sus voces son una suposición. Elige, y cada una tendrá una voz adecuada. Primero van las que más hablan. El resto puede quedarse como está.`
+- **fr** Français *(UNSIGNED)*: `Le texte ne dit pas ce que sont ces personnes : leurs voix sont donc devinées. Choisissez, et chacune aura une voix qui lui va. Celles qui parlent le plus viennent d’abord. Les autres peuvent rester ainsi.`
+- **de** Deutsch *(UNSIGNED)*: `Der Text sagt nicht, was diese Personen sind, daher sind ihre Stimmen geraten. Wähle, und jede bekommt eine passende Stimme. Wer am meisten spricht, steht zuerst. Der Rest kann so bleiben.`
+- **it** Italiano *(UNSIGNED)*: `Il testo non dice che cosa sono queste persone, quindi le loro voci sono un’ipotesi. Scegli, e ognuna avrà una voce adatta. Prima vengono quelle che parlano di più. Le altre possono restare così.`
+- **pt** Português *(UNSIGNED)*: `O texto não diz o que são estas pessoas, por isso as vozes são um palpite. Escolha, e cada uma terá uma voz adequada. Primeiro vêm as que mais falam. As outras podem ficar como estão.`
+- **nl** Nederlands *(UNSIGNED)*: `De tekst zegt niet wat deze personen zijn, dus hun stemmen zijn een gok. Kies, en elk krijgt een passende stem. Wie het meest spreekt, staat vooraan. De rest kan zo blijven.`
+- **pl** Polski *(UNSIGNED)*: `Tekst nie mówi, kim są te osoby, więc ich głosy są zgadywane. Wybierz, a każda dostanie pasujący głos. Najpierw stoją te, które mówią najwięcej. Reszta może zostać tak, jak jest.`
+- **ru** Русский *(UNSIGNED)*: `В тексте не сказано, кто эти люди, поэтому их голоса подобраны наугад. Выберите, и каждый получит подходящий голос. Сначала идут те, кто говорит больше всех. Остальных можно оставить как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Metin bu kişilerin ne olduğunu söylemiyor, bu yüzden sesleri tahmindir. Seçin, her biri uygun bir ses alsın. En çok konuşanlar başta gelir. Gerisi olduğu gibi kalabilir.`
+- **ar** العربية *(UNSIGNED)*: `لا يذكر النص من هم هؤلاء الأشخاص، لذا فأصواتهم تخمين. اختر، وسيحصل كل منهم على صوت مناسب. يأتي الأكثر كلامًا أولًا. ويمكن أن يبقى الباقون كما هم.`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ यह नहीं बताता कि ये लोग कौन हैं, इसलिए उनकी आवाज़ें अंदाज़ा हैं। चुनें, और हर एक को मेल खाती आवाज़ मिलेगी। सबसे ज़्यादा बोलने वाले पहले आते हैं। बाकी वैसे ही रह सकते हैं।`
+- **mr** मराठी *(UNSIGNED)*: `ही माणसे कोण आहेत हे मजकूर सांगत नाही, म्हणून त्यांचे आवाज अंदाजाने दिले आहेत. निवडा, म्हणजे प्रत्येकाला साजेसा आवाज मिळेल. सर्वाधिक बोलणारे आधी येतात. बाकीचे आहेत तसे राहू शकतात.`
+- **ja** 日本語 *(UNSIGNED)*: `本文からはこの人たちの性別がわからないため、声は推測で選ばれています。選ぶと、それぞれに合う声が付きます。よく話す人が先に並びます。残りはそのままでもかまいません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `文中没有说明这些人的性别，所以他们的声音是猜的。选择后，每个人都会得到合适的声音。说话最多的排在前面。其余的可以保持原样。`
+
+### `ab.untoldWho`
+
+- **en** (source, Claude's): Who is {name}?
+- **es** Español *(UNSIGNED)*: `¿Quién es {name}?`
+- **fr** Français *(UNSIGNED)*: `Qui est {name} ?`
+- **de** Deutsch *(UNSIGNED)*: `Wer ist {name}?`
+- **it** Italiano *(UNSIGNED)*: `Chi è {name}?`
+- **pt** Português *(UNSIGNED)*: `Quem é {name}?`
+- **nl** Nederlands *(UNSIGNED)*: `Wie is {name}?`
+- **pl** Polski *(UNSIGNED)*: `Kim jest {name}?`
+- **ru** Русский *(UNSIGNED)*: `Кто это: {name}?`
+- **tr** Türkçe *(UNSIGNED)*: `{name} kim?`
+- **ar** العربية *(UNSIGNED)*: `من {name}؟`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} कौन है?`
+- **mr** मराठी *(UNSIGNED)*: `{name} कोण आहे?`
+- **ja** 日本語 *(UNSIGNED)*: `{name}はどんな人ですか?`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name} 是谁？`
+
+### `ab.kWoman`
+
+- **en** (source, Claude's): Woman
+- **es** Español *(UNSIGNED)*: `Mujer`
+- **fr** Français *(UNSIGNED)*: `Femme`
+- **de** Deutsch *(UNSIGNED)*: `Frau`
+- **it** Italiano *(UNSIGNED)*: `Donna`
+- **pt** Português *(UNSIGNED)*: `Mulher`
+- **nl** Nederlands *(UNSIGNED)*: `Vrouw`
+- **pl** Polski *(UNSIGNED)*: `Kobieta`
+- **ru** Русский *(UNSIGNED)*: `Женщина`
+- **tr** Türkçe *(UNSIGNED)*: `Kadın`
+- **ar** العربية *(UNSIGNED)*: `امرأة`
+- **hi** हिन्दी *(UNSIGNED)*: `महिला`
+- **mr** मराठी *(UNSIGNED)*: `स्त्री`
+- **ja** 日本語 *(UNSIGNED)*: `女性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女性`
+
+### `ab.kMan`
+
+- **en** (source, Claude's): Man
+- **es** Español *(UNSIGNED)*: `Hombre`
+- **fr** Français *(UNSIGNED)*: `Homme`
+- **de** Deutsch *(UNSIGNED)*: `Mann`
+- **it** Italiano *(UNSIGNED)*: `Uomo`
+- **pt** Português *(UNSIGNED)*: `Homem`
+- **nl** Nederlands *(UNSIGNED)*: `Man`
+- **pl** Polski *(UNSIGNED)*: `Mężczyzna`
+- **ru** Русский *(UNSIGNED)*: `Мужчина`
+- **tr** Türkçe *(UNSIGNED)*: `Erkek`
+- **ar** العربية *(UNSIGNED)*: `رجل`
+- **hi** हिन्दी *(UNSIGNED)*: `पुरुष`
+- **mr** मराठी *(UNSIGNED)*: `पुरुष`
+- **ja** 日本語 *(UNSIGNED)*: `男性`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `男性`
+
+### `ab.kGirl`
+
+- **en** (source, Claude's): Girl
+- **es** Español *(UNSIGNED)*: `Niña`
+- **fr** Français *(UNSIGNED)*: `Fille`
+- **de** Deutsch *(UNSIGNED)*: `Mädchen`
+- **it** Italiano *(UNSIGNED)*: `Bambina`
+- **pt** Português *(UNSIGNED)*: `Menina`
+- **nl** Nederlands *(UNSIGNED)*: `Meisje`
+- **pl** Polski *(UNSIGNED)*: `Dziewczynka`
+- **ru** Русский *(UNSIGNED)*: `Девочка`
+- **tr** Türkçe *(UNSIGNED)*: `Kız çocuk`
+- **ar** العربية *(UNSIGNED)*: `فتاة`
+- **hi** हिन्दी *(UNSIGNED)*: `लड़की`
+- **mr** मराठी *(UNSIGNED)*: `मुलगी`
+- **ja** 日本語 *(UNSIGNED)*: `女の子`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `女孩`
+
+### `ab.kBoy`
+
+- **en** (source, Claude's): Boy
+- **es** Español *(UNSIGNED)*: `Niño`
+- **fr** Français *(UNSIGNED)*: `Garçon`
+- **de** Deutsch *(UNSIGNED)*: `Junge`
+- **it** Italiano *(UNSIGNED)*: `Bambino`
+- **pt** Português *(UNSIGNED)*: `Menino`
+- **nl** Nederlands *(UNSIGNED)*: `Jongen`
+- **pl** Polski *(UNSIGNED)*: `Chłopiec`
+- **ru** Русский *(UNSIGNED)*: `Мальчик`
+- **tr** Türkçe *(UNSIGNED)*: `Erkek çocuk`
+- **ar** العربية *(UNSIGNED)*: `فتى`
+- **hi** हिन्दी *(UNSIGNED)*: `लड़का`
+- **mr** मराठी *(UNSIGNED)*: `मुलगा`
+- **ja** 日本語 *(UNSIGNED)*: `男の子`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `男孩`
+
+### `ab.addNew`
+
+- **en** (source, Claude's): Add someone…
+- **es** Español *(UNSIGNED)*: `Añadir a alguien…`
+- **fr** Français *(UNSIGNED)*: `Ajouter quelqu’un…`
+- **de** Deutsch *(UNSIGNED)*: `Jemanden hinzufügen…`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi qualcuno…`
+- **pt** Português *(UNSIGNED)*: `Acrescentar alguém…`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand toevoegen…`
+- **pl** Polski *(UNSIGNED)*: `Dodaj kogoś…`
+- **ru** Русский *(UNSIGNED)*: `Добавить кого-то…`
+- **tr** Türkçe *(UNSIGNED)*: `Birini ekle…`
+- **ar** العربية *(UNSIGNED)*: `إضافة شخص…`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी को जोड़ें…`
+- **mr** मराठी *(UNSIGNED)*: `कोणाला तरी जोडा…`
+- **ja** 日本語 *(UNSIGNED)*: `人を追加…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `添加人物…`
+
+### `ab.addName`
+
+- **en** (source, Claude's): Name or role
+- **es** Español *(UNSIGNED)*: `Nombre o papel`
+- **fr** Français *(UNSIGNED)*: `Nom ou rôle`
+- **de** Deutsch *(UNSIGNED)*: `Name oder Rolle`
+- **it** Italiano *(UNSIGNED)*: `Nome o ruolo`
+- **pt** Português *(UNSIGNED)*: `Nome ou papel`
+- **nl** Nederlands *(UNSIGNED)*: `Naam of rol`
+- **pl** Polski *(UNSIGNED)*: `Imię lub rola`
+- **ru** Русский *(UNSIGNED)*: `Имя или роль`
+- **tr** Türkçe *(UNSIGNED)*: `Ad veya rol`
+- **ar** العربية *(UNSIGNED)*: `الاسم أو الدور`
+- **hi** हिन्दी *(UNSIGNED)*: `नाम या भूमिका`
+- **mr** मराठी *(UNSIGNED)*: `नाव किंवा भूमिका`
+- **ja** 日本語 *(UNSIGNED)*: `名前または役割`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `姓名或身份`
+
+### `ab.addKind`
+
+- **en** (source, Claude's): This person is
+- **es** Español *(UNSIGNED)*: `Esta persona es`
+- **fr** Français *(UNSIGNED)*: `Cette personne est`
+- **de** Deutsch *(UNSIGNED)*: `Diese Person ist`
+- **it** Italiano *(UNSIGNED)*: `Questa persona è`
+- **pt** Português *(UNSIGNED)*: `Esta pessoa é`
+- **nl** Nederlands *(UNSIGNED)*: `Deze persoon is`
+- **pl** Polski *(UNSIGNED)*: `Ta osoba to`
+- **ru** Русский *(UNSIGNED)*: `Этот человек`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kişi`
+- **ar** العربية *(UNSIGNED)*: `هذا الشخص`
+- **hi** हिन्दी *(UNSIGNED)*: `यह व्यक्ति है`
+- **mr** मराठी *(UNSIGNED)*: `ही व्यक्ती आहे`
+- **ja** 日本語 *(UNSIGNED)*: `この人は`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `此人是`
+
+### `ab.kNone`
+
+- **en** (source, Claude's): Not said
+- **es** Español *(UNSIGNED)*: `No se dice`
+- **fr** Français *(UNSIGNED)*: `Non précisé`
+- **de** Deutsch *(UNSIGNED)*: `Keine Angabe`
+- **it** Italiano *(UNSIGNED)*: `Non detto`
+- **pt** Português *(UNSIGNED)*: `Não dito`
+- **nl** Nederlands *(UNSIGNED)*: `Niet gezegd`
+- **pl** Polski *(UNSIGNED)*: `Nie podano`
+- **ru** Русский *(UNSIGNED)*: `Не сказано`
+- **tr** Türkçe *(UNSIGNED)*: `Belirtilmemiş`
+- **ar** العربية *(UNSIGNED)*: `غير مذكور`
+- **hi** हिन्दी *(UNSIGNED)*: `नहीं बताया गया`
+- **mr** मराठी *(UNSIGNED)*: `सांगितलेले नाही`
+- **ja** 日本語 *(UNSIGNED)*: `書かれていない`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `未说明`
+
+### `ab.add`
+
+- **en** (source, Claude's): Add
+- **es** Español *(UNSIGNED)*: `Añadir`
+- **fr** Français *(UNSIGNED)*: `Ajouter`
+- **de** Deutsch *(UNSIGNED)*: `Hinzufügen`
+- **it** Italiano *(UNSIGNED)*: `Aggiungi`
+- **pt** Português *(UNSIGNED)*: `Acrescentar`
+- **nl** Nederlands *(UNSIGNED)*: `Toevoegen`
+- **pl** Polski *(UNSIGNED)*: `Dodaj`
+- **ru** Русский *(UNSIGNED)*: `Добавить`
+- **tr** Türkçe *(UNSIGNED)*: `Ekle`
+- **ar** العربية *(UNSIGNED)*: `إضافة`
+- **hi** हिन्दी *(UNSIGNED)*: `जोड़ें`
+- **mr** मराठी *(UNSIGNED)*: `जोडा`
+- **ja** 日本語 *(UNSIGNED)*: `追加`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `添加`
+
+### `ab.listen`
+
+- **en** (source, Claude's): Lines to listen to ({n})
+- **es** Español *(UNSIGNED)*: `Líneas que conviene escuchar ({n})`
+- **fr** Français *(UNSIGNED)*: `Répliques à écouter ({n})`
+- **de** Deutsch *(UNSIGNED)*: `Zeilen zum Anhören ({n})`
+- **it** Italiano *(UNSIGNED)*: `Battute da ascoltare ({n})`
+- **pt** Português *(UNSIGNED)*: `Linhas a ouvir ({n})`
+- **nl** Nederlands *(UNSIGNED)*: `Regels om te beluisteren ({n})`
+- **pl** Polski *(UNSIGNED)*: `Kwestie do odsłuchania ({n})`
+- **ru** Русский *(UNSIGNED)*: `Реплики, которые стоит прослушать ({n})`
+- **tr** Türkçe *(UNSIGNED)*: `Dinlenecek satırlar ({n})`
+- **ar** العربية *(UNSIGNED)*: `أسطر يُستحسن سماعها ({n})`
+- **hi** हिन्दी *(UNSIGNED)*: `सुनने लायक पंक्तियाँ ({n})`
+- **mr** मराठी *(UNSIGNED)*: `ऐकण्यासारख्या ओळी ({n})`
+- **ja** 日本語 *(UNSIGNED)*: `聞いて確かめる行({n})`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `需要听一听的句子（{n}）`
+
+### `ab.listenSub`
+
+- **en** (source, Claude's): Some words may be missing from these recordings. Listen, and record the line again if they are.
+- **es** Español *(UNSIGNED)*: `En estas grabaciones pueden faltar palabras. Escucha y, si faltan, vuelve a grabar la línea.`
+- **fr** Français *(UNSIGNED)*: `Il manque peut-être des mots dans ces enregistrements. Écoutez et, si c’est le cas, réenregistrez la réplique.`
+- **de** Deutsch *(UNSIGNED)*: `In diesen Aufnahmen fehlen vielleicht Wörter. Hör sie an und nimm die Zeile neu auf, wenn es so ist.`
+- **it** Italiano *(UNSIGNED)*: `In queste registrazioni potrebbero mancare delle parole. Ascolta e, se mancano, registra di nuovo la battuta.`
+- **pt** Português *(UNSIGNED)*: `Podem faltar palavras nestas gravações. Ouça e, se faltarem, grave a linha de novo.`
+- **nl** Nederlands *(UNSIGNED)*: `In deze opnamen ontbreken misschien woorden. Luister, en neem de regel opnieuw op als dat zo is.`
+- **pl** Polski *(UNSIGNED)*: `W tych nagraniach może brakować słów. Posłuchaj i nagraj kwestię ponownie, jeśli tak jest.`
+- **ru** Русский *(UNSIGNED)*: `В этих записях могут отсутствовать слова. Прослушайте и, если это так, запишите реплику ещё раз.`
+- **tr** Türkçe *(UNSIGNED)*: `Bu kayıtlarda eksik kelimeler olabilir. Dinleyin, eksikse satırı yeniden kaydedin.`
+- **ar** العربية *(UNSIGNED)*: `قد تنقص كلمات من هذه التسجيلات. استمع، وأعد تسجيل السطر إن كانت ناقصة.`
+- **hi** हिन्दी *(UNSIGNED)*: `इन रिकॉर्डिंग में कुछ शब्द छूटे हो सकते हैं। सुनें, और छूटे हों तो पंक्ति फिर से रिकॉर्ड करें।`
+- **mr** मराठी *(UNSIGNED)*: `या रेकॉर्डिंगमध्ये काही शब्द राहिले असू शकतात. ऐका, आणि राहिले असतील तर ओळ पुन्हा रेकॉर्ड करा.`
+- **ja** 日本語 *(UNSIGNED)*: `これらの録音では、言葉が抜けているかもしれません。聞いてみて、抜けていれば録音し直してください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这些录音中可能缺了词。请听一听，如果缺了就重新录制这一行。`
+
+### `ab.sounds`
+
+- **en** (source, Claude's): It sounds right
+- **es** Español *(UNSIGNED)*: `Suena bien`
+- **fr** Français *(UNSIGNED)*: `Cela sonne juste`
+- **de** Deutsch *(UNSIGNED)*: `Es klingt richtig`
+- **it** Italiano *(UNSIGNED)*: `Suona bene`
+- **pt** Português *(UNSIGNED)*: `Soa bem`
+- **nl** Nederlands *(UNSIGNED)*: `Het klinkt goed`
+- **pl** Polski *(UNSIGNED)*: `Brzmi dobrze`
+- **ru** Русский *(UNSIGNED)*: `Звучит правильно`
+- **tr** Türkçe *(UNSIGNED)*: `Doğru duyuluyor`
+- **ar** العربية *(UNSIGNED)*: `يبدو صحيحًا`
+- **hi** हिन्दी *(UNSIGNED)*: `सही सुनाई देता है`
+- **mr** मराठी *(UNSIGNED)*: `बरोबर ऐकू येते`
+- **ja** 日本語 *(UNSIGNED)*: `正しく聞こえる`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `听起来没问题`
 
 ### `expg.audiobook`
 

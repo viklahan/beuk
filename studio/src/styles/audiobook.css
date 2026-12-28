@@ -37,6 +37,15 @@
 .ab-tools [aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .ab-tools [data-guess] { border-style: dashed; border-color: var(--muted); }
 .ab-doubts > li { padding-block: 10px; border-block-start: 1px solid var(--line); }
+#abUntold { margin-block-end: 14px; }
+#abUntold .ab-who { margin-block-end: 6px; }
+#abReading:empty { display: none; }
+.ab-add { flex-basis: 100%; display: grid; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel-2); }
+.ab-add > label { display: grid; gap: 4px; color: var(--ink); }
+.ab-add input[type='text'] { min-block-size: 34px; padding-inline: 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; }
+.ab-add fieldset { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; border: 0; }
+.ab-add fieldset label { display: inline-flex; align-items: center; gap: 5px; min-block-size: 28px; }
+.ab-add input[type='radio'] { accent-color: var(--accent); }
 .ab-doubts p { margin-block: 0 6px; }
 .ab-doubts p b { color: var(--ink); }
 .ab-link { display: block; margin-block-start: 12px; padding: 4px 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }

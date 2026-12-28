@@ -14,7 +14,7 @@ import { castVoices } from '../src/audiobook/casting';
 import { cutSpoken, lineNames, sayAs, workOf } from '../src/audiobook/pieces';
 import { fileText, NARRATED_BY, readPlan, sectionsIn, type BookPlan } from '../src/audiobook/plan';
 import { Maker, workersFor, type Phase } from '../src/audiobook/maker';
-import { emptyBook, putBook } from '../src/audiobook/store';
+import { emptyBook, putBook, takeKeys } from '../src/audiobook/store';
 import { voiceEngine, type SpeakJob } from '../src/audiobook/voice/engine';
 import { readScript as standIn } from './audiobook-reader';
 import type { Cast, Script } from '../src/audiobook/types';
@@ -22,9 +22,21 @@ import type { Cast, Script } from '../src/audiobook/types';
 /* The audiobook maker without its real voices: the plan and the writer's own state are the studio's, the voices, the
    sound desk and the files on the device are controlled fakes. The real ones run in e2e/audiobook.mjs. */
 const said: SpeakJob[] = [];
-let slow: Promise<void> | null = null, refuse = '';
+let slow: Promise<void> | null = null, refuse = '', thin = 0;
 const mastered: string[] = [];
-vi.mock('../src/audiobook/reader', async () => ({ readScript: (await import('./audiobook-reader')).readScript }));
+const reads = vi.hoisted(() => ({ n: 0, wait: null as Promise<void> | null, fail: '' }));
+vi.mock('../src/audiobook/reading', async () => {
+  const { readScript } = await import('./audiobook-reader');
+  return {
+    readBook: async (_book: string, s: Parameters<typeof readScript>[0], k: Parameters<typeof readScript>[1]) => {
+      reads.n++;
+      const fail = reads.fail;
+      if (reads.wait) await reads.wait;
+      if (fail) throw new Error(fail);
+      return readScript(s, k);
+    },
+  };
+});
 vi.mock('../src/audiobook/voice/files', () => ({ ENCODER_FILE: {}, filesReady: async () => true, missingBytes: async () => 0, downloadBytes: () => 5, removeFiles: async () => {}, downloadFiles: async () => {}, readFile: async () => new ArrayBuffer(0) }));
 vi.mock('../src/audiobook/desk', async () => {
   const { putTake } = await import('../src/audiobook/store');
@@ -53,7 +65,7 @@ beforeAll(async () => {
     speak: async (j) => {
       if (slow) await slow;
       said.push(j);
-      return { pcm: new Float32Array(44100 * 3), rate: 44100 };
+      return { pcm: new Float32Array(44100 * 3), rate: 44100, thin: thin-- > 0 };
     },
     close: () => {},
   }));
@@ -71,6 +83,8 @@ const onDesk = (doc: Record<string, unknown>): void => {
   desk.ydoc = y;
   exportReset();
 };
+/** Recordings the book asks for: the same words by the same voice (“said Tom.”, twice) are one. */
+const keysOf = (m: Maker): string[] => [...new Set((m as unknown as { work: { asks: { key: string }[] }[] }).work.flatMap((w) => w.asks.map((a) => a.key)))];
 const until = async (m: Maker, ...p: Phase[]): Promise<void> => {
   for (let i = 0; i < 400 && !p.includes(m.look.phase); i++) await new Promise((r) => setTimeout(r, 5));
   expect(p).toContain(m.look.phase);
@@ -79,6 +93,8 @@ beforeEach(() => {
   said.length = mastered.length = 0;
   slow = null;
   refuse = '';
+  thin = 0;
+  Object.assign(reads, { n: 0, wait: null, fail: '' });
 });
 
 describe('what is read', () => {
@@ -144,6 +160,13 @@ describe('the pieces', () => {
     expect(cutSpoken('x'.repeat(50), 20).join('')).toBe('x'.repeat(50));
     expect(cutSpoken('  ', 20)).toEqual([]);
   });
+  it('says a very short sentence on its own, so that no word of a run is swallowed; longer ones stay together', () => {
+    expect(cutSpoken('Seven. Eight. Nine.', 300)).toEqual(['Seven.', 'Eight.', 'Nine.']);
+    expect(cutSpoken('“Is it? Good.” She put the lamp down. The door was open. No. Not yet. They waited there.', 300)).toEqual(['“Is it?', 'Good.”', 'She put the lamp down. The door was open.', 'No.', 'Not yet.', 'They waited there.']);
+    // an initial, or a stop with a small letter after it, ends no sentence
+    expect(cutSpoken('J. R. Pike sat down. “Stop!” he said. So did I. We left.', 300)).toEqual(['J. R. Pike sat down.', '“Stop!” he said.', 'So did I.', 'We left.']);
+    expect(cutSpoken('“Mrs. Lowe? Dr. Finch!”', 300)).toEqual(['“Mrs. Lowe?', 'Dr. Finch!”']);
+  });
   it('says the writer’s words as the writer wrote they sound, whole words only', () => {
     expect(sayAs('Mara, MARA and Maraschino', [{ word: 'Mara', as: 'MAH-ra' }])).toBe('MAH-ra, MAH-ra and Maraschino');
   });
@@ -166,6 +189,89 @@ describe('the pieces', () => {
   });
 });
 
+describe('the reading', () => {
+  it('is waited for, once for one text, again when the text changed', async () => {
+    onDesk(book());
+    let go = (): void => {};
+    reads.wait = new Promise((r) => (go = r));
+    const m = new Maker();
+    const a = m.open();
+    expect(m.look.phase).toBe('opening');
+    await m.make(); // nothing to make yet
+    expect(said).toHaveLength(0);
+    const b = m.open(); // opened again while it is read
+    go();
+    await Promise.all([a, b]);
+    expect(m.look.phase).toBe('new');
+    expect(reads.n).toBe(1);
+    await m.open();
+    expect(reads.n).toBe(1);
+    onDesk(book({}, [['s1', 'The Bell', ONE.split('[^1]:')[0] + 'One line more.']]));
+    await m.open();
+    expect(reads.n).toBe(2);
+    expect(m.linesOf('s1').at(-1)!.text).toContain('One line more.');
+  });
+  it('a reader that does not start is said, and tried again at the next opening', async () => {
+    onDesk(book());
+    reads.fail = 'did not start';
+    const m = new Maker();
+    await m.open();
+    expect(m.look).toMatchObject({ phase: 'new', bar: 'reader', error: 'did not start' });
+    reads.fail = '';
+    await m.open();
+    expect(m.look).toMatchObject({ phase: 'new', bar: null, error: '' });
+  });
+  it('a person the text does not tell of: the writer says, a fitting voice is given, and it stays', async () => {
+    onDesk(book());
+    const m = new Maker();
+    await m.open();
+    const who = () => m.look.cast.find((c) => c.id === 'tom')!, voice = () => voiceEngine.voices.find((v) => v.id === who().voice)!;
+    expect(who()).toMatchObject({ untold: true, kind: null, settled: false });
+    expect(m.look.cast.find((c) => c.id === 'narrator')!.untold).toBe(false);
+    await m.setVoice('tom', 'clara');
+    expect(who().settled).toBe(true);
+    await m.setKind('tom', 'boy');
+    expect(who()).toMatchObject({ untold: true, kind: 'boy', settled: true });
+    expect(voice().sex).toBe('boy');
+    await m.setKind('tom', 'man');
+    expect(voice()).toMatchObject({ sex: 'man' });
+    const p = new Maker();
+    await p.open();
+    expect(p.look.cast.find((c) => c.id === 'tom')).toMatchObject({ kind: 'man', voice: who().voice });
+  });
+  it('someone the reader did not find joins the cast, once, with a voice, and is kept', async () => {
+    onDesk(book({}, [['s1', 'One', '“Post!”\n\n“Come in,” said Tom.\n\n“Two letters.”']]));
+    const m = new Maker();
+    await m.open();
+    expect(m.look.doubts.length).toBe(2);
+    await m.addPerson(' the  postman ', 'man', m.look.doubts[0]!.names);
+    const her = () => m.look.cast.find((c) => c.name === 'the postman')!;
+    expect(her()).toMatchObject({ lines: 1, kind: 'man', untold: true, settled: true });
+    expect(voiceEngine.voices.find((v) => v.id === her().voice)!.sex).toBe('man');
+    expect(m.look.doubts[0]).toMatchObject({ sure: true, who: her().id });
+    // the next line close by offers them, after those the reader found
+    expect(m.look.doubts[1]!.near.at(-1)).toBe(her().id);
+    await m.addPerson('The Postman', null, m.look.doubts[1]!.names);
+    expect(m.look.cast.filter((c) => /postman/i.test(c.name))).toHaveLength(1);
+    expect(her().lines).toBe(2);
+    await m.addPerson('Tom', null, m.look.doubts[1]!.names); // a name the reader has is that person
+    expect(m.look.doubts[1]!.who).toBe('tom');
+    const p = new Maker();
+    await p.open();
+    expect(p.look.cast.find((c) => c.name === 'the postman')).toMatchObject({ lines: 1, voice: her().voice });
+  });
+  it('one guess through one paragraph is one question; another paragraph is another', async () => {
+    onDesk(book({}, [['s1', 'One', '“Well, that’s that.” He looked up. “Then.”\n\n“Not yet.”']]));
+    const m = new Maker();
+    await m.open();
+    expect(m.look.doubts.map((d) => d.names.length)).toEqual([2, 1]);
+    expect(m.look.doubts[0]!.parts.map((p) => p.asked)).toEqual([true, false, true]);
+    await m.setWho(m.look.doubts[0]!.names, 'narrator');
+    expect(m.look.doubts.map((d) => d.sure)).toEqual([true, false]);
+    expect(m.look.doubts[0]!.near.length).toBeLessThanOrEqual(7);
+  });
+});
+
 describe('the making', () => {
   it('makes every file, in order, and measures it', async () => {
     onDesk(book());
@@ -178,7 +284,8 @@ describe('the making', () => {
     expect(m.look.error).toBe('');
     expect(m.look.phase).toBe('done');
     expect(m.look.rows.every((r) => r.state === 'ready' && r.checked && !r.faults.length)).toBe(true);
-    expect(said.length).toBe(m.look.pieces);
+    expect(said.length).toBe(keysOf(m).length);
+    expect(m.look.done).toBe(m.look.pieces);
     expect(m.look.speed).toBeGreaterThan(0);
     // opened again: nothing to do
     const again = new Maker();
@@ -208,7 +315,7 @@ describe('the making', () => {
     expect(two.look.done).toBeGreaterThanOrEqual(8);
     // what was timed before the stop is known here too
     expect(two.look.speed).toBeGreaterThan(0);
-    const left = two.look.pieces - two.look.done;
+    const kept = await takeKeys(two['row'].book), left = keysOf(two).filter((k) => !kept.has(k)).length;
     said.length = 0;
     await two.make();
     expect(two.look.phase).toBe('done');
@@ -227,10 +334,10 @@ describe('the making', () => {
     expect(said).toHaveLength(toms);
     expect(said.every((j) => j.voice === 'silas')).toBe(true);
     said.length = mastered.length = 0;
-    const d = m.look.doubts.find((x) => x.line.text.includes('It starts here'))!;
-    expect(d.line.sure).toBe(false);
-    await m.setWho(d.name, 'mara');
-    expect(m.look.doubts.find((x) => x.name === d.name)!.line).toMatchObject({ sure: true, who: 'mara' });
+    const d = m.look.doubts.find((x) => x.parts.some((p) => p.text.includes('It starts here')))!;
+    expect(d.sure).toBe(false);
+    await m.setWho(d.names, 'mara');
+    expect(m.look.doubts.find((x) => x.names[0] === d.names[0])!).toMatchObject({ sure: true, who: 'mara' });
     await m.make();
     expect(said).toHaveLength(1);
     expect(mastered).toEqual(['Chapter 2: The Letter']);
@@ -240,6 +347,23 @@ describe('the making', () => {
     await m.make();
     expect(said).toHaveLength(1);
     expect(said[0]!.seed).not.toBe(seed);
+    // a piece the voices could not vouch for is made, and the writer is asked to listen: until they say it is right
+    said.length = 0;
+    thin = 2;
+    await m.setVoice('mara', 'clara');
+    await m.make();
+    expect(m.look.phase).toBe('done');
+    expect(m.look.listen.map((l) => l.keys.length)).toEqual([1, 1]);
+    expect(m.look.listen[0]!.text).toContain(said[0]!.text);
+    const q = new Maker();
+    await q.open();
+    expect(q.look.listen).toEqual(m.look.listen);
+    await m.soundsRight(m.look.listen[0]!.keys);
+    expect(m.look.listen).toHaveLength(1);
+    await m.again(m.look.listen[0]!.section, m.look.listen[0]!.line);
+    expect(m.look.listen).toHaveLength(0);
+    await m.make();
+    expect(m.look.listen).toHaveLength(0);
     // and all of it is still there for a new page
     const p = new Maker();
     await p.open();
@@ -259,7 +383,7 @@ describe('the making', () => {
     expect(m.look).toMatchObject({ fine: true, done: 0 });
     // thought better of before making: nothing was lost
     await m.setFine(false);
-    expect(m.look).toMatchObject({ fine: false, done: plain, phase: 'done' });
+    expect(m.look).toMatchObject({ fine: false, done: m.look.pieces, phase: 'done' });
     await m.setFine(true);
     await m.make();
     expect(said).toHaveLength(plain);

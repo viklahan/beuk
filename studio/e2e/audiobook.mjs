@@ -9,7 +9,8 @@
    What it checks: nothing is fetched before the button; no request leaves this origin; Stop, a closed tab, Carry on
    records only what is missing; a chapter can be heard while the next is made; the zip's files keep the shops' numbers
    by ffmpeg's measure, not Beuk's; every file says its voices are computer-made; changing one voice records again that
-   person's lines alone. Exit 1 when a fact fails (each printed). */
+   person's lines alone; the book is read in a worker, started when the group is opened and not before; a person the text
+   does not tell of, and a speaker the reader did not find, are settled by the writer in a tap. Exit 1 when a fact fails (each printed). */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -37,7 +38,8 @@ const check = (ok, what) => {
   console.log((ok ? 'ok   ' : 'FAIL ') + what);
 };
 
-/* The book: two short chapters of our own, three people, a thought, a letter, a scene break, short tags. */
+/* The book: two short chapters of our own, four people, a thought, a letter, a scene break, short tags, a postman with
+   no name whose line the reader can only guess at. */
 const ONE = `The wind dropped, and that was when they heard the bell.
 
 "Is it the boat?" asked Mara.
@@ -59,7 +61,15 @@ Nobody spoke. Tom put the kettle on.
 
 "Well," said Tom, "that's that, then."
 
-"No," said Mara. "That's where it starts."`;
+"No," said Mara. "That's where it starts."
+
+"Is there tea?" asked Pip from the stairs.
+
+There was a knock. It was the postman.
+
+"Three for you. One, two, three."
+
+"Who writes to us?" said Pip.`;
 const src = JSON.parse(readFileSync(path.join(REPO, 'tests/fixtures/books/real/salt-road-standalone.json'), 'utf8'));
 const ch = src.book.sections.filter((s) => s.type === 'chapter').slice(0, 2);
 Object.assign(ch[0], { title: 'The Bell', number: '1', content: ONE });
@@ -72,7 +82,7 @@ writeFileSync(FILE, JSON.stringify(src));
 
 const srv = await startServer({ repo: REPO });
 const profile = mkdtempSync(path.join(os.tmpdir(), 'beuk-ab-profile-'));
-const errors = [], outside = [], fetched = [];
+const errors = [], outside = [], fetched = [], readers = [];
 const launch = async () => {
   const ctx = await chromium.launchPersistentContext(profile, { headless: true, viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
   await ctx.addInitScript(() => { try { localStorage.setItem('beuk.tour.v1', 'done'); } catch { /* no storage */ } });
@@ -83,6 +93,7 @@ const launch = async () => {
     if (u.includes('/audiobook-voices/')) fetched.push(u);
   });
   const page = ctx.pages()[0] ?? (await ctx.newPage());
+  page.on('worker', (w) => /bookreader/.test(w.url()) && readers.push(w.url()));
   page.on('pageerror', (e) => errors.push(String(e?.stack ?? e)));
   page.on('console', (m) => m.type() === 'error' && /Content Security|Refused/.test(m.text()) && errors.push(m.text()));
   await page.goto(srv.origin + '/studio/');
@@ -93,6 +104,9 @@ const openAudio = async (page) => {
   await page.waitForFunction(() => document.getElementById('btnExport')?.getAttribute('aria-disabled') === null, null, { timeout: 60_000 });
   await page.click('#btnExport');
   await page.waitForFunction(() => document.getElementById('modalExport')?.classList.contains('open'), null, { timeout: 30_000 });
+  const early = readers.length;
+  await page.waitForTimeout(700);
+  if (readers.length !== early) check(false, 'opening Export alone started the reader');
   await page.click('#exgHead-audiobook');
   await page.waitForSelector('#abFacts, #abBar, #abSave', { timeout: 30_000 });
 };
@@ -110,7 +124,27 @@ try {
   await page.waitForSelector('#btnOpenBackup', { state: 'detached', timeout: 60_000 });
   await openAudio(page);
   console.log('     ' + (await page.textContent('#abFacts')));
+  check(readers.length === 1, 'the book was read in a worker, started by opening the group');
   check(fetched.length === 0, 'nothing of the voices is fetched before the button is pressed');
+
+  // the people the text does not tell of, before the button; and a speaker the reader did not find
+  const untold = await page.$$eval('#abUntold li', (l) => l.map((x) => x.getAttribute('data-who')));
+  check(untold.join() === 'mara,tom,pip', `asked first: who is a woman, a man, a girl, a boy (${untold.join(', ')}; most lines first)`);
+  for (const [who, kind] of [['mara', 'Woman'], ['tom', 'Man'], ['pip', 'Boy']]) await page.locator(`#abUntold li[data-who="${who}"]`).getByRole('button', { name: kind, exact: true }).click();
+  await page.waitForFunction(() => /\(0 /.test(document.querySelector('#abUntold > summary')?.textContent ?? ''), null, { timeout: 10_000 });
+  await page.click('#abDoubts > summary');
+  const post = page.locator('#abDoubts li', { hasText: 'One, two, three' });
+  await post.locator('select').selectOption('+');
+  await post.locator('input[type="text"]').fill('The postman');
+  await post.getByLabel('Man', { exact: true }).check();
+  await shot(page, '1-who');
+  await post.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('#abDoubts li [aria-pressed="true"]')].some((b) => b.textContent === 'The postman'), null, { timeout: 10_000 });
+  await page.click('#abCast > summary');
+  const voices = await page.$$eval('#abCast li', (l) => Object.fromEntries(l.map((x) => [x.querySelector('b').textContent, x.querySelector('select').selectedOptions[0].parentElement.label])));
+  check(voices['The postman'] === voices.Tom && voices.Pip !== voices.Tom && voices.Mara !== voices.Tom, `each has a voice that fits, the postman too (${JSON.stringify(voices)})`);
+  await page.click('#abCast > summary');
+  await page.click('#abDoubts > summary');
   await shot(page, '1-before');
   const t0 = Date.now();
   await page.click('#abMake');
@@ -134,6 +168,7 @@ try {
   check(!(await page.locator('#abError').count()), 'the whole book is made' + ((await page.locator('#abError').count()) ? ': ' + (await page.textContent('#abError')) : ''));
   check(fetched.length === before, 'carrying on fetches nothing again');
   console.log(`     made in ${((Date.now() - t0) / 1000).toFixed(0)} s, the download, the stop and the second start with it; ${await say(page)}`);
+  if (await page.locator('#abListen').count()) console.log('     ' + (await page.textContent('#abListen > summary')));
   await shot(page, '3-done');
 
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#abSave')]);
@@ -168,8 +203,9 @@ try {
   // one voice changed: that person's lines alone
   await page.click('#abCast > summary');
   const all = Number(await page.evaluate(() => document.querySelectorAll('#abCast li').length));
-  check(all >= 4, `the cast is shown (${all} voices)`);
-  await page.locator('#abCast li[data-who="tom"] select').selectOption('walter');
+  check(all === 6, `the cast is shown (${all} voices)`);
+  const his = page.locator('#abCast li[data-who="tom"] select');
+  await his.selectOption((await his.inputValue()) === 'walter' ? 'conrad' : 'walter');
   await page.waitForSelector('#abMake');
   const line = (await say(page)) ?? '';
   console.log('     ' + line);

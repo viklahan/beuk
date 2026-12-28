@@ -329,10 +329,13 @@ are left out (src/account/data.ts `writeAccountExport`, `securityExport`).
   writer) are fetched from Beuk's own /studio/audiobook-voices/ into the
   Cache API bucket `beuk-audiobook-voices-3cadd1e-1`. The IndexedDB database
   `beuk-audiobook` holds, per book, the recorded lines, the finished MP3
-  files, and the writer's choices (which voice speaks for whom, corrected
-  speakers, lines to say again). Reading the book, speaking, mastering and
+  files, the book's text divided into who says what (made on the device when
+  the Audiobook part of Export is opened), and the writer's choices (which
+  voice speaks for whom, who is a woman or a man, people added by name,
+  corrected speakers, lines to say again). Reading the book, speaking, mastering and
   measuring all run in the browser: no text and no sound is sent anywhere.
-  **Remove this audiobook from the device** deletes the book's lines and files;
+  **Remove this audiobook from the device** deletes the book's lines, files and
+  divided text;
   **Remove the voices from this device** deletes the voices.
 - **Backup files** (.beuk-backup.json) and exports are files the writer
   downloads; Beuk does not see where they go.

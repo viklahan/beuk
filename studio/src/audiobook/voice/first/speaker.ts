@@ -3,18 +3,21 @@
    API bucket ../../files.ts filled and checked (SHA-256): this worker never asks the network for anything, and its
    WebAssembly is handed to the runtime as bytes, so a book can be made offline. */
 import * as ort from 'onnxruntime-web/wasm';
-import { isSilent, resample } from '../resample';
+import { syllables, voicedSeconds } from '../heard';
+import { resample } from '../resample';
 import { unpackModel } from './pack';
-import { seededNoise, textIds } from './text';
+import { moreTime, seededNoise, textIds } from './text';
 
 export type ToWorker =
   | { type: 'start'; cache: string; base: string; files: { wasm: string; config: string; index: string; duration: string; words: string; sound: string; wave: string } }
   | { type: 'speak'; id: number; text: string; seed: number; pace: number; shift: number; steps: number; mix: readonly (readonly [string, number])[] };
-export type FromWorker = { type: 'ready' } | { type: 'sound'; id: number; pcm: Float32Array; rate: number } | { type: 'error'; id: number | null; message: string };
+export type FromWorker = { type: 'ready' } | { type: 'sound'; id: number; pcm: Float32Array; rate: number; thin: boolean } | { type: 'error'; id: number | null; message: string };
 
 /** The engine's own default speed (its Python package's DEFAULT_SPEED). */
 const SPEED = 1.05;
 const LANG = 'en';
+/** Seconds of voice a syllable takes at the very least (measured over every voice, docs/ENGINEERING.md). */
+const SYLLABLE = 0.08;
 
 type Style = { ttl: Float32Array; ttlDims: number[]; dp: Float32Array; dpDims: number[] };
 type Loaded = { read: (f: string) => Promise<ArrayBuffer>; duration: ort.InferenceSession; words: ort.InferenceSession; sound: ort.InferenceSession; wave: ort.InferenceSession; index: number[]; rate: number; block: number; depth: number };
@@ -67,7 +70,7 @@ async function styleOf(mix: readonly (readonly [string, number])[]): Promise<Sty
   return { ...parts[0]!.s, ttl: add('ttl'), dp: add('dp') };
 }
 
-async function speak(m: Extract<ToWorker, { type: 'speak' }>): Promise<Float32Array> {
+async function speak(m: Extract<ToWorker, { type: 'speak' }>, more: number): Promise<Float32Array> {
   const e = loaded!;
   const st = await styleOf(m.mix);
   const ids = textIds(m.text, e.index, LANG), n = ids.length;
@@ -76,7 +79,7 @@ async function speak(m: Extract<ToWorker, { type: 'speak' }>): Promise<Float32Ar
   const ttl = f32(st.ttl, st.ttlDims);
   const raw = first(e.duration, await e.duration.run({ text_ids: text, style_dp: f32(st.dp, st.dpDims), text_mask: textMask })).data[0] as number;
   // raised in pitch afterwards, the sound gets shorter by `shift`: spoken that much slower here, it comes out at its pace
-  const secs = (raw / (SPEED * m.pace)) * m.shift;
+  const secs = (raw / (SPEED * m.pace)) * m.shift * more;
   const emb = first(e.words, await e.words.run({ text_ids: text, style_ttl: ttl, text_mask: textMask }));
   const len = Math.max(1, Math.floor((secs * e.rate + e.block - 1) / e.block));
   let x = f32(seededNoise(m.seed, e.depth * len), [1, e.depth, len]);
@@ -99,12 +102,16 @@ ctx.onmessage = (ev) => {
         await start(m);
         ctx.postMessage({ type: 'ready' });
       } else {
-        // a very short piece can come out with no voice in it: the next seeds are tried (always the same ones, so the
-        // same line still gives the same sound), and a line that stays silent is an error, never a gap in the book
-        let pcm = await speak(m);
-        for (let k = 1; k < 4 && isSilent(pcm, loaded!.rate); k++) pcm = await speak({ ...m, seed: (m.seed + k * 104729) >>> 0 });
-        if (isSilent(pcm, loaded!.rate)) throw new Error('no voice came out of: ' + m.text);
-        ctx.postMessage({ type: 'sound', id: m.id, pcm, rate: loaded!.rate }, [pcm.buffer]);
+        // a piece with less voice in it than its words need has lost some: the next seeds are tried with more time each
+        // (always the same ones, so the same line still gives the same sound); if none is long enough, the fullest is
+        // handed over with that said, and the writer is asked to listen: never a silent gap in the book
+        const need = syllables(m.text) * SYLLABLE, more = moreTime(m.text), rate = loaded!.rate;
+        let pcm = await speak(m, more), voice = voicedSeconds(pcm, rate);
+        for (let k = 1; k < 4 && voice < need; k++) {
+          const next = await speak({ ...m, seed: (m.seed + k * 104729) >>> 0 }, more * (1 + 0.15 * k)), v = voicedSeconds(next, rate);
+          if (v > voice) (pcm = next), (voice = v);
+        }
+        ctx.postMessage({ type: 'sound', id: m.id, pcm, rate, thin: voice < need }, [pcm.buffer]);
       }
     } catch (e) {
       ctx.postMessage({ type: 'error', id: m.type === 'speak' ? m.id : null, message: e instanceof Error ? e.message : String(e) });

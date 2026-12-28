@@ -44,7 +44,7 @@ function open(): Promise<Speaker> {
       const m = ev.data;
       if (m.type === 'ready') return ready(speaker);
       if (m.type === 'sound') {
-        waiting.get(m.id)?.ok({ pcm: m.pcm, rate: m.rate });
+        waiting.get(m.id)?.ok({ pcm: m.pcm, rate: m.rate, thin: m.thin });
         waiting.delete(m.id);
         return;
       }
@@ -69,7 +69,7 @@ function open(): Promise<Speaker> {
 }
 
 export const firstEngine: VoiceEngine = {
-  version: (fine) => `s3.${manifest.revision.slice(0, 7)}.1.${fine ? FINE_STEPS : STEPS}`,
+  version: (fine) => `s3.${manifest.revision.slice(0, 7)}.2.${fine ? FINE_STEPS : STEPS}`,
   fineCost: 1.6,
   languages: ['en'],
   voices: VOICE_DEFS.map(({ mix: _m, pace: _p, shift: _s, ...v }) => v),

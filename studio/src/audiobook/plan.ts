@@ -68,7 +68,7 @@ export function readPlan(): BookPlan | null {
         title: String(meta.title ?? '').trim(),
         author: String(meta.author ?? '').trim(),
         lang: String(meta.language ?? 'en'),
-        files: files.filter((f) => letters(f.text) > 0),
+        files: files.filter((f) => /[\p{L}\p{N}]/u.test(f.text)),
         sample: s ? { id: files.find((f) => f.name === s.file)!.id, letters: letters(s.text) } : null,
         known: entries.filter((e) => e.type === 'character' && e.name).map((e) => {
           const facts = Object.entries((e.facts ?? {}) as Record<string, unknown>).find(([k]) => /pronoun/i.test(k));

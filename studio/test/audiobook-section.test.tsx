@@ -17,7 +17,7 @@ const fake = vi.hoisted(() => {
     subscribe: (f: () => void) => (heard.add(f), () => heard.delete(f)),
     set: (l: unknown) => { m.look = l; heard.forEach((f) => f()); },
     canHear: () => true, roomNeeded: () => 2.04e9, linesOf: () => [],
-    open: note('open'), make: note('make'), stop: note('stop'), setFine: note('setFine'), setVoice: note('setVoice'), setWho: note('setWho'), forget: note('forget'), dropVoices: note('dropVoices'),
+    open: note('open'), make: note('make'), stop: note('stop'), setFine: note('setFine'), setVoice: note('setVoice'), setWho: note('setWho'), setKind: note('setKind'), addPerson: note('addPerson'), soundsRight: note('soundsRight'), again: note('again'), hearLine: (...a: unknown[]) => (fake.calls.push(['hearLine', ...a]), new Promise(() => {})), forget: note('forget'), dropVoices: note('dropVoices'),
   };
   return m;
 });
@@ -26,10 +26,10 @@ vi.mock('../src/book/BookProvider', () => ({ useBook: () => ({ book: { id: 'b' }
 
 const row = (over: Partial<Row> = {}): Row => ({ id: 's1', name: '01 One', title: 'One', kind: 'section', pieces: 10, done: 0, state: 'wait', checked: null, faults: [], mp3: null, starts: [], ...over });
 const look = (over: Partial<Look> = {}): Look => ({
-  phase: 'new', bar: null, title: 'The Bell', minutes: 400, rows: [row()], cast: [], doubts: [], toFetch: 217_800_000, fetched: 0, pieces: 10, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false,
+  phase: 'new', bar: null, title: 'The Bell', minutes: 400, rows: [row()], cast: [], doubts: [], listen: [], toFetch: 217_800_000, fetched: 0, pieces: 10, done: 0, speed: null, secondsLeft: null, fine: false, takes: null, error: '', changed: false,
   ...over,
 });
-const person = (id: string, voice: string) => ({ id, name: id, aliases: [], sex: 'man' as const, age: 'adult' as const, evidence: '', lines: 3, voice });
+const person = (id: string, voice: string) => ({ id, name: id, aliases: [], sex: 'man' as const, age: 'adult' as const, evidence: '', lines: 3, voice, untold: false, kind: null, settled: false });
 const show = (over: Partial<Look> = {}) => {
   fake.look = look(over);
   return render(<LocaleProvider initial="en"><ToastProvider><DialogStackProvider><AudiobookSection /></DialogStackProvider></ToastProvider></LocaleProvider>);
@@ -75,11 +75,72 @@ describe('the audiobook’s screen', () => {
     expect(document.getElementById('abStop')).not.toBeNull();
     expect(document.getElementById('abMake')).toBeNull();
   });
+  it('people the text does not tell of: asked before the button, most lines first, one tap each', () => {
+    const cast = [person('narrator', 'arthur'), { ...person('pip', 'clara'), untold: true, lines: 4 }, { ...person('jeanne', 'toby'), untold: true, lines: 90 }, person('tom', 'walter')];
+    show({ cast });
+    const box = document.getElementById('abUntold') as HTMLDetailsElement;
+    expect(box.open).toBe(true);
+    expect(box.querySelector('summary')!.textContent).toMatch(/2 to choose/);
+    expect(Array.from(box.querySelectorAll('li')).map((l) => l.getAttribute('data-who'))).toEqual(['jeanne', 'pip']);
+    expect(box.compareDocumentPosition(document.getElementById('abMake')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(Array.from(box.querySelectorAll('li[data-who="pip"] button')).find((b) => b.textContent === 'Boy')!);
+    expect(fake.calls).toContainEqual(['setKind', 'pip', 'boy']);
+    act(() => fake.set(look({ cast: cast.map((c) => (c.id === 'pip' ? { ...c, kind: 'boy' as const, settled: true } : c)) })));
+    expect(box.querySelector('summary')!.textContent).toMatch(/1 to choose/);
+    expect(box.querySelector('li[data-who="pip"] [aria-pressed="true"]')!.textContent).toBe('Boy');
+    cleanup();
+    show({ cast: [person('narrator', 'arthur'), person('tom', 'walter')] });
+    expect(document.getElementById('abUntold')).toBeNull();
+  });
+  it('a recording that may miss words is shown, to be heard, passed or made again', () => {
+    vi.stubGlobal('AudioContext', class { currentTime = 0; resume = async () => {}; close = async () => {}; });
+    show({ phase: 'done', listen: [{ section: 's1', line: 'l3', text: 'Seven. Eight. Nine.', keys: ['k1', 'k2'] }] });
+    const box = document.getElementById('abListen') as HTMLDetailsElement;
+    expect(box.open).toBe(true);
+    expect(box.textContent).toMatch(/Lines to listen to \(1\).*Some words may be missing.*Seven\. Eight\. Nine\./);
+    const [hear, right, again] = Array.from(box.querySelectorAll('button'));
+    fireEvent.click(hear!);
+    expect(fake.calls).toContainEqual(['hearLine', 's1', 'l3']);
+    fireEvent.click(right!);
+    expect(fake.calls).toContainEqual(['soundsRight', ['k1', 'k2']]);
+    fireEvent.click(again!);
+    expect(fake.calls).toContainEqual(['again', 's1', 'l3']);
+    act(() => fake.set(look({ phase: 'done' })));
+    expect(document.getElementById('abListen')).toBeNull();
+  });
+  it('while the book is read it says so and offers nothing; a reader that did not start is said, not hidden', () => {
+    show({ phase: 'opening' });
+    expect(document.getElementById('abReading')!.textContent).toBe('Reading your book…');
+    expect(document.getElementById('abMake')).toBeNull();
+    act(() => fake.set(look({ bar: 'reader', error: 'the reader did not start' })));
+    expect(document.getElementById('abBar')!.textContent).toMatch(/could not be read.*Reload the page/);
+    expect(text()).toContain('the reader did not start');
+    expect(document.getElementById('abReading')!.textContent).toBe('');
+    expect(document.getElementById('abMake')).toBeNull();
+  });
   it('a line it was not sure of: one tap says who speaks', () => {
-    const line = { id: 'l1', text: '“It starts here.”', spoken: 'It starts here.', who: 'tom', sure: false, why: '', as: 'speech', pauseAfterMs: 300 };
-    show({ cast: [person('narrator', 'arthur'), person('tom', 'walter'), person('mara', 'ivy')], doubts: [{ name: 's1:x', line, section: 'One', before: '', after: '' }] as unknown as Look['doubts'] });
+    const doubt = { names: ['s1:x', 's1:y'], parts: [{ text: '“It starts here,”', asked: true }, { text: 'said Tom,', asked: false }, { text: '“not there.”', asked: true }], who: 'tom', sure: false, why: '', section: 'One', before: '', after: '', near: ['tom', 'mara', 'narrator'] };
+    show({ cast: [person('narrator', 'arthur'), person('tom', 'walter'), person('mara', 'ivy'), person('hale', 'toby')], doubts: [doubt] });
+    expect(Array.from(document.querySelectorAll('#abDoubts b')).map((b) => b.textContent!.trim())).toEqual(['“It starts here,”', '“not there.”']);
     fireEvent.click(Array.from(document.querySelectorAll('#abDoubts button')).find((b) => b.textContent === 'mara')!);
-    expect(fake.calls).toContainEqual(['setWho', 's1:x', 'mara']);
+    expect(fake.calls).toContainEqual(['setWho', ['s1:x', 's1:y'], 'mara']);
+    // the few near it are buttons; everyone else is in the one menu, and someone the reader did not find can be added
+    expect(Array.from(document.querySelectorAll('#abDoubts .ab-tools button')).map((b) => b.textContent)).toEqual(['tom', 'mara', 'Narrator']);
+    const menu = document.querySelector<HTMLSelectElement>('#abDoubts select')!;
+    expect(Array.from(menu.options).map((o) => o.textContent)).toEqual(['Someone else', 'hale', 'Add someone…']);
+    fireEvent.change(menu, { target: { value: 'hale' } });
+    expect(fake.calls).toContainEqual(['setWho', ['s1:x', 's1:y'], 'hale']);
+    fireEvent.change(menu, { target: { value: '+' } });
+    const add = document.querySelector<HTMLFormElement>('#abDoubts form')!, name = add.querySelector<HTMLInputElement>('input[type="text"]')!;
+    expect(document.activeElement).toBe(name);
+    fireEvent.keyDown(name, { key: 'Escape' });
+    expect(document.querySelector('#abDoubts form')).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector('#abDoubts select'));
+    fireEvent.change(document.querySelector('#abDoubts select')!, { target: { value: '+' } });
+    fireEvent.change(document.querySelector('#abDoubts input[type="text"]')!, { target: { value: 'the postman' } });
+    fireEvent.click(Array.from(document.querySelectorAll('#abDoubts form label')).find((l) => l.textContent === 'Man')!.querySelector('input')!);
+    fireEvent.submit(document.querySelector('#abDoubts form')!);
+    expect(fake.calls).toContainEqual(['addPerson', 'the postman', 'man', ['s1:x', 's1:y']]);
   });
   it('a finished file shows what was measured, and says it when a number is outside the shops’ limits', () => {
     const checked = { rate: 44100, channels: 1, kbps: 192, constant: true, frames: 1, seconds: 754, rms: -20.4, peak: -3.8, floor: -71, ok: true };

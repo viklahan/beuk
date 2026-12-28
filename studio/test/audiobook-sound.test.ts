@@ -7,8 +7,9 @@ import { master, type Piece } from '../src/audiobook/master';
 import { check, readFrames } from '../src/audiobook/mp3';
 import { AIM, ASK, dress, faults, fromDb, Limiter, Meter, speechLevel, toDb, trim } from '../src/audiobook/sound';
 import { halfTable, unpackModel } from '../src/audiobook/voice/first/pack';
-import { prepareText, seededNoise } from '../src/audiobook/voice/first/text';
-import { isSilent, resample } from '../src/audiobook/voice/resample';
+import { moreTime, prepareText, seededNoise } from '../src/audiobook/voice/first/text';
+import { syllables, voicedSeconds } from '../src/audiobook/voice/heard';
+import { resample } from '../src/audiobook/voice/resample';
 import { storeZip } from '../src/audiobook/zip';
 import { packModel, toHalf } from '../scripts/pack-voice-model.mjs';
 
@@ -132,12 +133,25 @@ describe('a finished file', () => {
   });
 });
 
-describe('a take with no voice in it', () => {
-  it('is known from a quiet word', () => {
+describe('whether the voice said it all', () => {
+  it('the time it sounds: none in a hum or in nothing, a quiet word’s own', () => {
     const hum = new Float32Array(44100).fill(0.000004), word = Float32Array.from({ length: 44100 }, (_, i) => (i > 20000 && i < 24000 ? 0.06 * Math.sin(i / 20) : 0));
-    expect(isSilent(hum, 44100)).toBe(true);
-    expect(isSilent(new Float32Array(0), 44100)).toBe(true);
-    expect(isSilent(word, 44100)).toBe(false);
+    expect(voicedSeconds(hum, 44100)).toBe(0);
+    expect(voicedSeconds(new Float32Array(0), 44100)).toBe(0);
+    expect(voicedSeconds(word, 44100)).toBeCloseTo(4000 / 44100, 1);
+  });
+  it('the syllables it has to say', () => {
+    for (const [w, n] of [['Seven. Eight. Nine.', 4], ['lamp', 1], ['walked', 1], ['wanted', 2], ['horses', 2], ['little', 2], ['café', 2], ['nobody', 3], ['hm', 1], ['…', 0]] as const) expect([w, syllables(w)]).toEqual([w, n]);
+  });
+  it('more time where a piece is all stops, none for a plain sentence', () => {
+    expect(moreTime('No, no, no.')).toBeCloseTo(1.2);
+    expect(moreTime('One \u2014 two \u2014 three.')).toBeCloseTo(1.2);
+    expect(moreTime('Seven.')).toBeCloseTo(1.2);
+    expect(moreTime('The wind had dropped, and nobody on the shingle moved.')).toBe(1);
+    const some = moreTime('No, said the young doctor.');
+    expect(some).toBeGreaterThan(1);
+    expect(some).toBeLessThan(1.2);
+    expect(moreTime('…')).toBeGreaterThanOrEqual(1);
   });
 });
 

@@ -8630,12 +8630,13 @@ anywhere, and nothing is fetched before the button is pressed. Books in English 
 | Step | Where |
 |---|---|
 | What is read, in what order, under which file name; the credits and the sample | `plan.ts`: 1.0's own ACX plan (`exportRun`), with the credits' narrator set to "computer-made voices" for that one call. There is no second plan |
-| Who says what | `reader.ts` (types in `types.ts`) |
+| Who says what | `reader.ts` (types in `types.ts`), run in a worker of its own (`bookreader.ts`, called by `reading.ts`) when the group is opened, not when Export is. The script is kept on the device under a key made of the text and of the worker's own built file name, so the same book is read once, and a better reader reads it again. If the worker cannot start, the screen says so; the book is never read on the page instead. The writer's corrections are laid over the script (`maker.ts`, `layOut`), never written into it |
+| What the reader could not tell | People whose sex the text does not say are asked about before the button (woman, man, girl, boy: `BookRow.kind`). An unsure line offers the guess, the few who speak within eight lines, and the narrator; everyone else is behind one menu, at whose end the writer can add someone the reader did not find (`BookRow.added`). Unsure lines in one paragraph with one guess are one question |
 | Which voice for whom | `casting.ts`: by sex and age, the people with most lines first, each as far as can be from those already chosen and from the narrator. A choice made once is kept (`beuk-audiobook`, per book), so the cast holds when the book changes |
 | Lines cut into pieces, each with a key | `pieces.ts`. The key is a hash of the engine's version (model commit, packing, number of steps), the words as spoken, the voice and the seed. Nothing else decides the sound, so a changed line or a changed voice records only its own pieces |
 | Speaking | `voice/`: one interface (`voice/engine.ts`), one engine behind it (`voice/first/`). Nothing outside `voice/first/` may name the engine (`test/audiobook-maker.test.ts`, "the seams") |
 | Trimming, levelling, joining, the MP3, the measuring | `sound.ts`, `master.ts`, `mp3.ts`, in a worker of its own (`sounddesk.ts`) |
-| Stop, close the tab, carry on | `maker.ts` over `store.ts` (IndexedDB `beuk-audiobook`: takes, files, books). A take is kept the moment it is spoken |
+| Stop, close the tab, carry on | `maker.ts` over `store.ts` (IndexedDB `beuk-audiobook`: takes, files, books, scripts). A take is kept the moment it is spoken |
 
 **The voices.** Supertonic 3, commit `3cadd1ee6394adea1bd021217a0e650ede09a323`, four ONNX models run by ONNX Runtime Web
 1.31.1 (MIT) on the CPU, one thread a worker, several workers. Beuk's pages stay not cross-origin isolated.
@@ -8665,8 +8666,31 @@ serves them at `/studio/audiobook-voices/3cadd1e-1/`, for a year. **A new model 
   pause was tried, as other engines need it, and is worse here (90 takes, three voices): 16 heard wrong with the sentence
   before it and 16 with it after, against 11 alone; in 27 and 11 of them there was no pause to cut at; and the pieces came
   out no shorter. A voice asked to speak faster than its own pace did give silence for "No." and "Why?", so no voice has a
-  pace above 1, and `speaker.ts` tries three more seeds, always the same ones, when a take has no voice in it. If that fails
-  too the making stops and names the words; a gap never goes into the book unsaid.
+  pace above 1.
+- *Words swallowed, and what stops it* (2026-12-28). Asked for a piece that is mostly stops ("Seven. Eight. Nine.", "No, no,
+  no.", "Yes. I do."), the engine gives it too little time and leaves words out: silence where the word should be. Measured on
+  360 lines of our own in nine kinds, every voice, two seeds each, heard by Whisper base.en outside the product; a word counts
+  only when nothing stands in its place. Four things were tried on takes that had lost a word: another seed still lost it in 22 of
+  36, 8 steps in 30 of 36, a fifth more time in 6 of 36, and short sentences spoken alone with a fifth more time in 6 of 48.
+  More time than that gained nothing (lists only: 7 of 219 at 1.2, 6 at 1.35, 5 at 1.5). So:
+  - `pieces.ts`: a sentence of three words or fewer is a piece of its own; longer ones still go together.
+  - `moreTime` in `voice/first/text.ts`: a fifth more time where the parts between two stops have nine letters or fewer on
+    average, less up to fourteen, none from there on.
+  - `voice/heard.ts` and `speaker.ts`: every piece must sound for 0.08 s a syllable (least seen in a whole piece: 0.085). If
+    not, three more seeds are tried, always the same, each with more time. If none is long enough, the fullest is kept, marked
+    `thin`, and the screen lists it under "Lines to listen to" until the writer says it is right or records it again.
+
+  On 360 takes of fresh lines, not used while tuning: 49 with a word missing before, 6 after (the product's own code in
+  Chromium). Of the 320 that are hard on purpose, 47 before; the 40 plain ones had 2 before and none after. Some of the rest is the listener: it
+  writes no stutter ("They — they are gone") and hears "Ha, ha, ha" as it likes. On 180 short, stop-filled lines out of
+  three novels (the same rule run outside the browser): 9 before, 4 after, of which three are names or French it could not spell. The hard lines run 4% longer.
+
+  **What the check cannot do.** Single words starved of time on purpose (120 takes): it caught all 102 the listener heard
+  nothing of. But one word gone from a list said in one piece ("Oh, oh, oh.") is not seen by it: over the old takes
+  no measure of the sound alone told such a take from a whole one well enough to show a writer (voice per syllable, pauses,
+  silence at the end: at best 76 pairs in 100 put the right way round, where a coin gets 50). The dictation model (Whisper Base on the device) was measured as a second
+  listener: 3 to 6 s for each such piece on this machine and 750 MB more memory, for 550 to 800 list-like sentences in 100,000 words of
+  Dumas; and it misheard good lines too. Not built.
 
 **The files** are measured, not assumed. Each finished MP3 is read back: its frames are walked (`readFrames`: rate,
 channels, constant 192 kbps), then the browser decodes it and the decoded sound is measured. The numbers on the screen
@@ -8688,8 +8712,9 @@ no line uses any more are removed. If the space may not be enough, the screen sa
 
 **Tests.** `test/audiobook-sound.test.ts` (the arithmetic: levels, limiter, tags, frames, zip, packing),
 `audiobook-maker.test.ts` (plan, cast, pieces, keys, stop and carry on, with a fake engine), `audiobook-section.test.tsx`
-(what the screen says in each state). The real voices are run only by `studio/e2e/audiobook.mjs`: a two-chapter book from
-the button to the zip in Chromium, a stop, a closed tab, one changed voice, the finer sound, every file measured again by
+(what the screen says in each state), `audiobook-reader.test.ts` (the reader). `test/audiobook-reader.ts` is a small stand-in
+reader for the maker's tests. The real voices are run only by `studio/e2e/audiobook.mjs`: a two-chapter book from
+the button to the zip in Chromium with the real reader, people and a speaker settled by the writer, a stop, a closed tab, one changed voice, the finer sound, every file measured again by
 ffmpeg, both themes at laptop and phone width. It needs the voices on disk (`npm run audiobook-voices` in `studio/`)
 and is not part of CI.
 

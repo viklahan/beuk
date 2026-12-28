@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { slug } from '../book/backup';
 import { useBook } from '../book/BookProvider';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -8,8 +8,9 @@ import { useConfirm } from '../shell/Dialog';
 import { useToast } from '../shell/Toasts';
 import { bundle, db } from './bundle';
 import { NARRATOR } from './casting';
-import { makerOf, type Doubt, type Look, type Maker, type Row } from './maker';
+import { makerOf, type Look, type Maker, type Person, type Row } from './maker';
 import { ASK, type Fault } from './sound';
+import type { Kind } from './store';
 import type { Cast } from './types';
 import { voiceEngine, type Voice } from './voice/engine';
 
@@ -97,6 +98,8 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
     return () => io.disconnect();
   }, [maker]);
   const busy = look.phase === 'download' || look.phase === 'waking' || look.phase === 'recording';
+  // before the button while there is something to press it for; under the files once they are made
+  const making = busy || look.phase === 'done';
   const toast = useToast();
   const was = useRef(look.phase);
   useEffect(() => {
@@ -127,9 +130,13 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
       <h3><Icon name="Headphones" />{t('ab.h')}</h3>
       <p className="fmt-desc">{t('ab.desc')}</p>
       {look.bar ? <p className="ab-bar" id="abBar">{t(('ab.bar.' + look.bar) as UiKey)}</p> : null}
+      {look.bar === 'reader' ? <p className="ab-note" lang="en" dir="ltr">{look.error}</p> : null}
+      {/* (always in the page, so that a screen reader hears it come and go) */}
+      <p className="ab-note" id="abReading" role="status">{look.phase === 'opening' && !look.bar ? t('ab.reading') : ''}</p>
       {look.phase !== 'opening' && !look.bar ? (
         <>
           {!busy && look.phase !== 'done' ? <Facts t={t} look={look} maker={maker} /> : null}
+          {!making ? <Untold t={t} look={look} maker={maker} player={player} /> : null}
           <div className="fmt-actions">
             {busy ? (
               <button className="tb-btn" id="abStop" type="button" onClick={() => maker.stop()}><Icon name="Square" />{t('ab.stop')}</button>
@@ -142,7 +149,9 @@ function Section({ maker, t }: { maker: Maker; t: T }) {
             )}
           </div>
           <Progress t={t} look={look} busy={busy} />
+          {look.listen.length ? <ToHear t={t} look={look} maker={maker} player={player} /> : null}
           {look.rows.some((r) => r.done) || busy ? <Files t={t} rows={look.rows} maker={maker} player={player} /> : null}
+          {making ? <Untold t={t} look={look} maker={maker} player={player} /> : null}
           <People t={t} look={look} maker={maker} player={player} />
           {look.doubts.length ? <Doubts t={t} look={look} maker={maker} /> : null}
           {player.failed ? <p className="ab-error" role="alert">{whyOf(t, player.failed)}</p> : null}
@@ -242,14 +251,15 @@ function Track({ blob, label, onPlay }: { blob: Blob; label: string; onPlay: () 
 
 function Lines({ t, maker, section, player }: { t: T; maker: Maker; section: string; player: ReturnType<typeof usePlayer> }) {
   const [shown, setShown] = useState(40);
-  const all = maker.linesOf(section), names = new Map(maker.look.cast.map((c) => [c.id, c.name]));
+  const all = maker.linesOf(section);
   return (
     <>
       <ul className="ab-lines">
         {all.slice(0, shown).map((l) => (
           <li key={l.id}>
-            <p><b>{l.who === NARRATOR ? t('ab.narrator') : names.get(l.who)}</b> <span lang="en" dir="ltr">{l.spoken}</span></p>
+            <p lang="en" dir="ltr">{l.spoken}</p>
             <div className="ab-tools">
+              <Others t={t} cast={maker.look.cast} not={[]} value={l.who} label={t('ab.who')} lines={[l.name]} maker={maker} />
               <Hear t={t} id={section + l.id} label={t('ab.hearLine')} player={player} get={() => maker.hearLine(section, l.id)} />
               <button className="tb-btn" type="button" onClick={() => void maker.again(section, l.id)}><Icon name="RefreshCw" />{t('ab.again')}</button>
             </div>
@@ -309,31 +319,123 @@ function People({ t, look, maker, player }: { t: T; look: Look; maker: Maker; pl
   );
 }
 
+/** Recordings the voices could not vouch for: never passed over in silence, the writer is asked to listen. */
+function ToHear({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
+  const [shown, setShown] = useState(10);
+  return (
+    <details className="ab-more" id="abListen" open>
+      <summary>{t('ab.listen', { n: look.listen.length })}</summary>
+      <p>{t('ab.listenSub')}</p>
+      <ul className="ab-lines">
+        {look.listen.slice(0, shown).map((l) => (
+          <li key={l.section + l.line}>
+            <p lang="en" dir="ltr">{l.text}</p>
+            <div className="ab-tools">
+              <Hear t={t} id={'listen' + l.section + l.line} label={t('ab.hearLine')} player={player} get={() => maker.hearLine(l.section, l.line)} />
+              <button className="tb-btn" type="button" onClick={() => { player.stop(); void maker.soundsRight(l.keys); }}><Icon name="Check" />{t('ab.sounds')}</button>
+              <button className="tb-btn" type="button" onClick={() => { player.stop(); void maker.again(l.section, l.line); }}><Icon name="RefreshCw" />{t('ab.again')}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {look.listen.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: look.listen.length - shown })}</button> : null}
+    </details>
+  );
+}
+
+const KINDS: { kind: Kind; k: UiKey }[] = [{ kind: 'woman', k: 'ab.kWoman' }, { kind: 'man', k: 'ab.kMan' }, { kind: 'girl', k: 'ab.kGirl' }, { kind: 'boy', k: 'ab.kBoy' }];
+/** The people the text does not tell of: their voice was picked blind, so the writer is asked before the button. */
+function Untold({ t, look, maker, player }: { t: T; look: Look; maker: Maker; player: ReturnType<typeof usePlayer> }) {
+  const [shown, setShown] = useState(5);
+  const people = look.cast.filter((c) => c.untold && c.lines).sort((a, b) => b.lines - a.lines), left = people.filter((c) => !c.settled).length;
+  const [open] = useState(left > 0); // as it was found: it does not close under the writer's finger at the last one
+  if (!people.length) return null;
+  return (
+    <details className="ab-more" id="abUntold" open={open}>
+      <summary>{t('ab.untold', { n: left })}</summary>
+      <p>{t('ab.untoldSub')}</p>
+      <ul className="ab-doubts">
+        {people.slice(0, shown).map((c) => (
+          <li key={c.id} data-who={c.id}>
+            <div className="ab-who"><b>{c.name}</b><span>{t('ab.nLines', { n: c.lines })} · {voiceEngine.voices.find((v) => v.id === c.voice)?.name}</span></div>
+            <div className="ab-tools" role="group" aria-label={t('ab.untoldWho', { name: c.name })}>
+              {KINDS.map((x) => <button key={x.kind} className="tb-btn" type="button" aria-pressed={c.kind === x.kind} onClick={() => { player.stop(); void maker.setKind(c.id, x.kind); }}>{t(x.k)}</button>)}
+              {maker.canHear() ? <Hear t={t} id={'untold' + c.id + c.voice} label={t('ab.hear', { name: c.name })} player={player} get={() => maker.hearPerson(c.id)} /> : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {people.length > shown ? <button className="ab-link" type="button" onClick={() => setShown(shown + 50)}>{t('ab.more', { n: people.length - shown })}</button> : null}
+    </details>
+  );
+}
+
+const ADD = '+';
+/** Everyone else in one menu, and at its end a person the reader did not find. */
+function Others({ t, cast, not, value, label, lines, maker }: { t: T; cast: Person[]; not: readonly string[]; value: string; label: string; lines: readonly string[]; maker: Maker }) {
+  const [adding, setAdding] = useState(false), [name, setName] = useState(''), [kind, setKind] = useState<Kind | ''>('');
+  const group = useId(), menu = useRef<HTMLSelectElement>(null), back = useRef(false);
+  useEffect(() => {
+    if (!adding && back.current) menu.current?.focus();
+    back.current = adding;
+  }, [adding]);
+  if (!adding)
+    return (
+      <select ref={menu} aria-label={label} value={value} onChange={(e) => (e.target.value === ADD ? setAdding(true) : e.target.value && void maker.setWho(lines, e.target.value))}>
+        {value ? null : <option value="">{t('ab.whoElse')}</option>}
+        {cast.filter((c) => !not.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{nameOf(t, c)}</option>)}
+        <option value={ADD}>{t('ab.addNew')}</option>
+      </select>
+    );
+  const close = (): void => {
+    setAdding(false);
+    setName('');
+    setKind('');
+  };
+  return (
+    <form
+      className="ab-add"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim()) return;
+        void maker.addPerson(name, kind || null, lines);
+        close();
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault(); // this form alone: the dialog under it stays (shell/Dialog.tsx)
+        e.stopPropagation();
+        close();
+      }}
+    >
+      <label>{t('ab.addName')}<input type="text" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} /></label>
+      <fieldset>
+        <legend className="sr-only">{t('ab.addKind')}</legend>
+        {[...KINDS, { kind: '' as const, k: 'ab.kNone' as UiKey }].map((x) => <label key={x.kind}><input type="radio" name={group} checked={kind === x.kind} onChange={() => setKind(x.kind)} />{t(x.k)}</label>)}
+      </fieldset>
+      <div className="ab-tools">
+        <button className="tb-btn" type="submit" disabled={!name.trim()}>{t('ab.add')}</button>
+        <button className="tb-btn" type="button" onClick={close}>{t('set.cancel')}</button>
+      </div>
+    </form>
+  );
+}
+
 function Doubts({ t, look, maker }: { t: T; look: Look; maker: Maker }) {
   const [shown, setShown] = useState(20);
-  const open = look.doubts.filter((d) => !d.line.sure).length;
-  // the likely speakers: who the reader guessed, those with lines in the same place, then those who speak most
-  const near = (d: Doubt): (Cast & { voice: string })[] => {
-    const by = look.cast.slice().sort((a, b) => Number(b.id === d.line.who) - Number(a.id === d.line.who) || b.lines - a.lines);
-    return [...by.filter((c) => c.id !== NARRATOR).slice(0, 5), ...by.filter((c) => c.id === NARRATOR)];
-  };
+  const open = look.doubts.filter((d) => !d.sure).length, by = new Map(look.cast.map((c) => [c.id, c]));
   return (
     <details className="ab-more" id="abDoubts">
       <summary>{t('ab.doubts', { n: open })}</summary>
       <p>{t('ab.doubtSub')}</p>
       <ul className="ab-doubts">
         {look.doubts.slice(0, shown).map((d) => (
-          <li key={d.name}>
-            <p lang="en" dir="ltr"><span>{tail(d.before)}</span> <b>{d.line.text.trim()}</b> <span>{head(d.after)}</span></p>
-            <p className="ab-note">{d.section}{d.line.why ? <> · <span lang="en" dir="ltr">{d.line.why}</span></> : null}</p>
+          <li key={d.names[0]}>
+            <p lang="en" dir="ltr"><span>{tail(d.before)}</span> {d.parts.map((p, i) => (p.asked ? <b key={i}>{p.text.trim()} </b> : <span key={i}>{p.text.trim()} </span>))}<span>{head(d.after)}</span></p>
+            <p className="ab-note">{d.section}{d.why ? <> · <span lang="en" dir="ltr">{d.why}</span></> : null}</p>
             <div className="ab-tools" role="group" aria-label={t('ab.who')}>
-              {near(d).map((c) => <button key={c.id} className="tb-btn" type="button" aria-pressed={d.line.sure && d.line.who === c.id} data-guess={!d.line.sure && d.line.who === c.id ? '' : undefined} onClick={() => void maker.setWho(d.name, c.id)}>{nameOf(t, c)}</button>)}
-              {look.cast.length > 6 ? (
-                <select aria-label={t('ab.whoElse')} value="" onChange={(e) => e.target.value && void maker.setWho(d.name, e.target.value)}>
-                  <option value="">{t('ab.whoElse')}</option>
-                  {look.cast.map((c) => <option key={c.id} value={c.id}>{nameOf(t, c)}</option>)}
-                </select>
-              ) : null}
+              {d.near.map((id) => by.get(id)).filter((c) => !!c).map((c) => <button key={c.id} className="tb-btn" type="button" aria-pressed={d.sure && d.who === c.id} data-guess={!d.sure && d.who === c.id ? '' : undefined} onClick={() => void maker.setWho(d.names, c.id)}>{nameOf(t, c)}</button>)}
+              <Others t={t} cast={look.cast} not={d.near} value="" label={t('ab.whoElse')} lines={d.names} maker={maker} />
             </div>
           </li>
         ))}

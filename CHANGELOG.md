@@ -9,7 +9,9 @@ to make well.
 Under Export there is now "Audiobook". One button reads your whole book aloud and gives you the files: one MP3 for each
 chapter, the opening and closing credits, a sample for the shops, all in one zip. The narrator and each character have a
 voice of their own, chosen by who they are. You can hear any voice and change it. Where Beuk was not sure who speaks a line,
-it asks, and one tap answers. A line that came out badly can be said again.
+it asks, and one tap answers; if it is someone Beuk did not find, you can add them. Where your text does not say whether
+someone is a woman or a man, it asks that too, before you press the button. A line that came out badly can be said again, and
+a recording that seems too short for its words is shown to you to listen to.
 
 It all happens on your device, and your book is sent nowhere. The first time, the voices are downloaded (218 MB); after that
 it works offline. It takes a while: Beuk times the first lines and tells you how long the book will take on your device. You

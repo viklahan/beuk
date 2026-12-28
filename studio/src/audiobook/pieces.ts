@@ -11,17 +11,44 @@ import { voiceEngine } from './voice/engine';
 export type Ask = { key: string; /** what the writer's "again" is counted under */ same: string; text: string; voice: string; seed: number; fine: boolean };
 export type FileWork = { id: string; pieces: Piece[]; asks: Ask[]; /** the first piece of each line, by line id */ lineAt: Map<string, number>; /** letters to speak, for the clock */ letters: number };
 
-const CUTS = [/(?<=[.!?\u2026]["'\u201d\u2019)]*)\s+/u, /(?<=[,;:\u2014]["'\u201d\u2019]?)\s+/u, /\s+/u];
-/** Cut at sentence ends, then at commas, then between words, so that no piece is longer than `max`. */
-export function cutSpoken(text: string, max: number, level = 0): string[] {
-  const s = level ? text : text.replace(/\s+/g, ' ').trim();
+const CUTS = [/(?<=[,;:\u2014]["'\u201d\u2019]?)\s+/u, /\s+/u];
+/** Cut at commas, then between words, so that no piece is longer than `max`. */
+function cutLong(s: string, max: number, level = 0): string[] {
   if (s.length <= max) return s ? [s] : [];
   if (level === CUTS.length) return s.match(new RegExp(`.{1,${max}}`, 'gsu'))!;
   const out: string[] = [];
-  for (const p of s.split(CUTS[level]!).flatMap((x) => cutSpoken(x, max, level + 1))) {
+  for (const p of s.split(CUTS[level]!).flatMap((x) => cutLong(x, max, level + 1))) {
     const last = out[out.length - 1];
     if (last !== undefined && last.length + 1 + p.length <= max) out[out.length - 1] = last + ' ' + p;
     else out.push(p);
+  }
+  return out;
+}
+/** Its sentences. An initial (J. Pike) or a title (Mrs. Lowe) ends none, nor a stop with a small letter after it (“Stop!” he said). */
+function sentencesOf(s: string): string[] {
+  const out: string[] = [];
+  for (const p of s.split(/(?<=[.!?\u2026]["'\u201d\u2019)]*)\s+/u)) {
+    const last = out[out.length - 1];
+    if (last !== undefined && (/(?:^|[\s."'\u201c\u2018(])(?!I\.)(?:\p{Lu}|Mrs?|Ms|Dr|St|Prof|Capt|Sgt|Lt|Col|Gen|Rev)\.$/u.test(last) || /^["'\u201c\u2018(]*\p{Ll}/u.test(p))) out[out.length - 1] = last + ' ' + p;
+    else out.push(p);
+  }
+  return out;
+}
+/** A sentence this short is said on its own: run together (“Seven. Eight. Nine.”), a voice swallows some of them. */
+const SHORT = 3;
+const isShort = (s: string): boolean => (s.match(/[\p{L}\p{N}'\u2019-]+/gu)?.length ?? 0) <= SHORT;
+/** What one voice says in one breath of work: whole sentences together as far as `max` goes, a very short one alone. */
+export function cutSpoken(text: string, max: number): string[] {
+  const out: string[] = [];
+  let open = false;
+  for (const s of sentencesOf(text.replace(/\s+/g, ' ').trim())) {
+    const alone = isShort(s);
+    cutLong(s, max).forEach((p, i) => {
+      const last = out[out.length - 1];
+      if (last !== undefined && (i || (open && !alone)) && last.length + 1 + p.length <= max) out[out.length - 1] = last + ' ' + p;
+      else out.push(p);
+    });
+    open = !alone;
   }
   return out;
 }

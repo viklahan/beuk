@@ -17,6 +17,16 @@ export function prepareText(text: string): string {
   return s;
 }
 
+const letters = (x: string): number => x.match(/\p{L}/gu)?.length ?? 0;
+/** How much more time a piece gets than the engine gives it. Its own time is too short for pieces that are all stops
+ *  (counts, lists, “No, no, no.”): it then swallows whole words, and more steps do not bring them back (measured,
+ *  docs/ENGINEERING.md). A fifth more where the parts between two stops are nine letters or fewer, none from fourteen. */
+export function moreTime(text: string): number {
+  const parts = prepareText(text).split(/[,;:.!?\u2026]+["')]*(?:\s|$)|\s-\s|-(?=\p{L})/u).map(letters).filter((n) => n);
+  const mean = parts.reduce((a, b) => a + b, 0) / Math.max(1, parts.length);
+  return 1 + 0.2 * Math.min(1, Math.max(0, (14 - mean) / 5));
+}
+
 /** The numbers the model reads for `text`; a character it has none for is left out. */
 export function textIds(text: string, index: readonly number[], lang: string): number[] {
   const out: number[] = [];
