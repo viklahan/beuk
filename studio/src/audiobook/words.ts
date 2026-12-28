@@ -84,12 +84,28 @@ export const PERSON_NOUN: ReadonlyMap<string, string> = new Map(
   usher:-- steward:ma stewardess:fa attendant:-- cashier:-- salesman:ma saleswoman:fa shopgirl:fy newcomer:-- intruder:-- foreigner:-a
   elder:-o crone:fo hag:fo creature:-- animal:-- nanny:fa vet:-a coach:-a jailer:-a gaoler:-a magistrate:-a coroner:-a warden:-a ranger:-a
   caretaker:-a janitor:-a doorman:ma bellboy:m- bouncer:ma cop:-a trooper:-a deputy:-a sheriff:-a marshal:-a hostler:ma ostler:ma groomsman:ma
-  bandit:-a pirate:-a chef:-a architect:-a scientist:-a technician:-a chauffeur:ma bookseller:-a innkeeper:-a publican:-a banker:-a broker:-a`
+  bandit:-a pirate:-a chef:-a architect:-a scientist:-a technician:-a chauffeur:ma bookseller:-a innkeeper:-a publican:-a banker:-a broker:-a
+  courier:-- plumber:-a electrician:-a cabbie:-a hiker:-- tourist:-- tenant:-- lodger:-- keeper:-- gatekeeper:-a caller:-- interviewer:-a translator:-a interpreter:-a
+  pharmacist:-a photographer:-a accountant:-a cleaner:-a lifeguard:-- bodyguard:-a guide:-- trainer:-a referee:-a skipper:-a helmsman:ma navigator:-a crewman:ma astronaut:-a
+  orderly:-- matron:fa midwife:fa therapist:-a psychiatrist:-a psychologist:-a headteacher:-a hermit:-- weaver:-- merchant:-a trader:-a peddler:-a pedlar:-a vendor:-a grocer:-a
+  florist:-a jeweller:-a jeweler:-a rider:-- archer:-- warrior:-- sentry:-- guardsman:ma swordsman:ma assassin:-a mercenary:-a sorcerer:m- sorceress:f- priestess:f- elf:-- goblin:--
+  android:-- alien:-- boatman:ma ferryman:ma nursemaid:f- orphan:-- roommate:-- flatmate:-- classmate:-- colleague:-- intern:-- celebrant:-a buyer:-- seller:--`
     .trim().split(/\s+/).map((x) => x.split(':') as [string, string]),
 );
 
 export const KIN = set(`father mother dad mum mom mama mamma papa daddy mummy mommy son daughter brother sister uncle aunt nephew niece cousin
 grandfather grandmother grandpa grandma granny gran granddad grandson granddaughter husband wife`);
+
+/** What people do and things do not: "Mei laughed", "Joel nodded". */
+export const DEED = set(`laughed smiled grinned nodded frowned sighed shrugged winced blushed sat stood knelt leaned leant looked stared glanced gazed watched listened wept cried
+walked ran climbed swallowed blinked yawned thought felt knew wanted wished hoped remembered forgot wondered decided picked poured drank ate drove wrote read slept woke knocked waved
+bowed hesitated paused turned reached grabbed handed folded crossed shook lowered raised closed opened put took held gave sipped undressed dressed pulled pushed tried refused agreed arrived spoke lay dropped got`);
+
+/** Nouns that say little more than "a person". */
+export const GENERIC = /^(?:man|woman|boy|girl|lady|gentleman|fellow|lad|lass|child|person|friend|stranger|youth|creature|companion|kid|guy|chap|visitor|guest|host|hostess|newcomer|speaker|voice|baby)$/;
+/** "Mama" and "her mother" are one word as far as calling goes. */
+export const KIN_ALIKE: ReadonlyMap<string, string[]> = new Map(['mother mum mom mama mamma mummy mommy ma', 'father dad papa daddy pa', 'grandfather grandpa granddad nonno opa abuelo', 'grandmother grandma granny gran nana nonna oma abuela', 'aunt auntie aunty', 'uncle']
+  .flatMap((l) => { const x = l.split(' '); return x.map((k) => [k, x] as [string, string[]]); }));
 
 /** Nouns of voice: "Anna's voice", "his whisper", "her answer". */
 export const VOICE_NOUN = set(`voice whisper reply answer response cry shout scream question comment retort murmur mutter tone roar yell remark
@@ -124,7 +140,11 @@ paul pedro percival percy pete peter phil philip phillip pierre quentin rafael r
 richard rick ricky robbie robert roberto robin rod roderick rodney roger roland rolf ron ronald ronnie ronny rory ross roy rufus rupert russell ryan sam sammy samuel
 sandy saul scott sean sebastian sergei seth seymour shane shaun sid sidney silas simon solomon spencer stan stanley stefan stephen steve steven stewart stuart sven
 sylvester ted teddy terence terry theo theodore thomas tim timmy timothy tobias toby todd tom tommy tony travis trevor tristan tyler vernon victor vince
-vincent virgil vladimir wallace wally walt walter warren wayne wesley wilbur wilfred will willard william willie willy winston wyatt xavier zach zachary`;
+vincent virgil vladimir wallace wally walt walter warren wayne wesley wilbur wilfred will willard william willie willy winston wyatt xavier zach zachary
+aarav abdul ahmed ahmad akira ali amir andrei arjun arun ashok dante darius dev dmitri dmitry eamon emeka emile enzo esteban faisal farid felipe giovanni gio
+hamid haruto hassan hiro hussein idris jamal joaquin kai karim kenji khalid kofi kwame luca malik marcos mateo matteo mikhail mohamed mustafa nikhil nnamdi
+olaf pavel piet raj rajesh ravi reza rohan samir sanjay santiago soren tariq thiago tomas umar viktor vikram wei yusuf zack zane
+`;
 const GIVEN_F = `
 abby abigail ada adela adelaide adele agatha agnes aileen alexandra alexis alice alicia alison alma amanda amber amelia amy ana anastasia andrea angela
 angelica anita ann anna annabel anne annette annie antonia april arabella ashley astrid audrey aurora ava barbara beatrice becky bella bernadette bernice bertha beryl
@@ -142,7 +162,12 @@ millie mimi minnie miranda miriam moira mollie molly mona monica muriel myra myr
 olga olive olivia opal ophelia pam pamela pansy patience patricia patsy patty paula pauline pearl peggy penelope penny petra philippa phoebe phyllis polly priscilla prudence rachel ramona rebecca
 regina renee rhoda rita roberta rosa rosalie rosalind rosamund rose rosemary rosie roxanne ruby ruth sabrina sadie sally samantha sandra sara sarah selina selma serena sharon sheila shirley sibyl
 sonia sophia sophie stella stephanie sue susan susanna susannah susie suzanne sybil sylvia tabitha tamara tanya tara teresa tess tessa thea thelma theresa tina tracy trixie trudy una ursula valerie vanessa
-vera verity veronica victoria viola violet virginia vivian vivien wanda wendy wilhelmina willa winifred yolanda yvette yvonne zelda zoe`;
+vera verity veronica victoria viola violet virginia vivian vivien wanda wendy wilhelmina willa winifred yolanda yvette yvonne zelda zoe
+aaliyah adaeze aditi aisha akua alejandra amara amina ananya anika anya asha aya ayesha bea beatriz camila chiamaka daniela dara deepa esra esperanza farah
+fatou gabriela giulia hana imani indira ines jamila kavya keiko khadija lakshmi latifa layla leila lina lupita mariam marta mei meera mina natalia nia
+noor ola padma paola parvati pilar posy priya rania rhea saanvi salma samira sana sanaa shanice simone sofia sunita svetlana tamika tatiana thandiwe uma
+valentina yara yasmin yuki zadie zahra zainab zara zoya zuri
+`;
 /** What a first name usually is. Used only to follow a "he" or a "she" about; never as evidence of a character's sex. */
 /** Names borne by women and by men: a name, and no hint of more. */
 const EITHER = `alex alexis andy ash ashley aubrey avery bailey beverley billie blair bobbie cameron casey charlie chris dana darcy drew ellis evelyn frankie hayden hilary
