@@ -98,6 +98,11 @@ describe('the entry doors', () => {
     studioDoor(mk(), out, null, vi.fn());
     expect(takeDoorReturn()).toBe('/account/invite');
   });
+  it('?signin&then=access: the owner comes back to the access page after signing in', () => {
+    at('/studio/?signin&then=access');
+    studioDoor(mk(), out, null, vi.fn());
+    expect(takeDoorReturn()).toBe('/account/access');
+  });
   it('?then= takes only a known name: an address, a path or an object key leads nowhere', () => {
     for (const bad of ['https://evil.example', '//evil.example', '/account', 'javascript:alert(1)', 'constructor', '']) {
       at('/studio/?signin&then=' + encodeURIComponent(bad));

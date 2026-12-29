@@ -31,6 +31,8 @@ import { pictureRoutes } from './routes/pictures.js';
 import { publicConfigRoutes, statusRoutes } from './routes/public.js';
 import { resetPageRoutes } from './routes/reset-page.js';
 import { inviteRoutes } from './routes/invite.js';
+import { doorRoutes, showDoor } from './routes/door.js';
+import { apiGate, Door, pageGate } from './door/door.js';
 import { shareOwnerRoutes, shareReaderRoutes, type ShareLookDeps } from './routes/shares.js';
 import { arcOwnerRoutes } from './routes/arc.js';
 import { arcPublicRoutes } from './routes/arc-public.js';
@@ -162,6 +164,14 @@ export function buildApp({
     }
   });
 
+  // The invite-only door (src/door/door.ts), off until the owner turns it on: in front of every page the app
+  // serves and every write to the API. Caddy asks /api/door before it serves a static page itself.
+  const door = new Door(db, () => mail.status().configured);
+  const doorway = doorRoutes(config, door);
+  app.use(pageGate(door, showDoor(config)));
+  app.use(apiGate(door));
+  app.use('/api/door', doorway.ask);
+
   app.get('/api', (_req, res) => res.json({ name: 'beuk-api', milestone: 'M5' }));
 
   const billingProvider = billing ?? new StripeBillingProvider(config);
@@ -194,6 +204,8 @@ export function buildApp({
     const agoraResolveSession = async (req: import('node:http').IncomingMessage) => {
       const token = readCookie(req as Request, SESSION_COOKIE);
       const u = token ? await sessionUserWithExpiry(db, token) : null;
+      // Shut out by the invite-only door: no live circle either.
+      if (u && !(await door.lets(u.id))) return null;
       return u && token ? { id: u.id, email: u.email, expiresAt: u.expiresAt.getTime(), sessionKey: tokenHash(token) } : null;
     };
     agoraHub = createAgoraHub({
@@ -220,7 +232,7 @@ export function buildApp({
   // email confirmation after the register response.
   const portal = accountPortalRoutes({ db, config, mailer: mail, tasks: accountTasks, billing: billingProvider, now, limits: portalLimits, agoraHub });
   // Owner-only invite sender (admin-gated). Sends through mail — the owner's Gmail in production.
-  const invite = inviteRoutes(db, config, mail);
+  const invite = inviteRoutes(db, config, mail, door);
   // Account hardening: the security emails, after the response (src/email/security.ts).
   const security = securityEmails({ db, config, mailer: mail, tasks: accountTasks, now });
   // The per-account sign-in limit, shared so a password reset can lift it.
@@ -239,7 +251,7 @@ export function buildApp({
         },
       },
       { billing: billingProvider, now: now ?? (() => new Date()) },
-      { now, signInLimit },
+      { now, signInLimit, door },
     ),
   );
   // P0 #5: forgot/reset password, change password, sign out everywhere.
@@ -329,7 +341,7 @@ export function buildApp({
   // Public status: /status (page) and /api/status/public (monitors).
   const statusPage = statusPageRoutes(db, config, mail);
   app.use('/api/status', statusPage.api);
-  app.use('/api/config', publicConfigRoutes(config));
+  app.use('/api/config', publicConfigRoutes(config, door));
   app.use('/api/founders', foundersRoutes(db));
 
   // H1/H2 Help: server-rendered pages + public search API.
@@ -372,6 +384,8 @@ export function buildApp({
   app.use('/api/account', portal.api);
   // Owner-only invite sender API; requireAdmin makes it a 404 for everyone else.
   app.use('/api/invite', invite.api);
+  // Who can come in: the owner's switches and access list; a 404 for everyone else.
+  app.use('/api/access', doorway.api);
 
   // Beuk School: free courses at /school; progress for signed-in writers only.
   const school = schoolRoutes(db, config);
@@ -420,12 +434,14 @@ export function buildApp({
   // Books typed in old Indian fonts: /old-fonts, which reads them in the visitor's own browser.
   app.use(oldFontsPageRoutes(config));
   // The public site's robots.txt and sitemap.xml (they carry APP_BASE_URL).
-  app.use(siteRoutes(config));
+  app.use(siteRoutes(config, door));
   app.use(statusPage.page);
   // P0 #5: the "choose a new password" page the reset email links to.
   app.use(resetPageRoutes(config));
   // Owner-only invite page (/account/invite), before the portal's /account pages.
   app.use(invite.pages);
+  // Who can come in (/account/access), the owner's, and the invitation page's script.
+  app.use(doorway.pages);
   // Accounts portal pages: /account, /account/confirm, /account/deleted.
   app.use(portal.pages);
   // The studio: Beuk 2.0 (React) at /studio/, from the image's build. STUDIO_CLASSIC=true

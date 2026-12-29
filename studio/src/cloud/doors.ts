@@ -19,6 +19,7 @@ export const DOOR_BOOK = /^[0-9a-f-]{36}$/i;
 const RETURNS: ReadonlyMap<string, string> = new Map([
   ['ai-key', '/account#ai-key'],
   ['invite', '/account/invite'],
+  ['access', '/account/access'],
 ]);
 let returnTo: string | null = null;
 /** The page to go on to after signing in, once: asking for it forgets it. */

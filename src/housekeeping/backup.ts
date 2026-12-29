@@ -110,6 +110,9 @@ export const BACKUP_TABLES = [
   'billing_events',
   // The once-only fresh trial at billing switch-on (migration 038): kept with the users it re-dated. No FK.
   'billing_switch_on',
+  // The invite-only door (migration 039): its switches, and who may come in. No FK.
+  'door_settings',
+  'access_list',
 ] as const;
 
 /** Tables a backup deliberately leaves out, and why. Restore never

@@ -151,6 +151,11 @@ export async function consumeConfirmation(db: Db, token: string): Promise<Confir
     const taken = await tx.query('select 1 from users where email = $1 and id <> $2', [row.email, row.user_id]);
     if (taken.rows.length) return { ok: false as const, reason: 'taken' as const };
     await tx.query('update users set email = $1, email_confirmed_at = now() where id = $2', [row.email, row.user_id]);
+    // Their place on the access list (src/door/door.ts) moves with them.
+    const listed = await tx.query<{ source: string }>('delete from access_list where email = lower($1) returning source', [user.email]);
+    if (listed.rows[0]) {
+      await tx.query('insert into access_list (email, source) values (lower($1), $2) on conflict (email) do nothing', [row.email, listed.rows[0].source]);
+    }
     // Any other outstanding links for this account die with the old address.
     await tx.query('update email_confirmations set used_at = now() where user_id = $1 and used_at is null', [row.user_id]);
     // A reset link sent to the old address must not outlive the move.

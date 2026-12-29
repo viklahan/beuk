@@ -14,6 +14,7 @@ import {
   setSessionCookie,
   tokenHash,
 } from '../auth.js';
+import type { Door } from '../door/door.js';
 import { requireSessionOrBearer } from '../oauth/bearer.js';
 import { initStreakState } from '../streak.js';
 import { accessSummary, accountAccess, type AccessDeps } from '../access.js';
@@ -83,6 +84,8 @@ export interface AuthOptions {
   signInLimits?: SignInLimits;
   /** Wired by app.ts to accountRoutes (POST /reset clears the limit). */
   signInLimit?: SignInLimitHandle;
+  /** The invite-only door (src/door/door.ts): while it is shut only an address on the list can sign up. */
+  door?: Door;
 }
 
 const TOO_MANY_SIGN_INS = 'too many sign-in attempts — please wait and try again';
@@ -157,6 +160,11 @@ export function authRoutes(
       if (password.length < 8)
         return res.status(400).json({ error: 'password must be at least 8 characters' });
 
+      // Before the "already registered" answer, so a stranger learns nothing about who has an account.
+      if (options.door && !(await options.door.maySignUp(email))) {
+        return res.status(403).json({ error: "Beuk is open by invitation for now, and that address isn't on the list. Use the one your invitation came to.", inviteOnly: true });
+      }
+
       const existing = await db.query('select id from users where email = $1', [email]);
       if (existing.rows.length) return res.status(409).json({ error: 'email already registered' });
 
@@ -180,6 +188,8 @@ export function authRoutes(
       }
       const user = created.rows[0];
       await initStreakState(db, user.id);
+      // Whoever has an account when the door is shut later stays in, unless the owner takes them off the list.
+      await options.door?.add(user.email, 'account');
       // Labelled like every session; sign-up sends the welcome, not a new-sign-in email.
       const session = await createSession(db, user.id, config.sessionTtlDays, deviceLabel(req.get('user-agent') ?? ''));
       setSessionCookie(res, session.token, session.expiresAt, config.cookieSecure);

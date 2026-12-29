@@ -28,7 +28,7 @@ test('client scratch: Caddy answers 404 for /_… before the static client can s
   const fallback = caddy.indexOf('\thandle {\n');
   assert.ok(fallback > 0, 'the static client catch-all is still there');
   assert.equal(caddy.indexOf('\thandle {\n', fallback + 1), -1, 'it is the only bare handle');
-  assert.ok(caddy.slice(fallback).includes('redir @missingPage /studio{?query} 302\n\t\tfile_server\n\t}'), 'it is the handle that serves the static client');
+  assert.ok(caddy.slice(fallback).includes('redir @missingPage /studio{?query} 302\n') && caddy.slice(fallback).endsWith('\t\tfile_server\n\t}\n}\n'), 'it is the handle that serves the static client');
   assert.ok(!caddy.includes('try_files {path} /index.html'), "no fallback to 1.0's index.html");
   assert.ok(at < fallback, 'the guard is declared ahead of the catch-all');
 });

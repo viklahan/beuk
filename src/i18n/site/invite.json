@@ -24,7 +24,7 @@
       "invite.page.sent": "Sent to {email}.",
       "invite.page.sentToMe": "Sent to you, at {email}. Nothing went to anyone else.",
       "invite.page.sentHeading": "Sent just now",
-      "invite.page.sentNote": "This list is gone when you leave the page. Beuk keeps no record of invites.",
+      "invite.page.sentNote": "This list is gone when you leave the page. Everyone you invite goes on the list of who can come in.",
       "invite.page.signedOut": "You are signed out. Sign in again in another tab, then press the button again; what you wrote is still here.",
       "invite.page.previewFailed": "The preview could not be updated.",
       "invite.page.mailOff": "Email is not set up on this server, so nothing can be sent from here yet.",

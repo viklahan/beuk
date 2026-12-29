@@ -138,7 +138,9 @@ stored server-side as a SHA-256 hash.
 | `/api/housekeeping/*` | the admin surface — **404 to everyone who is not a signed-in admin** (see Housekeeping) |
 | `GET /api/health` | `{ok, db}` liveness |
 | `GET /api/status` | public, scrubbed health summary: app, version, build stamp, db up/down, latest Self-checks outcome (see Warmth) |
-| `GET /api/config/public` | public config for pages/clients: support contact (`email`, `name`, `replyPromise` — each `null` until set in `.env`) + Ko-fi jar URL (or `null`) + `aris: true` only while `ARIS_ENABLED` is on (absent otherwise; the landing page shows its BYOK links from it) |
+| `GET /api/config/public` | public config for pages/clients: support contact (`email`, `name`, `replyPromise` — each `null` until set in `.env`) + Ko-fi jar URL (or `null`) + `aris: true` only while `ARIS_ENABLED` is on (absent otherwise; the landing page shows its BYOK links from it) + `blog: false` only while the blog is private (absent otherwise; the landing page's and /features' footers drop their blog link from it) |
+| `GET /api/door` | Caddy's question before it serves a static page (the Caddyfile's `(door)` snippet): `204` with `X-Beuk-Door: open`, or the invitation page. See [The invite-only door](#the-invite-only-door) |
+| `POST /api/access/switches` · `/add` · `/remove` | the owner's page at `/account/access` (admin only; anyone else gets 404) |
 | `GET /help/` · `/help/<slug>` · `/help/errors` · `/help/errors/<code>` | public, server-rendered Help pages from `content/help/` (see Help & Support); `/help/<old>.html` and `/help/index.html` answer **301** to the new URLs |
 | `GET /help/search?q=` · `POST /help/search` | public, the no-JavaScript search results page (the form posts, so a long pasted message fits) |
 | `GET /api/help/search?q=` · `POST /api/help/search {q}` | public help search → `{q, codes, errors, guides, sections, total, trigram, logId}`; exact codes first, then full text, then trigram; **429** + `Retry-After` past the per-IP limit (30 burst, one more every 2 s); 400 without `q` |
@@ -8859,6 +8861,31 @@ place on the page.
   (`oldfonts.nav.*`), because `site.json` is English only; a test holds the English ones equal.
 - **Placing words** (`src/legacy-import/words.ts`) follows the converter's own record of which codes made which word
   (`Rescue.made`). It used to compare the two texts, and stopped the studio's import too when they differed in order.
+
+## The invite-only door
+
+V, 2026-12-29: Beuk behind an invitation for now, switched off later; the blog for the owner only. `src/door/door.ts` is
+the one place that decides who is let in. Two switches in `door_settings` (migration 039), both off until the owner turns
+them on at `/account/access`, so a deploy changes nothing by itself. No setting in `.env`, and no address in the code: the
+owner is whoever has `users.is_admin`.
+
+- **The list** (`access_list`): every account there was at the migration, every account made since, every address an
+  invitation is sent to from `/account/invite`, and whatever the owner types in. Taking an address off shuts that account
+  out at its next request; it can still sign in, read its own books, download them and delete itself.
+- **Signing up while shut** needs a listed address (403 otherwise), and the account gets in once its address is confirmed.
+  Accounts older than the moment the door was shut aren't asked, nor is anyone on a server that can't send email.
+- **Three doors ask it.** `pageGate` in `src/app.ts` (every page the app serves), `GET /api/door` (the pages Caddy serves
+  from disk: each `file_server` for a page has `import door` before it), and `apiGate` (writes, by cookie or by a
+  connector's token; reads stay open so nobody loses their words). Agora's live socket asks too.
+- **What stays open** is `OPEN_PAGES`, each with its reason. A page not named there is shut from its first day. A new page
+  Caddy serves from disk needs `import door` (`tests/door.test.ts` fails without it).
+- **Answers:** 200 at `/` only, 401 elsewhere signed out, 403 signed in. Never 200 at `/studio`: the studio's service
+  worker keeps a good answer there as the studio. A studio already kept on a device still opens offline.
+- **While shut** the sitemap lists `/`, `/privacy`, `/terms` and `/status`, and the invitation page is `noindex` at every
+  address but `/`.
+- **The private blog** covers the articles and their pictures (`private, no-store`). Pictures fetched before the switch can
+  stay in Cloudflare's cache for up to a day, so purge `/blog/` there after switching it on. The articles' source is in
+  this public repository (`content/blog/`), which the switch can't change.
 
 ## What is deliberately NOT here yet
 

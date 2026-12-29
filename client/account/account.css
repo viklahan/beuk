@@ -218,3 +218,6 @@
   .invite-desk { grid-template-columns: 23rem minmax(0, 1fr); align-items: start; }
   .invite-desk > :first-child { position: sticky; top: 1rem; }
 }
+
+/* The owner's page for who can come in (/account/access). */
+.access-ask { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 1rem; }

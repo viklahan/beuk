@@ -56,7 +56,8 @@ export function blogRoutes(config: Config): Router {
     if (!picturesOf(post).includes(file)) return res.status(404).type('text').send('not found');
     const full = path.join(post.dir, file);
     if (!existsSync(full)) return res.status(404).type('text').send('not found');
-    res.type('image/jpeg').set('Cache-Control', 'public, max-age=86400');
+    // While the blog is the owner's alone, no shared cache may keep a picture of it (src/door/door.ts).
+    res.type('image/jpeg').set('Cache-Control', res.locals.ownerOnly ? 'private, no-store' : 'public, max-age=86400');
     return res.sendFile(full);
   });
 

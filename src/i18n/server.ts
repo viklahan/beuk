@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import account from './site/account.json' with { type: 'json' };
 import blog from './site/blog.json' with { type: 'json' };
+import door from './site/door.json' with { type: 'json' };
 import email from './site/email.json' with { type: 'json' };
 import emailInvite from './site/email-invite.json' with { type: 'json' };
 import grade from './site/grade.json' with { type: 'json' };
@@ -101,7 +102,7 @@ export interface SiteFile {
 }
 
 /** Every file, in one list: a new page family adds its import above and its file here. */
-export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog, grade, oldfonts] as SiteFile[];
+export const SITE_FILES: readonly SiteFile[] = [site, account, email, emailInvite, invite, help, legal, oauth, school, reader, blog, grade, oldfonts, door] as SiteFile[];
 
 /** Features whose pages carry the language in their address (/old-fonts/hi: src/routes/old-fonts-page.ts). */
 export const LANG_IN_ADDRESS: readonly string[] = ['oldfonts'];

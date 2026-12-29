@@ -301,7 +301,7 @@
               <a href="/compare">Compare</a>
               <a href="/school">School</a>
               <a href="/agora">Agora</a>
-              <a href="/blog">Blog</a>
+              <a href="/blog" data-blog>Blog</a>
               <a href="/studio">The studio</a>
               <a href="/help">Help</a>
               <a href="/status">Status</a>
@@ -315,5 +315,12 @@
         </div>
       </footer>
     </main>
+    <script>
+      /* The blog can be the owner's alone (/account/access); its link goes while it is. */
+      fetch("/api/config/public", { credentials: "omit" })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ if (j && j.blog === false) document.querySelectorAll("[data-blog]").forEach(function(a){ a.hidden = true; }); })
+        .catch(function(){});
+    </script>
   </body>
 </html>

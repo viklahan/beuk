@@ -232,6 +232,10 @@ test('the app mounts it, Caddy proxies /studio and /studio/* to the app and no l
         '\t\t\tnot path_regexp \\.[^/]+$\n' +
         '\t\t}\n' +
         '\t\tredir @missingPage /studio{?query} 302\n' +
+        // Pages under their own file name ask at the invite-only door first (tests/door.test.ts).
+        "\t\t# A page's file by its own name (/site/features.html, /site/): behind the door too.\n" +
+        '\t\t@pageFile path *.html */\n' +
+        '\t\thandle @pageFile {\n\t\t\timport door\n\t\t\tfile_server\n\t\t}\n' +
         '\t\tfile_server\n' +
         '\t}\n}',
     ),

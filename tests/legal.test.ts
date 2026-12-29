@@ -273,7 +273,7 @@ test('legal: every flag combination leaves no directive or unknown slot behind',
     const source = read('content', 'legal', `${page}.md`);
     assert.equal((source.match(/^\[\[if /gm) ?? []).length, (source.match(/^\[\[end\]\]/gm) ?? []).length, `${page}: balanced blocks`);
     const doc = parseLegalSource(source);
-    assert.equal(doc.updated, { privacy: '2026-12-26', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
+    assert.equal(doc.updated, { privacy: '2026-12-29', terms: '2026-11-16' }[page], `${page}: the date of its last change`);
     for (let mask = 0; mask < 1 << names.length; mask++) {
       const flags = Object.fromEntries(names.map((n, i) => [n, Boolean(mask & (1 << i))])) as unknown as LegalFlags;
       const md = applyConditionals(doc.body, flags);

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Config } from '../config.js';
+import type { Door } from '../door/door.js';
 import type { Db } from '../db.js';
 import { collectSecrets, scrubValue } from '../housekeeping/scrub.js';
 
@@ -81,10 +82,16 @@ export function statusRoutes(db: Db, config: Config): Router {
   return router;
 }
 
-export function publicConfigRoutes(config: Config): Router {
+export function publicConfigRoutes(config: Config, door: Door): Router {
   const router = Router();
 
-  router.get('/public', (_req, res) => {
+  router.get('/public', async (_req, res, next) => {
+    let blogPrivate: boolean;
+    try {
+      ({ blogPrivate } = await door.state());
+    } catch (err) {
+      return next(err);
+    }
     return res.json({
       app: 'Beuk',
       version: config.appVersion,
@@ -99,6 +106,8 @@ export function publicConfigRoutes(config: Config): Router {
       // Off, the key is absent, so this answer is what it always was and
       // names no switched-off feature.
       ...(config.arisEnabled ? { aris: true } : {}),
+      // Only while the blog is the owner's alone: the site's static footers drop their link to it.
+      ...(blogPrivate ? { blog: false } : {}),
     });
   });
 

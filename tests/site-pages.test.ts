@@ -144,7 +144,7 @@ test('Caddy serves each page at its exact path, and a trailing slash redirects t
     const target = '/' + p.file.slice(1).join('/');
     assert.ok(caddy.includes(`\tredir ${p.url}/ ${p.url} 308\n`), `${p.url}/ redirects`);
     assert.ok(
-      caddy.includes(`\thandle ${p.url} {\n\t\theader Cache-Control "no-cache"\n\t\troot * /srv/client\n\t\trewrite * ${target}\n\t\tfile_server\n\t}\n`),
+      caddy.includes(`\thandle ${p.url} {\n\t\theader Cache-Control "no-cache"\n\t\troot * /srv/client\n\t\trewrite * ${target}\n\t\timport door\n\t\tfile_server\n\t}\n`),
       `${p.url} → ${target}`,
     );
   }

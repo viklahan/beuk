@@ -1,5 +1,5 @@
 title: Privacy
-updated: 2026-12-26
+updated: 2026-12-29
 note: Drafted from the code on 2026-10-25 (docs/privacy-inventory.md has the file:line evidence for every statement). Not legal advice. Review with a lawyer before relying on it.
 ===
 # How Beuk handles your data
@@ -118,6 +118,7 @@ All of this goes with your account when you delete it. Download all my data incl
 ## The help pages and the Founders' Shelf
 
 - **Help search** keeps the first 200 characters of what was searched, the number of results and which result was opened, so the guides can get better. It stores no account, no IP address, nothing about who searched.
+- **The list of who may come in.** Beuk can be open by invitation only. For that it keeps a list of email addresses: those of the accounts there are, those an invitation was sent to, and those the operator added, each with the date. To be taken off it, write to {{contact}}.
 - **The Founders' Shelf form** keeps the name, email address and line about your writing that you type into it. The operator reads them to send invitations. To be taken off the list, write to {{contact}}.
 
 ## Server logs and security
@@ -186,6 +187,7 @@ The studio loads no scripts from anyone else: its libraries are served from Beuk
 [[end]]
 - **Password-reset links:** expire after 60 minutes, and are cleared the next time anyone asks for a reset.
 - **Server error logs:** rotated by size (at most 3 × 10 MB per container), with no time limit.
+- **The list of who may come in:** until the operator takes the address off. An account's own address goes with the account.
 - **Help search records, Founders' Shelf entries and backups on the server:** no automatic limit.
 - **In-memory attempt counts:** until the server restarts.
 - **Advance-copy requests that are never confirmed:** deleted after 24 hours.

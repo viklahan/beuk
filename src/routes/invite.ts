@@ -5,6 +5,7 @@ import { portalChrome } from '../account/page.js';
 import { readCookie, SESSION_COOKIE, sessionUser } from '../auth.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
+import type { Door } from '../door/door.js';
 import type { Mailer } from '../mailer.js';
 import { isAdmin, requireAdmin } from '../housekeeping/admin.js';
 import { firstNameOf, inviteEmail, inviteHtml } from '../email/invite.js';
@@ -26,8 +27,9 @@ import { clientDir } from '../warmth/pages.js';
  *   POST /api/invite           send one personalised invite via the mailer
  *
  * Sending goes through the app's configured mailer, which in production is
- * the owner's own Gmail (SMTP_URL). There is no table: a few hand-sent
- * invites need no ledger.
+ * the owner's own Gmail (SMTP_URL). Sending one puts the address on the
+ * access list (src/door/door.ts), so whoever is invited can come in while
+ * Beuk is invite-only; the note itself is kept nowhere.
  *
  * The page's words are src/i18n/site/invite.json; the email's, email-invite.json.
  * The page picks its language like every server page (pickLang); the preview
@@ -107,18 +109,19 @@ export function invitePage(config: Config, opts: InvitePageOpts): string {
 
 /** What anyone but the owner gets: signed out, the way to sign in and come back; signed in without admin, which account
  *  this is, because the owner on the wrong account used to see only {"error":"not found"} (V, 2026-12-26). */
-export function inviteClosedPage(config: Config, email: string | null, lang = 'en'): string {
+export function inviteClosedPage(config: Config, email: string | null, lang = 'en', page: 'invite' | 'access' = 'invite'): string {
+  const title = page === 'access' ? 'access.title' : 'invite.page.title';
   const body = email === null
     ? `      <h1>${escText(t(lang, 'invite.closed.signInHeading'))}</h1>
       <p class="lede">${escText(t(lang, 'invite.closed.signInBody'))}</p>
-      <p class="portal-actions"><a class="portal-button" href="/studio?signin&amp;then=invite">${escText(t(lang, 'invite.closed.signIn'))}</a></p>`
+      <p class="portal-actions"><a class="portal-button" href="/studio?signin&amp;then=${page}">${escText(t(lang, 'invite.closed.signIn'))}</a></p>`
     : `      <h1>${escText(t(lang, 'invite.closed.ownerHeading'))}</h1>
       <p class="lede">${tText(lang, 'invite.closed.ownerBody', { email }, esc)}</p>
       <p class="portal-actions"><a class="portal-button" href="/account">${escText(t(lang, 'invite.closed.account'))}</a></p>`;
-  return portalChrome(config, t(lang, 'invite.page.title'), body, { signedIn: email !== null, lang });
+  return portalChrome(config, t(lang, title), body, { signedIn: email !== null, lang });
 }
 
-export function inviteRoutes(db: Db, config: Config, mailer: Mailer): { pages: Router; api: Router } {
+export function inviteRoutes(db: Db, config: Config, mailer: Mailer, door: Door): { pages: Router; api: Router } {
   const pages = Router();
   pages.get('/account/invite.js', async (_req, res, next) => {
     try {
@@ -176,6 +179,8 @@ export function inviteRoutes(db: Db, config: Config, mailer: Mailer): { pages: R
       const message = String((req.body as { message?: unknown })?.message ?? '').slice(0, NOTE_MAX);
       if (!name) return res.status(400).json({ error: 'A name is required.' });
       if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'A valid email address is required.' });
+      // On the list before the email leaves: nobody is ever invited to a door that will not open.
+      const newlyListed = toMe ? false : await door.add(email, 'invite');
       const msg = await inviteEmail(config, name, message);
       // email-kind: invite
       const result = await mailer.send({
@@ -186,8 +191,10 @@ export function inviteRoutes(db: Db, config: Config, mailer: Mailer): { pages: R
         attachments: msg.attachments,
       });
       if (!result.delivered) {
+        if (newlyListed) await door.remove(email);
         return res.status(502).json({ error: `Not sent: ${result.reason}` });
       }
+      if (!toMe) await door.markInvited(email);
       return res.json({ ok: true, sent: email });
     } catch (err) {
       return next(err);
