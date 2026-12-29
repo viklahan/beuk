@@ -1,4 +1,7 @@
-# /aris journey card art — the drop zone
+# /aris card art — the drop zone
+
+The page (src/routes/aris-page.ts) uses card 1, behind its first screen. The
+other five are kept and served, and no page shows them yet.
 
 Six cards, six images. Drop them here as `card-1` … `card-6` with any of
 `.webp` / `.jpg` / `.jpeg` / `.png` (first of those found wins the slot)

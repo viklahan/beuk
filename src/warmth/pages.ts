@@ -250,7 +250,7 @@ ${kofiJarHtml(config, lang)}
  * The site's "page not found", for a reader who asked for a page at an
  * address the app does not answer (src/app.ts sends it, status 404). It
  * says nothing about the address: a page that is switched off on this
- * server (/support without KOFI_URL, /aris without ARIS_ENABLED) gets
+ * server (/support without KOFI_URL, /byok without ARIS_ENABLED) gets
  * exactly what an address that never existed gets.
  */
 export function renderNotFoundPage(config: Config, lang = 'en'): string {

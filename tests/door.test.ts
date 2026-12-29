@@ -105,7 +105,7 @@ test('shut: a stranger gets the invitation page at every page but the open ones'
   try {
     await flip({ inviteOnly: true });
     const v = visitor();
-    for (const p of ['/help', '/help/errors', '/HELP', '/school', '/blog', '/blog/pre-launch-checklist', '/bodega', '/changelog', '/roadmap', '/grade', '/old-fonts', '/studio', '/studio/', '/studio?signup', '/studio/index.html', '/thanks', '/no-such-page']) {
+    for (const p of ['/help', '/help/errors', '/HELP', '/school', '/blog', '/blog/pre-launch-checklist', '/bodega', '/changelog', '/roadmap', '/grade', '/aris', '/old-fonts', '/studio', '/studio/', '/studio?signup', '/studio/index.html', '/thanks', '/no-such-page']) {
       const r = await v.go(p);
       assert.equal(r.status, 401, `${p}: never a 200, which the studio's service worker could keep`);
       assert.ok(isDoor(r), `${p} is the invitation page`);

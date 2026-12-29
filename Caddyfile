@@ -322,7 +322,8 @@
 	handle @oldfonts {
 		reverse_proxy app:3000
 	}
-	# Aris, Beuk's editor: her address and her page's parts (as above).
+	# Aris, Beuk's own editor: her page and its parts. It sends a stricter
+	# CSP of its own.
 	@aris path /aris /aris/*
 	handle @aris {
 		reverse_proxy app:3000
