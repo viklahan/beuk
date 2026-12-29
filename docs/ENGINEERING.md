@@ -8234,6 +8234,17 @@ outside model is called. The key-based writing tools are **BYOK**; their code ke
 `studio/src/aris`, `/api/aris`, `ARIS_ENABLED`). The editor is `studio/src/houseEditor/`, and neither imports the
 other. Inside `studio/src` this code never says "Aris": `studio/test/aris-isolation.test.ts` holds that name to BYOK's
 folder and its mount, so here it is the house editor. Her name reaches the page through the strings (`ariseditor.json`).
+**Her screen (V, 2026-12-29: "more simpler for the writer").** `HouseEditorPanel.tsx` is a panel, not a dialog: Shell seats it in
+the reader's column (`#panes.with-house`), or under the page below 1024px, and the page stays open to write in. One
+finding at a time, its words lit up in the editor (a ProseMirror decoration, never a change to the text), two answers and
+"Later". `page.ts` holds a finding by its exact words, not its offset, and finds them again each time, because the writer
+edits while going through them; a finding whose words are gone is passed over. `applyFix()` makes the three one-press
+fixes (a bracketed note out, a contraction in full, a filter-word cut) through the same path as Find and Replace, so in
+Suggest mode the change becomes a suggestion; its Undo refuses if the chapter has changed since. A contraction is only
+spelled out where that is certain: a question or an "I can't" that would need new word order is left to the writer.
+`Tell.tsx` is what the writer tells her, as sentences with blanks, written to the same `meta.houseEditor` lists as before.
+`Counts.tsx` is a closed section of Insights that reads the book only when it is opened.
+
 What she does today needs no training. The runner for a trained model is here too, but no model is trained or published, so
 nothing of it is reachable.
 
@@ -8254,9 +8265,7 @@ nothing of it is reachable.
   - *Filter words*: a pronoun or a name, then "saw", "heard", "felt" and the like, then what was perceived. Not in
     speech. For the exact shape *Name or pronoun + saw/noticed/realised + "that" + a full clause*, outside speech and
     without markup, `cut.ts` offers a cut (only where the name is one word, titled, or in the Covenant: "Perhaps Nora saw that …"
-    would lose its "Perhaps") recorded as an ordinary Suggest-mode suggestion via `recordEdits` (`suggestCut.ts`,
-    passing `last = null`, with basis and date in `note`; asked twice, the waiting suggestion is kept); it never edits
-    chapter text directly. A lone filter word is counted, not raised: `pick()` shows one when it has a cut, when the
+    would lose its "Perhaps"), shown before and after; the change is made only when the writer presses "Use this". A lone filter word is counted, not raised: `pick()` shows one when it has a cut, when the
     trained check agrees, or when at least three (`GATHER`) stand within 1,500 characters. Left alone altogether: seeing the
     sentence hangs on ("when she saw the door open"), a crowd, and speech about to be told ("heard a voice say").
   - *Voice*: only paragraphs whose text names the speaker beside the speech. The habit measured is contracting
@@ -8323,9 +8332,9 @@ nothing of it is reachable.
   It knows no Yjs and no editor, so the exam runner reads a book by the same code.
 - `store.ts` keeps dismissals (with optional `reason`: `meant`/`voice`/`fixed`, `basis`, and date `at`), secrets, voice
   notes, injuries, objects and gone marks in `meta.houseEditor` (docs/book-format.md): no table, no account, and they
-  work in a book that lives on the device only. Dismissing still takes one tap, with optional one-tap reasons offered
-  immediately after; after three separate non-`fixed` passage dismissals for the same `kind` and `key`, the next flag
-  offers "Never in this book" first (never auto-silencing). Device-local "In all my books, on this device" dismissals
+  work in a book that lives on the device only. "It's fine" is one press; "Never ask about … again" is offered only after it
+  (never auto-silencing). Since 2026-12-29 the screen asks for no reason and shows no `basis`; both are still kept and read
+  where a book has them. Device-local "In all my books, on this device" dismissals
   for `repeat`, `opener`, `filter` and `beat` live in `localStorage` under `beuk.houseEditor.always.v1` (read
   defensively). `restoreDoc` carries the current `meta.houseEditor` over a History restore. Read-only Agora members
   (viewers and reviewers) see flags and marks with no writing controls.

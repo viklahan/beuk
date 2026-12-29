@@ -3,6 +3,7 @@ import { useBook } from '../book/BookProvider';
 import { ArrivingNote } from '../book/ArrivingNote';
 import { useAllArrived } from '../book/hooks';
 import { loadClosure, type Closure, type CastRow, type CastData, type InsightsData } from '../closure/index';
+import { HouseCounts } from '../houseEditor/Counts';
 import { useLocale } from '../i18n/LocaleProvider';
 import { Dialog } from '../shell/Dialog';
 import { Icon } from '../shell/Icon';
@@ -451,6 +452,7 @@ function InsightsBody({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div id="insBody" ref={body} />
+      {c && ydoc && <HouseCounts c={c} ydoc={ydoc} />}
       <div className="modal-actions">
         <button className="tb-btn" id="btnInsRefresh" type="button" onClick={render}>
           <Icon name="RefreshCcw" />

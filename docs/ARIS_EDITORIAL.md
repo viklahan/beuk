@@ -42,7 +42,7 @@ already records the batch boundaries where these seams live.
    No job infra in slice 1; the run is live with visible progress and
    can be abandoned at any time.
 6. **Surface: everything stays in the lazy aris module.** When opted in,
-   `mountAris` adds an "Editorial" control beside the laurel; the run
+   `mountAris` adds a "Read with my AI key" control beside the laurel; the run
    and its report live in a native `<dialog>` (the /aris plate pattern).
    Nothing is visible to a writer who never summoned Aris.
 7. **No persistence in slice 1.** The report is ephemeral client state;

@@ -4,6 +4,22 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-29 — Aris is simpler
+
+Press "Aris: check my book" in the sidebar and Aris opens beside your page. She says what she does, you press "Read my
+book", and she shows you one thing at a time with the words lit up on the page. You have two answers: fix it, or "It's
+fine". "Later" puts it off. For a note left in brackets, a "can't" from someone who always says "cannot", or a line that is
+stronger without "she saw that", one press makes the change, and Undo takes it back. Anything else you fix on the page
+yourself, and she waits.
+
+What only you know, you tell her as a sentence: "Mara gets a hurt hand in Chapter 3. It heals in: Chapter 7." It takes the
+place of five separate forms, and everything you have told her is on one list. The tables of who speaks and who is where
+moved to Insights. Everything you had already marked or put away in your books still counts. She still works on your
+device, with no key and no outside AI.
+
+The button for the tools that use your own AI key said "Editorial", which was easy to take for Aris. It now says "Read
+with my AI key". The new words in the other fourteen languages are drafts, not yet read by a native speaker.
+
 ## 2026-12-28 — An audiobook from your book, with one button
 
 Under Export there is now "Audiobook". One button reads your whole book aloud and gives you the files: one MP3 for each

@@ -25,6 +25,7 @@ language). Whether to translate them is V's decision, still pending. They stay E
 **Still to do in section 32:** Gemini's 107 Portuguese drafts are Brazilian Portuguese, and Beuk's Portuguese pack is European. Each is still
 marked *(Brazilian: needs a European rewrite)*; the rewrite has not been done. The sign-off of 32 to 36 leaves those drafts as they are.
 
+Last updated 2026-12-29 (section 98 added: Aris made simpler, 57 new and 21 changed keys, English and 14 UNSIGNED drafts by Claude; 61 keys of sections 82 and 91 dropped).
 Last updated 2026-12-28 (section 97 added: the one-click audiobook, 114 keys, English and 14 UNSIGNED drafts by Claude).
 Last updated 2026-12-28 (sections 95 and 96 added: two notes under one number in a chapter, 1 key, 14 UNSIGNED drafts by Claude, and words for a publishing house in the languages of India, read on import, every word UNSIGNED; written as 91 and 92 on their branch, 91 is Aris's and 92 is left out, 93 and 94 the page /old-fonts). Before that: 2026-12-26 (section 93: 12 of its 14 languages parked, Hindi and Marathi open). Before that: 2026-12-26 (sections 93 and 94 added: the free page /old-fonts, 128 keys, and the studio's offer of the book it kept, 4 keys, 14 UNSIGNED drafts each by Claude; numbered 88 and 89 on their branch, 91 is Aris's). Before that: 2026-12-26 (section 90 added: names of five pages and the numbers one to twenty in the 22 languages of India, read on import, every word UNSIGNED). Before that: 2026-12-26 (section 89 added: embedded objects that could not be read on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (section 87 added: formulas set as text on import, 2 keys, 14 UNSIGNED drafts each by Claude). Before that: 2026-12-25 (sections 84 and 85 added: fine typesetting, 24 keys, and books typed in old Indian fonts, 25 keys, 14 UNSIGNED drafts each by Claude).
 Last updated 2026-12-14 (section 70 added: Agora hardening after round 5, `agora.error.commentViaServer`, the refusal of a comment change made over the socket (C-1), and `agora.error.commentNoRoom`, `agora.error.tooManyComments`, `agora.error.tooManyReplies`, the comment bounds (I-1), and `agora.comment.deactivated` (M-7, V's ruling); 14 UNSIGNED drafts by Claude; header range 40 to 70).
@@ -43001,3 +43002,1417 @@ In the audio script beside it, two sentences lost the clause saying that Beuk re
 - **mr** मराठी *(UNSIGNED)*: `याच डिव्हाइसवर तयार, प्रत्येक पात्राच्या स्वतंत्र आवाजासह.`
 - **ja** 日本語 *(UNSIGNED)*: `この端末で、登場人物ごとの声で作ります。`
 - **zh-Hans** 简体中文 *(UNSIGNED)*: `在这台设备上制作，每个角色各有声音。`
+
+## 98. Aris, made simpler: one finding at a time beside the page (57 keys new, 21 changed; 2026-12-29 — all 14 non-English packs UNSIGNED)
+
+V, 2026-12-29: "Aris needs to be more simpler for the writer". Her window became a panel beside the page, she speaks in the first person, and
+what the writer tells her is a sentence with blanks. English is Claude's, for V to confirm in the PR. All 14 other languages are drafts written
+by Claude by hand: not approved, not read by a native speaker. No translation service or API was called. In languages where a name would bend
+the words around it, the sentences are put as "Where: …". Source: `src/i18n/strings/ariseditor.json`.
+
+The 21 changed keys replace the drafts in sections 82 and 91. The 61 keys below went with the old window; their drafts there are void:
+`ared.vow`, `ared.scope`, `ared.here`, `ared.show`, `ared.first`, `ared.leave`, `ared.notBook`, `ared.secrets`, `ared.sSub`, `ared.sName`, `ared.sWords`, `ared.sAdd`, `ared.sWho`, `ared.sWhere`, `ared.sNever`, `ared.sSel`, `ared.sAddWho`, `ared.remove`, `ared.reasonPrompt`, `ared.rMeant`, `ared.rVoice`, `ared.rFixed`, `ared.preferBook`, `ared.why`, `ared.whyRule`, `ared.whyCov`, `ared.whyModel`, `ared.cutNote`, `ared.cut`, `ared.cutDone`, `ared.cutStale`, `ared.voiceNotes`, `ared.vnSub`, `ared.vnWho`, `ared.vnShort`, `ared.vnAvoid`, `ared.vnAdd`, `ared.injuries`, `ared.injSub`, `ared.injWho`, `ared.injFrom`, `ared.injUntil`, `ared.injNever`, `ared.injAdd`, `ared.objects`, `ared.objSub`, `ared.objName`, `ared.objWords`, `ared.objNeverCall`, `ared.objWho`, `ared.objFrom`, `ared.objUntil`, `ared.objNever`, `ared.objAdd`, `ared.gone`, `ared.goneSub`, `ared.goneWho`, `ared.goneFrom`, `ared.goneUntil`, `ared.goneNever`, `ared.goneAdd`.
+
+### `ared.button`
+
+- **en** (source, Claude's): Aris: check my book
+- **es** Español *(UNSIGNED)*: `Aris: revisa mi libro`
+- **fr** Français *(UNSIGNED)*: `Aris : vérifier mon livre`
+- **de** Deutsch *(UNSIGNED)*: `Aris: mein Buch prüfen`
+- **it** Italiano *(UNSIGNED)*: `Aris: controlla il mio libro`
+- **pt** Português *(UNSIGNED)*: `Aris: rever o meu livro`
+- **nl** Nederlands *(UNSIGNED)*: `Aris: controleer mijn boek`
+- **pl** Polski *(UNSIGNED)*: `Aris: sprawdź moją książkę`
+- **ru** Русский *(UNSIGNED)*: `Aris: проверить мою книгу`
+- **tr** Türkçe *(UNSIGNED)*: `Aris: kitabımı kontrol et`
+- **ar** العربية *(UNSIGNED)*: `Aris: راجعي كتابي`
+- **hi** हिन्दी *(UNSIGNED)*: `Aris: मेरी किताब जाँचें`
+- **mr** मराठी *(UNSIGNED)*: `Aris: माझे पुस्तक तपासा`
+- **ja** 日本語 *(UNSIGNED)*: `Aris：原稿をチェック`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `Aris：检查我的书`
+
+### `ared.hello`
+
+- **en** (source, Claude's): I’m Aris, Beuk’s own editor.
+- **es** Español *(UNSIGNED)*: `Soy Aris, la editora propia de Beuk.`
+- **fr** Français *(UNSIGNED)*: `Je suis Aris, l’éditrice de Beuk.`
+- **de** Deutsch *(UNSIGNED)*: `Ich bin Aris, Beuks eigene Lektorin.`
+- **it** Italiano *(UNSIGNED)*: `Sono Aris, l’editor di Beuk.`
+- **pt** Português *(UNSIGNED)*: `Sou a Aris, a editora do próprio Beuk.`
+- **nl** Nederlands *(UNSIGNED)*: `Ik ben Aris, Beuks eigen redacteur.`
+- **pl** Polski *(UNSIGNED)*: `Jestem Aris, własna redaktorka Beuka.`
+- **ru** Русский *(UNSIGNED)*: `Я Aris, собственный редактор Beuk.`
+- **tr** Türkçe *(UNSIGNED)*: `Ben Aris, Beuk’un kendi editörü.`
+- **ar** العربية *(UNSIGNED)*: `أنا Aris، محررة Beuk الخاصة.`
+- **hi** हिन्दी *(UNSIGNED)*: `मैं Aris हूँ, Beuk की अपनी संपादक।`
+- **mr** मराठी *(UNSIGNED)*: `मी Aris, Beuk ची स्वतःची संपादक.`
+- **ja** 日本語 *(UNSIGNED)*: `Beuk専属の編集者、Arisです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我是 Aris，Beuk 自己的编辑。`
+
+### `ared.helloWhat`
+
+- **en** (source, Claude's): I look for slips you can’t see any more: a note left in the text, a phrase you keep using, a dead man who talks.
+- **es** Español *(UNSIGNED)*: `Busco los descuidos que ya no ves: una nota olvidada en el texto, una frase que repites, un muerto que habla.`
+- **fr** Français *(UNSIGNED)*: `Je cherche ce que vous ne voyez plus : une note oubliée dans le texte, une expression qui revient, un mort qui parle.`
+- **de** Deutsch *(UNSIGNED)*: `Ich suche, was Sie nicht mehr sehen: eine vergessene Notiz im Text, eine Wendung, die ständig wiederkehrt, einen Toten, der spricht.`
+- **it** Italiano *(UNSIGNED)*: `Cerco le sviste che non vedi più: una nota rimasta nel testo, una frase che ripeti, un morto che parla.`
+- **pt** Português *(UNSIGNED)*: `Procuro os deslizes que já não vê: uma nota esquecida no texto, uma frase que repete, um morto que fala.`
+- **nl** Nederlands *(UNSIGNED)*: `Ik zoek de foutjes die je zelf niet meer ziet: een vergeten notitie in de tekst, een zin die steeds terugkomt, een dode die praat.`
+- **pl** Polski *(UNSIGNED)*: `Szukam potknięć, których już nie widzisz: notatki zostawionej w tekście, zwrotu, który wciąż wraca, zmarłego, który mówi.`
+- **ru** Русский *(UNSIGNED)*: `Я ищу то, чего вы уже не замечаете: забытую в тексте заметку, фразу, которая всё время повторяется, покойника, который говорит.`
+- **tr** Türkçe *(UNSIGNED)*: `Artık göremediğiniz kaymaları ararım: metinde kalmış bir not, sürekli yinelenen bir söz, konuşan bir ölü.`
+- **ar** العربية *(UNSIGNED)*: `أبحث عن الهفوات التي لم تعد تراها: ملاحظة منسية في النص، أو عبارة تتكرر كثيرًا، أو ميت يتكلم.`
+- **hi** हिन्दी *(UNSIGNED)*: `मैं वे चूकें ढूँढती हूँ जो अब आपको नहीं दिखतीं: पाठ में छूटा नोट, बार-बार आने वाला वाक्यांश, बोलता हुआ मृत व्यक्ति।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्हाला आता न दिसणाऱ्या चुका मी शोधते: मजकुरात राहिलेली टीप, पुन्हा पुन्हा येणारा वाक्प्रचार, बोलणारा मृत माणूस.`
+- **ja** 日本語 *(UNSIGNED)*: `自分ではもう気づけないほころびを探します。本文に残ったメモ、何度も使っている言い回し、話し出す死者などです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我会找出你已经看不见的疏漏：留在正文里的笔记、反复使用的说法、开口说话的死者。`
+
+### `ared.helloHow`
+
+- **en** (source, Claude's): I show you one at a time. You decide.
+- **es** Español *(UNSIGNED)*: `Te las enseño de una en una. Tú decides.`
+- **fr** Français *(UNSIGNED)*: `Je vous les montre une par une. C’est vous qui décidez.`
+- **de** Deutsch *(UNSIGNED)*: `Ich zeige sie Ihnen einzeln. Sie entscheiden.`
+- **it** Italiano *(UNSIGNED)*: `Te le mostro una alla volta. Decidi tu.`
+- **pt** Português *(UNSIGNED)*: `Mostro-lhos um de cada vez. A decisão é sua.`
+- **nl** Nederlands *(UNSIGNED)*: `Ik laat ze je één voor één zien. Jij beslist.`
+- **pl** Polski *(UNSIGNED)*: `Pokazuję je po jednym. Decyzja należy do ciebie.`
+- **ru** Русский *(UNSIGNED)*: `Показываю по одному. Решаете вы.`
+- **tr** Türkçe *(UNSIGNED)*: `Birer birer gösteririm. Karar sizin.`
+- **ar** العربية *(UNSIGNED)*: `أعرضها عليك واحدة تلو الأخرى، والقرار لك.`
+- **hi** हिन्दी *(UNSIGNED)*: `मैं एक-एक करके दिखाती हूँ। फ़ैसला आपका है।`
+- **mr** मराठी *(UNSIGNED)*: `मी एकेक करून दाखवते. निर्णय तुमचा.`
+- **ja** 日本語 *(UNSIGNED)*: `ひとつずつお見せします。決めるのはあなたです。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我一次只给你看一处，由你决定。`
+
+### `ared.private`
+
+- **en** (source, Claude's): Nothing leaves this device. No AI key needed.
+- **es** Español *(UNSIGNED)*: `Nada sale de este dispositivo. No hace falta clave de IA.`
+- **fr** Français *(UNSIGNED)*: `Rien ne quitte cet appareil. Aucune clé d’IA n’est nécessaire.`
+- **de** Deutsch *(UNSIGNED)*: `Nichts verlässt dieses Gerät. Kein KI-Schlüssel nötig.`
+- **it** Italiano *(UNSIGNED)*: `Nulla lascia questo dispositivo. Non serve una chiave IA.`
+- **pt** Português *(UNSIGNED)*: `Nada sai deste dispositivo. Não é preciso chave de IA.`
+- **nl** Nederlands *(UNSIGNED)*: `Niets verlaat dit apparaat. Geen AI-sleutel nodig.`
+- **pl** Polski *(UNSIGNED)*: `Nic nie opuszcza tego urządzenia. Klucz AI nie jest potrzebny.`
+- **ru** Русский *(UNSIGNED)*: `Ничто не покидает это устройство. Ключ ИИ не нужен.`
+- **tr** Türkçe *(UNSIGNED)*: `Hiçbir şey bu cihazdan çıkmaz. Yapay zekâ anahtarı gerekmez.`
+- **ar** العربية *(UNSIGNED)*: `لا شيء يغادر هذا الجهاز، ولا حاجة إلى مفتاح ذكاء اصطناعي.`
+- **hi** हिन्दी *(UNSIGNED)*: `कुछ भी इस डिवाइस से बाहर नहीं जाता। AI कुंजी की ज़रूरत नहीं।`
+- **mr** मराठी *(UNSIGNED)*: `या डिव्हाइसबाहेर काहीही जात नाही. AI की लागत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `この端末から何も送信されません。AIのキーも不要です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `任何内容都不会离开这台设备，也不需要 AI 密钥。`
+
+### `ared.readBook`
+
+- **en** (source, Claude's): Read my book
+- **es** Español *(UNSIGNED)*: `Leer mi libro`
+- **fr** Français *(UNSIGNED)*: `Lire mon livre`
+- **de** Deutsch *(UNSIGNED)*: `Mein Buch lesen`
+- **it** Italiano *(UNSIGNED)*: `Leggi il mio libro`
+- **pt** Português *(UNSIGNED)*: `Ler o meu livro`
+- **nl** Nederlands *(UNSIGNED)*: `Lees mijn boek`
+- **pl** Polski *(UNSIGNED)*: `Przeczytaj moją książkę`
+- **ru** Русский *(UNSIGNED)*: `Прочитать мою книгу`
+- **tr** Türkçe *(UNSIGNED)*: `Kitabımı oku`
+- **ar** العربية *(UNSIGNED)*: `اقرئي كتابي`
+- **hi** हिन्दी *(UNSIGNED)*: `मेरी किताब पढ़ें`
+- **mr** मराठी *(UNSIGNED)*: `माझे पुस्तक वाचा`
+- **ja** 日本語 *(UNSIGNED)*: `本を読んでもらう`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `读我的书`
+
+### `ared.readHere`
+
+- **en** (source, Claude's): Only this chapter
+- **es** Español *(UNSIGNED)*: `Solo este capítulo`
+- **fr** Français *(UNSIGNED)*: `Seulement ce chapitre`
+- **de** Deutsch *(UNSIGNED)*: `Nur dieses Kapitel`
+- **it** Italiano *(UNSIGNED)*: `Solo questo capitolo`
+- **pt** Português *(UNSIGNED)*: `Só este capítulo`
+- **nl** Nederlands *(UNSIGNED)*: `Alleen dit hoofdstuk`
+- **pl** Polski *(UNSIGNED)*: `Tylko ten rozdział`
+- **ru** Русский *(UNSIGNED)*: `Только эту главу`
+- **tr** Türkçe *(UNSIGNED)*: `Yalnızca bu bölüm`
+- **ar** العربية *(UNSIGNED)*: `هذا الفصل فقط`
+- **hi** हिन्दी *(UNSIGNED)*: `सिर्फ़ यह अध्याय`
+- **mr** मराठी *(UNSIGNED)*: `फक्त हे प्रकरण`
+- **ja** 日本語 *(UNSIGNED)*: `この章だけ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `只读这一章`
+
+### `ared.reading`
+
+- **en** (source, Claude's): Reading…
+- **es** Español *(UNSIGNED)*: `Leyendo…`
+- **fr** Français *(UNSIGNED)*: `Lecture…`
+- **de** Deutsch *(UNSIGNED)*: `Liest…`
+- **it** Italiano *(UNSIGNED)*: `Lettura…`
+- **pt** Português *(UNSIGNED)*: `A ler…`
+- **nl** Nederlands *(UNSIGNED)*: `Bezig met lezen…`
+- **pl** Polski *(UNSIGNED)*: `Czytam…`
+- **ru** Русский *(UNSIGNED)*: `Читаю…`
+- **tr** Türkçe *(UNSIGNED)*: `Okuyor…`
+- **ar** العربية *(UNSIGNED)*: `جارٍ القراءة…`
+- **hi** हिन्दी *(UNSIGNED)*: `पढ़ रही हूँ…`
+- **mr** मराठी *(UNSIGNED)*: `वाचत आहे…`
+- **ja** 日本語 *(UNSIGNED)*: `読んでいます…`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正在阅读……`
+
+### `ared.progress`
+
+- **en** (source, Claude's): {n} of {all} answered
+- **es** Español *(UNSIGNED)*: `{n} de {all} respondidas`
+- **fr** Français *(UNSIGNED)*: `{n} sur {all} traités`
+- **de** Deutsch *(UNSIGNED)*: `{n} von {all} beantwortet`
+- **it** Italiano *(UNSIGNED)*: `{n} di {all} risolte`
+- **pt** Português *(UNSIGNED)*: `{n} de {all} respondidos`
+- **nl** Nederlands *(UNSIGNED)*: `{n} van {all} beantwoord`
+- **pl** Polski *(UNSIGNED)*: `Rozpatrzone: {n} z {all}`
+- **ru** Русский *(UNSIGNED)*: `Разобрано: {n} из {all}`
+- **tr** Türkçe *(UNSIGNED)*: `{all} maddeden {n} tanesi yanıtlandı`
+- **ar** العربية *(UNSIGNED)*: `تمت الإجابة عن {n} من {all}`
+- **hi** हिन्दी *(UNSIGNED)*: `{all} में से {n} पूरे`
+- **mr** मराठी *(UNSIGNED)*: `{all} पैकी {n} पूर्ण`
+- **ja** 日本語 *(UNSIGNED)*: `{all}件中{n}件に回答済み`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已处理 {n} / {all}`
+
+### `ared.letMe`
+
+- **en** (source, Claude's): Let me fix it
+- **es** Español *(UNSIGNED)*: `Lo arreglo yo`
+- **fr** Français *(UNSIGNED)*: `Je corrige`
+- **de** Deutsch *(UNSIGNED)*: `Ich ändere es selbst`
+- **it** Italiano *(UNSIGNED)*: `Lo sistemo io`
+- **pt** Português *(UNSIGNED)*: `Eu corrijo`
+- **nl** Nederlands *(UNSIGNED)*: `Ik pas het zelf aan`
+- **pl** Polski *(UNSIGNED)*: `Poprawię to`
+- **ru** Русский *(UNSIGNED)*: `Исправлю`
+- **tr** Türkçe *(UNSIGNED)*: `Ben düzelteyim`
+- **ar** العربية *(UNSIGNED)*: `سأصلحه بنفسي`
+- **hi** हिन्दी *(UNSIGNED)*: `मैं ठीक करता/करती हूँ`
+- **mr** मराठी *(UNSIGNED)*: `मी दुरुस्त करतो/करते`
+- **ja** 日本語 *(UNSIGNED)*: `自分で直す`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我来改`
+
+### `ared.takeOut`
+
+- **en** (source, Claude's): Take it out
+- **es** Español *(UNSIGNED)*: `Quitarla`
+- **fr** Français *(UNSIGNED)*: `La retirer`
+- **de** Deutsch *(UNSIGNED)*: `Herausnehmen`
+- **it** Italiano *(UNSIGNED)*: `Toglila`
+- **pt** Português *(UNSIGNED)*: `Retirá-la`
+- **nl** Nederlands *(UNSIGNED)*: `Haal het weg`
+- **pl** Polski *(UNSIGNED)*: `Usuń to`
+- **ru** Русский *(UNSIGNED)*: `Убрать`
+- **tr** Türkçe *(UNSIGNED)*: `Çıkar`
+- **ar** العربية *(UNSIGNED)*: `احذفيها`
+- **hi** हिन्दी *(UNSIGNED)*: `इसे हटाएँ`
+- **mr** मराठी *(UNSIGNED)*: `ते काढा`
+- **ja** 日本語 *(UNSIGNED)*: `取り除く`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `删掉它`
+
+### `ared.useWord`
+
+- **en** (source, Claude's): Use “{word}”
+- **es** Español *(UNSIGNED)*: `Usar «{word}»`
+- **fr** Français *(UNSIGNED)*: `Mettre « {word} »`
+- **de** Deutsch *(UNSIGNED)*: `„{word}“ verwenden`
+- **it** Italiano *(UNSIGNED)*: `Usa “{word}”`
+- **pt** Português *(UNSIGNED)*: `Usar “{word}”`
+- **nl** Nederlands *(UNSIGNED)*: `Gebruik “{word}”`
+- **pl** Polski *(UNSIGNED)*: `Użyj „{word}”`
+- **ru** Русский *(UNSIGNED)*: `Поставить «{word}»`
+- **tr** Türkçe *(UNSIGNED)*: `“{word}” kullan`
+- **ar** العربية *(UNSIGNED)*: `استخدمي «{word}»`
+- **hi** हिन्दी *(UNSIGNED)*: `“{word}” रखें`
+- **mr** मराठी *(UNSIGNED)*: `“{word}” वापरा`
+- **ja** 日本語 *(UNSIGNED)*: `「{word}」にする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `改用“{word}”`
+
+### `ared.useThis`
+
+- **en** (source, Claude's): Use this
+- **es** Español *(UNSIGNED)*: `Usar esto`
+- **fr** Français *(UNSIGNED)*: `Prendre ceci`
+- **de** Deutsch *(UNSIGNED)*: `Das nehmen`
+- **it** Italiano *(UNSIGNED)*: `Usa questa`
+- **pt** Português *(UNSIGNED)*: `Usar isto`
+- **nl** Nederlands *(UNSIGNED)*: `Gebruik dit`
+- **pl** Polski *(UNSIGNED)*: `Użyj tego`
+- **ru** Русский *(UNSIGNED)*: `Взять это`
+- **tr** Türkçe *(UNSIGNED)*: `Bunu kullan`
+- **ar** العربية *(UNSIGNED)*: `استخدمي هذا`
+- **hi** हिन्दी *(UNSIGNED)*: `यह रखें`
+- **mr** मराठी *(UNSIGNED)*: `हे वापरा`
+- **ja** 日本語 *(UNSIGNED)*: `こちらにする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `用这个`
+
+### `ared.fine`
+
+- **en** (source, Claude's): It’s fine
+- **es** Español *(UNSIGNED)*: `Está bien`
+- **fr** Français *(UNSIGNED)*: `C’est bien ainsi`
+- **de** Deutsch *(UNSIGNED)*: `Passt so`
+- **it** Italiano *(UNSIGNED)*: `Va bene così`
+- **pt** Português *(UNSIGNED)*: `Está bem assim`
+- **nl** Nederlands *(UNSIGNED)*: `Het is goed zo`
+- **pl** Polski *(UNSIGNED)*: `Tak ma być`
+- **ru** Русский *(UNSIGNED)*: `Всё в порядке`
+- **tr** Türkçe *(UNSIGNED)*: `Böyle iyi`
+- **ar** العربية *(UNSIGNED)*: `لا بأس بها`
+- **hi** हिन्दी *(UNSIGNED)*: `यह ठीक है`
+- **mr** मराठी *(UNSIGNED)*: `हे ठीक आहे`
+- **ja** 日本語 *(UNSIGNED)*: `このままでいい`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `没问题`
+
+### `ared.changed`
+
+- **en** (source, Claude's): Changed.
+- **es** Español *(UNSIGNED)*: `Cambiado.`
+- **fr** Français *(UNSIGNED)*: `Modifié.`
+- **de** Deutsch *(UNSIGNED)*: `Geändert.`
+- **it** Italiano *(UNSIGNED)*: `Modificato.`
+- **pt** Português *(UNSIGNED)*: `Alterado.`
+- **nl** Nederlands *(UNSIGNED)*: `Aangepast.`
+- **pl** Polski *(UNSIGNED)*: `Zmieniono.`
+- **ru** Русский *(UNSIGNED)*: `Изменено.`
+- **tr** Türkçe *(UNSIGNED)*: `Değiştirildi.`
+- **ar** العربية *(UNSIGNED)*: `تم التغيير.`
+- **hi** हिन्दी *(UNSIGNED)*: `बदल दिया।`
+- **mr** मराठी *(UNSIGNED)*: `बदलले.`
+- **ja** 日本語 *(UNSIGNED)*: `変更しました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `已更改。`
+
+### `ared.suggested`
+
+- **en** (source, Claude's): Suggest mode is on, so this waits on the page for you to accept it.
+- **es** Español *(UNSIGNED)*: `El modo de sugerencias está activado: el cambio espera en la página a que lo aceptes.`
+- **fr** Français *(UNSIGNED)*: `Le mode Suggestion est activé : la modification attend votre accord sur la page.`
+- **de** Deutsch *(UNSIGNED)*: `Der Vorschlagsmodus ist an: Die Änderung wartet auf der Seite auf Ihre Zustimmung.`
+- **it** Italiano *(UNSIGNED)*: `La modalità suggerimenti è attiva: la modifica attende sulla pagina che tu la accetti.`
+- **pt** Português *(UNSIGNED)*: `O modo de sugestões está ligado: a alteração aguarda na página que a aceite.`
+- **nl** Nederlands *(UNSIGNED)*: `De suggestiemodus staat aan: de wijziging wacht op de pagina tot je haar accepteert.`
+- **pl** Polski *(UNSIGNED)*: `Tryb sugestii jest włączony: zmiana czeka na stronie na twoją akceptację.`
+- **ru** Русский *(UNSIGNED)*: `Включён режим предложений: правка ждёт на странице, пока вы её не примете.`
+- **tr** Türkçe *(UNSIGNED)*: `Öneri modu açık: değişiklik, kabul etmeniz için sayfada bekliyor.`
+- **ar** العربية *(UNSIGNED)*: `وضع الاقتراح مفعّل، لذا ينتظر التغيير قبولك في الصفحة.`
+- **hi** हिन्दी *(UNSIGNED)*: `सुझाव मोड चालू है, इसलिए यह बदलाव पन्ने पर आपकी मंज़ूरी का इंतज़ार कर रहा है।`
+- **mr** मराठी *(UNSIGNED)*: `सूचना मोड सुरू आहे, म्हणून हा बदल पानावर तुमच्या मंजुरीची वाट पाहत आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `提案モードがオンなので、変更はページ上であなたの承認を待っています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `建议模式已开启，这处改动正在页面上等你接受。`
+
+### `ared.leftIt`
+
+- **en** (source, Claude's): Left as it is.
+- **es** Español *(UNSIGNED)*: `Se queda como está.`
+- **fr** Français *(UNSIGNED)*: `Laissé tel quel.`
+- **de** Deutsch *(UNSIGNED)*: `Bleibt, wie es ist.`
+- **it** Italiano *(UNSIGNED)*: `Lasciato com’è.`
+- **pt** Português *(UNSIGNED)*: `Fica como está.`
+- **nl** Nederlands *(UNSIGNED)*: `Blijft zoals het is.`
+- **pl** Polski *(UNSIGNED)*: `Zostaje, jak jest.`
+- **ru** Русский *(UNSIGNED)*: `Оставлено как есть.`
+- **tr** Türkçe *(UNSIGNED)*: `Olduğu gibi bırakıldı.`
+- **ar** العربية *(UNSIGNED)*: `بقيت كما هي.`
+- **hi** हिन्दी *(UNSIGNED)*: `जैसा था वैसा ही रहने दिया।`
+- **mr** मराठी *(UNSIGNED)*: `जसे होते तसेच ठेवले.`
+- **ja** 日本語 *(UNSIGNED)*: `そのままにしました。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `保持原样。`
+
+### `ared.neverAsk`
+
+- **en** (source, Claude's): Never ask about “{phrase}” again
+- **es** Español *(UNSIGNED)*: `No preguntar más por «{phrase}»`
+- **fr** Français *(UNSIGNED)*: `Ne plus demander pour « {phrase} »`
+- **de** Deutsch *(UNSIGNED)*: `Nie wieder nach „{phrase}“ fragen`
+- **it** Italiano *(UNSIGNED)*: `Non chiedere più di “{phrase}”`
+- **pt** Português *(UNSIGNED)*: `Não voltar a perguntar por “{phrase}”`
+- **nl** Nederlands *(UNSIGNED)*: `Nooit meer vragen over “{phrase}”`
+- **pl** Polski *(UNSIGNED)*: `Nie pytaj więcej o „{phrase}”`
+- **ru** Русский *(UNSIGNED)*: `Больше не спрашивать про «{phrase}»`
+- **tr** Türkçe *(UNSIGNED)*: `“{phrase}” için bir daha sorma`
+- **ar** العربية *(UNSIGNED)*: `لا تسألي عن «{phrase}» مرة أخرى`
+- **hi** हिन्दी *(UNSIGNED)*: `“{phrase}” के बारे में फिर न पूछें`
+- **mr** मराठी *(UNSIGNED)*: `“{phrase}” बद्दल पुन्हा विचारू नका`
+- **ja** 日本語 *(UNSIGNED)*: `「{phrase}」についてはもう聞かない`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `不再询问“{phrase}”`
+
+### `ared.neverAskThis`
+
+- **en** (source, Claude's): Never ask about this again
+- **es** Español *(UNSIGNED)*: `No preguntar más por esto`
+- **fr** Français *(UNSIGNED)*: `Ne plus demander à ce sujet`
+- **de** Deutsch *(UNSIGNED)*: `Nie wieder danach fragen`
+- **it** Italiano *(UNSIGNED)*: `Non chiederlo più`
+- **pt** Português *(UNSIGNED)*: `Não voltar a perguntar isto`
+- **nl** Nederlands *(UNSIGNED)*: `Hier nooit meer naar vragen`
+- **pl** Polski *(UNSIGNED)*: `Nie pytaj o to więcej`
+- **ru** Русский *(UNSIGNED)*: `Больше об этом не спрашивать`
+- **tr** Türkçe *(UNSIGNED)*: `Bunu bir daha sorma`
+- **ar** العربية *(UNSIGNED)*: `لا تسألي عن هذا مرة أخرى`
+- **hi** हिन्दी *(UNSIGNED)*: `इसके बारे में फिर न पूछें`
+- **mr** मराठी *(UNSIGNED)*: `याबद्दल पुन्हा विचारू नका`
+- **ja** 日本語 *(UNSIGNED)*: `このことはもう聞かない`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `不再询问这一点`
+
+### `ared.neverDone`
+
+- **en** (source, Claude's): I won’t ask about that again.
+- **es** Español *(UNSIGNED)*: `No volveré a preguntar por eso.`
+- **fr** Français *(UNSIGNED)*: `Je n’en parlerai plus.`
+- **de** Deutsch *(UNSIGNED)*: `Danach frage ich nicht mehr.`
+- **it** Italiano *(UNSIGNED)*: `Non lo chiederò più.`
+- **pt** Português *(UNSIGNED)*: `Não volto a perguntar por isso.`
+- **nl** Nederlands *(UNSIGNED)*: `Daar vraag ik niet meer naar.`
+- **pl** Polski *(UNSIGNED)*: `Nie zapytam o to więcej.`
+- **ru** Русский *(UNSIGNED)*: `Больше об этом не спрошу.`
+- **tr** Türkçe *(UNSIGNED)*: `Bunu bir daha sormam.`
+- **ar** العربية *(UNSIGNED)*: `لن أسأل عن ذلك مرة أخرى.`
+- **hi** हिन्दी *(UNSIGNED)*: `मैं इसके बारे में फिर नहीं पूछूँगी।`
+- **mr** मराठी *(UNSIGNED)*: `मी याबद्दल पुन्हा विचारणार नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `もうお聞きしません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我不会再问这一点。`
+
+### `ared.editHint`
+
+- **en** (source, Claude's): Change it on the page. Take your time.
+- **es** Español *(UNSIGNED)*: `Cámbialo en la página. Sin prisa.`
+- **fr** Français *(UNSIGNED)*: `Modifiez-le sur la page. Prenez votre temps.`
+- **de** Deutsch *(UNSIGNED)*: `Ändern Sie es auf der Seite. Lassen Sie sich Zeit.`
+- **it** Italiano *(UNSIGNED)*: `Cambialo sulla pagina. Con calma.`
+- **pt** Português *(UNSIGNED)*: `Altere-o na página. Sem pressa.`
+- **nl** Nederlands *(UNSIGNED)*: `Pas het aan op de pagina. Neem de tijd.`
+- **pl** Polski *(UNSIGNED)*: `Zmień to na stronie. Bez pośpiechu.`
+- **ru** Русский *(UNSIGNED)*: `Исправьте на странице. Не спешите.`
+- **tr** Türkçe *(UNSIGNED)*: `Sayfada değiştirin. Acele etmeyin.`
+- **ar** العربية *(UNSIGNED)*: `غيّره في الصفحة، وخذ وقتك.`
+- **hi** हिन्दी *(UNSIGNED)*: `पन्ने पर इसे बदलें। आराम से।`
+- **mr** मराठी *(UNSIGNED)*: `पानावर ते बदला. सावकाश.`
+- **ja** 日本語 *(UNSIGNED)*: `ページの上で直してください。ゆっくりどうぞ。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `在页面上修改，慢慢来。`
+
+### `ared.doneNext`
+
+- **en** (source, Claude's): Done, next
+- **es** Español *(UNSIGNED)*: `Listo, siguiente`
+- **fr** Français *(UNSIGNED)*: `Terminé, suivant`
+- **de** Deutsch *(UNSIGNED)*: `Fertig, weiter`
+- **it** Italiano *(UNSIGNED)*: `Fatto, avanti`
+- **pt** Português *(UNSIGNED)*: `Pronto, seguinte`
+- **nl** Nederlands *(UNSIGNED)*: `Klaar, volgende`
+- **pl** Polski *(UNSIGNED)*: `Gotowe, dalej`
+- **ru** Русский *(UNSIGNED)*: `Готово, дальше`
+- **tr** Türkçe *(UNSIGNED)*: `Tamam, sıradaki`
+- **ar** العربية *(UNSIGNED)*: `انتهيت، التالي`
+- **hi** हिन्दी *(UNSIGNED)*: `हो गया, अगला`
+- **mr** मराठी *(UNSIGNED)*: `झाले, पुढचे`
+- **ja** 日本語 *(UNSIGNED)*: `できた、次へ`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `改好了，下一处`
+
+### `ared.earlier`
+
+- **en** (source, Claude's): Show the earlier place
+- **es** Español *(UNSIGNED)*: `Ver el lugar anterior`
+- **fr** Français *(UNSIGNED)*: `Voir le passage précédent`
+- **de** Deutsch *(UNSIGNED)*: `Die frühere Stelle zeigen`
+- **it** Italiano *(UNSIGNED)*: `Mostra il punto precedente`
+- **pt** Português *(UNSIGNED)*: `Mostrar o lugar anterior`
+- **nl** Nederlands *(UNSIGNED)*: `Toon de eerdere plek`
+- **pl** Polski *(UNSIGNED)*: `Pokaż wcześniejsze miejsce`
+- **ru** Русский *(UNSIGNED)*: `Показать более раннее место`
+- **tr** Türkçe *(UNSIGNED)*: `Önceki yeri göster`
+- **ar** العربية *(UNSIGNED)*: `عرض الموضع السابق`
+- **hi** हिन्दी *(UNSIGNED)*: `पहले वाली जगह दिखाएँ`
+- **mr** मराठी *(UNSIGNED)*: `आधीची जागा दाखवा`
+- **ja** 日本語 *(UNSIGNED)*: `前の箇所を見る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `查看前面那一处`
+
+### `ared.backHere`
+
+- **en** (source, Claude's): Back to this one
+- **es** Español *(UNSIGNED)*: `Volver a este`
+- **fr** Français *(UNSIGNED)*: `Revenir à celui-ci`
+- **de** Deutsch *(UNSIGNED)*: `Zurück zu dieser Stelle`
+- **it** Italiano *(UNSIGNED)*: `Torna a questo`
+- **pt** Português *(UNSIGNED)*: `Voltar a este`
+- **nl** Nederlands *(UNSIGNED)*: `Terug naar deze plek`
+- **pl** Polski *(UNSIGNED)*: `Wróć do tego miejsca`
+- **ru** Русский *(UNSIGNED)*: `Вернуться к этому месту`
+- **tr** Türkçe *(UNSIGNED)*: `Bu yere dön`
+- **ar** العربية *(UNSIGNED)*: `العودة إلى هذا الموضع`
+- **hi** हिन्दी *(UNSIGNED)*: `इस जगह पर लौटें`
+- **mr** मराठी *(UNSIGNED)*: `या जागेवर परत`
+- **ja** 日本語 *(UNSIGNED)*: `この箇所に戻る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `回到这一处`
+
+### `ared.endAll`
+
+- **en** (source, Claude's): That’s everything.
+- **es** Español *(UNSIGNED)*: `Eso es todo.`
+- **fr** Français *(UNSIGNED)*: `C’est tout.`
+- **de** Deutsch *(UNSIGNED)*: `Das war alles.`
+- **it** Italiano *(UNSIGNED)*: `È tutto.`
+- **pt** Português *(UNSIGNED)*: `É tudo.`
+- **nl** Nederlands *(UNSIGNED)*: `Dat is alles.`
+- **pl** Polski *(UNSIGNED)*: `To wszystko.`
+- **ru** Русский *(UNSIGNED)*: `Это всё.`
+- **tr** Türkçe *(UNSIGNED)*: `Hepsi bu kadar.`
+- **ar** العربية *(UNSIGNED)*: `هذا كل شيء.`
+- **hi** हिन्दी *(UNSIGNED)*: `बस इतना ही।`
+- **mr** मराठी *(UNSIGNED)*: `एवढेच.`
+- **ja** 日本語 *(UNSIGNED)*: `これで全部です。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `就这些了。`
+
+### `ared.endMore`
+
+- **en** (source, Claude's): That’s enough for one go. There is more if you want it.
+- **es** Español *(UNSIGNED)*: `Suficiente por ahora. Hay más, si quieres.`
+- **fr** Français *(UNSIGNED)*: `Assez pour cette fois. Il y en a d’autres si vous voulez.`
+- **de** Deutsch *(UNSIGNED)*: `Genug für einen Durchgang. Es gibt noch mehr, wenn Sie möchten.`
+- **it** Italiano *(UNSIGNED)*: `Basta così per ora. Se vuoi, c’è altro.`
+- **pt** Português *(UNSIGNED)*: `Chega por agora. Há mais, se quiser.`
+- **nl** Nederlands *(UNSIGNED)*: `Genoeg voor één keer. Er is meer als je wilt.`
+- **pl** Polski *(UNSIGNED)*: `Na raz wystarczy. Jeśli chcesz, jest tego więcej.`
+- **ru** Русский *(UNSIGNED)*: `На один раз хватит. Если хотите, есть ещё.`
+- **tr** Türkçe *(UNSIGNED)*: `Bir seferde bu kadarı yeter. İsterseniz dahası var.`
+- **ar** العربية *(UNSIGNED)*: `هذا يكفي لمرة واحدة، وهناك المزيد إن أردت.`
+- **hi** हिन्दी *(UNSIGNED)*: `एक बार के लिए इतना काफ़ी है। चाहें तो और भी है।`
+- **mr** मराठी *(UNSIGNED)*: `एका वेळेला एवढे पुरे. हवे असल्यास आणखी आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `今回はここまでで十分です。ご希望なら、まだあります。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这一次先到这里。想看的话，还有更多。`
+
+### `ared.endNote`
+
+- **en** (source, Claude's): Nothing changed except what you changed.
+- **es** Español *(UNSIGNED)*: `No ha cambiado nada, salvo lo que tú has cambiado.`
+- **fr** Français *(UNSIGNED)*: `Rien n’a changé, sauf ce que vous avez changé.`
+- **de** Deutsch *(UNSIGNED)*: `Geändert wurde nur, was Sie geändert haben.`
+- **it** Italiano *(UNSIGNED)*: `Non è cambiato nulla, tranne ciò che hai cambiato tu.`
+- **pt** Português *(UNSIGNED)*: `Nada mudou, exceto o que você mudou.`
+- **nl** Nederlands *(UNSIGNED)*: `Er is niets veranderd, behalve wat jij hebt veranderd.`
+- **pl** Polski *(UNSIGNED)*: `Nic się nie zmieniło poza tym, co zmieniasz ty.`
+- **ru** Русский *(UNSIGNED)*: `Изменилось только то, что изменили вы.`
+- **tr** Türkçe *(UNSIGNED)*: `Sizin değiştirdikleriniz dışında hiçbir şey değişmedi.`
+- **ar** العربية *(UNSIGNED)*: `لم يتغير شيء سوى ما غيّرته أنت.`
+- **hi** हिन्दी *(UNSIGNED)*: `आपने जो बदला, उसके सिवा कुछ नहीं बदला।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही जे बदलले त्याखेरीज काहीही बदलले नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `あなたが変えたところ以外は、何も変わっていません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `除了你改动的地方，其他都没有变。`
+
+### `ared.showMore`
+
+- **en** (source, Claude's): Show me more
+- **es** Español *(UNSIGNED)*: `Ver más`
+- **fr** Français *(UNSIGNED)*: `En voir d’autres`
+- **de** Deutsch *(UNSIGNED)*: `Mehr zeigen`
+- **it** Italiano *(UNSIGNED)*: `Mostrami altro`
+- **pt** Português *(UNSIGNED)*: `Mostrar mais`
+- **nl** Nederlands *(UNSIGNED)*: `Laat meer zien`
+- **pl** Polski *(UNSIGNED)*: `Pokaż więcej`
+- **ru** Русский *(UNSIGNED)*: `Показать ещё`
+- **tr** Türkçe *(UNSIGNED)*: `Daha fazlasını göster`
+- **ar** العربية *(UNSIGNED)*: `أريني المزيد`
+- **hi** हिन्दी *(UNSIGNED)*: `और दिखाएँ`
+- **mr** मराठी *(UNSIGNED)*: `आणखी दाखवा`
+- **ja** 日本語 *(UNSIGNED)*: `もっと見る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `再给我看一些`
+
+### `ared.told`
+
+- **en** (source, Claude's): What I’ve told her
+- **es** Español *(UNSIGNED)*: `Lo que le he contado`
+- **fr** Français *(UNSIGNED)*: `Ce que je lui ai dit`
+- **de** Deutsch *(UNSIGNED)*: `Was ich ihr gesagt habe`
+- **it** Italiano *(UNSIGNED)*: `Che cosa le ho detto`
+- **pt** Português *(UNSIGNED)*: `O que lhe contei`
+- **nl** Nederlands *(UNSIGNED)*: `Wat ik haar heb verteld`
+- **pl** Polski *(UNSIGNED)*: `Co jej powiedziałem/am`
+- **ru** Русский *(UNSIGNED)*: `Что я ей рассказал(а)`
+- **tr** Türkçe *(UNSIGNED)*: `Ona anlattıklarım`
+- **ar** العربية *(UNSIGNED)*: `ما أخبرتها به`
+- **hi** हिन्दी *(UNSIGNED)*: `मैंने उसे क्या बताया`
+- **mr** मराठी *(UNSIGNED)*: `मी तिला काय सांगितले`
+- **ja** 日本語 *(UNSIGNED)*: `Arisに伝えたこと`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我告诉过她的事`
+
+### `ared.toldNone`
+
+- **en** (source, Claude's): Nothing yet. She works without it. Tell her what only you know, and she’ll watch for it.
+- **es** Español *(UNSIGNED)*: `Nada todavía. Trabaja igual sin ello. Cuéntale lo que solo tú sabes y estará atenta.`
+- **fr** Français *(UNSIGNED)*: `Rien pour l’instant. Elle s’en passe très bien. Dites-lui ce que vous seul savez, et elle y veillera.`
+- **de** Deutsch *(UNSIGNED)*: `Noch nichts. Sie arbeitet auch ohne. Sagen Sie ihr, was nur Sie wissen, und sie achtet darauf.`
+- **it** Italiano *(UNSIGNED)*: `Ancora niente. Lavora anche senza. Dille quello che sai solo tu e ci starà attenta.`
+- **pt** Português *(UNSIGNED)*: `Ainda nada. Ela trabalha sem isso. Conte-lhe o que só você sabe e ela ficará atenta.`
+- **nl** Nederlands *(UNSIGNED)*: `Nog niets. Ze kan ook zonder. Vertel haar wat alleen jij weet, dan let ze erop.`
+- **pl** Polski *(UNSIGNED)*: `Jeszcze nic. Radzi sobie i bez tego. Powiedz jej to, co wiesz tylko ty, a będzie tego pilnować.`
+- **ru** Русский *(UNSIGNED)*: `Пока ничего. Она работает и без этого. Расскажите ей то, что знаете только вы, и она будет за этим следить.`
+- **tr** Türkçe *(UNSIGNED)*: `Henüz bir şey yok. O olmadan da çalışır. Yalnızca sizin bildiğinizi anlatın, gözünü üstünde tutsun.`
+- **ar** العربية *(UNSIGNED)*: `لا شيء بعد، وهي تعمل من دونه. أخبرها بما لا يعرفه سواك وستنتبه له.`
+- **hi** हिन्दी *(UNSIGNED)*: `अभी कुछ नहीं। वह इसके बिना भी काम करती है। उसे वह बताइए जो सिर्फ़ आप जानते हैं, वह उस पर नज़र रखेगी।`
+- **mr** मराठी *(UNSIGNED)*: `अजून काही नाही. त्याशिवायही ती काम करते. फक्त तुम्हाला माहीत असलेले तिला सांगा, ती त्यावर लक्ष ठेवेल.`
+- **ja** 日本語 *(UNSIGNED)*: `まだ何もありません。なくても仕事はできます。あなただけが知っていることを伝えると、気をつけて見てくれます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `还没有。没有这些她也能工作。把只有你知道的告诉她，她会替你留意。`
+
+### `ared.tell`
+
+- **en** (source, Claude's): Tell her something
+- **es** Español *(UNSIGNED)*: `Contarle algo`
+- **fr** Français *(UNSIGNED)*: `Lui dire quelque chose`
+- **de** Deutsch *(UNSIGNED)*: `Ihr etwas sagen`
+- **it** Italiano *(UNSIGNED)*: `Dille qualcosa`
+- **pt** Português *(UNSIGNED)*: `Contar-lhe algo`
+- **nl** Nederlands *(UNSIGNED)*: `Vertel haar iets`
+- **pl** Polski *(UNSIGNED)*: `Powiedz jej coś`
+- **ru** Русский *(UNSIGNED)*: `Рассказать ей кое-что`
+- **tr** Türkçe *(UNSIGNED)*: `Ona bir şey anlat`
+- **ar** العربية *(UNSIGNED)*: `أخبرها بشيء`
+- **hi** हिन्दी *(UNSIGNED)*: `उसे कुछ बताएँ`
+- **mr** मराठी *(UNSIGNED)*: `तिला काहीतरी सांगा`
+- **ja** 日本語 *(UNSIGNED)*: `Arisに伝える`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `告诉她一件事`
+
+### `ared.tellHint`
+
+- **en** (source, Claude's): She gets sharper when you tell her things: who is hurt, who has left, who doesn’t know yet.
+- **es** Español *(UNSIGNED)*: `Afina más si le cuentas cosas: quién está herido, quién se ha ido, quién aún no lo sabe.`
+- **fr** Français *(UNSIGNED)*: `Elle voit plus juste quand vous lui dites les choses : qui est blessé, qui est parti, qui ne sait pas encore.`
+- **de** Deutsch *(UNSIGNED)*: `Sie sieht schärfer, wenn Sie ihr etwas sagen: wer verletzt ist, wer fort ist, wer noch nichts weiß.`
+- **it** Italiano *(UNSIGNED)*: `Vede meglio se le racconti le cose: chi è ferito, chi se n’è andato, chi non sa ancora.`
+- **pt** Português *(UNSIGNED)*: `Fica mais certeira quando lhe conta coisas: quem está ferido, quem partiu, quem ainda não sabe.`
+- **nl** Nederlands *(UNSIGNED)*: `Ze ziet meer als je haar dingen vertelt: wie gewond is, wie weg is, wie het nog niet weet.`
+- **pl** Polski *(UNSIGNED)*: `Widzi więcej, gdy jej coś powiesz: kto jest ranny, kto odszedł, kto jeszcze nie wie.`
+- **ru** Русский *(UNSIGNED)*: `Она видит острее, когда вы ей рассказываете: кто ранен, кто ушёл, кто ещё не знает.`
+- **tr** Türkçe *(UNSIGNED)*: `Ona bir şeyler anlattıkça daha iyi görür: kim yaralı, kim gitti, kim henüz bilmiyor.`
+- **ar** العربية *(UNSIGNED)*: `تزداد دقةً حين تخبرها: من أُصيب، ومن رحل، ومن لا يعرف بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `आप जितना बताएँगे, वह उतना बेहतर देखेगी: किसे चोट लगी है, कौन चला गया, किसे अभी नहीं पता।`
+- **mr** मराठी *(UNSIGNED)*: `तुम्ही सांगाल तितके तिला अचूक दिसते: कोणाला दुखापत आहे, कोण निघून गेले, कोणाला अजून माहीत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `伝えるほど鋭くなります。誰がけがをしているか、誰が去ったか、誰がまだ知らないか。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `你告诉她越多，她看得越准：谁受了伤，谁离开了，谁还不知情。`
+
+### `ared.tellWhat`
+
+- **en** (source, Claude's): What happens in the story?
+- **es** Español *(UNSIGNED)*: `¿Qué pasa en la historia?`
+- **fr** Français *(UNSIGNED)*: `Que se passe-t-il dans l’histoire ?`
+- **de** Deutsch *(UNSIGNED)*: `Was passiert in der Geschichte?`
+- **it** Italiano *(UNSIGNED)*: `Che cosa succede nella storia?`
+- **pt** Português *(UNSIGNED)*: `O que acontece na história?`
+- **nl** Nederlands *(UNSIGNED)*: `Wat gebeurt er in het verhaal?`
+- **pl** Polski *(UNSIGNED)*: `Co się dzieje w opowieści?`
+- **ru** Русский *(UNSIGNED)*: `Что происходит в истории?`
+- **tr** Türkçe *(UNSIGNED)*: `Hikâyede ne oluyor?`
+- **ar** العربية *(UNSIGNED)*: `ماذا يحدث في القصة؟`
+- **hi** हिन्दी *(UNSIGNED)*: `कहानी में क्या होता है?`
+- **mr** मराठी *(UNSIGNED)*: `कथेत काय घडते?`
+- **ja** 日本語 *(UNSIGNED)*: `物語で何が起こりますか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `故事里发生了什么？`
+
+### `ared.remember`
+
+- **en** (source, Claude's): Remember this
+- **es** Español *(UNSIGNED)*: `Recordar esto`
+- **fr** Français *(UNSIGNED)*: `Retenir cela`
+- **de** Deutsch *(UNSIGNED)*: `Das merken`
+- **it** Italiano *(UNSIGNED)*: `Ricordalo`
+- **pt** Português *(UNSIGNED)*: `Lembrar isto`
+- **nl** Nederlands *(UNSIGNED)*: `Onthoud dit`
+- **pl** Polski *(UNSIGNED)*: `Zapamiętaj to`
+- **ru** Русский *(UNSIGNED)*: `Запомнить`
+- **tr** Türkçe *(UNSIGNED)*: `Bunu hatırla`
+- **ar** العربية *(UNSIGNED)*: `تذكّري هذا`
+- **hi** हिन्दी *(UNSIGNED)*: `इसे याद रखें`
+- **mr** मराठी *(UNSIGNED)*: `हे लक्षात ठेवा`
+- **ja** 日本語 *(UNSIGNED)*: `覚えてもらう`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `记住这一点`
+
+### `ared.remembered`
+
+- **en** (source, Claude's): She’ll remember.
+- **es** Español *(UNSIGNED)*: `Lo recordará.`
+- **fr** Français *(UNSIGNED)*: `Elle s’en souviendra.`
+- **de** Deutsch *(UNSIGNED)*: `Sie merkt es sich.`
+- **it** Italiano *(UNSIGNED)*: `Se ne ricorderà.`
+- **pt** Português *(UNSIGNED)*: `Ela vai lembrar-se.`
+- **nl** Nederlands *(UNSIGNED)*: `Ze onthoudt het.`
+- **pl** Polski *(UNSIGNED)*: `Zapamięta.`
+- **ru** Русский *(UNSIGNED)*: `Она запомнит.`
+- **tr** Türkçe *(UNSIGNED)*: `Hatırlayacak.`
+- **ar** العربية *(UNSIGNED)*: `ستتذكّر.`
+- **hi** हिन्दी *(UNSIGNED)*: `वह याद रखेगी।`
+- **mr** मराठी *(UNSIGNED)*: `ती लक्षात ठेवेल.`
+- **ja** 日本語 *(UNSIGNED)*: `覚えておきます。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `她会记住的。`
+
+### `ared.forget`
+
+- **en** (source, Claude's): Forget
+- **es** Español *(UNSIGNED)*: `Olvidar`
+- **fr** Français *(UNSIGNED)*: `Oublier`
+- **de** Deutsch *(UNSIGNED)*: `Vergessen`
+- **it** Italiano *(UNSIGNED)*: `Dimentica`
+- **pt** Português *(UNSIGNED)*: `Esquecer`
+- **nl** Nederlands *(UNSIGNED)*: `Vergeet`
+- **pl** Polski *(UNSIGNED)*: `Zapomnij`
+- **ru** Русский *(UNSIGNED)*: `Забыть`
+- **tr** Türkçe *(UNSIGNED)*: `Unut`
+- **ar** العربية *(UNSIGNED)*: `انسي`
+- **hi** हिन्दी *(UNSIGNED)*: `भूल जाएँ`
+- **mr** मराठी *(UNSIGNED)*: `विसरा`
+- **ja** 日本語 *(UNSIGNED)*: `忘れてもらう`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `忘掉`
+
+### `ared.tHurt`
+
+- **en** (source, Claude's): Someone gets hurt
+- **es** Español *(UNSIGNED)*: `Alguien resulta herido`
+- **fr** Français *(UNSIGNED)*: `Quelqu’un se blesse`
+- **de** Deutsch *(UNSIGNED)*: `Jemand wird verletzt`
+- **it** Italiano *(UNSIGNED)*: `Qualcuno si fa male`
+- **pt** Português *(UNSIGNED)*: `Alguém fica ferido`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand raakt gewond`
+- **pl** Polski *(UNSIGNED)*: `Ktoś zostaje ranny`
+- **ru** Русский *(UNSIGNED)*: `Кто-то получает травму`
+- **tr** Türkçe *(UNSIGNED)*: `Biri yaralanıyor`
+- **ar** العربية *(UNSIGNED)*: `يُصاب أحدهم`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी को चोट लगती है`
+- **mr** मराठी *(UNSIGNED)*: `कोणाला तरी दुखापत होते`
+- **ja** 日本語 *(UNSIGNED)*: `誰かがけがをする`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有人受伤`
+
+### `ared.tGone`
+
+- **en** (source, Claude's): Someone dies or leaves
+- **es** Español *(UNSIGNED)*: `Alguien muere o se va`
+- **fr** Français *(UNSIGNED)*: `Quelqu’un meurt ou s’en va`
+- **de** Deutsch *(UNSIGNED)*: `Jemand stirbt oder geht fort`
+- **it** Italiano *(UNSIGNED)*: `Qualcuno muore o se ne va`
+- **pt** Português *(UNSIGNED)*: `Alguém morre ou parte`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand sterft of vertrekt`
+- **pl** Polski *(UNSIGNED)*: `Ktoś umiera albo odchodzi`
+- **ru** Русский *(UNSIGNED)*: `Кто-то умирает или уходит`
+- **tr** Türkçe *(UNSIGNED)*: `Biri ölüyor ya da gidiyor`
+- **ar** العربية *(UNSIGNED)*: `يموت أحدهم أو يرحل`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई मर जाता है या चला जाता है`
+- **mr** मराठी *(UNSIGNED)*: `कोणीतरी मरते किंवा निघून जाते`
+- **ja** 日本語 *(UNSIGNED)*: `誰かが死ぬ、または去る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有人死去或离开`
+
+### `ared.tLost`
+
+- **en** (source, Claude's): Something is lost or given away
+- **es** Español *(UNSIGNED)*: `Algo se pierde o se regala`
+- **fr** Français *(UNSIGNED)*: `Un objet est perdu ou donné`
+- **de** Deutsch *(UNSIGNED)*: `Etwas geht verloren oder wird weggegeben`
+- **it** Italiano *(UNSIGNED)*: `Qualcosa si perde o viene dato via`
+- **pt** Português *(UNSIGNED)*: `Algo se perde ou é dado`
+- **nl** Nederlands *(UNSIGNED)*: `Iets raakt kwijt of wordt weggegeven`
+- **pl** Polski *(UNSIGNED)*: `Coś ginie albo zostaje oddane`
+- **ru** Русский *(UNSIGNED)*: `Вещь потеряна или отдана`
+- **tr** Türkçe *(UNSIGNED)*: `Bir şey kayboluyor ya da veriliyor`
+- **ar** العربية *(UNSIGNED)*: `يضيع شيء أو يُعطى لأحد`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई चीज़ खो जाती है या दे दी जाती है`
+- **mr** मराठी *(UNSIGNED)*: `एखादी वस्तू हरवते किंवा देऊन टाकली जाते`
+- **ja** 日本語 *(UNSIGNED)*: `物がなくなる、または人の手に渡る`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `东西丢失或送出`
+
+### `ared.tSecret`
+
+- **en** (source, Claude's): Someone keeps a secret
+- **es** Español *(UNSIGNED)*: `Alguien guarda un secreto`
+- **fr** Français *(UNSIGNED)*: `Quelqu’un garde un secret`
+- **de** Deutsch *(UNSIGNED)*: `Jemand hat ein Geheimnis`
+- **it** Italiano *(UNSIGNED)*: `Qualcuno ha un segreto`
+- **pt** Português *(UNSIGNED)*: `Alguém guarda um segredo`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand heeft een geheim`
+- **pl** Polski *(UNSIGNED)*: `Ktoś ma tajemnicę`
+- **ru** Русский *(UNSIGNED)*: `Кто-то хранит тайну`
+- **tr** Türkçe *(UNSIGNED)*: `Biri bir sır saklıyor`
+- **ar** العربية *(UNSIGNED)*: `يخفي أحدهم سرًا`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई राज़ छिपाता है`
+- **mr** मराठी *(UNSIGNED)*: `कोणीतरी गुपित ठेवते`
+- **ja** 日本語 *(UNSIGNED)*: `誰かが秘密を隠している`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有人藏着秘密`
+
+### `ared.tVoice`
+
+- **en** (source, Claude's): Someone has a way of talking
+- **es** Español *(UNSIGNED)*: `Alguien tiene su manera de hablar`
+- **fr** Français *(UNSIGNED)*: `Quelqu’un a sa façon de parler`
+- **de** Deutsch *(UNSIGNED)*: `Jemand hat eine eigene Art zu reden`
+- **it** Italiano *(UNSIGNED)*: `Qualcuno ha un suo modo di parlare`
+- **pt** Português *(UNSIGNED)*: `Alguém tem o seu modo de falar`
+- **nl** Nederlands *(UNSIGNED)*: `Iemand praat op een eigen manier`
+- **pl** Polski *(UNSIGNED)*: `Ktoś mówi po swojemu`
+- **ru** Русский *(UNSIGNED)*: `У кого-то своя манера речи`
+- **tr** Türkçe *(UNSIGNED)*: `Birinin kendine özgü bir konuşması var`
+- **ar** العربية *(UNSIGNED)*: `لأحدهم طريقته في الكلام`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी का बोलने का अपना ढंग है`
+- **mr** मराठी *(UNSIGNED)*: `कोणाची तरी बोलण्याची खास पद्धत आहे`
+- **ja** 日本語 *(UNSIGNED)*: `話し方に癖のある人物がいる`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `有人说话有自己的习惯`
+
+### `ared.tCall`
+
+- **en** (source, Claude's): Something must never be called a certain name
+- **es** Español *(UNSIGNED)*: `Algo que nunca debe llamarse de cierta manera`
+- **fr** Français *(UNSIGNED)*: `Une chose ne doit jamais porter un certain nom`
+- **de** Deutsch *(UNSIGNED)*: `Etwas darf nie auf eine bestimmte Weise heißen`
+- **it** Italiano *(UNSIGNED)*: `Qualcosa non va mai chiamato in un certo modo`
+- **pt** Português *(UNSIGNED)*: `Algo que nunca deve ter certo nome`
+- **nl** Nederlands *(UNSIGNED)*: `Iets mag nooit een bepaalde naam krijgen`
+- **pl** Polski *(UNSIGNED)*: `Czegoś nie wolno nazywać w pewien sposób`
+- **ru** Русский *(UNSIGNED)*: `Что-то нельзя называть определённым словом`
+- **tr** Türkçe *(UNSIGNED)*: `Bir şeye asla belli bir ad verilmemeli`
+- **ar** العربية *(UNSIGNED)*: `شيء يجب ألا يُسمّى باسم معيّن أبدًا`
+- **hi** हिन्दी *(UNSIGNED)*: `किसी चीज़ को एक खास नाम से कभी नहीं बुलाना है`
+- **mr** मराठी *(UNSIGNED)*: `एखाद्या वस्तूला ठरावीक नावाने कधीच म्हणायचे नाही`
+- **ja** 日本語 *(UNSIGNED)*: `決して使ってはいけない呼び名がある`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `某样东西绝不能用某个叫法`
+
+### `ared.sHurt`
+
+- **en** (source, Claude's): {who} gets a hurt {part} in {from}. It heals in: {until}
+- **es** Español *(UNSIGNED)*: `{who} se hiere. Parte: {part}. Dónde: {from}. Se cura en: {until}`
+- **fr** Français *(UNSIGNED)*: `{who} se blesse. Partie : {part}. Où : {from}. Guérison : {until}`
+- **de** Deutsch *(UNSIGNED)*: `{who} wird verletzt: {part}. Wo: {from}. Verheilt in: {until}`
+- **it** Italiano *(UNSIGNED)*: `{who} si ferisce. Parte: {part}. Dove: {from}. Guarisce in: {until}`
+- **pt** Português *(UNSIGNED)*: `{who} fica com um ferimento. Parte: {part}. Onde: {from}. Sara em: {until}`
+- **nl** Nederlands *(UNSIGNED)*: `{who} raakt gewond: {part}. Waar: {from}. Geneest in: {until}`
+- **pl** Polski *(UNSIGNED)*: `{who}: uraz ({part}). Gdzie: {from}. Zagojone: {until}`
+- **ru** Русский *(UNSIGNED)*: `{who}: травма ({part}). Где: {from}. Заживает: {until}`
+- **tr** Türkçe *(UNSIGNED)*: `{who} yaralanıyor: {part}. Nerede: {from}. İyileştiği yer: {until}`
+- **ar** العربية *(UNSIGNED)*: `إصابة {who} في {part}. أين: {from}. تشفى في: {until}`
+- **hi** हिन्दी *(UNSIGNED)*: `{who} को चोट लगती है: {part}। कहाँ: {from}। ठीक होती है: {until}`
+- **mr** मराठी *(UNSIGNED)*: `{who} ला दुखापत होते: {part}. कुठे: {from}. बरी होते: {until}`
+- **ja** 日本語 *(UNSIGNED)*: `{who}が{part}をけがする。場面：{from}。治るのは：{until}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{who}的{part}受伤。地点：{from}。痊愈于：{until}`
+
+### `ared.sGone`
+
+- **en** (source, Claude's): {who} leaves the story in {from}. Comes back in: {until}
+- **es** Español *(UNSIGNED)*: `{who} sale de la historia. Dónde: {from}. Vuelve en: {until}`
+- **fr** Français *(UNSIGNED)*: `{who} quitte l’histoire. Où : {from}. Retour : {until}`
+- **de** Deutsch *(UNSIGNED)*: `{who} verlässt die Geschichte. Wo: {from}. Kehrt zurück in: {until}`
+- **it** Italiano *(UNSIGNED)*: `{who} esce dalla storia. Dove: {from}. Ritorna in: {until}`
+- **pt** Português *(UNSIGNED)*: `{who} sai da história. Onde: {from}. Regressa em: {until}`
+- **nl** Nederlands *(UNSIGNED)*: `{who} verdwijnt uit het verhaal. Waar: {from}. Komt terug in: {until}`
+- **pl** Polski *(UNSIGNED)*: `{who} znika z opowieści. Gdzie: {from}. Powrót: {until}`
+- **ru** Русский *(UNSIGNED)*: `{who} уходит из истории. Где: {from}. Возвращается: {until}`
+- **tr** Türkçe *(UNSIGNED)*: `{who} hikâyeden ayrılıyor. Nerede: {from}. Döndüğü yer: {until}`
+- **ar** العربية *(UNSIGNED)*: `مغادرة {who} للقصة. أين: {from}. العودة في: {until}`
+- **hi** हिन्दी *(UNSIGNED)*: `{who} कहानी से चला जाता है। कहाँ: {from}। लौटना: {until}`
+- **mr** मराठी *(UNSIGNED)*: `{who} कथेतून निघून जाते. कुठे: {from}. परत येणे: {until}`
+- **ja** 日本語 *(UNSIGNED)*: `{who}が物語から去る。場面：{from}。戻るのは：{until}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{who}离开故事。地点：{from}。回来于：{until}`
+
+### `ared.sLostThing`
+
+- **en** (source, Claude's): {who} no longer has {thing} after {from}. Has it again in: {until}
+- **es** Español *(UNSIGNED)*: `{who} ya no tiene {thing}. Desde: {from}. Lo recupera en: {until}`
+- **fr** Français *(UNSIGNED)*: `{who} n’a plus {thing}. Depuis : {from}. Retrouvé : {until}`
+- **de** Deutsch *(UNSIGNED)*: `{who} hat nicht mehr: {thing}. Seit: {from}. Wieder da in: {until}`
+- **it** Italiano *(UNSIGNED)*: `{who} non ha più {thing}. Da: {from}. Ritrovato in: {until}`
+- **pt** Português *(UNSIGNED)*: `{who} já não tem {thing}. Desde: {from}. Volta a ter em: {until}`
+- **nl** Nederlands *(UNSIGNED)*: `{who} heeft niet meer: {thing}. Sinds: {from}. Weer terug in: {until}`
+- **pl** Polski *(UNSIGNED)*: `{who} nie ma już: {thing}. Od: {from}. Odzyskane: {until}`
+- **ru** Русский *(UNSIGNED)*: `{who} больше не имеет: {thing}. С места: {from}. Снова есть: {until}`
+- **tr** Türkçe *(UNSIGNED)*: `{who} artık şuna sahip değil: {thing}. Başlangıç: {from}. Yeniden bulduğu yer: {until}`
+- **ar** العربية *(UNSIGNED)*: `لم يعد لدى {who}: {thing}. منذ: {from}. يعود في: {until}`
+- **hi** हिन्दी *(UNSIGNED)*: `{who} के पास अब नहीं है: {thing}। कब से: {from}। फिर मिलता है: {until}`
+- **mr** मराठी *(UNSIGNED)*: `{who} कडे आता नाही: {thing}. केव्हापासून: {from}. पुन्हा मिळते: {until}`
+- **ja** 日本語 *(UNSIGNED)*: `{who}はもう{thing}を持っていない。いつから：{from}。再び手にするのは：{until}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{who}不再拥有{thing}。起于：{from}。重新得到于：{until}`
+
+### `ared.sSecret`
+
+- **en** (source, Claude's): {who} doesn’t know about {thing}. Finds out in: {until}
+- **es** Español *(UNSIGNED)*: `{who} no sabe nada de {thing}. Se entera en: {until}`
+- **fr** Français *(UNSIGNED)*: `{who} ne sait rien de : {thing}. L’apprend : {until}`
+- **de** Deutsch *(UNSIGNED)*: `{who} weiß nichts von: {thing}. Erfährt es in: {until}`
+- **it** Italiano *(UNSIGNED)*: `{who} non sa nulla di: {thing}. Lo scopre in: {until}`
+- **pt** Português *(UNSIGNED)*: `{who} não sabe de: {thing}. Descobre em: {until}`
+- **nl** Nederlands *(UNSIGNED)*: `{who} weet niets van: {thing}. Komt erachter in: {until}`
+- **pl** Polski *(UNSIGNED)*: `{who} nie wie o tym: {thing}. Dowiaduje się: {until}`
+- **ru** Русский *(UNSIGNED)*: `{who} не знает про: {thing}. Узнаёт: {until}`
+- **tr** Türkçe *(UNSIGNED)*: `{who} şunu bilmiyor: {thing}. Öğrendiği yer: {until}`
+- **ar** العربية *(UNSIGNED)*: `لا علم لدى {who} بشأن: {thing}. المعرفة في: {until}`
+- **hi** हिन्दी *(UNSIGNED)*: `{who} को नहीं पता: {thing}। पता चलता है: {until}`
+- **mr** मराठी *(UNSIGNED)*: `{who} ला माहीत नाही: {thing}. कळते: {until}`
+- **ja** 日本語 *(UNSIGNED)*: `{who}は{thing}のことを知らない。知るのは：{until}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{who}不知道{thing}。得知于：{until}`
+
+### `ared.sVoice`
+
+- **en** (source, Claude's): {who} never says {words}.
+- **es** Español *(UNSIGNED)*: `{who} nunca dice {words}.`
+- **fr** Français *(UNSIGNED)*: `{who} ne dit jamais {words}.`
+- **de** Deutsch *(UNSIGNED)*: `{who} sagt nie {words}.`
+- **it** Italiano *(UNSIGNED)*: `{who} non dice mai {words}.`
+- **pt** Português *(UNSIGNED)*: `{who} nunca diz {words}.`
+- **nl** Nederlands *(UNSIGNED)*: `{who} zegt nooit {words}.`
+- **pl** Polski *(UNSIGNED)*: `{who} nigdy nie mówi {words}.`
+- **ru** Русский *(UNSIGNED)*: `{who} никогда не говорит {words}.`
+- **tr** Türkçe *(UNSIGNED)*: `{who} asla şunu demez: {words}.`
+- **ar** العربية *(UNSIGNED)*: `كلمات لا ترد أبدًا على لسان {who}: {words}.`
+- **hi** हिन्दी *(UNSIGNED)*: `{who} कभी नहीं कहता/कहती: {words}।`
+- **mr** मराठी *(UNSIGNED)*: `{who} कधीच म्हणत नाही: {words}.`
+- **ja** 日本語 *(UNSIGNED)*: `{who}は決して{words}と言わない。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{who}从不说{words}。`
+
+### `ared.sShort`
+
+- **en** (source, Claude's): Short words like “can’t” and “won’t”:
+- **es** Español *(UNSIGNED)*: `Formas abreviadas como «can’t» y «won’t»:`
+- **fr** Français *(UNSIGNED)*: `Formes contractées comme « can’t » et « won’t » :`
+- **de** Deutsch *(UNSIGNED)*: `Kurzformen wie „can’t“ und „won’t“:`
+- **it** Italiano *(UNSIGNED)*: `Forme contratte come “can’t” e “won’t”:`
+- **pt** Português *(UNSIGNED)*: `Formas abreviadas como “can’t” e “won’t”:`
+- **nl** Nederlands *(UNSIGNED)*: `Verkorte woorden als “can’t” en “won’t”:`
+- **pl** Polski *(UNSIGNED)*: `Formy skrócone, jak „can’t” i „won’t”:`
+- **ru** Русский *(UNSIGNED)*: `Краткие формы вроде «can’t» и «won’t»:`
+- **tr** Türkçe *(UNSIGNED)*: `“can’t” ve “won’t” gibi kısa biçimler:`
+- **ar** العربية *(UNSIGNED)*: `الصيغ المختصرة مثل «can’t» و«won’t»:`
+- **hi** हिन्दी *(UNSIGNED)*: `“can’t” और “won’t” जैसे छोटे रूप:`
+- **mr** मराठी *(UNSIGNED)*: `“can’t” आणि “won’t” यांसारखी लघुरूपे:`
+- **ja** 日本語 *(UNSIGNED)*: `「can’t」「won’t」のような短縮形：`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `“can’t”“won’t”这样的缩略形式：`
+
+### `ared.sCall`
+
+- **en** (source, Claude's): {thing} is never called {words}.
+- **es** Español *(UNSIGNED)*: `{thing} nunca se llama {words}.`
+- **fr** Français *(UNSIGNED)*: `{thing} ne s’appelle jamais {words}.`
+- **de** Deutsch *(UNSIGNED)*: `{thing} heißt nie {words}.`
+- **it** Italiano *(UNSIGNED)*: `{thing} non si chiama mai {words}.`
+- **pt** Português *(UNSIGNED)*: `{thing} nunca se chama {words}.`
+- **nl** Nederlands *(UNSIGNED)*: `{thing} heet nooit {words}.`
+- **pl** Polski *(UNSIGNED)*: `{thing} nigdy nie nazywa się {words}.`
+- **ru** Русский *(UNSIGNED)*: `{thing} никогда не называется {words}.`
+- **tr** Türkçe *(UNSIGNED)*: `{thing} için asla şu söylenmez: {words}.`
+- **ar** العربية *(UNSIGNED)*: `لا يُسمّى {thing} أبدًا {words}.`
+- **hi** हिन्दी *(UNSIGNED)*: `{thing} को कभी नहीं कहते: {words}।`
+- **mr** मराठी *(UNSIGNED)*: `{thing} ला कधीच म्हणत नाहीत: {words}.`
+- **ja** 日本語 *(UNSIGNED)*: `{thing}を{words}とは決して呼ばない。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{thing}绝不叫作{words}。`
+
+### `ared.notHere`
+
+- **en** (source, Claude's): not in this book
+- **es** Español *(UNSIGNED)*: `no en este libro`
+- **fr** Français *(UNSIGNED)*: `pas dans ce livre`
+- **de** Deutsch *(UNSIGNED)*: `nicht in diesem Buch`
+- **it** Italiano *(UNSIGNED)*: `non in questo libro`
+- **pt** Português *(UNSIGNED)*: `não neste livro`
+- **nl** Nederlands *(UNSIGNED)*: `niet in dit boek`
+- **pl** Polski *(UNSIGNED)*: `nie w tej książce`
+- **ru** Русский *(UNSIGNED)*: `не в этой книге`
+- **tr** Türkçe *(UNSIGNED)*: `bu kitapta değil`
+- **ar** العربية *(UNSIGNED)*: `ليس في هذا الكتاب`
+- **hi** हिन्दी *(UNSIGNED)*: `इस किताब में नहीं`
+- **mr** मराठी *(UNSIGNED)*: `या पुस्तकात नाही`
+- **ja** 日本語 *(UNSIGNED)*: `この本の中ではない`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `本书中没有`
+
+### `ared.whoHint`
+
+- **en** (source, Claude's): a character
+- **es** Español *(UNSIGNED)*: `un personaje`
+- **fr** Français *(UNSIGNED)*: `un personnage`
+- **de** Deutsch *(UNSIGNED)*: `eine Figur`
+- **it** Italiano *(UNSIGNED)*: `un personaggio`
+- **pt** Português *(UNSIGNED)*: `uma personagem`
+- **nl** Nederlands *(UNSIGNED)*: `een personage`
+- **pl** Polski *(UNSIGNED)*: `postać`
+- **ru** Русский *(UNSIGNED)*: `персонаж`
+- **tr** Türkçe *(UNSIGNED)*: `bir karakter`
+- **ar** العربية *(UNSIGNED)*: `شخصية`
+- **hi** हिन्दी *(UNSIGNED)*: `कोई पात्र`
+- **mr** मराठी *(UNSIGNED)*: `एक पात्र`
+- **ja** 日本語 *(UNSIGNED)*: `登場人物`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `某个角色`
+
+### `ared.thingHint`
+
+- **en** (source, Claude's): the words for it
+- **es** Español *(UNSIGNED)*: `las palabras que lo nombran`
+- **fr** Français *(UNSIGNED)*: `les mots qui le désignent`
+- **de** Deutsch *(UNSIGNED)*: `die Wörter dafür`
+- **it** Italiano *(UNSIGNED)*: `le parole che lo indicano`
+- **pt** Português *(UNSIGNED)*: `as palavras que o nomeiam`
+- **nl** Nederlands *(UNSIGNED)*: `de woorden ervoor`
+- **pl** Polski *(UNSIGNED)*: `słowa, które to nazywają`
+- **ru** Русский *(UNSIGNED)*: `слова, которыми это названо`
+- **tr** Türkçe *(UNSIGNED)*: `onu anlatan sözcükler`
+- **ar** العربية *(UNSIGNED)*: `الكلمات الدالة عليه`
+- **hi** हिन्दी *(UNSIGNED)*: `उसके लिए शब्द`
+- **mr** मराठी *(UNSIGNED)*: `त्यासाठीचे शब्द`
+- **ja** 日本語 *(UNSIGNED)*: `それを指す言葉`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `指代它的词`
+
+### `ared.wordsHint`
+
+- **en** (source, Claude's): words
+- **es** Español *(UNSIGNED)*: `palabras`
+- **fr** Français *(UNSIGNED)*: `des mots`
+- **de** Deutsch *(UNSIGNED)*: `Wörter`
+- **it** Italiano *(UNSIGNED)*: `parole`
+- **pt** Português *(UNSIGNED)*: `palavras`
+- **nl** Nederlands *(UNSIGNED)*: `woorden`
+- **pl** Polski *(UNSIGNED)*: `słowa`
+- **ru** Русский *(UNSIGNED)*: `слова`
+- **tr** Türkçe *(UNSIGNED)*: `sözcükler`
+- **ar** العربية *(UNSIGNED)*: `كلمات`
+- **hi** हिन्दी *(UNSIGNED)*: `शब्द`
+- **mr** मराठी *(UNSIGNED)*: `शब्द`
+- **ja** 日本語 *(UNSIGNED)*: `言葉`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `词语`
+
+### `ared.commas`
+
+- **en** (source, Claude's): Use the words as they stand in the book. Put commas between them if there are several.
+- **es** Español *(UNSIGNED)*: `Escribe las palabras tal como aparecen en el libro, separadas por comas si son varias.`
+- **fr** Français *(UNSIGNED)*: `Écrivez les mots tels qu’ils sont dans le livre, séparés par des virgules s’il y en a plusieurs.`
+- **de** Deutsch *(UNSIGNED)*: `Schreiben Sie die Wörter so, wie sie im Buch stehen, mehrere durch Kommas getrennt.`
+- **it** Italiano *(UNSIGNED)*: `Scrivi le parole come compaiono nel libro, separate da virgole se sono più d’una.`
+- **pt** Português *(UNSIGNED)*: `Escreva as palavras tal como estão no livro, separadas por vírgulas se forem várias.`
+- **nl** Nederlands *(UNSIGNED)*: `Schrijf de woorden zoals ze in het boek staan, met komma’s ertussen als het er meer zijn.`
+- **pl** Polski *(UNSIGNED)*: `Wpisz słowa tak, jak stoją w książce; jeśli jest ich kilka, oddziel je przecinkami.`
+- **ru** Русский *(UNSIGNED)*: `Пишите слова так, как они стоят в книге; если их несколько, через запятую.`
+- **tr** Türkçe *(UNSIGNED)*: `Sözcükleri kitapta geçtiği gibi yazın; birden çoksa virgülle ayırın.`
+- **ar** العربية *(UNSIGNED)*: `اكتب الكلمات كما ترد في الكتاب، وافصل بينها بفواصل إن تعددت.`
+- **hi** हिन्दी *(UNSIGNED)*: `शब्द वैसे ही लिखें जैसे किताब में हैं; कई हों तो बीच में अल्पविराम लगाएँ।`
+- **mr** मराठी *(UNSIGNED)*: `शब्द पुस्तकात आहेत तसेच लिहा; अनेक असल्यास मध्ये स्वल्पविराम द्या.`
+- **ja** 日本語 *(UNSIGNED)*: `本に書かれているとおりに入力し、複数あるときはカンマで区切ってください。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `按书中的写法填写，多个词之间用逗号隔开。`
+
+### `ared.whereAria`
+
+- **en** (source, Claude's): Where it happens
+- **es** Español *(UNSIGNED)*: `Dónde ocurre`
+- **fr** Français *(UNSIGNED)*: `Où cela se passe`
+- **de** Deutsch *(UNSIGNED)*: `Wo es geschieht`
+- **it** Italiano *(UNSIGNED)*: `Dove succede`
+- **pt** Português *(UNSIGNED)*: `Onde acontece`
+- **nl** Nederlands *(UNSIGNED)*: `Waar het gebeurt`
+- **pl** Polski *(UNSIGNED)*: `Gdzie to się dzieje`
+- **ru** Русский *(UNSIGNED)*: `Где это происходит`
+- **tr** Türkçe *(UNSIGNED)*: `Nerede oluyor`
+- **ar** العربية *(UNSIGNED)*: `أين يحدث`
+- **hi** हिन्दी *(UNSIGNED)*: `यह कहाँ होता है`
+- **mr** मराठी *(UNSIGNED)*: `हे कुठे घडते`
+- **ja** 日本語 *(UNSIGNED)*: `起こる場面`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `发生的地方`
+
+### `ared.untilAria`
+
+- **en** (source, Claude's): Where it ends
+- **es** Español *(UNSIGNED)*: `Dónde termina`
+- **fr** Français *(UNSIGNED)*: `Où cela prend fin`
+- **de** Deutsch *(UNSIGNED)*: `Wo es endet`
+- **it** Italiano *(UNSIGNED)*: `Dove finisce`
+- **pt** Português *(UNSIGNED)*: `Onde termina`
+- **nl** Nederlands *(UNSIGNED)*: `Waar het eindigt`
+- **pl** Polski *(UNSIGNED)*: `Gdzie to się kończy`
+- **ru** Русский *(UNSIGNED)*: `Где это заканчивается`
+- **tr** Türkçe *(UNSIGNED)*: `Nerede bitiyor`
+- **ar** العربية *(UNSIGNED)*: `أين ينتهي`
+- **hi** हिन्दी *(UNSIGNED)*: `यह कहाँ खत्म होता है`
+- **mr** मराठी *(UNSIGNED)*: `हे कुठे संपते`
+- **ja** 日本語 *(UNSIGNED)*: `終わる場面`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `结束的地方`
+
+### `ared.noCounts`
+
+- **en** (source, Claude's): Nothing to count yet.
+- **es** Español *(UNSIGNED)*: `Aún no hay nada que contar.`
+- **fr** Français *(UNSIGNED)*: `Rien à compter pour l’instant.`
+- **de** Deutsch *(UNSIGNED)*: `Noch nichts zu zählen.`
+- **it** Italiano *(UNSIGNED)*: `Ancora niente da contare.`
+- **pt** Português *(UNSIGNED)*: `Ainda não há nada para contar.`
+- **nl** Nederlands *(UNSIGNED)*: `Nog niets te tellen.`
+- **pl** Polski *(UNSIGNED)*: `Nie ma jeszcze czego liczyć.`
+- **ru** Русский *(UNSIGNED)*: `Пока нечего считать.`
+- **tr** Türkçe *(UNSIGNED)*: `Henüz sayılacak bir şey yok.`
+- **ar** العربية *(UNSIGNED)*: `لا شيء للعدّ بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `अभी गिनने को कुछ नहीं।`
+- **mr** मराठी *(UNSIGNED)*: `अजून मोजण्यासारखे काही नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `まだ数えるものがありません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `还没有可统计的内容。`
+
+### `ared.counts` (changed)
+
+- **en** (source, Claude's): Who speaks, who is where, scene by scene
+- **es** Español *(UNSIGNED)*: `Quién habla, quién está dónde, escena por escena`
+- **fr** Français *(UNSIGNED)*: `Qui parle, qui est où, scène par scène`
+- **de** Deutsch *(UNSIGNED)*: `Wer spricht, wer wo ist, Szene für Szene`
+- **it** Italiano *(UNSIGNED)*: `Chi parla, chi è dove, scena per scena`
+- **pt** Português *(UNSIGNED)*: `Quem fala, quem está onde, cena a cena`
+- **nl** Nederlands *(UNSIGNED)*: `Wie spreekt, wie waar is, scène voor scène`
+- **pl** Polski *(UNSIGNED)*: `Kto mówi, kto gdzie jest, scena po scenie`
+- **ru** Русский *(UNSIGNED)*: `Кто говорит, кто где, сцена за сценой`
+- **tr** Türkçe *(UNSIGNED)*: `Kim konuşuyor, kim nerede, sahne sahne`
+- **ar** العربية *(UNSIGNED)*: `من يتكلم، ومن أين، مشهدًا مشهدًا`
+- **hi** हिन्दी *(UNSIGNED)*: `कौन बोलता है, कौन कहाँ है, दृश्य-दर-दृश्य`
+- **mr** मराठी *(UNSIGNED)*: `कोण बोलते, कोण कुठे आहे, दृश्यानुसार`
+- **ja** 日本語 *(UNSIGNED)*: `誰が話し、誰がどこにいるか、場面ごとに`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `谁在说话、谁在哪里，逐场景查看`
+
+### `ared.none` (changed)
+
+- **en** (source, Claude's): I found nothing to ask about.
+- **es** Español *(UNSIGNED)*: `No he encontrado nada que preguntar.`
+- **fr** Français *(UNSIGNED)*: `Je n’ai rien trouvé à signaler.`
+- **de** Deutsch *(UNSIGNED)*: `Ich habe nichts gefunden, wonach ich fragen würde.`
+- **it** Italiano *(UNSIGNED)*: `Non ho trovato nulla da chiederti.`
+- **pt** Português *(UNSIGNED)*: `Não encontrei nada para perguntar.`
+- **nl** Nederlands *(UNSIGNED)*: `Ik heb niets gevonden om naar te vragen.`
+- **pl** Polski *(UNSIGNED)*: `Nie znalazłam nic, o co warto pytać.`
+- **ru** Русский *(UNSIGNED)*: `Я не нашла ничего, о чём стоило бы спросить.`
+- **tr** Türkçe *(UNSIGNED)*: `Soracak bir şey bulamadım.`
+- **ar** العربية *(UNSIGNED)*: `لم أجد شيئًا أسأل عنه.`
+- **hi** हिन्दी *(UNSIGNED)*: `पूछने लायक कुछ नहीं मिला।`
+- **mr** मराठी *(UNSIGNED)*: `विचारण्यासारखे काही सापडले नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `お聞きすることは見つかりませんでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `我没有发现需要问你的地方。`
+
+### `ared.leftBracket` (changed)
+
+- **en** (source, Claude's): You left a note to yourself in the text.
+- **es** Español *(UNSIGNED)*: `Te has dejado una nota en el texto.`
+- **fr** Français *(UNSIGNED)*: `Vous avez laissé une note pour vous dans le texte.`
+- **de** Deutsch *(UNSIGNED)*: `Sie haben eine Notiz an sich selbst im Text gelassen.`
+- **it** Italiano *(UNSIGNED)*: `Hai lasciato un appunto per te nel testo.`
+- **pt** Português *(UNSIGNED)*: `Deixou uma nota para si no texto.`
+- **nl** Nederlands *(UNSIGNED)*: `Je hebt een notitie voor jezelf in de tekst laten staan.`
+- **pl** Polski *(UNSIGNED)*: `W tekście została twoja notatka.`
+- **ru** Русский *(UNSIGNED)*: `В тексте осталась ваша заметка для себя.`
+- **tr** Türkçe *(UNSIGNED)*: `Metinde kendinize yazdığınız bir not kalmış.`
+- **ar** العربية *(UNSIGNED)*: `تركت ملاحظة لنفسك في النص.`
+- **hi** हिन्दी *(UNSIGNED)*: `पाठ में आपका अपने लिए लिखा नोट रह गया है।`
+- **mr** मराठी *(UNSIGNED)*: `मजकुरात तुम्ही स्वतःसाठी लिहिलेली टीप राहिली आहे.`
+- **ja** 日本語 *(UNSIGNED)*: `自分用のメモが本文に残っています。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `正文里留下了你写给自己的笔记。`
+
+### `ared.filter` (changed)
+
+- **en** (source, Claude's): Do you need “{verb}” here? The moment may be stronger without it.
+- **es** Español *(UNSIGNED)*: `¿Hace falta «{verb}» aquí? Quizá el momento gane fuerza sin ello.`
+- **fr** Français *(UNSIGNED)*: `Avez-vous besoin de « {verb} » ici ? Le moment serait peut-être plus fort sans.`
+- **de** Deutsch *(UNSIGNED)*: `Brauchen Sie „{verb}“ hier? Ohne das Wort wirkt der Moment vielleicht stärker.`
+- **it** Italiano *(UNSIGNED)*: `Serve “{verb}” qui? Forse il momento è più forte senza.`
+- **pt** Português *(UNSIGNED)*: `Precisa de “{verb}” aqui? O momento pode ganhar força sem isso.`
+- **nl** Nederlands *(UNSIGNED)*: `Heb je “{verb}” hier nodig? Zonder is het moment misschien sterker.`
+- **pl** Polski *(UNSIGNED)*: `Czy „{verb}” jest tu potrzebne? Bez tego ta chwila może być mocniejsza.`
+- **ru** Русский *(UNSIGNED)*: `Нужно ли здесь «{verb}»? Без него сцена может быть сильнее.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada “{verb}” gerekli mi? Onsuz an daha güçlü olabilir.`
+- **ar** العربية *(UNSIGNED)*: `هل تحتاج إلى «{verb}» هنا؟ قد تكون اللحظة أقوى من دونها.`
+- **hi** हिन्दी *(UNSIGNED)*: `क्या यहाँ “{verb}” ज़रूरी है? इसके बिना यह पल ज़्यादा असरदार हो सकता है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे “{verb}” हवे आहे का? त्याशिवाय हा क्षण अधिक प्रभावी होऊ शकतो.`
+- **ja** 日本語 *(UNSIGNED)*: `ここに「{verb}」は必要ですか？ないほうが場面が強くなるかもしれません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里需要“{verb}”吗？去掉它，这一刻也许更有力。`
+
+### `ared.repeat` (changed)
+
+- **en** (source, Claude's): “{phrase}” comes up {n} times close together.
+- **es** Español *(UNSIGNED)*: `«{phrase}» aparece muy seguido. Veces: {n}.`
+- **fr** Français *(UNSIGNED)*: `« {phrase} » revient à peu de distance. Nombre de fois : {n}.`
+- **de** Deutsch *(UNSIGNED)*: `„{phrase}“ kommt dicht hintereinander vor. Anzahl: {n}.`
+- **it** Italiano *(UNSIGNED)*: `“{phrase}” ritorna a poca distanza. Volte: {n}.`
+- **pt** Português *(UNSIGNED)*: `“{phrase}” aparece várias vezes seguidas. Vezes: {n}.`
+- **nl** Nederlands *(UNSIGNED)*: `“{phrase}” komt kort na elkaar terug. Aantal keer: {n}.`
+- **pl** Polski *(UNSIGNED)*: `„{phrase}” powtarza się blisko siebie. Liczba wystąpień: {n}.`
+- **ru** Русский *(UNSIGNED)*: `«{phrase}» повторяется слишком близко. Всего: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `“{phrase}” kısa aralıklarla yineleniyor. Kaç kez: {n}.`
+- **ar** العربية *(UNSIGNED)*: `تتكرر «{phrase}» في مواضع متقاربة. عدد المرات: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `“{phrase}” पास-पास बार-बार आता है। कुल बार: {n}.`
+- **mr** मराठी *(UNSIGNED)*: `“{phrase}” जवळजवळ पुन्हा येते. एकूण वेळा: {n}.`
+- **ja** 日本語 *(UNSIGNED)*: `「{phrase}」が近い間隔で繰り返されています。回数：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `“{phrase}”在相近的地方反复出现。次数：{n}`
+
+### `ared.opener` (changed)
+
+- **en** (source, Claude's): {n} sentences in the book begin “{phrase}”.
+- **es** Español *(UNSIGNED)*: `Frases del libro que empiezan por «{phrase}»: {n}.`
+- **fr** Français *(UNSIGNED)*: `Phrases du livre qui commencent par « {phrase} » : {n}.`
+- **de** Deutsch *(UNSIGNED)*: `Sätze im Buch, die mit „{phrase}“ beginnen: {n}.`
+- **it** Italiano *(UNSIGNED)*: `Frasi del libro che iniziano con “{phrase}”: {n}.`
+- **pt** Português *(UNSIGNED)*: `Frases do livro que começam por “{phrase}”: {n}.`
+- **nl** Nederlands *(UNSIGNED)*: `Zinnen in het boek die met “{phrase}” beginnen: {n}.`
+- **pl** Polski *(UNSIGNED)*: `Zdania w książce zaczynające się od „{phrase}”: {n}.`
+- **ru** Русский *(UNSIGNED)*: `Предложения в книге, которые начинаются с «{phrase}»: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `Kitapta “{phrase}” ile başlayan cümleler: {n}.`
+- **ar** العربية *(UNSIGNED)*: `جمل في الكتاب تبدأ بـ«{phrase}»: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `किताब में “{phrase}” से शुरू होने वाले वाक्य: {n}.`
+- **mr** मराठी *(UNSIGNED)*: `पुस्तकात “{phrase}” ने सुरू होणारी वाक्ये: {n}.`
+- **ja** 日本語 *(UNSIGNED)*: `「{phrase}」で始まる文が本の中にあります。数：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `书中以“{phrase}”开头的句子：{n}`
+
+### `ared.beat` (changed)
+
+- **en** (source, Claude's): “{beat}” comes up {n} times close together.
+- **es** Español *(UNSIGNED)*: `«{beat}» aparece muy seguido. Veces: {n}.`
+- **fr** Français *(UNSIGNED)*: `« {beat} » revient à peu de distance. Nombre de fois : {n}.`
+- **de** Deutsch *(UNSIGNED)*: `„{beat}“ kommt dicht hintereinander vor. Anzahl: {n}.`
+- **it** Italiano *(UNSIGNED)*: `“{beat}” ritorna a poca distanza. Volte: {n}.`
+- **pt** Português *(UNSIGNED)*: `“{beat}” aparece várias vezes seguidas. Vezes: {n}.`
+- **nl** Nederlands *(UNSIGNED)*: `“{beat}” komt kort na elkaar terug. Aantal keer: {n}.`
+- **pl** Polski *(UNSIGNED)*: `„{beat}” powtarza się blisko siebie. Liczba wystąpień: {n}.`
+- **ru** Русский *(UNSIGNED)*: `«{beat}» повторяется слишком близко. Всего: {n}.`
+- **tr** Türkçe *(UNSIGNED)*: `“{beat}” kısa aralıklarla yineleniyor. Kaç kez: {n}.`
+- **ar** العربية *(UNSIGNED)*: `تتكرر «{beat}» في مواضع متقاربة. عدد المرات: {n}.`
+- **hi** हिन्दी *(UNSIGNED)*: `“{beat}” पास-पास बार-बार आता है। कुल बार: {n}.`
+- **mr** मराठी *(UNSIGNED)*: `“{beat}” जवळजवळ पुन्हा येते. एकूण वेळा: {n}.`
+- **ja** 日本語 *(UNSIGNED)*: `「{beat}」が近い間隔で繰り返されています。回数：{n}`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `“{beat}”在相近的地方反复出现。次数：{n}`
+
+### `ared.doubled` (changed)
+
+- **en** (source, Claude's): This paragraph says much the same as one just above it. Was one left over from a paste?
+- **es** Español *(UNSIGNED)*: `Este párrafo dice casi lo mismo que uno anterior. ¿Quedó uno al pegar?`
+- **fr** Français *(UNSIGNED)*: `Ce paragraphe dit presque la même chose qu’un autre juste au-dessus. L’un des deux est-il resté d’un collage ?`
+- **de** Deutsch *(UNSIGNED)*: `Dieser Absatz sagt fast dasselbe wie einer kurz darüber. Ist einer beim Einfügen übrig geblieben?`
+- **it** Italiano *(UNSIGNED)*: `Questo paragrafo dice quasi le stesse cose di uno poco sopra. Uno è rimasto da un incolla?`
+- **pt** Português *(UNSIGNED)*: `Este parágrafo diz quase o mesmo que outro logo acima. Ficou um a mais ao colar?`
+- **nl** Nederlands *(UNSIGNED)*: `Deze alinea zegt bijna hetzelfde als een alinea erboven. Is er één blijven staan na het plakken?`
+- **pl** Polski *(UNSIGNED)*: `Ten akapit mówi prawie to samo co jeden z poprzednich. Czy jeden został po wklejeniu?`
+- **ru** Русский *(UNSIGNED)*: `Этот абзац говорит почти то же, что и один из предыдущих. Может, он остался после вставки?`
+- **tr** Türkçe *(UNSIGNED)*: `Bu paragraf, az yukarıdakiyle neredeyse aynı şeyi söylüyor. Biri yapıştırmadan mı kaldı?`
+- **ar** العربية *(UNSIGNED)*: `تقول هذه الفقرة ما تقوله تقريبًا فقرة فوقها. هل بقيت إحداهما من لصق سابق؟`
+- **hi** हिन्दी *(UNSIGNED)*: `यह अनुच्छेद ठीक ऊपर वाले जैसा ही है। क्या एक पेस्ट करते समय रह गया?`
+- **mr** मराठी *(UNSIGNED)*: `हा परिच्छेद वरच्या परिच्छेदासारखाच आहे. पेस्ट करताना एक राहून गेला का?`
+- **ja** 日本語 *(UNSIGNED)*: `この段落は、すぐ上の段落とほぼ同じ内容です。貼り付けの残りでしょうか？`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这一段和上面不远的一段几乎一样。是粘贴时留下的吗？`
+
+### `ared.vFull` (changed)
+
+- **en** (source, Claude's): {name} says “{words}” here. Everywhere else {name} almost never shortens words.
+- **es** Español *(UNSIGNED)*: `{name} dice aquí «{words}». En el resto del libro casi nunca abrevia.`
+- **fr** Français *(UNSIGNED)*: `{name} dit ici « {words} ». Partout ailleurs, {name} ne contracte presque jamais.`
+- **de** Deutsch *(UNSIGNED)*: `{name} sagt hier „{words}“. Sonst verkürzt {name} fast nie.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui dice “{words}”. Altrove {name} non abbrevia quasi mai.`
+- **pt** Português *(UNSIGNED)*: `{name} diz aqui “{words}”. No resto do livro quase nunca abrevia.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} zegt hier “{words}”. Elders verkort {name} bijna nooit.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu „{words}”. Wszędzie indziej {name} prawie nigdy nie skraca słów.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь «{words}». В других местах {name} почти никогда не сокращает слова.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{words}” diyor. Başka yerlerde {name} sözcükleri neredeyse hiç kısaltmıyor.`
+- **ar** العربية *(UNSIGNED)*: `يرد هنا على لسان {name}: «{words}». وفي سائر الكتاب لا يكاد {name} يختصر الكلمات.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ {name} के बोल: “{words}”। बाकी जगह {name} शब्द लगभग कभी छोटे नहीं करता/करती।`
+- **mr** मराठी *(UNSIGNED)*: `इथे {name} चे शब्द: “{words}”. इतरत्र {name} जवळजवळ कधीच शब्द लहान करत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{words}」と言っています。ほかの場面では、{name}はほとんど短縮形を使いません。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说“{words}”。在其他地方，{name}几乎从不用缩略形式。`
+
+### `ared.vShort` (changed)
+
+- **en** (source, Claude's): {name} says “{words}” here. Everywhere else {name} almost always shortens words.
+- **es** Español *(UNSIGNED)*: `{name} dice aquí «{words}». En el resto del libro casi siempre abrevia.`
+- **fr** Français *(UNSIGNED)*: `{name} dit ici « {words} ». Partout ailleurs, {name} contracte presque toujours.`
+- **de** Deutsch *(UNSIGNED)*: `{name} sagt hier „{words}“. Sonst verkürzt {name} fast immer.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui dice “{words}”. Altrove {name} abbrevia quasi sempre.`
+- **pt** Português *(UNSIGNED)*: `{name} diz aqui “{words}”. No resto do livro quase sempre abrevia.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} zegt hier “{words}”. Elders verkort {name} bijna altijd.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu „{words}”. Wszędzie indziej {name} prawie zawsze skraca słowa.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь «{words}». В других местах {name} почти всегда сокращает слова.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{words}” diyor. Başka yerlerde {name} sözcükleri neredeyse hep kısaltıyor.`
+- **ar** العربية *(UNSIGNED)*: `يرد هنا على لسان {name}: «{words}». وفي سائر الكتاب يكاد {name} يختصر الكلمات دائمًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ {name} के बोल: “{words}”। बाकी जगह {name} शब्द लगभग हमेशा छोटे करता/करती है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे {name} चे शब्द: “{words}”. इतरत्र {name} जवळजवळ नेहमी शब्द लहान करते.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{words}」と言っています。ほかの場面では、{name}はほとんどいつも短縮形を使います。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说“{words}”。在其他地方，{name}几乎总是用缩略形式。`
+
+### `ared.vNoteFull` (changed)
+
+- **en** (source, Claude's): {name} says “{words}” here. You told me {name} never shortens words.
+- **es** Español *(UNSIGNED)*: `{name} dice aquí «{words}». Me dijiste que {name} nunca abrevia.`
+- **fr** Français *(UNSIGNED)*: `{name} dit ici « {words} ». Vous m’avez dit que {name} ne contracte jamais.`
+- **de** Deutsch *(UNSIGNED)*: `{name} sagt hier „{words}“. Sie haben mir gesagt, dass {name} nie verkürzt.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui dice “{words}”. Mi hai detto che {name} non abbrevia mai.`
+- **pt** Português *(UNSIGNED)*: `{name} diz aqui “{words}”. Disse-me que {name} nunca abrevia.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} zegt hier “{words}”. Je vertelde me dat {name} nooit verkort.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu „{words}”. Wiem od ciebie, że {name} nigdy nie skraca słów.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь «{words}». Вы говорили мне, что {name} никогда не сокращает слова.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{words}” diyor. Bana {name} sözcükleri asla kısaltmaz demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يرد هنا على لسان {name}: «{words}». أخبرتني أن {name} لا يختصر الكلمات أبدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ {name} के बोल: “{words}”। आपने मुझे बताया था कि {name} कभी शब्द छोटे नहीं करता/करती।`
+- **mr** मराठी *(UNSIGNED)*: `इथे {name} चे शब्द: “{words}”. तुम्ही मला सांगितले होते की {name} कधीच शब्द लहान करत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{words}」と言っています。{name}は決して短縮形を使わない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说“{words}”。你告诉过我，{name}从不用缩略形式。`
+
+### `ared.vNoteShort` (changed)
+
+- **en** (source, Claude's): {name} says “{words}” here. You told me {name} always shortens words.
+- **es** Español *(UNSIGNED)*: `{name} dice aquí «{words}». Me dijiste que {name} siempre abrevia.`
+- **fr** Français *(UNSIGNED)*: `{name} dit ici « {words} ». Vous m’avez dit que {name} contracte toujours.`
+- **de** Deutsch *(UNSIGNED)*: `{name} sagt hier „{words}“. Sie haben mir gesagt, dass {name} immer verkürzt.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui dice “{words}”. Mi hai detto che {name} abbrevia sempre.`
+- **pt** Português *(UNSIGNED)*: `{name} diz aqui “{words}”. Disse-me que {name} abrevia sempre.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} zegt hier “{words}”. Je vertelde me dat {name} altijd verkort.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu „{words}”. Wiem od ciebie, że {name} zawsze skraca słowa.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь «{words}». Вы говорили мне, что {name} всегда сокращает слова.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{words}” diyor. Bana {name} sözcükleri hep kısaltır demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يرد هنا على لسان {name}: «{words}». أخبرتني أن {name} يختصر الكلمات دائمًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ {name} के बोल: “{words}”। आपने मुझे बताया था कि {name} हमेशा शब्द छोटे करता/करती है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे {name} चे शब्द: “{words}”. तुम्ही मला सांगितले होते की {name} नेहमी शब्द लहान करते.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{words}」と言っています。{name}はいつも短縮形を使う、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说“{words}”。你告诉过我，{name}总是用缩略形式。`
+
+### `ared.vAvoid` (changed)
+
+- **en** (source, Claude's): {name} says “{words}” here. You told me {name} never would.
+- **es** Español *(UNSIGNED)*: `{name} dice aquí «{words}». Me dijiste que {name} nunca lo diría.`
+- **fr** Français *(UNSIGNED)*: `{name} dit ici « {words} ». Vous m’avez dit que {name} ne le dirait jamais.`
+- **de** Deutsch *(UNSIGNED)*: `{name} sagt hier „{words}“. Sie haben mir gesagt, dass {name} das nie sagen würde.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui dice “{words}”. Mi hai detto che {name} non lo direbbe mai.`
+- **pt** Português *(UNSIGNED)*: `{name} diz aqui “{words}”. Disse-me que {name} nunca o diria.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} zegt hier “{words}”. Je vertelde me dat {name} dat nooit zou zeggen.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu „{words}”. Wiem od ciebie, że {name} nigdy tak nie mówi.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь «{words}». Вы говорили мне, что {name} так никогда не скажет.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{words}” diyor. Bana {name} bunu asla demez demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يرد هنا على لسان {name}: «{words}». أخبرتني أن {name} لا يقول ذلك أبدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ {name} के बोल: “{words}”। आपने मुझे बताया था कि {name} ऐसा कभी नहीं कहेगा/कहेगी।`
+- **mr** मराठी *(UNSIGNED)*: `इथे {name} चे शब्द: “{words}”. तुम्ही मला सांगितले होते की {name} असे कधीच म्हणणार नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{words}」と言っています。{name}は決して言わない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说“{words}”。你告诉过我，{name}绝不会这么说。`
+
+### `ared.says` (changed)
+
+- **en** (source, Claude's): {name} talks about “{secret}” here. You told me {name} doesn’t know yet.
+- **es** Español *(UNSIGNED)*: `{name} habla aquí de «{secret}». Me dijiste que {name} aún no lo sabe.`
+- **fr** Français *(UNSIGNED)*: `{name} parle ici de « {secret} ». Vous m’avez dit que {name} ne le sait pas encore.`
+- **de** Deutsch *(UNSIGNED)*: `{name} spricht hier von „{secret}“. Sie haben mir gesagt, dass {name} es noch nicht weiß.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui parla di “{secret}”. Mi hai detto che {name} non lo sa ancora.`
+- **pt** Português *(UNSIGNED)*: `{name} fala aqui de “{secret}”. Disse-me que {name} ainda não sabe.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} heeft het hier over “{secret}”. Je vertelde me dat {name} het nog niet weet.`
+- **pl** Polski *(UNSIGNED)*: `{name} mówi tu o czymś, co jest tajemnicą: „{secret}”. Wiem od ciebie, że {name} jeszcze o tym nie wie.`
+- **ru** Русский *(UNSIGNED)*: `{name} говорит здесь о тайне: «{secret}». Вы говорили мне, что {name} ещё не знает.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{secret}” hakkında konuşuyor. Bana {name} henüz bilmiyor demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يتحدث {name} هنا عن «{secret}». أخبرتني أن {name} لا يعرف بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} यहाँ “{secret}” की बात करता/करती है। आपने मुझे बताया था कि {name} को अभी नहीं पता।`
+- **mr** मराठी *(UNSIGNED)*: `{name} इथे “{secret}” बद्दल बोलते. तुम्ही मला सांगितले होते की {name} ला अजून माहीत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{secret}」の話をしています。{name}はまだ知らない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里谈到“{secret}”。你告诉过我，{name}还不知道。`
+
+### `ared.thinks` (changed)
+
+- **en** (source, Claude's): {name} already knows about “{secret}” here. You told me {name} doesn’t know yet.
+- **es** Español *(UNSIGNED)*: `{name} ya sabe aquí de «{secret}». Me dijiste que {name} aún no lo sabe.`
+- **fr** Français *(UNSIGNED)*: `{name} connaît déjà ici « {secret} ». Vous m’avez dit que {name} ne le sait pas encore.`
+- **de** Deutsch *(UNSIGNED)*: `{name} weiß hier schon von „{secret}“. Sie haben mir gesagt, dass {name} es noch nicht weiß.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui sa già di “{secret}”. Mi hai detto che {name} non lo sa ancora.`
+- **pt** Português *(UNSIGNED)*: `{name} já sabe aqui de “{secret}”. Disse-me que {name} ainda não sabe.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} weet hier al van “{secret}”. Je vertelde me dat {name} het nog niet weet.`
+- **pl** Polski *(UNSIGNED)*: `{name} zna tu już tajemnicę: „{secret}”. Wiem od ciebie, że {name} jeszcze o tym nie wie.`
+- **ru** Русский *(UNSIGNED)*: `{name} здесь уже знает тайну: «{secret}». Вы говорили мне, что {name} ещё не знает.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{secret}” hakkında zaten bilgi sahibi. Bana {name} henüz bilmiyor demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يعرف {name} هنا أمر «{secret}» مسبقًا. أخبرتني أن {name} لا يعرف بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को यहाँ “{secret}” के बारे में पहले से पता है। आपने मुझे बताया था कि {name} को अभी नहीं पता।`
+- **mr** मराठी *(UNSIGNED)*: `{name} ला इथे “{secret}” बद्दल आधीच माहीत आहे. तुम्ही मला सांगितले होते की {name} ला अजून माहीत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここですでに「{secret}」を知っています。{name}はまだ知らない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里已经知道“{secret}”。你告诉过我，{name}还不知道。`
+
+### `ared.never` (changed)
+
+- **en** (source, Claude's): {name} knows about “{secret}” here. You told me {name} never finds out.
+- **es** Español *(UNSIGNED)*: `{name} sabe aquí de «{secret}». Me dijiste que {name} nunca se entera.`
+- **fr** Français *(UNSIGNED)*: `{name} connaît ici « {secret} ». Vous m’avez dit que {name} ne l’apprend jamais.`
+- **de** Deutsch *(UNSIGNED)*: `{name} weiß hier von „{secret}“. Sie haben mir gesagt, dass {name} es nie erfährt.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui sa di “{secret}”. Mi hai detto che {name} non lo scopre mai.`
+- **pt** Português *(UNSIGNED)*: `{name} sabe aqui de “{secret}”. Disse-me que {name} nunca descobre.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} weet hier van “{secret}”. Je vertelde me dat {name} er nooit achter komt.`
+- **pl** Polski *(UNSIGNED)*: `{name} zna tu tajemnicę: „{secret}”. Wiem od ciebie, że {name} nigdy się o tym nie dowiaduje.`
+- **ru** Русский *(UNSIGNED)*: `{name} здесь знает тайну: «{secret}». Вы говорили мне, что {name} так и не узнаёт.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada “{secret}” hakkında bilgi sahibi. Bana {name} bunu hiç öğrenmiyor demiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `يعرف {name} هنا أمر «{secret}». أخبرتني أن {name} لا يعرف به أبدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को यहाँ “{secret}” के बारे में पता है। आपने मुझे बताया था कि {name} को कभी पता नहीं चलता।`
+- **mr** मराठी *(UNSIGNED)*: `{name} ला इथे “{secret}” बद्दल माहीत आहे. तुम्ही मला सांगितले होते की {name} ला कधीच कळत नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで「{secret}」を知っています。{name}は最後まで知らない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里知道“{secret}”。你告诉过我，{name}始终不会知道。`
+
+### `ared.injUse` (changed)
+
+- **en** (source, Claude's): {name} uses a hurt {part} here (“{action}”). You told me it hasn’t healed yet.
+- **es** Español *(UNSIGNED)*: `{name} usa aquí una parte herida ({part}): «{action}». Me dijiste que aún no se ha curado.`
+- **fr** Français *(UNSIGNED)*: `{name} se sert ici d’une partie blessée ({part}) : « {action} ». Vous m’avez dit que ce n’est pas encore guéri.`
+- **de** Deutsch *(UNSIGNED)*: `{name} benutzt hier einen verletzten Körperteil ({part}): „{action}“. Sie haben mir gesagt, dass er noch nicht verheilt ist.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui usa una parte ferita ({part}): “{action}”. Mi hai detto che non è ancora guarita.`
+- **pt** Português *(UNSIGNED)*: `{name} usa aqui uma parte ferida ({part}): “{action}”. Disse-me que ainda não sarou.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} gebruikt hier een gewond lichaamsdeel ({part}): “{action}”. Je vertelde me dat het nog niet genezen is.`
+- **pl** Polski *(UNSIGNED)*: `{name} ma uraz ({part}), a tutaj: „{action}”. Wiem od ciebie, że to się jeszcze nie zagoiło.`
+- **ru** Русский *(UNSIGNED)*: `У персонажа {name} травма ({part}), а здесь: «{action}». Вы говорили мне, что она ещё не зажила.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} yaralı ({part}), ama burada: “{action}”. Bana henüz iyileşmediğini söylemiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `لدى {name} إصابة في {part}، ومع ذلك نقرأ هنا: «{action}». أخبرتني أنها لم تُشفَ بعد.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} को चोट है ({part}), फिर भी यहाँ: “{action}”। आपने मुझे बताया था कि वह अभी ठीक नहीं हुई।`
+- **mr** मराठी *(UNSIGNED)*: `{name} ला दुखापत आहे ({part}), तरीही इथे: “{action}”. तुम्ही मला सांगितले होते की ती अजून बरी झालेली नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}は{part}をけがしていますが、ここでは「{action}」とあります。まだ治っていない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}的{part}有伤，这里却写着“{action}”。你告诉过我，伤还没好。`
+
+### `ared.objUse` (changed)
+
+- **en** (source, Claude's): {name} still has “{item}” here. You told me it was gone after {chapter}.
+- **es** Español *(UNSIGNED)*: `{name} aún tiene aquí «{item}». Me dijiste que ya no lo tenía desde {chapter}.`
+- **fr** Français *(UNSIGNED)*: `{name} a encore ici « {item} ». Vous m’avez dit que ce n’était plus le cas après {chapter}.`
+- **de** Deutsch *(UNSIGNED)*: `{name} hat hier noch „{item}“. Sie haben mir gesagt, dass es seit {chapter} weg ist.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui ha ancora “{item}”. Mi hai detto che non c’era più dopo {chapter}.`
+- **pt** Português *(UNSIGNED)*: `{name} ainda tem aqui “{item}”. Disse-me que já não tinha depois de {chapter}.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} heeft hier nog “{item}”. Je vertelde me dat het weg was na {chapter}.`
+- **pl** Polski *(UNSIGNED)*: `{name} wciąż ma tu: „{item}”. Wiem od ciebie, że to zniknęło. Miejsce: {chapter}.`
+- **ru** Русский *(UNSIGNED)*: `{name} всё ещё имеет здесь: «{item}». Вы говорили мне, что этого больше нет. Место: {chapter}.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada hâlâ şuna sahip: “{item}”. Bana artık onda olmadığını söylemiştiniz. Yer: {chapter}.`
+- **ar** العربية *(UNSIGNED)*: `ما زال لدى {name} هنا «{item}». أخبرتني أنه لم يعد موجودًا بعد {chapter}.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} के पास यहाँ अब भी है: “{item}”। आपने मुझे बताया था कि {chapter} के बाद यह नहीं रहा।`
+- **mr** मराठी *(UNSIGNED)*: `{name} कडे इथे अजूनही आहे: “{item}”. तुम्ही मला सांगितले होते की {chapter} नंतर ते राहिले नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここでまだ「{item}」を持っています。{chapter}のあとはもうない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里还有“{item}”。你告诉过我，{chapter}之后就没有了。`
+
+### `ared.objForbid` (changed)
+
+- **en** (source, Claude's): “{word}” is used here for “{item}”. You told me never to call it that.
+- **es** Español *(UNSIGNED)*: `Aquí se usa «{word}» para «{item}». Me dijiste que nunca se llama así.`
+- **fr** Français *(UNSIGNED)*: `« {word} » désigne ici « {item} ». Vous m’avez dit de ne jamais l’appeler ainsi.`
+- **de** Deutsch *(UNSIGNED)*: `„{word}“ steht hier für „{item}“. Sie haben mir gesagt, dass es nie so heißen darf.`
+- **it** Italiano *(UNSIGNED)*: `Qui “{word}” indica “{item}”. Mi hai detto di non chiamarlo mai così.`
+- **pt** Português *(UNSIGNED)*: `“{word}” é usado aqui para “{item}”. Disse-me que nunca se chama assim.`
+- **nl** Nederlands *(UNSIGNED)*: `“{word}” staat hier voor “{item}”. Je vertelde me dat het nooit zo mag heten.`
+- **pl** Polski *(UNSIGNED)*: `„{word}” oznacza tu „{item}”. Wiem od ciebie, że nigdy nie wolno tak tego nazywać.`
+- **ru** Русский *(UNSIGNED)*: `«{word}» стоит здесь вместо «{item}». Вы говорили мне никогда так это не называть.`
+- **tr** Türkçe *(UNSIGNED)*: `Burada “{item}” için “{word}” kullanılmış. Bana ona asla böyle denmeyeceğini söylemiştiniz.`
+- **ar** العربية *(UNSIGNED)*: `استُخدمت هنا «{word}» للدلالة على «{item}». أخبرتني ألا يُسمّى بذلك أبدًا.`
+- **hi** हिन्दी *(UNSIGNED)*: `यहाँ “{item}” के लिए “{word}” आया है। आपने मुझे बताया था कि इसे ऐसा कभी नहीं कहना है।`
+- **mr** मराठी *(UNSIGNED)*: `इथे “{item}” साठी “{word}” वापरले आहे. तुम्ही मला सांगितले होते की त्याला असे कधीच म्हणायचे नाही.`
+- **ja** 日本語 *(UNSIGNED)*: `ここで「{item}」が「{word}」と呼ばれています。決してそう呼ばない、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `这里用“{word}”指“{item}”。你告诉过我，绝不能这么叫。`
+
+### `ared.goneActs` (changed)
+
+- **en** (source, Claude's): {name} does something here. You told me {name} left the story in {chapter}.
+- **es** Español *(UNSIGNED)*: `{name} actúa aquí. Me dijiste que {name} salió de la historia en {chapter}.`
+- **fr** Français *(UNSIGNED)*: `{name} agit ici. Vous m’avez dit que {name} a quitté l’histoire dans {chapter}.`
+- **de** Deutsch *(UNSIGNED)*: `{name} handelt hier. Sie haben mir gesagt, dass {name} die Geschichte in {chapter} verlässt.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui agisce. Mi hai detto che {name} è fuori dalla storia da {chapter}.`
+- **pt** Português *(UNSIGNED)*: `{name} age aqui. Disse-me que {name} saiu da história em {chapter}.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} doet hier iets. Je vertelde me dat {name} uit het verhaal verdween in {chapter}.`
+- **pl** Polski *(UNSIGNED)*: `{name} coś tu robi. Wiem od ciebie, że {name} znika z opowieści. Miejsce: {chapter}.`
+- **ru** Русский *(UNSIGNED)*: `{name} здесь действует. Вы говорили мне, что {name} уходит из истории. Место: {chapter}.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada bir şey yapıyor. Bana {name} hikâyeden ayrıldı demiştiniz. Yer: {chapter}.`
+- **ar** العربية *(UNSIGNED)*: `يفعل {name} شيئًا هنا. أخبرتني أن {name} غادر القصة في {chapter}.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} यहाँ कुछ करता/करती है। आपने मुझे बताया था कि {name} {chapter} में कहानी से चला गया/चली गई।`
+- **mr** मराठी *(UNSIGNED)*: `{name} इथे काहीतरी करते. तुम्ही मला सांगितले होते की {name} {chapter} मध्ये कथेतून निघून गेले.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで行動しています。{name}は{chapter}で物語から去った、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里有动作。你告诉过我，{name}在{chapter}离开了故事。`
+
+### `ared.goneSpeaks` (changed)
+
+- **en** (source, Claude's): {name} speaks here. You told me {name} left the story in {chapter}.
+- **es** Español *(UNSIGNED)*: `{name} habla aquí. Me dijiste que {name} salió de la historia en {chapter}.`
+- **fr** Français *(UNSIGNED)*: `{name} parle ici. Vous m’avez dit que {name} a quitté l’histoire dans {chapter}.`
+- **de** Deutsch *(UNSIGNED)*: `{name} spricht hier. Sie haben mir gesagt, dass {name} die Geschichte in {chapter} verlässt.`
+- **it** Italiano *(UNSIGNED)*: `{name} qui parla. Mi hai detto che {name} è fuori dalla storia da {chapter}.`
+- **pt** Português *(UNSIGNED)*: `{name} fala aqui. Disse-me que {name} saiu da história em {chapter}.`
+- **nl** Nederlands *(UNSIGNED)*: `{name} spreekt hier. Je vertelde me dat {name} uit het verhaal verdween in {chapter}.`
+- **pl** Polski *(UNSIGNED)*: `{name} tu mówi. Wiem od ciebie, że {name} znika z opowieści. Miejsce: {chapter}.`
+- **ru** Русский *(UNSIGNED)*: `{name} здесь говорит. Вы говорили мне, что {name} уходит из истории. Место: {chapter}.`
+- **tr** Türkçe *(UNSIGNED)*: `{name} burada konuşuyor. Bana {name} hikâyeden ayrıldı demiştiniz. Yer: {chapter}.`
+- **ar** العربية *(UNSIGNED)*: `يتكلم {name} هنا. أخبرتني أن {name} غادر القصة في {chapter}.`
+- **hi** हिन्दी *(UNSIGNED)*: `{name} यहाँ बोलता/बोलती है। आपने मुझे बताया था कि {name} {chapter} में कहानी से चला गया/चली गई।`
+- **mr** मराठी *(UNSIGNED)*: `{name} इथे बोलते. तुम्ही मला सांगितले होते की {name} {chapter} मध्ये कथेतून निघून गेले.`
+- **ja** 日本語 *(UNSIGNED)*: `{name}がここで話しています。{name}は{chapter}で物語から去った、とのことでした。`
+- **zh-Hans** 简体中文 *(UNSIGNED)*: `{name}在这里说话。你告诉过我，{name}在{chapter}离开了故事。`

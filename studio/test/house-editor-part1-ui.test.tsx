@@ -6,13 +6,13 @@ import { resetAgoraState, setActiveAgoraBook, type AgoraBookDetails } from '../s
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { importToDevice } from '../src/book/store';
 import { ALWAYS_KEY } from '../src/houseEditor/store';
-import * as cutting from '../src/houseEditor/suggestCut';
+import { activeEditor } from '../src/editor/active';
+import { resetEditorialUi, setWriteMode } from '../src/revision/state';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { fixtures } from './fixtures';
 
-/* Part 1 UI tests: dismissal reasons, learning taste after 3 dismissals, "In all my books" persistence,
-   closed "Why this?" audit trail, "Suggest the cut" leaving chapter text untouched, Counts tables (1.10 & 1.17),
-   and read-only Agora member hiding every writing control. */
+/* Answering what she found: the one-press fixes and their Undo, "never ask again" and "in all my books", the counts in
+   Insights, and a read-only Agora member, who can look and change nothing. */
 
 type Rec = Record<string, unknown>;
 Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
@@ -26,6 +26,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   cleanup();
+  resetEditorialUi();
   resetAgoraState();
   vi.restoreAllMocks();
   for (const d of await indexedDB.databases())
@@ -75,165 +76,186 @@ async function openBook(sections: { content: string; sceneCards?: { at: number; 
   return view;
 }
 
-const room = () => document.getElementById('modalHouseEditor');
+const panel = () => document.getElementById('houseEditorPanel')!;
+const card = () => panel().querySelector<HTMLElement>('.ared-card');
+const labels = () => [...panel().querySelectorAll('button')].map((b) => b.textContent);
+const press = (label: string, el: Element = panel()) => {
+  const b = [...el.querySelectorAll('button')].find((x) => x.textContent === label);
+  if (!b) throw new Error(`no button "${label}" in: ${el.textContent}`);
+  fireEvent.click(b);
+};
+const page = () => document.getElementById('manuscript')!.textContent!;
+/** The paragraphs on the page, so that one left empty shows. */
+const paras = () => { const out: string[] = []; activeEditor()!.editor.state.doc.forEach((n) => out.push(n.textContent)); return out; };
 async function ask() {
-  fireEvent.click(document.getElementById('btnHouseEditor')!);
-  await waitFor(() => expect(room()!.querySelector('.ared-body, .ins-none')).not.toBeNull(), { timeout: 20_000 });
+  if (!document.getElementById('houseEditorPanel')) fireEvent.click(document.getElementById('btnHouseEditor')!);
+  await waitFor(() => expect(document.getElementById('houseRead')).not.toBeNull(), { timeout: 20_000 });
+  fireEvent.click(document.getElementById('houseRead')!);
+  await waitFor(() => expect(panel().querySelector('.ared-card, .ared-main .ared-say')).not.toBeNull(), { timeout: 20_000 });
 }
-const flags = () => [...room()!.querySelectorAll<HTMLElement>('.ared-flags > li')];
-const button = (el: Element, label: string) => [...el.querySelectorAll('button')].find((b) => b.textContent === label);
+/** Go past the findings of other kinds, answering none of them. */
+async function to(kind: string) {
+  for (let i = 0; i < 10 && card()!.dataset.kind !== kind; i++) press('Later');
+  expect(card()!.dataset.kind).toBe(kind);
+  await waitFor(() => expect(document.querySelector('.ared-lit')).not.toBeNull());
+}
 
-describe('Part 1 room UI', () => {
-  it('one-tap dismiss offers optional reasons, three non-fixed dismissals offer "Never in this book" first, and "Why this?" starts closed', async () => {
-    await openBook([
-      {
-        content: [
-          'Mara saw the lamp flicker.',
-          'Mara saw the door open.',
-          'Mara saw the tide rise.',
-          'Mara saw the boat drift.',
-        ].join('\n\n'),
-      },
-    ]);
+describe('one-press fixes', () => {
+  it('a note left in brackets is taken out, with its spare space, and Undo puts it back', async () => {
+    await openBook([{ content: 'The lamp burned low [TK: check the oil] and the wind rose.\n\nNobody spoke.' }]);
     await ask();
-    // Every flag card has a closed "Why this?" audit trail
-    const why = flags()[0]!.querySelector<HTMLDetailsElement>('.ared-why');
-    expect(why).not.toBeNull();
-    expect(why!.open).toBe(false);
-    expect(why!.textContent).toContain('Her check: Filter word (version 1)');
+    await to('leftover');
+    press('Take it out');
+    await waitFor(() => expect(paras()).toEqual(['The lamp burned low and the wind rose.', 'Nobody spoke.']));
+    expect(panel().textContent).toContain('Changed.');
+    press('Undo');
+    await waitFor(() => expect(page()).toContain('low [TK: check the oil] and'));
+    expect(card()!.dataset.kind).toBe('leftover');
+  });
 
-    // Leave 3 separate "saw" passages one by one, tagging the first with a reason
-    for (let i = 0; i < 3; i++) {
-      const card = flags()[0]!;
-      fireEvent.click(button(card, 'Leave this one')!);
-      if (i === 0) {
-        const reasonBtn = await waitFor(() => {
-          const b = button(room()!, 'I meant it');
-          expect(b).toBeTruthy();
-          return b!;
-        });
-        fireEvent.click(reasonBtn);
-      }
-      await waitFor(() => expect(flags()).toHaveLength(3 - i));
+  it('a slip in how someone talks is put right in full, keeping the capital', async () => {
+    const formal = Array.from({ length: 30 }, () => '“I do not agree with that,” said Mara.').join('\n\n');
+    await openBook([{ content: formal + '\n\n“Can’t you see it is late,” said Mara.\n\n“We can’t stay here,” said Mara.' }]);
+    await ask();
+    await to('voice');
+    for (let i = 0; i < 10 && !labels().includes('Use “cannot”'); i++) press('Later');
+    await waitFor(() => expect(document.querySelector('.ared-lit')!.textContent).toBe('can’t'));
+    press('Use “cannot”');
+    await waitFor(() => expect(page()).toContain('“We cannot stay here,” said Mara.'));
+  });
+
+  it('a filter word that can be cut shows before and after, and Use this makes the change', async () => {
+    await openBook([{ content: 'Mara saw that her hand was not steady.' }]);
+    await ask();
+    expect(card()!.querySelector('del')!.textContent).toBe('Mara saw that her hand was not steady.');
+    expect(card()!.querySelector('ins')!.textContent).toBe('Her hand was not steady.');
+    expect(page()).toContain('Mara saw that');
+    await waitFor(() => expect(document.querySelector('.ared-lit')).not.toBeNull());
+    press('Use this');
+    await waitFor(() => expect(paras()).toEqual(['Her hand was not steady.']));
+    press('Undo');
+    await waitFor(() => expect(paras()).toEqual(['Mara saw that her hand was not steady.']));
+  });
+
+  it('in Suggest mode the change waits as a suggestion, and she says so', async () => {
+    await openBook([{ content: 'Mara saw that her hand was not steady.' }]);
+    await act(async () => setWriteMode('suggest'));
+    await ask();
+    await waitFor(() => expect(document.querySelector('.ared-lit')).not.toBeNull());
+    press('Use this');
+    await waitFor(() => expect(panel().textContent).toContain('Suggest mode is on'));
+    expect(page()).toContain('Mara saw that');
+    expect(labels()).not.toContain('Undo');
+  });
+
+  it('anything else is the writer’s to fix: the page waits, then the next one comes', async () => {
+    await openBook([{ content: 'She saw the lamp flicker.\n\nShe saw the door open.\n\nShe heard the sea.' }]);
+    await ask();
+    press('Let me fix it');
+    expect(panel().dataset.view).toBe('edit');
+    expect(panel().textContent).toContain('Change it on the page. Take your time.');
+    while (panel().dataset.view === 'edit') {
+      press('Done, next');
+      if (card()) press('Let me fix it');
     }
-
-    // 4th passage is NOT silenced, and offers "Never in this book" BEFORE "Leave this one"
-    expect(flags()).toHaveLength(1);
-    const fourth = flags()[0]!;
-    expect(fourth.getAttribute('data-prefer')).toBe('book');
-    const actLabels = [...fourth.querySelectorAll('.ared-acts button')].map((b) => b.textContent);
-    expect(actLabels.indexOf('Never in this book')).toBeLessThan(actLabels.indexOf('Leave this one'));
-    expect(document.getElementById('houseAway')!.textContent).toContain('I meant it');
+    await waitFor(() => expect(panel().dataset.view).toBe('end'));
+    expect(paras()).toEqual(['She saw the lamp flicker.', 'She saw the door open.', 'She heard the sea.']);
   });
 
-  it('"In all my books, on this device" survives a reload and can be taken back', async () => {
-    const text = 'Mara saw that the lamp was low.\n\nTomas noticed that the bell was cracked.';
-    const view = await openBook([{ content: text }]);
+  it('a finding whose words the writer has already changed is not asked about', async () => {
+    await openBook([{ content: 'She heard the sea.\n\nShe noticed that the lamp was out.' }]);
     await ask();
-    const sawCard = flags().find((f) => f.textContent!.includes('lamp'))!;
-    fireEvent.click(button(sawCard, 'In all my books, on this device')!);
-    await waitFor(() => expect(flags()).toHaveLength(1));
-    expect(localStorage.getItem(ALWAYS_KEY)).toContain('"saw"');
+    const other = card()!.textContent!.includes('heard') ? 'She noticed that the lamp was out.' : 'She heard the sea.';
+    await waitFor(() => expect(document.querySelector('.ared-lit')).not.toBeNull());
+    await act(async () => {
+      const ed = activeEditor()!.editor;
+      ed.state.doc.forEach((n, pos) => { if (n.textContent === other) queueMicrotask(() => ed.commands.insertContentAt({ from: pos + 1, to: pos + 1 + n.content.size }, 'Quiet.')); });
+    });
+    await waitFor(() => expect(page()).toContain('Quiet.'));
+    press('It’s fine');
+    await waitFor(() => expect(panel().dataset.view).toBe('end'));
+  });
+});
 
-    // Simulate reload: unmount and re-render App from IndexedDB + localStorage
-    view.unmount();
-    render(
-      <LocaleProvider initial="en">
-        <App />
-      </LocaleProvider>,
-    );
-    await waitFor(() => expect(document.getElementById('btnHouseEditor')!.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+describe('never again', () => {
+  it('comes only after “It’s fine”, takes the rest of that phrase with it, and Put away names it in words', async () => {
+    await openBook([{ content: 'She saw the lamp flicker.\n\nShe saw the door open.\n\nShe heard the sea.' }]);
     await ask();
-    expect(flags()).toHaveLength(1);
-    expect(flags()[0]!.textContent).toContain('bell');
-
-    // Bring back from Put away
-    fireEvent.click(button(document.getElementById('houseAway')!, 'Bring back')!);
-    await waitFor(() => expect(flags()).toHaveLength(2));
-    expect(localStorage.getItem(ALWAYS_KEY)).toBeNull();
+    expect(labels().some((x) => /^Never/.test(x!))).toBe(false);
+    for (let i = 0; i < 3 && !card()!.textContent!.includes('“saw”'); i++) press('Later');
+    press('It’s fine');
+    press('Never ask about “saw” again');
+    await waitFor(() => expect(panel().textContent).toContain('I won’t ask about that again.'));
+    expect(card()!.textContent).toContain('“heard”');
+    press('It’s fine');
+    await waitFor(() => expect(panel().dataset.view).toBe('end'));
+    press('What I’ve told her');
+    expect(document.getElementById('houseAway')!.textContent).toContain('Filter word “saw” · The whole book');
   });
 
-  it('"Suggest the cut" records a suggestion and leaves chapter text unchanged; Counts shows Scenes and Who is where', async () => {
-    await openBook([
-      {
-        content: 'Mara saw that her hand was not steady.\n\n“Hold fast,” said Tomas.\n\n***\n\nShe heard the sea. She felt the cold on her neck.',
-        sceneCards: [{ at: 0, title: 'The jetty', tags: ['chase', 'harbour'] }],
-      },
-      {
-        content: 'Mara walked alone along the wall.',
-      },
-    ]);
-    await ask();
-
-    const cutCard = flags().find((f) => f.textContent!.includes('not steady'))!;
-    const heardCard = flags().find((f) => f.textContent!.includes('heard the sea'))!;
-    expect(button(cutCard, 'Suggest the cut')).toBeTruthy();
-    expect(button(heardCard, 'Suggest the cut')).toBeUndefined();
-
-    fireEvent.click(button(cutCard, 'Suggest the cut')!);
-    await waitFor(() => expect(button(cutCard, 'Suggested')).toBeTruthy());
-
-    // Chapter editor still holds original words untouched
-    expect(document.getElementById('manuscript')!.textContent).toContain('Mara saw that her hand was not steady.');
-
-    // Counts: 1.10 Scenes table (words, dialogue share, tags) and 1.17 Who is where table
-    const scenesTable = document.getElementById('houseScenesTable')!;
-    expect(scenesTable).not.toBeNull();
-    expect(scenesTable.textContent).toContain('The jetty');
-    expect(scenesTable.textContent).toContain('chase, harbour');
-
-    const whereTable = document.getElementById('houseWhereTable')!;
-    expect(whereTable).not.toBeNull();
-    expect(whereTable.textContent).toContain('Mara');
-    expect(whereTable.textContent).toContain('Tomas');
-  });
-
-  it('Put away names what was put away in words, never by the id it is kept under', async () => {
+  it('a doubled paragraph put away for good is named in words, never by the id it is kept under', async () => {
     const para = 'Mara carried the lantern across the frozen courtyard while the watchman counted barrels beneath the crooked granary window and muttered about thieves, smugglers and the missing harbour money.';
-    await openBook([{ content: para + "\n\n" + para }]);
+    await openBook([{ content: para + '\n\n' + para }]);
     await ask();
-    const doubled = flags().find((f) => f.getAttribute('data-kind') === 'doubled')!;
-    fireEvent.click(button(doubled, 'Never in this book')!);
+    await to('doubled');
+    press('It’s fine');
+    press('Never ask about this again');
+    press('What I’ve told her');
     await waitFor(() => expect(document.getElementById('houseAway')).not.toBeNull());
     expect(document.getElementById('houseAway')!.textContent).not.toMatch(/\bdoubled\b/);
   });
 
-  it('a cut asked for after the words changed says so', async () => {
-    await openBook([{ content: 'Mara saw that her hand was not steady.' }]);
+  it('“In all my books, on this device” survives a reload and can be taken back', async () => {
+    const view = await openBook([{ content: 'Mara saw that the lamp was low.\n\nTomas noticed that the bell was cracked.' }]);
     await ask();
-    const spy = vi.spyOn(cutting, 'suggestCut').mockReturnValue(null);
-    fireEvent.click(button(flags()[0]!, 'Suggest the cut')!);
-    await waitFor(() => expect(flags()[0]!.textContent).toContain('These words have changed since she read them.'));
-    spy.mockRestore();
+    for (let i = 0; i < 2 && !card()!.textContent!.includes('“saw”'); i++) press('Later');
+    press('It’s fine');
+    press('Never ask about “saw” again');
+    press('In all my books, on this device');
+    expect(localStorage.getItem(ALWAYS_KEY)).toContain('"saw"');
+    view.unmount();
+    render(<LocaleProvider initial="en"><App /></LocaleProvider>);
+    await waitFor(() => expect(document.getElementById('btnHouseEditor')!.getAttribute('aria-disabled')).toBeNull(), { timeout: 20_000 });
+    await ask();
+    expect(card()!.textContent).toContain('“noticed”');
+    expect(card()!.querySelectorAll('.ared-dots i')).toHaveLength(1);
+    press('What I’ve told her');
+    const row = [...document.querySelectorAll('#houseAway li')].find((x) => x.textContent!.includes('In all my books'))!;
+    press('Bring back', row);
+    await waitFor(() => expect(localStorage.getItem(ALWAYS_KEY)).toBeNull());
+  });
+});
+
+describe('the rest', () => {
+  it('the counts are in Insights, read only when opened', async () => {
+    await openBook([
+      { content: 'Mara saw that her hand was not steady.\n\n“Hold fast,” said Tomas.\n\n***\n\nShe heard the sea.', sceneCards: [{ at: 0, title: 'The jetty', tags: ['chase', 'harbour'] }] },
+      { content: 'Mara walked alone along the wall.' },
+    ]);
+    fireEvent.click(document.getElementById('btnInsights')!);
+    const counts = await waitFor(() => { const d = document.getElementById('houseCounts') as HTMLDetailsElement | null; expect(d).not.toBeNull(); return d!; }, { timeout: 20_000 });
+    expect(document.getElementById('houseScenesTable')).toBeNull();
+    await act(async () => { counts.open = true; fireEvent(counts, new Event('toggle')); });
+    await waitFor(() => expect(document.getElementById('houseScenesTable')).not.toBeNull());
+    expect(document.getElementById('houseScenesTable')!.textContent).toContain('The jetty');
+    expect(document.getElementById('houseScenesTable')!.textContent).toContain('chase, harbour');
+    expect(document.getElementById('houseWhereTable')!.textContent).toContain('Mara');
+    expect(document.getElementById('houseWhereTable')!.textContent).toContain('Tomas');
   });
 
-  it('a read-only Agora member sees none of the writing controls', async () => {
-    await openBook([{ content: 'Mara saw that her hand was not steady.' }]);
+  it('a read-only Agora member can look through what she found, and has no way to change anything', async () => {
+    await openBook([{ content: 'Mara saw that her hand was not steady.\n\nShe heard the sea.' }]);
     const circleBook: AgoraBookDetails = {
-      agoraBookId: 'ag-book-1',
-      manuscriptId: 'ms-1',
-      ownerId: 'user-owner',
-      title: 'Circle Book',
-      role: 'reviewer',
-      readOnly: true,
-      readOnlyReason: 'reviewer',
-      readOnlyMessage: null,
-      paid: true,
-      accessState: 'subscribed',
-      maxMembers: 25,
-      members: [],
-      invites: [],
+      agoraBookId: 'ag-book-1', manuscriptId: 'ms-1', ownerId: 'user-owner', title: 'Circle Book', role: 'reviewer', readOnly: true, readOnlyReason: 'reviewer',
+      readOnlyMessage: null, paid: true, accessState: 'subscribed', maxMembers: 25, members: [], invites: [],
     };
     await ask();
     await act(async () => setActiveAgoraBook(circleBook));
-    await waitFor(() => expect(button(room()!, 'Suggest the cut')).toBeUndefined());
-    expect(flags()).toHaveLength(1);
-    const r = room()!;
-    expect(button(r, 'Show me')).toBeTruthy();
-    expect(button(r, 'Suggest the cut')).toBeUndefined();
-    expect(button(r, 'Leave this one')).toBeUndefined();
-    expect(button(r, 'Never in this book')).toBeUndefined();
-    expect(button(r, 'In all my books, on this device')).toBeUndefined();
-    expect(r.querySelectorAll('form')).toHaveLength(0);
+    await waitFor(() => expect(labels()).not.toContain('It’s fine'));
+    expect(card()).not.toBeNull();
+    for (const x of ['Use this', 'Let me fix it', 'Take it out']) expect(labels()).not.toContain(x);
+    press('What I’ve told her');
+    expect(labels()).not.toContain('Tell her something');
+    expect(panel().querySelectorAll('form')).toHaveLength(0);
   });
 });

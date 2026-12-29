@@ -17,7 +17,6 @@ import {
   type VoiceNote,
 } from '../src/houseEditor/rules';
 import { filterCut } from '../src/houseEditor/cut';
-import { suggestCut } from '../src/houseEditor/suggestCut';
 import { readSections } from '../src/houseEditor/text';
 import {
   ALWAYS_KEY,
@@ -38,7 +37,6 @@ import {
   setDismissReason,
   told,
 } from '../src/houseEditor/store';
-import { readRawRevisions } from '../src/revision/model';
 import { loadClosure } from '../src/closure/index';
 import { restoreDoc, saveNamed } from '../src/history/history';
 import { fixtures } from './fixtures';
@@ -185,44 +183,6 @@ describe('1.5 filter cut & Suggest-mode recording', () => {
     expect(cutOf('When she looked up, Mara saw that the roof leaked.')).toBeNull();
     expect(cutOf('“Mara saw that her hand was not steady,” he said.')).toBeNull();
     expect(cutOf('Mara saw that *her hand* was not steady.')).toBeNull();
-  });
-
-  it('records the cut as a suggestion via recordEdits and leaves chapter text unchanged', () => {
-    const book = structuredClone(fixtures('real').find((x) => x.name === 'real/bookbinders-letter')!.book) as Record<string, unknown> & {
-      sections: Record<string, unknown>[];
-    };
-    const body = book.sections.find((s) => s.kind === 'body')!;
-    const raw = 'Mara saw that her hand was not steady. Rain beat on the glass.';
-    book.sections = [{ ...structuredClone(body), id: 'sec1', content: raw, scenes: [] }];
-    const ydoc = new Y.Doc();
-    importBook(book, ydoc);
-
-    const r = read(input([raw]));
-    const fl = of(r.flags, 'filter')[0]!;
-    expect(fl.cut).toBeTruthy();
-
-    const res = suggestCut(ydoc, 'sec1', fl.cut!, 'Aris', 'Aris · filter/1 · 2026-12-24');
-    expect(res?.id).toBeTruthy();
-
-    // Chapter text MUST remain completely unchanged
-    const exported = exportBook(ydoc) as { sections: { id: string; content: string }[] };
-    expect(exported.sections[0]!.content).toBe(raw);
-
-    // Suggestion record is stored with anchors and audit note
-    const secKey = sectionKeys(ydoc)[0]!;
-    const secMap = sectionByKey(ydoc, secKey) as Y.Map<unknown>;
-    const revs = readRawRevisions(secMap);
-    expect(revs).toHaveLength(1);
-    expect(revs[0]).toMatchObject({
-      id: res!.id,
-      place: 'anchors',
-      deleted: 'Mara saw that her hand was not steady.',
-      note: 'Aris · filter/1 · 2026-12-24',
-    });
-
-    // Asked again (the room was closed in between), the waiting suggestion is shown, not a second one
-    expect(suggestCut(ydoc, 'sec1', fl.cut!, 'Aris', 'again')?.id).toBe(res!.id);
-    expect(readRawRevisions(secMap)).toHaveLength(1);
   });
 });
 
