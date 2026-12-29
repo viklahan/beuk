@@ -917,6 +917,8 @@ export async function deleteAccount(
 ): Promise<DeletionResult> {
   const removed: Record<string, number> = {};
   await db.tx(async (tx) => {
+    // Their address on the access list (src/door/door.ts) goes with the account.
+    await tx.query('delete from access_list where email = (select lower(email) from users where id = $1)', [userId]);
     const del = async (label: string, sql: string, params: unknown[]) => {
       const r = await tx.query<{ x: number }>(`${sql} returning 1 as x`, params);
       removed[label] = r.rows.length;

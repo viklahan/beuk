@@ -56,6 +56,32 @@
 	reverse_proxy mcp:3100
 }
 
+# ==== BEUK:door ==== The invite-only door (src/door/door.ts), for the pages
+# this file serves from disk. The app stands behind its own door; a static
+# page has to ask. Each page's handle imports this before its file_server:
+# Caddy asks the app at /api/door, with the visitor's cookie. The answer
+# "X-Beuk-Door: open" goes on to the page; any other answer (the invitation
+# page, or a 502 while the app is down) is what the visitor gets, so a page
+# is never served by accident. While the switch is off the app always says
+# open. This is forward_auth written out
+# (https://caddyserver.com/docs/caddyfile/directives/forward_auth), because
+# forward_auth lets every 2xx through and the front page's invitation is a
+# 200. X-Beuk-Page tells the app which address was asked for.
+(door) {
+	reverse_proxy app:3000 {
+		method GET
+		rewrite /api/door
+		header_up X-Beuk-Page {http.request.orig_uri.path}
+		header_up -Range
+		header_up -If-None-Match
+		header_up -If-Modified-Since
+		@open header X-Beuk-Door open
+		handle_response @open {
+			vars beuk_door open
+		}
+	}
+}
+
 # WWW_DOMAIN (optional, e.g. www.beuk.studio): served on the same site
 # and permanently redirected to DOMAIN, so the studio, its cookies and
 # its local saves live on ONE origin. Unset/empty → expands to nothing
@@ -364,6 +390,7 @@
 		header X-Beuk-Page "landing"
 		root * /srv/client
 		rewrite * /site/index.html
+		import door
 		file_server
 	}
 
@@ -376,6 +403,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/features.html
+		import door
 		file_server
 	}
 	# Ramp: books set and printed by Beuk (client/site/ramp.html).
@@ -384,6 +412,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/ramp.html
+		import door
 		file_server
 	}
 	# Agora: the circle, coming soon (client/site/agora.html, with agora.css,
@@ -393,6 +422,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/agora.html
+		import door
 		file_server
 	}
 	redir /compare/ /compare 308
@@ -400,6 +430,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/index.html
+		import door
 		file_server
 	}
 	redir /compare/atticus/ /compare/atticus 308
@@ -407,6 +438,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/atticus.html
+		import door
 		file_server
 	}
 	redir /compare/vellum/ /compare/vellum 308
@@ -414,6 +446,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/vellum.html
+		import door
 		file_server
 	}
 	redir /compare/reedsy-studio/ /compare/reedsy-studio 308
@@ -421,6 +454,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/reedsy-studio.html
+		import door
 		file_server
 	}
 	redir /compare/dabble/ /compare/dabble 308
@@ -428,6 +462,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/dabble.html
+		import door
 		file_server
 	}
 	redir /compare/scrivener/ /compare/scrivener 308
@@ -435,6 +470,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/scrivener.html
+		import door
 		file_server
 	}
 	redir /compare/novelcrafter/ /compare/novelcrafter 308
@@ -442,6 +478,7 @@
 		header Cache-Control "no-cache"
 		root * /srv/client
 		rewrite * /site/compare/novelcrafter.html
+		import door
 		file_server
 	}
 
@@ -481,6 +518,12 @@
 			not path_regexp \.[^/]+$
 		}
 		redir @missingPage /studio{?query} 302
+		# A page's file by its own name (/site/features.html, /site/): behind the door too.
+		@pageFile path *.html */
+		handle @pageFile {
+			import door
+			file_server
+		}
 		file_server
 	}
 }

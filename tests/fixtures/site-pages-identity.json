@@ -200,12 +200,12 @@
   "bytes": 6026
  },
  "invite/page": {
-  "sha256": "2b308997928d999cf957caf95a26f844e149bf8323676f87d6affe3286260885",
-  "bytes": 4629
+  "sha256": "f7d10b595dbb672bcdcd430c6b746e8ec681ba7b06523e0e0c1f86a44df4a1da",
+  "bytes": 4653
  },
  "invite/page-mail-off": {
-  "sha256": "953f79c57c4e618b913f444816971ad90fa501ecf2aee07f22f755b11c3022e5",
-  "bytes": 4632
+  "sha256": "934fba60f54c80ec1448c3d31a7a85c43e0aad46411029d3c8e65d441d9ea14b",
+  "bytes": 4656
  },
  "invite/closed": {
   "sha256": "27ea08aa40e306a040bc399e9e1dde77950c545588e262a3145d2d131062519a",

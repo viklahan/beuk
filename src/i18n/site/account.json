@@ -165,7 +165,8 @@
       "account.deleted.subLeft": "The subscription that was on this account couldn’t be cancelled from here, so it is still running at Stripe. The person who runs this server can see it and cancel it by hand.",
       "account.deleted.contactHtml": "To make sure, write to <a href=\"mailto:{email}\">{email}</a>.",
       "account.owner.heading": "Owner’s tools",
-      "account.owner.invite": "Invite a founding reader"
+      "account.owner.invite": "Invite a founding reader",
+      "account.owner.access": "Choose who can come in"
     }
   },
   "notes": {

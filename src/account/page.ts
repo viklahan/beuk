@@ -119,6 +119,7 @@ const ownerSection = (lang: string) => `
       <section class="portal-card" id="owner" aria-labelledby="owner-h">
         <h2 id="owner-h">${escText(t(lang, 'account.owner.heading'))}</h2>
         <p><a href="/account/invite">${escText(t(lang, 'account.owner.invite'))}</a></p>
+        <p><a href="/account/access">${escText(t(lang, 'account.owner.access'))}</a></p>
       </section>`;
 
 export function signedOutPage(config: Config, lang = 'en'): string {

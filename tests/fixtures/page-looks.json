@@ -42,6 +42,11 @@
       "requires": ["href=\"/assets/fonts/fonts-help\\.css\"", "href=\"/help/warmth\\.css(\\?v=[0-9a-f]{10})?\"", "href=\"/account/account\\.css\\?v=[0-9a-f]{10}\"", "<header class=\"site-head\">"],
       "forbids": ["href=\"/site/site\\.css\""]
     },
+    "door": {
+      "what": "The invitation page (src/door/page.ts): what a visitor meets while Beuk is invite-only. The site's tokens and faces plus client/site/door.css, the site's top bar holding only the Beuk mark, and no marketing links (they would lead back here). Light only.",
+      "requires": ["href=\"/assets/fonts/fonts-site\\.css\"", "href=\"/site/site\\.css(\\?v=[0-9a-f]{10})?\"", "href=\"/site/door\\.css(\\?v=[0-9a-f]{10})?\"", "<header class=\"topbar\"", "<body class=\"door\">"],
+      "forbids": ["href=\"/features", "/help/warmth\\.css", "/assets/fonts/fonts-help\\.css", "/account/account\\.css"]
+    },
     "share-reader": {
       "what": "The beta readers' page (src/shares/reader.ts shell): /help/warmth.css plus the reader's own nonce'd style, no site header, no web fonts of its own.",
       "requires": ["href=\"/help/warmth\\.css(\\?v=[0-9a-f]{10})?\"", "<style nonce=\"", "<footer class=\"site-foot\">"],
@@ -194,6 +199,10 @@
     "GET /reset/": { "look": "warmth", "samples": [{ "path": "/reset/", "status": 200 }], "reason": "As /reset." },
     "GET /account/invite": { "look": "account", "samples": [{ "path": "/account/invite", "as": "admin", "status": 200 }, { "path": "/account/invite", "as": "writer", "status": 403 }, { "path": "/account/invite", "status": 401 }], "reason": "The owner's invite sender, and what everyone else gets in its place (sign in, or which account this is); in the account look since 2026-12-26." },
     "GET /account/invite.js": { "look": "not-a-page", "reason": "The invite page's script." },
+    "GET /account/access": { "look": "account", "samples": [{ "path": "/account/access", "as": "admin", "status": 200 }, { "path": "/account/access", "as": "writer", "status": 403 }, { "path": "/account/access", "status": 401 }], "reason": "The owner's page for the invite-only door, the private blog and the access list (2026-12-29), and what everyone else gets in its place, as /account/invite." },
+    "GET /account/access.js": { "look": "not-a-page", "reason": "The access page's script." },
+    "GET /account/access/preview": { "look": "door", "samples": [{ "path": "/account/access/preview", "as": "admin", "status": 200 }], "reason": "The invitation page as a visitor sees it, for the owner to look at. The same page answers at any shut address while Beuk is invite-only (tests/door.test.ts)." },
+    "GET /account/door.js": { "look": "not-a-page", "reason": "The invitation page's script." },
     "GET /account/account.css": { "look": "not-a-page", "reason": "The account page's stylesheet." },
     "GET /account/account.js": { "look": "not-a-page", "reason": "The account page's script." },
     "GET /account/ai-key.js": { "look": "not-a-page", "reason": "The account page's AI key script." },

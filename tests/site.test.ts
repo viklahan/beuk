@@ -112,7 +112,7 @@ test('fonts-site.css: Karla, Literata and IBM Plex Mono only, every file on disk
 
 test('Caddy: / is the landing page (marked for the worker), /studio is the studio, robots and sitemap go to the app', () => {
   const caddy = read('Caddyfile');
-  assert.match(caddy, /@landing path \/\n\thandle @landing \{\n\t\theader Cache-Control "no-cache"\n\t\theader X-Beuk-Page "landing"\n\t\troot \* \/srv\/client\n\t\trewrite \* \/site\/index\.html\n\t\tfile_server\n\t\}/);
+  assert.match(caddy, /@landing path \/\n\thandle @landing \{\n\t\theader Cache-Control "no-cache"\n\t\theader X-Beuk-Page "landing"\n\t\troot \* \/srv\/client\n\t\trewrite \* \/site\/index\.html\n\t\timport door\n\t\tfile_server\n\t\}/);
   // The studio is 2.0, served by the app (tests/studio.test.ts holds the rules): /studio and /studio/* go there.
   assert.ok(caddy.includes('\t@studio path /studio /studio/*\n\thandle @studio {\n\t\treverse_proxy app:3000\n\t}'));
   assert.ok(!caddy.includes('handle /studio {'), 'no static /studio');

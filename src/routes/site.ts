@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Config } from '../config.js';
+import type { Door } from '../door/door.js';
 import { getHelpContent } from '../help/content.js';
 import { getSchoolContent } from '../school/content.js';
 import { getWeeklyContent } from '../weekly/content.js';
@@ -28,7 +29,7 @@ export const COMPARE_SLUGS = ['atticus', 'vellum', 'reedsy-studio', 'dabble', 's
  * API, reading copies (/read — private drafts behind a link), the
  * password-reset page and Help search results.
  */
-export function siteRoutes(config: Config): Router {
+export function siteRoutes(config: Config, door: Door): Router {
   const router = Router();
   const base = config.appBaseUrl;
 
@@ -60,9 +61,15 @@ export function siteRoutes(config: Config): Router {
     );
   });
 
-  router.get('/sitemap.xml', (_req, res) => {
+  router.get('/sitemap.xml', async (_req, res, next) => {
+    let state;
+    try {
+      state = await door.state();
+    } catch (err) {
+      return next(err);
+    }
     const c = getHelpContent();
-    const paths = [
+    const everything = [
       '/',
       '/help',
       ...c.guides.map((g) => `/help/${g.slug}`),
@@ -94,6 +101,8 @@ export function siteRoutes(config: Config): Router {
       ...(config.kofiUrl ? ['/support'] : []),
       ...(config.arisEnabled ? ['/byok'] : []),
     ];
+    // What a visitor who is not signed in can open (src/door/door.ts).
+    const paths = state.inviteOnly ? ['/', '/privacy', '/terms', '/status'] : everything.filter((p) => !state.blogPrivate || !/^\/blog(\/|$)/.test(p));
     const xmlEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const lastmod = new Map(c.guides.map((g) => [`/help/${g.slug}`, g.updated]));
     const urls = paths
@@ -103,7 +112,7 @@ export function siteRoutes(config: Config): Router {
       })
       .join('\n');
     res.type('application/xml; charset=utf-8').setHeader('Cache-Control', 'public, max-age=3600');
-    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    return res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   });
 
   return router;
