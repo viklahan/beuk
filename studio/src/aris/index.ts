@@ -54,7 +54,7 @@ function syncEditorialControl(glyphEl: HTMLElement, on: boolean): void {
   btn = document.createElement('button');
   btn.type = 'button';
   btn.setAttribute('data-aris', 'editorial-open');
-  btn.textContent = 'Editorial';
+  btn.textContent = 'Read with my AI key';
   btn.title = 'Reads the whole book with your AI key and reports only what it can quote';
   btn.addEventListener('click', () => openEditorial());
   glyphEl.insertAdjacentElement('afterend', btn);

@@ -1,23 +1,31 @@
 ---
 slug: aris-editor
-title: Aris: on-device manuscript checks & secrets
-blurb: How Beuk's own editor spots repeated phrases, filter words, voice slips and secrets known too early, without sending your manuscript anywhere.
+title: Aris: have your book checked, one thing at a time
+blurb: Beuk's own editor reads your book on your device and shows you what you can no longer see: a forgotten note, a phrase you keep using, a dead man who talks.
 group: write
 audience: [new, shipping]
-updated: 2026-12-24
-readMinutes: 2
+updated: 2026-12-29
+readMinutes: 3
 related: [story-insights, check-your-book, scrivenings-and-poem-mode]
 ---
 
-What you're doing: getting a calm, concrete second pair of eyes on your draft without leaving your desk. **Aris** works from rules, on your own device: no key, no outside AI, and your writing is sent nowhere. She says nothing until you press her button in the sidebar.
+What you're doing: letting a second pair of eyes go through your draft while you stay on the page. **Aris** is Beuk's own editor. She needs no key and no outside AI, and your writing is sent nowhere. She changes nothing unless you press the button.
 
 ## Steps
 
-1. Open a book and press **Aris** in the studio sidebar. She reads the whole book, or **This chapter** if you choose it, and raises ten things at most.
-2. Review what she raises: **repeats**, phrases that come back within 5,000 words; **same beginnings**, sentences that keep starting the same way; **filter words** like *saw*, *felt*, *heard* or *noticed* that stand between the reader and the scene; and **voice**, a named character who breaks their own habit of shortening words, or of never doing it.
-3. Press **Show me** on any finding to land on the passage. **Counts** lists the filter words and how each named speaker talks.
-4. Open **Secrets** to name a secret, the words that give it away, and who learns it where. Aris asks when a character speaks of it, or already knows of it, before that place.
-5. Put away what you meant: **Leave this one** for that passage, or **Never in this book** for all of them. That is kept with the book, on every device, and restoring an older version does not bring it back.
+1. Open a book and press **Aris: check my book** in the sidebar. She opens beside your page.
+2. Press **Read my book**, or **Only this chapter**.
+3. She shows you one thing at a time, ten at most, with the words lit up on the page. If she is right, press the first button. For a note left in brackets, a slip in how someone talks, or a line that is stronger without "she saw that", it makes the change for you and **Undo** takes it back. For anything else it says **Let me fix it**: change the page yourself, then press **Done, next**.
+4. If you meant it, press **It's fine**. If you never want to hear about it again, press **Never ask about this again**, which appears just after.
+5. **Later** puts one at the back of the line.
+
+## Explanation
+
+### Tell her what only you know
+
+Press **What I've told her**, then **Tell her something**, and pick what happens: someone gets hurt, someone dies or leaves, something is lost, someone keeps a secret, someone has a way of talking, or something must never be called a certain name. Fill in the blanks of the sentence, and press **Remember this**. From then on she asks when the book says otherwise: the hurt hand that lifts a trunk, the dead man who answers.
+
+To tie it to an exact line and not a whole chapter, select the words on the page first.
 
 ## Troubleshooting
 
@@ -25,6 +33,10 @@ What you're doing: getting a calm, concrete second pair of eyes on your draft wi
 
 **Aris only looks for repeats in my book.** For now she reads English. In other languages written with spaces between words she looks for repeats only, and in Japanese, Chinese and Thai she cannot read yet and says so.
 
-**Does Aris upload my manuscript?** No. Every rule runs in your browser, on your device.
+**Does Aris upload my manuscript?** No. She works in your browser, on your device.
 
-**I want a finding back.** Open **Put away** at the foot of her panel and press **Bring back** beside it.
+**I want a finding back.** Press **What I've told her**, open **Put away**, and press **Bring back** beside it.
+
+**Where did the counts go?** The tables of who speaks, who is where and each scene are in **Insights**, at the foot.
+
+**What is "Read with my AI key"?** Something else: tools that use your own AI key, if you have turned them on. Aris never uses it.

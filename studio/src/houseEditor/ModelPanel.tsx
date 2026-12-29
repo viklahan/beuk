@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { readBookWithEngine } from './engine';
 import { anyCheckOn, effectiveChecksForSkills, resolveChecks } from './events';
-import type { T } from './MarksPanels';
+import type { T } from './Tell';
 import { createWorkerSceneReader, type ManagedSceneReader } from './model/client';
 import {
   activeModelManifest,

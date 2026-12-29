@@ -653,6 +653,9 @@ const rankCompare = (a: Flag, b: Flag): number => Number(!!b.confirmed) - Number
 const GATHER = 3;
 const worthSaying = (f: Flag): boolean => f.kind !== 'filter' || !!f.cut || !!f.confirmed || f.weight >= GATHER;
 
+/** What makes two flags the same thing said once: a phrase that comes back is one, wherever it stands. */
+export const onceKey = (f: Flag): string => (f.kind === 'repeat' || f.kind === 'opener' || f.kind === 'beat' ? f.kind + f.key : f.kind + f.key + f.sec + f.quote);
+
 /** The flags to show: none the writer has dismissed, one for each phrase, at most ten, the worst first
  *  (with second-opinion flags confirmed by both rule and model ranked first within their kind). */
 export function pick(flags: Flag[], dismissed: Dismissal[], sec?: string | null): Flag[] {
@@ -660,7 +663,7 @@ export function pick(flags: Flag[], dismissed: Dismissal[], sec?: string | null)
   const seen = new Set<string>();
   for (const f of [...flags].sort(rankCompare)) {
     if ((sec && f.sec !== sec) || !worthSaying(f) || dismissed.some((d) => silences(d, f))) continue;
-    const once = f.kind === 'repeat' || f.kind === 'opener' || f.kind === 'beat' ? f.kind + f.key : f.kind + f.key + f.sec + f.quote;
+    const once = onceKey(f);
     if (seen.has(once)) continue;
     seen.add(once);
     bucket.get(f.kind)!.push(f);

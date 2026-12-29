@@ -12,7 +12,7 @@ import { indexOfId } from '../structure/structure';
 import { SampleBar } from '../sample/SampleBar';
 import { HistoryDialog } from '../history/HistoryDialog';
 import { InsightsDialog } from '../insights/InsightsDialog';
-import { HouseEditorDialog } from '../houseEditor/HouseEditorDialog';
+import { HouseEditorPanel } from '../houseEditor/HouseEditorPanel';
 import { NotebookDialog } from '../notebook/NotebookDialog';
 import { GoalsDialog } from '../goals/GoalsDialog';
 import { CovenantHost, openCovenant } from '../covenant/CovenantDialog';
@@ -141,7 +141,9 @@ export function Shell() {
       .then(() => cloudLoadStreak())
       .catch(() => undefined);
   }, []);
-  const [dialog, setDialog] = useState<'history' | 'settings' | 'insights' | 'notebook' | 'goals' | 'houseEditor' | null>(null);
+  const [dialog, setDialog] = useState<'history' | 'settings' | 'insights' | 'notebook' | 'goals' | null>(null);
+  // BEUK:houseeditor — Beuk's own editor sits beside the page, where the reader is, and stays while the writer works
+  const [house, setHouse] = useState(false);
   const bookOpen = bk.phase === 'open';
   // (alive: an import that resolves after the studio has gone mounts nothing — a test file's page may be gone by then)
   useEffect(() => { if (!bookOpen) return; let alive = true; void (arisLoad ??= import('../aris/index.js').catch(() => undefined)).then((m) => { if (!m || !alive) return; void m.mountArisInTopbar(); onAuthChange(m.arisAuthChanged); }); return () => { alive = false; }; }, [bookOpen]); // aris mount; a later sign-in or sign-out re-asks (the one ask would otherwise go stale)
@@ -149,6 +151,8 @@ export function Shell() {
   const structure = useStructure();
   // 1.0's centre tabs: the chapter content, the Typography Studio (wave 4a) and the outline board; then the Workshop
   const [center, setCenter] = useState<'content' | 'outline' | 'type' | 'workshop'>('content');
+  // the reader and the page measure themselves again when the panel takes or gives back the column
+  useEffect(() => void window.dispatchEvent(new Event('resize')), [house]);
   const showOutline = center === 'outline' && bookOpen;
   const showType = center === 'type' && bookOpen;
   const showWorkshop = center === 'workshop' && bookOpen;
@@ -307,7 +311,7 @@ export function Shell() {
         </button>
       </nav>
 
-      <main id="panes" data-mobile={mobile} className={[folds.left ? 'fold-left' : '', folds.right ? 'fold-right' : ''].filter(Boolean).join(' ') || undefined}>
+      <main id="panes" data-mobile={mobile} className={[folds.left ? 'fold-left' : '', folds.right ? 'fold-right' : '', house && bookOpen ? 'with-house' : ''].filter(Boolean).join(' ') || undefined}>
         {/* 1.0's two seam tabs (their titles and aria-labels are 1.0's own English, which has no key) */}
         <button
           type="button"
@@ -376,12 +380,12 @@ export function Shell() {
               id="btnHouseEditor"
               data-tip="ared.open"
               type="button"
-              aria-label={t('ared.open')}
+              aria-expanded={house && bookOpen ? 'true' : 'false'}
               aria-disabled={bookOpen ? undefined : 'true'}
-              onClick={bookOpen ? () => setDialog('houseEditor') : undefined}
+              onClick={bookOpen ? () => setHouse(!house) : undefined}
             >
               <Icon name="Feather" />
-              <span className="side-tool-lab">{t('ared.name')}</span>
+              <span className="side-tool-lab">{t('ared.button')}</span>
             </button>
             <div className="side-tools" id="sideTools" role="group" aria-label={t('side.toolsAria')}>
               <button
@@ -528,6 +532,19 @@ export function Shell() {
             <PreviewPane mobile={mobile} />
           </PanelBoundary>
         </section>
+        {house && bookOpen && (
+          <PanelBoundary id="houseEditor">
+            <HouseEditorPanel
+              key={bk.book!.id + ':' + bk.book!.epoch}
+              onClose={() => setHouse(false)}
+              toPage={() => {
+                setCenter('content');
+                setMobile('center');
+                setMstyle(false);
+              }}
+            />
+          </PanelBoundary>
+        )}
       </main>
       {ops.menu}
       <TourHost
@@ -551,9 +568,6 @@ export function Shell() {
       </PanelBoundary>
       <PanelBoundary id="insights">
         <InsightsDialog open={dialog === 'insights' && bookOpen} onClose={() => setDialog(null)} />
-      </PanelBoundary>
-      <PanelBoundary id="houseEditor">
-        <HouseEditorDialog open={dialog === 'houseEditor' && bookOpen} onClose={() => setDialog(null)} />
       </PanelBoundary>
       <PanelBoundary id="notebook">
         <NotebookDialog open={dialog === 'notebook' && bookOpen} onClose={() => setDialog(null)} />

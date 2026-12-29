@@ -6,7 +6,7 @@ import { setActiveAgoraBook } from '../src/agora/state';
 import { BookProvider } from '../src/book/BookProvider';
 import { resetSidePrefsCache } from '../src/book/sidePrefs';
 import { importToDevice } from '../src/book/store';
-import { HouseEditorDialog } from '../src/houseEditor/HouseEditorDialog';
+import { HouseEditorPanel } from '../src/houseEditor/HouseEditorPanel';
 import { DEFAULT_CHECKS, type SceneReadInput, type SceneReading } from '../src/houseEditor/events';
 import { configureModelClientHooks, resetModelClientHooks } from '../src/houseEditor/model/client';
 import {
@@ -20,10 +20,10 @@ import { DialogStackProvider } from '../src/shell/Dialog';
 import { ToastProvider } from '../src/shell/Toasts';
 import { fixtures } from './fixtures';
 
-/* Part 3 room UI tests:
+/* Part 3 panel UI tests:
    - Empty manifest (shipped default): zero download button, zero worker, zero model request, zero mention of a model
    - Filled manifest: shows real size & LitBank credit; download, stop, resume (no finished scene lost),
-     closing the room mid-read, typing responsiveness while reading, and clean model removal. */
+     closing the panel mid-read, typing responsiveness while reading, and clean model removal. */
 
 type Rec = Record<string, unknown>;
 const sha256 = (buf: Buffer): string => createHash('sha256').update(buf).digest('hex');
@@ -36,8 +36,8 @@ async function clearDb(name: string): Promise<void> {
 }
 
 const room = (): HTMLElement => {
-  const el = document.getElementById('modalHouseEditor');
-  if (!el) throw new Error('#modalHouseEditor not mounted');
+  const el = document.getElementById('houseEditorPanel');
+  if (!el) throw new Error('#houseEditorPanel not mounted');
   return el;
 };
 
@@ -75,13 +75,13 @@ async function mountRoom(chapters: { id: string; title: string; content: string 
       <ToastProvider>
         <DialogStackProvider>
           <BookProvider>
-            <HouseEditorDialog open onClose={onClose} />
+            <HouseEditorPanel onClose={onClose} toPage={() => undefined} />
           </BookProvider>
         </DialogStackProvider>
       </ToastProvider>
     </LocaleProvider>,
   );
-  await waitFor(() => expect(document.querySelector('#modalHouseEditor .ared-body')).not.toBeNull(), { timeout: 10_000 });
+  await waitFor(() => expect(document.querySelector('#houseRead')).not.toBeNull(), { timeout: 10_000 });
   return { view, onClose };
 }
 
@@ -105,7 +105,7 @@ afterEach(async () => {
   }
 });
 
-describe('Part 3 room UI', () => {
+describe('Part 3 panel UI', () => {
   it('empty manifest shows no download button, creates no worker, makes no model request, and mentions no model', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const workerSpy = vi.fn();
