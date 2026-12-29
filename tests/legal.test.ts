@@ -158,7 +158,7 @@ test('legal: unset operator details are left out, never shown as in progress', a
       assert.doesNotMatch(html, /still being completed|has not been published|will be published|pre-launch|being completed|\byet\b/i, `${p}: no unfinished wording`);
       assert.doesNotMatch(html, /\{\{|\}\}|\[\[|undefined|null\b/, `${p}: no raw slot`);
       assert.match(html, /mailto:shelf@example\.com/, `${p}: contact still shown`);
-      assert.match(html, p === '/privacy' ? /Last changed 26 December 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
+      assert.match(html, p === '/privacy' ? /Last changed 29 December 2026\./ : /Last changed 16 November 2026\./, `${p}: the content file's own date`);
     }
     const terms = (await get(base, '/terms')).html;
     assert.doesNotMatch(terms, /The law that applies|governed by the law/, 'no governing-law section while unset');

@@ -170,11 +170,11 @@ export function doorPage(config: Config, opts: DoorPageOpts): string {
 export function accessRowsHtml(rows: readonly AccessRow[], lang = 'en'): string {
   return rows
     .map((r) => {
-      const about = [t(lang, r.admin ? 'access.row.owner' : !r.hasAccount ? 'access.row.noAccount' : r.confirmed ? 'access.row.account' : 'access.row.unconfirmed')];
-      if (r.invitedAt) about.push(t(lang, 'access.row.invited', { date: humanDate(r.invitedAt.slice(0, 10)) }));
+      const about = [t(lang, r.admin ? 'door.access.row.owner' : !r.hasAccount ? 'door.access.row.noAccount' : r.confirmed ? 'door.access.row.account' : 'door.access.row.unconfirmed')];
+      if (r.invitedAt) about.push(t(lang, 'door.access.row.invited', { date: humanDate(r.invitedAt.slice(0, 10)) }));
       const remove = r.admin
         ? ''
-        : `<button type="button" class="linkish" data-remove="${esc(r.email)}" aria-label="${escAttr(t(lang, 'access.remove.aria', { email: r.email }))}">${escText(t(lang, 'access.remove'))}</button>`;
+        : `<button type="button" class="linkish" data-remove="${esc(r.email)}" aria-label="${escAttr(t(lang, 'door.access.remove.aria', { email: r.email }))}">${escText(t(lang, 'door.access.remove'))}</button>`;
       return `<li><span><span class="item-title">${esc(r.email)}</span><span class="item-meta">${escText(about.join(' · '))}</span></span>${remove}</li>`;
     })
     .join('\n');
@@ -183,9 +183,9 @@ export function accessRowsHtml(rows: readonly AccessRow[], lang = 'en'): string 
 /** The lines that change with the switches and the list: the page draws them first, the script replaces them. */
 export function accessLines(state: DoorState, rows: readonly AccessRow[], owners: readonly string[], lang = 'en'): { door: string; blog: string; count: string } {
   return {
-    door: t(lang, state.inviteOnly ? 'access.door.on' : 'access.door.off'),
-    blog: state.blogPrivate ? t(lang, 'access.blog.on', { owners: owners.join(', ') }) : t(lang, 'access.blog.off'),
-    count: t(lang, 'access.list.count', { n: rows.length }),
+    door: t(lang, state.inviteOnly ? 'door.access.door.on' : 'door.access.door.off'),
+    blog: state.blogPrivate ? t(lang, 'door.access.blog.on', { owners: owners.join(', ') }) : t(lang, 'door.access.blog.off'),
+    count: t(lang, 'door.access.list.count', { n: rows.length }),
   };
 }
 
@@ -198,42 +198,42 @@ export function accessPage(config: Config, opts: { state: DoorState; rows: reado
           <p data-line="${name}">${escText(line)}</p>
         </div>`;
   const words = wordsJson(lang, {
-    saved: 'access.saved',
-    failed: 'access.failed',
-    signedOut: 'access.signedOut',
-    offline: 'access.offline',
-    added: 'access.add.done',
-    addedNone: 'access.add.none',
-    bad: 'access.add.bad',
-    sure: 'access.remove.sure',
-    yes: 'access.remove.yes',
-    no: 'access.remove.no',
+    saved: 'door.access.saved',
+    failed: 'door.access.failed',
+    signedOut: 'door.access.signedOut',
+    offline: 'door.access.offline',
+    added: 'door.access.add.done',
+    addedNone: 'door.access.add.none',
+    bad: 'door.access.add.bad',
+    sure: 'door.access.remove.sure',
+    yes: 'door.access.remove.yes',
+    no: 'door.access.remove.no',
   });
-  const body = `      <h1>${s('access.heading')}</h1>
-      <p class="lede">${s('access.lede')}</p>
+  const body = `      <h1>${s('door.access.heading')}</h1>
+      <p class="lede">${s('door.access.lede')}</p>
       <p class="portal-msg" id="access-msg" role="status" aria-live="polite" hidden></p>
       <section class="portal-card" aria-labelledby="door-h">
-        <h2 id="door-h">${s('access.door.heading')}</h2>
-        ${toggle('inviteOnly', 'access.door.label', opts.state.inviteOnly, lines.door)}
-        <p class="muted small">${s('access.door.open')} <a href="/account/access/preview" target="_blank" rel="noopener">${s('access.door.look')}</a></p>
+        <h2 id="door-h">${s('door.access.door.heading')}</h2>
+        ${toggle('inviteOnly', 'door.access.door.label', opts.state.inviteOnly, lines.door)}
+        <p class="muted small">${s('door.access.door.open')} <a href="/account/access/preview" target="_blank" rel="noopener">${s('door.access.door.look')}</a></p>
       </section>
       <section class="portal-card" aria-labelledby="list-h">
-        <h2 id="list-h">${s('access.list.heading')}</h2>
+        <h2 id="list-h">${s('door.access.list.heading')}</h2>
         <form class="portal-form" id="access-add" novalidate>
-          <label>${s('access.add.label')} <textarea name="emails" rows="3" spellcheck="false" autocapitalize="off" required></textarea></label>
-          <button type="submit">${s('access.add.submit')}</button>
+          <label>${s('door.access.add.label')} <textarea name="emails" rows="3" spellcheck="false" autocapitalize="off" required></textarea></label>
+          <button type="submit">${s('door.access.add.submit')}</button>
         </form>
-        <p class="muted small">${t(lang, 'access.add.noteHtml')}</p>
+        <p class="muted small">${t(lang, 'door.access.add.noteHtml')}</p>
         <p class="muted" data-line="count">${escText(lines.count)}</p>
         <ul class="portal-list" id="access-list">
 ${accessRowsHtml(opts.rows, lang)}
         </ul>
       </section>
       <section class="portal-card" aria-labelledby="blog-h">
-        <h2 id="blog-h">${s('access.blog.heading')}</h2>
-        ${toggle('blogPrivate', 'access.blog.label', opts.state.blogPrivate, lines.blog)}
+        <h2 id="blog-h">${s('door.access.blog.heading')}</h2>
+        ${toggle('blogPrivate', 'door.access.blog.label', opts.state.blogPrivate, lines.blog)}
       </section>
       <script type="application/json" id="access-words">${words}</script>
       <script src="${assetHref('/account/access.js')}" defer></script>`;
-  return portalChrome(config, t(lang, 'access.title'), body, { signedIn: true, lang });
+  return portalChrome(config, t(lang, 'door.access.title'), body, { signedIn: true, lang });
 }
