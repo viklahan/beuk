@@ -96,6 +96,7 @@ export function siteRoutes(config: Config, door: Door): Router {
       '/compare',
       ...COMPARE_SLUGS.map((s) => `/compare/${s}`),
       '/grade',
+      '/aris',
       ...oldFontsLangs().map(oldFontsPath),
       '/status',
       ...(config.kofiUrl ? ['/support'] : []),

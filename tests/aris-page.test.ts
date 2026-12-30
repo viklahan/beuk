@@ -76,17 +76,54 @@ test('/byok and /account name their stylesheets and scripts by the hash of the b
   }
 });
 
-test('/aris leads to /byok until her own page is made; what that page was built with still answers', async () => {
+test('/aris says what she does, with no key and no switch, and sends nothing', async () => {
   const db = await createTestDb();
-  const server = await startTestServer(db, undefined, ON);
+  const server = await startTestServer(db); // ARIS_ENABLED off: that is the switch of the key-based tools
   try {
-    const r = await fetch(`${server.base}/aris`, { redirect: 'manual' });
-    assert.equal(r.status, 302);
-    assert.equal(r.headers.get('location'), '/byok');
-    for (const p of ['calling.js', 'journey.js', 'aris.css', 'cards/1']) assert.equal((await get(server.base, `/aris/${p}`)).status, 200, p);
+    const res = await fetch(`${server.base}/aris`, { redirect: 'manual' });
+    assert.equal(res.status, 200);
+    const csp = res.headers.get('content-security-policy') ?? '';
+    for (const rule of ["default-src 'none'", "script-src 'self'", "connect-src 'none'", "form-action 'none'"]) assert.ok(csp.includes(rule), rule);
+    assert.doesNotMatch(csp, /unsafe|https?:|\*/);
+    const html = await res.text();
+    // the policy has no 'unsafe-inline', so an inline script, handler or style would silently do nothing
+    assert.doesNotMatch(html, /<script(?![^>]*(?:src=|type="application\/json"))|\son[a-z]+="|<style|\sstyle="/);
+    assert.doesNotMatch(html, /BYOK/);
+    for (const f of ['aris.css', 'aris.js']) {
+      const { status, text } = await get(server.base, `/aris/${f}`);
+      assert.equal(status, 200, f);
+      assert.ok(html.includes(`"/aris/${f}?v=${createHash('sha256').update(text).digest('hex').slice(0, 10)}"`), `${f} by its hash`);
+    }
+    assert.match((await get(server.base, '/aris/cards/1')).type, /webp/);
+    assert.match((await get(server.base, '/sitemap.xml')).text, /\/aris</);
+
+    // the made-up page: every mark is in its line, and the script asks for no word the page lacks
+    const words = JSON.parse(/<script type="application\/json" id="aris-data">([\s\S]*?)<\/script>/.exec(html)![1]!) as Record<string, string>;
+    for (const n of [1, 2, 3]) assert.ok(words[`p${n}`]!.includes(words[`mark${n}`]!), `mark${n}`);
+    const js = readFileSync('client/aris/aris.js', 'utf8');
+    const asked = new Set([...js.matchAll(/\bwords\.(\w+)/g)].map((m) => m[1]!));
+    assert.deepEqual([...asked].sort(), Object.keys(words).sort());
+    assert.doesNotMatch(js, /fetch\(|localStorage|sendBeacon/);
   } finally {
     await server.close();
   }
+});
+
+test('/aris shows the words of her own screen in the studio', async () => {
+  const page = JSON.parse(readFileSync('src/i18n/site/arispage.json', 'utf8')).strings.en as Record<string, string>;
+  const studio = JSON.parse(readFileSync('src/i18n/strings/ariseditor.json', 'utf8')).strings.en as Record<string, string>;
+  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => v[k]!);
+  const same: [string, string][] = [
+    ['hello', studio['ared.hello']!], ['helloWhat', studio['ared.helloWhat']!], ['read', studio['ared.readBook']!],
+    ['app.say1', studio['ared.leftBracket']!], ['app.do1', studio['ared.takeOut']!],
+    ['app.say2', fill(studio['ared.vNoteFull']!, { name: 'Tom', words: page['arispage.app.mark2']! })],
+    ['app.do2', fill(studio['ared.useWord']!, { word: page['arispage.app.fix2']! })],
+    ['app.say3', fill(studio['ared.goneSpeaks']!, { name: 'Pell', chapter: 'Chapter 2' })], ['app.do3', studio['ared.letMe']!],
+    ['app.fine', studio['ared.fine']!], ['app.hint', studio['ared.editHint']!], ['app.done', studio['ared.doneNext']!],
+    ['app.changed', studio['ared.changed']!], ['app.left', studio['ared.leftIt']!], ['app.end', studio['ared.endAll']!], ['app.endNote', studio['ared.endNote']!],
+  ];
+  for (const [k, want] of same) assert.equal(page[`arispage.${k}`], want, k);
+  assert.ok(page['arispage.how.one.p']!.includes(studio['ared.button']!));
 });
 
 test('/aris/cards/N serves the writer-dropped image, or a placeholder until then', async () => {
@@ -121,17 +158,12 @@ test('/aris/cards/N serves the writer-dropped image, or a placeholder until then
   }
 });
 
-test('/byok and /aris are 404 when the feature is off', async () => {
+test('/byok is 404 when the feature is off', async () => {
   const db = await createTestDb();
   const server = await startTestServer(db);
   try {
-    assert.equal((await get(server.base, '/aris')).status, 404);
     assert.equal((await get(server.base, '/byok')).status, 404);
     assert.equal((await get(server.base, '/byok/byok.js')).status, 404);
-    assert.equal((await get(server.base, '/aris/aris.css')).status, 404);
-    assert.equal((await get(server.base, '/aris/calling.js')).status, 404);
-    assert.equal((await get(server.base, '/aris/journey.js')).status, 404);
-    assert.equal((await get(server.base, '/aris/cards/1')).status, 404);
   } finally {
     await server.close();
   }

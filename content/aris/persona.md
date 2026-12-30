@@ -2,7 +2,8 @@
 
 <!--
 "## Page" is who Aris is: Beuk's own editor, who uses no key and no outside
-AI (V, 2026-12-22). It is kept for her page and rendered nowhere yet.
+AI (V, 2026-12-22). It is rendered nowhere; her page, /aris, says what
+she does (src/i18n/site/arispage.json).
 "## Laconic" and "## Homeric" are her voice dial, unused until she speaks.
 "## Core" and "## Editorial" are the system prompts of the key-based tools
 (BYOK), which do not carry her name; the writer can read Core under "what

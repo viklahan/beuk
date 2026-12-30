@@ -4,6 +4,12 @@ What changed, in the order writers met it. Every entry exists because
 someone asked, in so many words, for the book on their desk to be easier
 to make well.
 
+## 2026-12-29 — A page that shows what Aris does
+
+Aris, Beuk's own editor, has a page: beuk.studio/aris. You can try her there before you open a book. On a page we made up she
+shows you three slips, one at a time, and you answer with the same buttons the studio has. Below it, how she works in three
+steps, and what you can tell her that only you know. She needs no AI key.
+
 ## 2026-12-29 — Aris is simpler
 
 Press "Aris: check my book" in the sidebar and Aris opens beside your page. She says what she does, you press "Read my

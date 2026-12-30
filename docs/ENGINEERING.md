@@ -5793,7 +5793,9 @@ The same Compose file runs locally — only `.env` differs.
 - To writers these tools are BYOK (V, 2026-12-22): Aris is Beuk's own editor, who uses no key and no outside AI. The
   code, `/api/aris`, `ARIS_ENABLED` and the `aris_*` tables keep their old name; no writer-facing text of a key-based
   tool does. The page is `/byok` (`src/routes/byok-page.ts`, `client/byok/`, words in `content/byok.md`), a landing page that
-  asks the server nothing; `/aris` leads there until her own page is made.
+  asks the server nothing. Aris has a page of her own, `/aris` (`src/routes/aris-page.ts`, `client/aris/`, words in
+  `src/i18n/site/arispage.json`): a made-up page on which a visitor answers three findings with the studio's own buttons. It
+  does not depend on `ARIS_ENABLED`. When her screen's words change (`ariseditor.json`), change them there too.
 - The key is entered, tested, chosen and removed only on `/account#ai-key` (`client/account/ai-key.js`; present while
   `ARIS_ENABLED` is on). So is the on/off switch (V, 2026-12-24), which the studio's top bar also carries. No feature asks for a
   key of its own, and no client names a key or a model: a `provider` or `model` sent to `/draft` or `/editorial` is ignored.

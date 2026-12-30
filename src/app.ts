@@ -426,7 +426,8 @@ export function buildApp({
   app.use(dropsRoutes(config));
   app.use(school.pages);
   app.use(warmthRoutes(config, db));
-  // Bring your own key, and Aris's address (both 404 unless ARIS_ENABLED); caddy proxies /byok* and /aris* here.
+  // Bring your own key (404 unless ARIS_ENABLED), and the page of Aris, who needs no key and is always there.
+  // Caddy proxies /byok* and /aris* here.
   app.use(byokPageRoutes(config));
   app.use(arisPageRoutes(config));
   // The typesetting grader: /grade, which measures a PDF in the visitor's own browser.
@@ -452,7 +453,7 @@ export function buildApp({
   // Accept names text/html, at an address with no file extension) gets the
   // site's own "page not found" (src/warmth/pages.ts), still a 404. It is
   // one page for every such address, so a page that is switched off here
-  // (/support, /aris) reads exactly like one that never existed. Everything
+  // (/support, /byok) reads exactly like one that never existed. Everything
   // else keeps Express's plain 404: scripts, styles and pictures (a missing
   // asset must not come back as a page), monitors and curl (Accept: */*).
   // /api never arrives here: its own JSON 404 is above.
